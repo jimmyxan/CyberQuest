@@ -1,5 +1,11 @@
 # Asset e pack originali: non vanno su GitHub (licenze). Ogni nuovo pack va aggiunto qui e in .vercelignore
-assets/
+assets/*
+# Eccezione (§6.1): i tileset della mappa di riferimento Red Hat, uno per uno
+!assets/tilesets/
+assets/tilesets/*
+!assets/tilesets/me_terrains.png
+!assets/tilesets/me_city_terrains.png
+!assets/tilesets/redhat_props.png
 modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/

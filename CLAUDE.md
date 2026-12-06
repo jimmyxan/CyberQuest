@@ -53,7 +53,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 |---|---|---|---|
 | Codice (`game/`, `api/`, `tools/`), documenti (`docs/`, `CLAUDE.md`, `CREDITS.md`) | sì | sì, con `git pull` | solo `game/` e `api/` |
 | Mappe (`maps/`) | sì | sì, con `git pull` | solo i `.tmj` |
-| Asset del gioco (`assets/`: tileset, personaggi, audio) | **no** (licenze) | sì, copiati dalla cartella condivisa | sì, caricati da chi pubblica |
+| Asset del gioco (`assets/`: tileset, personaggi, audio) | **no** (licenze), tranne i tileset di Red Hat (§6.1) | sì, copiati dalla cartella condivisa | sì, caricati da chi pubblica |
 | Pack originali, come scaricati (servono solo agli script di `tools/`) | **no** (licenze) | sì, copiati dalla cartella condivisa | **no** |
 | Chiave dell'API di Gemini | **mai** | **mai** | solo nelle variabili d'ambiente |
 
@@ -137,7 +137,13 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 **`.gitignore`**
 ```
 # Asset e pack originali: non vanno su GitHub (licenze). Ogni nuovo pack va aggiunto qui e in .vercelignore
-assets/
+assets/*
+# Eccezione (§6.1): i tileset della mappa di riferimento Red Hat, uno per uno
+!assets/tilesets/
+assets/tilesets/*
+!assets/tilesets/me_terrains.png
+!assets/tilesets/me_city_terrains.png
+!assets/tilesets/redhat_props.png
 modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/
@@ -182,6 +188,7 @@ serve.py
 - Tutte le animazioni stanno in `src/config/animations.config.js`, registrate una volta all'avvio.
 - Fuori da questi file non devono comparire percorsi di asset, numeri di frame, dimensioni degli sprite o delle tile.
 - **Nessun file di `assets/` o dei pack originali va aggiunto a Git.** Se Git propone di aggiungerne uno, il `.gitignore` non funziona: fermati e chiedi.
+- **Unica eccezione, decisa dal gruppo:** i tre tileset della mappa di riferimento Red Hat (`assets/tilesets/me_terrains.png`, `me_city_terrains.png`, `redhat_props.png`) sono in Git, elencati uno per uno nel `.gitignore`, così chi apre la mappa la vede subito. Nessun altro file si aggiunge all'eccezione senza l'accordo del gruppo.
 - Nomi dei file in `assets/`: minuscole, niente spazi, definitivi. I pack originali mantengono i nomi con cui sono stati scaricati: non li carica il gioco, solo gli script.
 - **Per aggiungere o cambiare un asset:**
   1. il file va nella cartella condivisa, nella posizione giusta (lo fa o lo concorda il responsabile degli asset);
@@ -508,5 +515,5 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 - Velocità del personaggio nelle mappe a 32: uguale in tile al secondo (stessi tempi di percorrenza) oppure ridotta in proporzione. Da decidere dopo una prova.
 - Primo e ultimo villaggio: cosa c'è prima di White Hat e dopo Red Hat. Per ora in Red Hat la strada d'ingresso fa anche da uscita (`portal` verso `malwaregroove`).
 - Mappa completa consultabile nel gioco e minimappa sempre presente (§7.4).
-- Licenze: verificare per ogni pack acquistato se un solo acquisto permette di condividere i file tra i membri del gruppo tramite la cartella condivisa. Se la licenza non è chiara, chiedere all'autore o far acquistare il pack a ciascun membro. Per Green Apocalypse e Cyberpunk City nel progetto manca il file di licenza: va recuperato.
+- Licenze: verificare per ogni pack acquistato se un solo acquisto permette di condividere i file tra i membri del gruppo tramite la cartella condivisa. Se la licenza non è chiara, chiedere all'autore o far acquistare il pack a ciascun membro. Per Green Apocalypse e Cyberpunk City nel progetto manca il file di licenza: va recuperato. L'eccezione dei tileset di Red Hat in Git (§6.1) va confermata con le licenze: Modern Exteriors vieta di distribuire gli asset e `redhat_props.png` contiene anche pezzi di Green Apocalypse e Cyberpunk City. Intanto la repository resta privata.
 - Nomi nella tabella dei ruoli (§2.1).
