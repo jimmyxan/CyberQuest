@@ -144,3 +144,32 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - restano aperti i punti della voce precedente (porte e portali, id SQLi, `maptext.en.js`, `assets.config.js`, `CREDITS.md`, conferma di `charScale`);
   - **quando la mappa passa a Tiled per le rifiniture a mano**, non si rigenera più con lo script e l'atlante si congela (§8.1). Prima si fissa la disposizione con il generatore, poi si passa a Tiled;
   - mancano ancora 2–3 NPC che passeggiano (§8.4): si aggiungono con le specifiche del villaggio.
+
+## 2026-12-06 – Mappa Black Hat, versione 3: viale continuo e piazza a nord
+- Branch: `blackhat/mappa-base`
+- Cosa: nuova disposizione nel generatore `tools/gen_blackhat_map.py`, sempre 72 × 54 tile.
+  - **Viale principale continuo** da ovest a est (y 27–30, 4 corsie), con l'ingresso da White Hat e l'uscita verso Malware Groove ai due capi. Prima si interrompeva nella piazza e ripartiva più a nord.
+  - Le due strade N-S lo incrociano in (14–16) e (56–58).
+  - **Piazza ottagonale spostata a nord del viale**, tra le due strade (x 29–43, y 11–24), aperta sul marciapiede del viale.
+  - **Data Bar (MITM)**:
+    - ora è una torre sul lato nord della piazza, addossata al bordo della mappa e con la facciata a circuiti sulla piazza;
+    - sparisce il cortile sul retro con telecamere e tubi, che non aveva senso;
+    - è anche un tratto del bordo nord (tetto contro il margine).
+  - Di conseguenza:
+    - il mercato notturno si apre sulla piazza e il giardino a est è più grande;
+    - il New Club (DoS) scende a sud del viale, con una fermata davanti al retro;
+    - il food court occupa tutto l'isolato sud-est;
+    - la server farm (SSH) ha il cortile recintato con il cancello sul viale;
+    - la banca dati (SQLi) è a sud-est del viale, con lo scalo dei droni dietro.
+  - Spawn: `default` ed `entrance` in (3, 28); `from_malwaregroove` in (68, 28). Gli spawn davanti alle porte delle attività restano con gli stessi id.
+  - Atlante 3072 × 1680 (tavolozza dei pezzi in cima, come nella versione 2).
+- Perché: commenti dell'utente sulla versione 2. Viale spezzato no (o strade del tutto divise o collegate); piazza leggermente a nord; retro del MITM senza senso.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `maps/tilesets/blackhat_props.tsx`. L'atlante è rigenerato e resta fuori da Git.
+- Regole applicate:
+  - §8.4: punto centrale riconoscibile, ingresso e uscita su bordi opposti, bordo decorato;
+  - §8.1: mappa e atlante rigenerati insieme;
+  - §7.3 e §7.4 come nella versione 2.
+- Controlli:
+  - `python3 tools/check_map.py maps/blackhat.tmj` → OK (controllo 3 saltato: `assets.config.js` non esiste ancora);
+  - il generatore non segnala sovrapposizioni, spawn in collisione o strade bloccate.
+- Da fare / aperto: come nelle voci precedenti.

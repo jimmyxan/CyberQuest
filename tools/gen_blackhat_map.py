@@ -481,44 +481,62 @@ def main():
             for x in range(x0, x1 + 1):
                 set_path(x, y, ('asph', 'plain', True))
 
-    # Niente griglia regolare: il viale E-O si spezza nella piazza (entra a ovest piu' in basso, esce a est piu' in
-    # alto); due strade N-S; il resto sono vicoli pedonali tra edifici di forme e altezze diverse.
-    road_h(0, 29, 28, 4)                                   # viale ovest: da White Hat alla piazza
-    road_h(44, 71, 22, 4)                                  # viale est: dalla piazza verso Malware Groove
+    # Un viale E-O continuo da un bordo all'altro (White Hat -> Malware Groove), due strade N-S che lo incrociano;
+    # la piazza sta a nord del viale, tra le due strade. Il resto sono vicoli pedonali tra edifici di forme diverse.
+    road_h(0, 71, 27, 4)                                   # viale principale: y 27-30
     road_v(6, 49, 14, 3); road_v(6, 49, 56, 3)             # strade ovest ed est, da un capo all'altro
-    crossing(14, 28, 16, 31); crossing(56, 22, 58, 25)
+    crossing(14, 27, 16, 30); crossing(56, 27, 58, 30)
 
-    # ===================== PIAZZA CENTRALE (ottagonale) =================================
-    area('plaza', 30, 17, 43, 33)
-    for x, y in ((30, 17), (31, 17), (30, 18), (43, 17), (42, 17), (43, 18),
-                 (30, 33), (31, 33), (30, 32), (43, 33), (42, 33), (43, 32)):
+    # ===================== PIAZZA (a nord del viale, ottagonale) ========================
+    area('plaza', 29, 11, 43, 24)
+    for x, y in ((29, 11), (30, 11), (29, 12), (43, 11), (42, 11), (43, 12),
+                 (29, 24), (30, 24), (29, 23), (43, 24), (42, 24), (43, 23)):
         terrain[y][x] = 'walk'
-    for y in range(19, 33):
-        for x in range(31, 43):
-            if (x - 36.5) ** 2 / 5.2 ** 2 + (y - 25.5) ** 2 / 3.9 ** 2 <= 1:
+    for y in range(12, 24):
+        for x in range(30, 43):
+            if (x - 36) ** 2 / 5.2 ** 2 + (y - 17.5) ** 2 / 3.9 ** 2 <= 1:
                 terrain[y][x] = 'glow'
 
     # ===================== BORDO =========================================================
-    # nord: palazzi alti con finestre illuminate e insegne, affacciati sul quartiere
-    north = [(0, 10, 'concrete', 'rust'), (10, 9, 'dark', 'corr'), (19, 8, 'rustpanel', 'dark'),
-             (27, 12, 'panel', 'rivet'), (39, 9, 'redbrick', 'corr2'), (48, 11, 'steel', 'rust2'),
-             (59, 13, 'corrrust', 'corr')]
-    deco_n = ['neon_kanji', 'neon_wave', 'neon_welcome', 'neon_swirl', 'neon_glyph', 'neon_zig', 'neon_rainbow']
-    vert_n = ['neon_hten', 'neon_your', 'neon_sake', 'neon_gnosu', 'neon_patio', 'neon_venus', 'neon_mise']
+    # nord: palazzi alti con finestre illuminate e insegne; al centro c'e' il Data Bar (vedi sotto)
+    north = [(0, 10, 'concrete', 'rust'), (10, 9, 'dark', 'corr'), (19, 10, 'rustpanel', 'dark'),
+             (44, 12, 'redbrick', 'corr2'), (56, 8, 'steel', 'rust2'), (64, 8, 'corrrust', 'corr')]
+    deco_n = ['neon_kanji', 'neon_wave', 'neon_welcome', 'neon_glyph', 'neon_zig', 'neon_rainbow']
+    vert_n = ['neon_hten', 'neon_your', 'neon_sake', 'neon_patio', 'neon_venus', 'neon_mise']
     for k, (x0, w, wall, roof) in enumerate(north):
         fr = [('shop_shutter', 14 - x0)] if x0 <= 14 < x0 + w else [('shop_shutter', 56 - x0)] if x0 <= 56 < x0 + w \
             else []                                        # le strade N-S entrano in un garage sotto i palazzi
         building(x0, 5, w, 2, 4, roof, wall, wall_top='glasswin', solid_top=True, fronts=fr,
-                 signs_=[(deco_n[k], 1 + k % 3, 0), (vert_n[k], w - 2, 0), ('wall_ac' if k % 2 else 'wall_vent', 4, 1)],
+                 signs_=[(deco_n[k], 3 if fr and fr[0][1] < 3 else 1 + k % 3, 0), (vert_n[k], w - 2, 0),
+                         ('wall_ac' if k % 2 else 'wall_vent', 4, 1)],
                  roof_props=[(['roof_ac', 'roof_fan', 'roof_vent', 'roof_unit'][k % 4], 2 + k % 3, 0)])
-    # sud, ovest, est: solo tetti (la facciata guarda fuori dalla mappa)
+    # sud, ovest, est: solo tetti (la facciata guarda fuori dalla mappa); varchi per il viale a ovest e a est
     for k, (x0, w) in enumerate(((0, 12), (12, 10), (22, 14), (36, 9), (45, 13), (58, 14))):
         building(x0, 53, w, 4, 0, ['rust', 'corr', 'rivet', 'dark', 'rust2', 'corr2'][k], solid_top=True,
                  roof_props=[('roof_ac2', 2, 1), ('roof_fan2', w - 3, 2)])
-    building(0, 27, 3, 22, 0, 'corr', solid_top=True, roof_props=[('roof_vent', 1, 9)])
-    building(0, 49, 3, 18, 0, 'rust', solid_top=True, roof_props=[('roof_ac', 1, 8)])
-    building(69, 21, 3, 16, 0, 'rust2', solid_top=True, roof_props=[('roof_ac', 1, 7)])
-    building(69, 49, 3, 24, 0, 'dark', solid_top=True, roof_props=[('roof_vent', 1, 11)])
+    building(0, 26, 3, 21, 0, 'corr', solid_top=True, roof_props=[('roof_vent', 1, 9)])
+    building(0, 49, 3, 19, 0, 'rust', solid_top=True, roof_props=[('roof_ac', 1, 8)])
+    building(69, 26, 3, 21, 0, 'rust2', solid_top=True, roof_props=[('roof_ac', 1, 9)])
+    building(69, 49, 3, 19, 0, 'dark', solid_top=True, roof_props=[('roof_vent', 1, 8)])
+
+    # ===================== BH_MITM: il Data Bar col Wi-Fi gratis (azzurro) =================
+    # torre sul lato nord della piazza, addossata al bordo della mappa: la facciata guarda la piazza
+    building(29, 10, 15, 4, 7, 'steel', 'panel', wall_top='circuit', neon=ACT['mitm'], solid_top=True,
+             fronts=[('shop_databar', 3), ('shop_glass', 10)],
+             signs_=[('neon_tate', 1, 0), ('neon_wave', 6, 1), ('wall_screen', 5, 3), ('neon_lines', 9, 2),
+                     ('neon_cup', 12, 1), ('neon_tate', 13, 0), ('wall_cam', 8, 4)],
+             roof_props=[('antenna', 2, 1), ('dish_e', 10, 1), ('roof_fan', 6, 2)],
+             door=('from_house_bh_mitm', 4))
+    for x in (36, 37, 42, 43):                              # dehors davanti al bar
+        place('stool_c' if x % 2 else 'stool_p', x, 11)
+    place('board_scan', 29, 12)                            # "Wi-Fi gratis": l'hotspot sospetto
+
+    # ===================== PIAZZA: statua olografica ===========================================
+    place('statue', 34, 15)
+    for x, y in ((31, 13), (41, 13), (31, 20), (41, 20)):
+        place(rng.choice(['pillar_blue', 'pillar_pink', 'pillar_violet', 'pillar_green']), x, y)
+    place('holo_statue_pink', 30, 22); place('bench_glass', 37, 22); place('info_holo', 33, 22)
+    place('kiosk_ad', 43, 21)
 
     # ===================== OVEST (A, B): ingresso, Clonoc, parcheggio ======================
     building(3, 12, 10, 2, 5, 'rust', 'concrete', wall_top='glasswin',
@@ -551,111 +569,92 @@ def main():
     place('bike_c', 4, 46); place('bike_d', 5, 46); place('trash_can', 8, 47); place('lamp_lantern', 12, 47)
     place('bot_dog', 6, 48)
 
-    # ===================== NORD-OVEST (C1): mercato notturno ===============================
+    # ===================== NORD-OVEST (C1): mercato notturno, aperto sulla piazza =================
     building(17, 12, 7, 2, 5, 'corr2', 'dark', wall_top='glasswin', fronts=[('shop_arcade', 2)],
              signs_=[('neon_rocket', 0, 0), ('neon_your', 6, 0), ('wall_vent', 3, 1)])
-    building(24, 10, 6, 2, 3, 'rust2', 'plate', fronts=[('shop_tags', 2)], signs_=[('neon_cup', 0, 0)],
+    building(24, 10, 5, 2, 3, 'rust2', 'plate', fronts=[('shop_tags', 2)], signs_=[('neon_cup', 0, 0)],
              roof_props=[('roof_fan', 3, 0)])
-    area('cobble', 17, 13, 29, 17); area('cobble', 24, 11, 29, 12)
-    for x, n in ((20, 'cart_burger'), (23, 'cart_tech'), (26, 'cart_stripes')):     # bancarelle
+    area('cobble', 17, 13, 28, 17); area('cobble', 24, 11, 28, 12)
+    for x, n in ((19, 'cart_burger'), (22, 'cart_tech'), (25, 'cart_stripes')):     # bancarelle
         place(n, x, 15)
-    place('stool_c', 22, 13); place('stool_p', 25, 13); place('stool_c', 28, 13)
-    place('lamp_lantern', 18, 15); place('neon_tubes_v', 29, 15)
+    place('stool_c', 21, 13); place('stool_p', 24, 13); place('stool_c', 28, 13)
+    place('lamp_lantern', 17, 15); place('neon_tubes_v', 28, 15)
     building(17, 23, 6, 2, 4, 'dark', 'rivet', fronts=[('shop_neon', 2)],
              signs_=[('neon_ohayo', 0, 0), ('neon_fish', 5, 0)])
-    building(23, 25, 7, 3, 4, 'rust', 'concrete', wall_top='glasswin', fronts=[('shop_pink', 1), ('shop_teal', 4)],
+    building(23, 25, 6, 3, 4, 'rust', 'concrete', wall_top='glasswin', fronts=[('shop_pink', 1), ('shop_teal', 4)],
              signs_=[('neon_welcome', 2, 0)], roof_props=[('dish_b', 3, 0)])
     place('vend_red', 17, 24); place('vend_blue', 18, 24); place('adb_screen', 21, 25)
 
-    # ===================== BH_MITM: il Data Bar col Wi-Fi gratis (azzurro) =================
-    area('cobble', 31, 6, 42, 8)                           # retro: impianti
-    place('pipes', 32, 6); place('crates', 37, 7); place('barrels_tech', 38, 7); place('gen_box', 41, 7)
-    building(31, 15, 12, 3, 4, 'steel', 'panel', wall_top='circuit', neon=ACT['mitm'],
-             fronts=[('shop_databar', 2), ('shop_glass', 8)],
-             signs_=[('neon_wave', 5, 0), ('neon_cup', 0, 0), ('wall_cam', 6, 1), ('neon_tate', 11, 0)],
-             roof_props=[('antenna', 1, 0), ('dish_e', 8, 0), ('roof_fan', 5, 1)],
-             door=('from_house_bh_mitm', 3))
-    for x in (37, 38, 40, 41):                              # dehors davanti al bar
-        place('stool_c' if x % 2 else 'stool_p', x, 16)
-    place('board_scan', 31, 17)                            # "Wi-Fi gratis": l'hotspot sospetto
-
-    # ===================== NORD (C3): negozi e giardino pensile ==============================
-    building(44, 13, 12, 2, 5, 'corr', 'concrete', wall_top='glasswin',
+    # ===================== NORD-EST (C3): negozi e giardino ===================================
+    building(44, 12, 12, 2, 5, 'corr', 'concrete', wall_top='glasswin',
              fronts=[('shop_cybernetics', 1), ('shop_culaas', 5), ('shop_bio', 9)],
              signs_=[('neon_gnosu', 4, 0), ('neon_banner', 7, 0), ('neon_tate', 0, 0), ('neon_venus', 11, 0)],
              roof_props=[('roof_ac2', 2, 0), ('dish_a', 6, 0), ('roof_unit', 10, 1)])
-    area('grass', 45, 15, 54, 20)
-    place('holo_statue_green', 49, 16)
-    for x, y in ((45, 15), (53, 15), (46, 18), (53, 18)):
+    area('grass', 45, 15, 54, 22)
+    place('holo_statue_green', 49, 17); place('holo_obelisk', 46, 17)
+    for x, y in ((45, 15), (53, 15), (46, 20), (53, 19), (51, 15)):
         place(rng.choice(['palm', 'plant_a', 'plant_c', 'plant_e']), x, y)
-    place('flower_violet', 48, 19); place('bench_glass2', 50, 19)
-
-    # ===================== PIAZZA: statua olografica ===========================================
-    place('statue', 35, 23)
-    for x, y in ((32, 20), (41, 20), (32, 29), (41, 29)):
-        place(rng.choice(['pillar_blue', 'pillar_pink', 'pillar_violet', 'pillar_green']), x, y)
-    place('holo_statue_pink', 31, 31); place('bench_glass', 38, 31); place('info_holo', 34, 31)
-    place('holo_tilt', 41, 18); place('kiosk_ad', 43, 20)
+    place('flower_violet', 48, 21); place('bench_glass2', 50, 21)
 
     # ===================== SUD-OVEST (D1) ===========================================================
     building(17, 38, 6, 2, 4, 'rivet', 'redbrick', fronts=[('shop_clinic', 2)],
              signs_=[('neon_effigy', 0, 0), ('neon_supply', 5, 0)])
-    building(24, 37, 6, 2, 3, 'corr2', 'rustpanel', fronts=[('shop_shutter', 2)], signs_=[('neon_patio', 0, 0)])
-    area('cobble', 17, 39, 29, 40); area('cobble', 24, 38, 29, 38)
+    building(24, 37, 5, 2, 3, 'corr2', 'rustpanel', fronts=[('shop_shutter', 2)], signs_=[('neon_patio', 0, 0)])
+    area('cobble', 17, 39, 28, 40); area('cobble', 24, 38, 28, 38)
     place('bin_big', 24, 38); place('crates', 28, 38); place('trash_can2', 17, 39)
     building(17, 47, 12, 2, 5, 'dark', 'concrete', wall_top='glasswin',
              fronts=[('shop_door', 1), ('shop_glass', 5), ('shop_neon', 9)],
              signs_=[('neon_lines', 3, 0), ('neon_zig', 7, 0), ('neon_shop', 11, 0)])
 
     # ===================== BH_DOS: il New Club, con la folla alla porta (magenta) ===================
-    building(30, 43, 14, 3, 5, 'steel', 'blue', wall_top='dark', neon=ACT['dos'],
+    place('holo_note', 30, 32); place('bench_glass', 35, 32); place('ad_map', 40, 32)    # fermata sul viale
+    building(30, 41, 14, 3, 5, 'steel', 'blue', wall_top='dark', neon=ACT['dos'],
              fronts=[('shop_newclub', 6)],
              signs_=[('neon_rainbow', 1, 0), ('neon_rainbow', 11, 0), ('neon_swirl', 4, 0), ('neon_zig', 8, 0),
                      ('neon_tube_b', 1, 1), ('neon_tube_g', 11, 1), ('neon_mask', 4, 2), ('neon_mask', 9, 2)],
              roof_props=[('antenna', 1, 0), ('roof_fan', 5, 1), ('roof_fan2', 8, 1), ('dish_d', 11, 0)],
              door=('from_house_bh_dos', 7))
-    area('plaza', 30, 44, 43, 49)
+    area('plaza', 30, 42, 43, 49)
     for x in (32, 34, 39, 41):                              # transenne della coda
-        place('rope_red', x, 46)
-    place('pillar_rainbow', 30, 44); place('pillar_rainbow', 43, 44)
-    place('holo_ghost', 30, 47); place('holo_beast', 42, 47)
+        place('rope_red', x, 44)
+    place('pillar_rainbow', 30, 42); place('pillar_rainbow', 43, 42)
+    place('holo_ghost', 30, 46); place('holo_beast', 42, 46)
 
-    # ===================== SUD-EST (D3): food court e negozi ==========================================
-    building(44, 33, 11, 2, 5, 'rust', 'concrete', wall_top='glasswin', fronts=[('shop_club', 1), ('shop_shutter', 6)],
+    # ===================== SUD-EST (D3): negozi e food court ==========================================
+    building(44, 38, 11, 2, 5, 'rust', 'concrete', wall_top='glasswin', fronts=[('shop_club', 1), ('shop_shutter', 6)],
              signs_=[('neon_kanji', 3, 0), ('neon_venus', 9, 0), ('wall_ac', 6, 1)], roof_props=[('dish_c', 4, 0)])
-    area('cobble', 44, 34, 55, 41)
-    place('cart_burger', 45, 36); place('cart_pink', 49, 36)
+    area('cobble', 44, 39, 55, 49)
+    place('cart_burger', 45, 40); place('cart_pink', 49, 40); place('cart_tech', 45, 46); place('cart_stripes', 49, 46)
     for x in (45, 47, 49, 51):
-        place('stool_p' if x % 4 == 1 else 'stool_c', x, 39)
-    place('neon_pole_pink', 54, 35); place('neon_pole_rainbow', 54, 38)
-    building(46, 47, 8, 2, 4, 'corr', 'corrrust', fronts=[('shop_pink', 1), ('shop_door', 5)],
-             signs_=[('neon_mise', 0, 0)])
+        place('stool_p' if x % 4 == 1 else 'stool_c', x, 43)
+    place('stool_c', 47, 48); place('stool_p', 51, 48)
+    place('neon_pole_pink', 54, 40); place('neon_pole_rainbow', 54, 45)
 
-    # ===================== BH_SSH: la server farm (ambra) ===============================================
-    area('lot', 59, 6, 68, 21)
-    building(60, 13, 8, 2, 5, 'steel', 'steel', wall_top='panel', neon=ACT['ssh'],
+    # ===================== BH_SSH: la server farm recintata (ambra) ===================================
+    area('lot', 59, 6, 68, 23)
+    building(60, 13, 8, 3, 5, 'steel', 'steel', wall_top='panel', neon=ACT['ssh'],
              fronts=[('shop_vault', 3)],
              signs_=[('neon_lines', 0, 0), ('neon_lines', 6, 0), ('wall_cam', 3, 0), ('wall_pipes', 2, 2)],
              roof_props=[('dish_a', 1, 0), ('dish_b', 5, 0)],
              door=('from_house_bh_ssh', 4))
     place('rack_d', 59, 15); place('rack_e', 60, 15); place('rack_b', 67, 15); place('rack_c', 68, 15)
-    place('cam_pole', 62, 15); place('bot_guard', 66, 16)
+    place('cam_pole', 62, 15); place('bot_guard', 66, 17); place('gen_box', 59, 19); place('server_box', 60, 19)
     for x in (59, 61, 65, 67):
-        place('fence_wire2', x, 18)
-    place('gate_arm', 63, 19, base=False)
+        place('fence_wire2', x, 22)
+    place('gate_arm', 63, 23, base=False)
 
     # ===================== BH_SQLI: la banca dati "DATA" (viola) ===========================================
-    area('lot', 59, 26, 68, 40)
-    building(59, 35, 10, 3, 5, 'steel', 'panel', wall_top='glasswin', neon=ACT['sqli'],
+    area('lot', 59, 31, 68, 42)
+    building(59, 39, 10, 3, 5, 'steel', 'panel', wall_top='glasswin', neon=ACT['sqli'],
              fronts=[('shop_data', 4)],
              signs_=[('neon_lines', 0, 0), ('neon_lines', 8, 0), ('wall_cam', 3, 0), ('wall_cam', 6, 0),
                      ('wall_box', 1, 2)],
              roof_props=[('dish_c', 2, 0), ('roof_ac', 5, 1), ('dish_a', 7, 0)],
              door=('from_house_bh_sqli', 5))
-    place('terminal_a', 59, 37); place('terminal_b', 68, 37); place('bollard', 61, 39); place('bollard', 66, 39)
-    area('grate', 59, 41, 68, 49); area('hazard', 60, 43, 67, 48)      # scalo dei droni
-    place('pad_plain', 60, 43); place('drone_pad', 65, 43); place('pad_charger', 60, 46); place('drone_big', 65, 46)
-    place('charger', 68, 44)
+    place('terminal_a', 59, 40); place('terminal_b', 68, 40); place('bollard', 61, 42); place('bollard', 66, 42)
+    area('grate', 59, 43, 68, 49); area('hazard', 60, 44, 67, 48)      # scalo dei droni
+    place('pad_plain', 60, 44); place('drone_pad', 65, 44); place('pad_charger', 60, 47); place('drone_big', 65, 47)
+    place('charger', 68, 45)
 
     # ===================== ARREDO URBANO ===========================================================
     lamps = ['lamp_cyan', 'lamp_pink2', 'lamp_blue', 'lamp_violet', 'lamp_teal', 'lamp_y']
@@ -663,28 +662,28 @@ def main():
         return all(inside(x + i, y + j) and (x + i, y + j) not in used and (x + i, y + j) not in road
                    and not solid[y + j][x + i] for i in range(w) for j in range(h))
     k = 0
-    for y, xs in ((27, range(4, 30, 5)), (33, range(4, 30, 5)), (21, range(46, 69, 5)), (27, range(46, 69, 5))):
-        for x in xs:                                        # viale: lampioni sui due marciapiedi
+    for y in (26, 32):                                      # viale: lampioni sui due marciapiedi
+        for x in range(4, 69, 5):
             if free(x, y - 1): place(lamps[k % len(lamps)], x, y - 1); k += 1
     for x in (13, 17, 55, 59):                              # strade N-S
         for y in range(10, 50, 6):
             if free(x, y - 1): place(lamps[k % len(lamps)], x, y - 1); k += 1
-    for x, y in ((13, 27), (29, 33), (55, 21), (59, 27)):
+    for x, y in ((13, 26), (17, 32), (55, 26), (59, 32)):
         if free(x, y - 1): place('traffic' if (x + y) % 2 else 'traffic2', x, y - 1)
-    for x, y in ((8, 29), (24, 30), (50, 24), (65, 23), (15, 40), (57, 12), (57, 44), (15, 9)):
+    for x, y in ((8, 28), (24, 29), (40, 28), (50, 29), (65, 28), (15, 40), (57, 12), (57, 44), (15, 9)):
         place('manhole' if (x + y) % 2 else 'manhole2', x, y)
-    for x, y, n in ((5, 28, 'car_purple'), (19, 31, 'police_teal'), (47, 22, 'car_cyan'), (61, 25, 'van_teal'),
-                    (26, 28, 'bike_big'), (52, 25, 'bike_big2')):
+    for x, y, n in ((5, 27, 'car_purple'), (19, 30, 'police_teal'), (47, 27, 'car_cyan'), (61, 30, 'van_teal'),
+                    (26, 27, 'bike_big'), (52, 30, 'bike_big2'), (35, 30, 'car_pink')):
         place(n, x, y)
-    for x, y, n in ((30, 12, 'adb_card'), (12, 16, 'adb_arrow'), (55, 29, 'atm_info'), (29, 26, 'ad_v'),
+    for x, y, n in ((44, 14, 'adb_card'), (12, 16, 'adb_arrow'), (55, 34, 'atm_info'), (29, 25, 'ad_v'),
                     (29, 44, 'ad_warn'), (55, 44, 'adb_violet'), (44, 21, 'adb_blue')):
         if free(x, y, 1, piece(n)[2]): place(n, x, y)
-    for x, y, n in ((9, 20, 'drone_a'), (26, 30, 'drone_b'), (40, 12, 'drone_box'), (52, 9, 'drone_c'),
-                    (63, 27, 'drone_a'), (21, 43, 'drone_d'), (48, 45, 'drone_b'), (66, 10, 'drone_c')):
+    for x, y, n in ((9, 20, 'drone_a'), (26, 29, 'drone_b'), (39, 13, 'drone_box'), (52, 9, 'drone_c'),
+                    (63, 28, 'drone_a'), (21, 43, 'drone_d'), (48, 45, 'drone_b'), (66, 10, 'drone_c')):
         overlay(n, x, y, 'above')                           # droni in volo sopra strade e tetti
 
     # ===================== SPAWN ======================================================
-    spawns += [('default', 3, 29), ('entrance', 3, 29), ('from_malwaregroove', 68, 23)]
+    spawns += [('default', 3, 28), ('entrance', 3, 28), ('from_malwaregroove', 68, 28)]
     for sid, x, y in spawns:
         if solid[y][x]:
             raise SystemExit(f'spawn {sid} in ({x},{y}) dentro una collisione')
