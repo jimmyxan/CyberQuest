@@ -1,0 +1,14 @@
+docs/
+tools/
+game/tests/
+maps/*.tmx
+maps/tilesets/
+maps/varianti/
+modernexteriors-win/
+Green Apocalypse/
+Cyberpunk City-5/
+*.bak
+CLAUDE.md
+CREDITS.md
+serve.py
+.env*
