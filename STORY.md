@@ -57,3 +57,40 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Da fare / aperto:
   - `STORY.md` non compare nella struttura del §5 né nel `.vercelignore`: così com'è verrebbe pubblicato su Vercel. Proposta, da concordare col gruppo: aggiungere `STORY.md` al `.vercelignore` e alla struttura del §5.
   - Il push richiede l'accesso in scrittura alla repository (questa sessione per ora ha solo accesso in lettura).
+
+## 2026-12-06 – Bozza della mappa Black Hat (solo esterno)
+- Branch: `blackhat/mappa-base`
+- Cosa: nuovo generatore `tools/gen_blackhat_map.py` che produce la mappa del villaggio Black Hat e il suo atlante a partire dal pack **Cyberpunk City** (cartella `Cyberpunk City-5/`, da Drive, ignorata da Git).
+  - Mappa 128 × 96 tile da 48 px, proprietà `title` "Black Hat", `village` "blackhat", `charScale` 32.
+  - Quartiere notturno: griglia di isolati con viale principale E-O (4 tile, varchi ai due bordi), viale N-S, strade secondarie con asfalto e linea di mezzeria, marciapiedi, piazza pedonale con anello luminoso e statua olografica, parco, porto droni, parcheggio, cantiere, sottostazione, negozi, lampioni, semafori, tombini, auto parcheggiate.
+  - Bordo: grattacieli a nord con insegne al neon, tetti a sud, ovest ed est (almeno 2 tile decorate e non calpestabili).
+  - Cinque edifici delle attività, con tetto in acciaio per riconoscerli sulla minimappa, ciascuno con lo spawn davanti alla porta:
+
+    | Attività | Edificio | Spawn |
+    |---|---|---|
+    | MITM | Data Bar (nord) | `from_house_bh_mitm` |
+    | SSH | server farm (est) | `from_house_bh_ssh` |
+    | Phishing | "Clonoc" (sud-ovest) | `from_house_bh_phishing` |
+    | DoS | New Club (sud) | `from_house_bh_dos` |
+    | SQL injection | banca dati "DATA" (sud-est) | `from_house_bh_sqli` (id provvisorio) |
+
+  - Spawn `default` ed `entrance` all'ingresso ovest (6, 47); `from_malwaregroove` all'uscita est (121, 48).
+  - Cartello del villaggio `blackhat_village_sign` nel parco, con testo in italiano.
+  - Atlante `blackhat_props` 3072 × 672 (847 tile, 64 colonne). Collisioni unite in 297 rettangoli.
+- Perché: richiesta di una prima bozza grande della mappa Black Hat, con più elementi di arredo oltre agli edifici delle sfide. Per ora solo l'esterno: le attività avverranno negli interni.
+- File: `tools/gen_blackhat_map.py` (nuovo), `maps/blackhat.tmx`, `maps/blackhat.tmj`, `maps/tilesets/blackhat_props.tsx` (generati). `assets/tilesets/blackhat_props.png` è generato ma **non** è in Git (§6.1).
+- Regole applicate:
+  - §7: tile 48, `charScale` 32 come previsto per Black Hat, atlante entro 4096 px.
+  - §7.3: ricolorazione notturna del pack; specchiatura solo delle texture senza direzione (marciapiedi).
+  - §8: livelli ammessi (`ground`, `path`, `decor`, `above`, `collisions`, `spawn`, `interactive` vuoto, `objects`), tileset incorporato nel `.tmj`, spawn `default`, bordo decorato.
+  - Script: non sovrascrive senza `--force` (copia `.bak`); mappa e atlante generati insieme.
+  - §6.1: niente pack né PNG in Git.
+- Controlli: `python3 tools/check_map.py maps/blackhat.tmj` → OK (controllo 3 saltato: `assets.config.js` non esiste ancora). Il generatore verifica da sé che nessuno spawn sia dentro una collisione e che nessun oggetto non-veicolo blocchi una strada.
+- Da fare / aperto:
+  - Nessuna porta, portale o oggetto d'attività nella mappa: gli interni e le mappe vicine non esistono ancora. Quando ci saranno, si aggiungono gli oggetti `door` / `portal` con le destinazioni.
+  - `from_house_bh_sqli` è un id provvisorio, da confermare col gruppo insieme ai nomi delle attività.
+  - Il testo del cartello va tradotto in `maptext.en.js` (§6.4).
+  - In `assets.config.js` (quando esisterà) servono la mappa `blackhat` in `MAPS` e `blackhat_props` in `TILED_TILESETS`.
+  - Aggiungere Cyberpunk City a `CREDITS.md` (§2.2).
+  - `charScale` 32 da confermare col gruppo dopo una prova in gioco.
+  - Push e PR impossibili da questa sessione (solo lettura): consegna tramite patch e zip con l'atlante.
