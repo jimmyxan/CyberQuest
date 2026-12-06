@@ -1,0 +1,17 @@
+# Asset e pack originali: non vanno su GitHub (licenze). Ogni nuovo pack va aggiunto qui e in .vercelignore
+assets/
+modernexteriors-win/
+Green Apocalypse/
+Cyberpunk City-5/
+tools/preview/
+
+# File di lavoro e di sistema
+*.bak
+__pycache__/
+.DS_Store
+
+# Segreti e file locali
+.env*
+!.env.example
+.vercel/
+node_modules/

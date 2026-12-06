@@ -1,0 +1,512 @@
+# CyberQuest – Linee guida per lo sviluppo
+
+Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, disegna mappe, aggiunge asset o pubblica il gioco segue queste regole. Claude Code lo legge in automatico all'inizio di ogni sessione.
+
+**Se una richiesta va contro queste regole, o non è chiaro come applicarle, fermati e chiedi prima di procedere.** Non inventare soluzioni alternative e non modificare parti del progetto che non riguardano il tuo compito.
+
+---
+
+## 1. Il gioco
+
+**CyberQuest** è un gioco educativo 2D top-down sulla cybersecurity, in stile Pokémon, per il corso di Ingegneria del Software (Politecnico di Bari). Si gioca nel browser, da computer e da smartphone, ed è pubblicato su Vercel.
+
+**Primo avvio:** scelta della lingua (italiano o inglese), poi scelta del nickname (3–16 caratteri: lettere, cifre e trattino basso). Poi il gioco parte nel villaggio White Hat.
+
+**Villaggi**, sbloccati in quest'ordine completando tutte le sfide obbligatorie del precedente:
+
+| Villaggio | Mappa | Tema | Ambientazione | Attività (id) |
+|---|---|---|---|---|
+| White Hat | `whitehat` | difesa e buone pratiche | quartiere moderno, chiaro e ordinato | `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` (notifica sul telefono, non sulla mappa) |
+| Black Hat | `blackhat` | attacchi simulati | quartiere notturno, cyberpunk, neon | `bh_ssh`, `bh_mitm`, `bh_dos`, `bh_phishing`, SQL injection (oggetto `terminal`) |
+| Malware Groove | `malwaregroove` | tipi di malware | foresta | trojan, ransomware, botnet, worm, podio dei malware (id da definire) |
+| Red Hat | `redhat` | investigazione e risposta agli incidenti | centro investigativo | analisi dei pacchetti, analisi dei log, incident response (id da definire) |
+
+**Elementi presenti in tutto il gioco**
+- **Mirtilla, l'NPC del phishing:** propone sfide di riconoscimento del phishing (RF-7). Nel codice è `phishingNpc`.
+- **NPC assistente:** apre una chat con un chatbot che dà suggerimenti (RF-8).
+- **Telefono simulato:** sale dal basso (tasto T o icona touch). Contiene l'**Enciclopedia**, con una voce per ogni attività completata, divisa in capitoli per villaggio più il capitolo Phishing, e riceve le **notifiche** degli eventi di gioco.
+- **Combattimento semplice:** il giocatore può colpire alcuni NPC e la vegetazione. Gli NPC importanti per la storia non si possono colpire. Per ora non ci sono mostri.
+- **Armadio:** permette di cambiare l'aspetto del personaggio.
+
+**Documenti di riferimento** (in `docs/`): requisiti funzionali e non funzionali (codici RF-x.y, RNF-x.y, V-n) e le specifiche dei minigiochi di ogni villaggio. Quando implementi un minigioco, segui la sua specifica. Se una specifica è in conflitto con questo file, vale questo file: segnala il conflitto.
+
+---
+
+## 2. Organizzazione del gruppo
+
+### 2.1 Ruoli
+| Ruolo | Chi | Compiti |
+|---|---|---|
+| Motore e meccaniche comuni | <!-- nome --> | scene, movimento, combattimento, salvataggio, telefono, configurazione |
+| Responsabile degli asset | <!-- nome --> | cartella condivisa degli asset, nomi dei file, `CREDITS.md` |
+| Responsabile della pubblicazione | <!-- nome --> | pubblicazione su Vercel, variabili d'ambiente |
+| Villaggio White Hat | <!-- nome --> | mappe e minigiochi del villaggio |
+| Villaggio Black Hat | <!-- nome --> | mappe e minigiochi del villaggio |
+| Villaggio Malware Groove | <!-- nome --> | mappe e minigiochi del villaggio |
+| Villaggio Red Hat | <!-- nome --> | mappe e minigiochi del villaggio |
+
+- Motore e meccaniche comuni li modifica solo chi ne è responsabile: chi ha bisogno di cambiarli lo chiede a lei o a lui.
+- Non rinominare file, id, chiavi dei testi, asset o campi del salvataggio usati da altri senza averlo concordato.
+
+### 2.2 Dove sta cosa
+| Cosa | GitHub | Computer di ognuno | Vercel |
+|---|---|---|---|
+| Codice (`game/`, `api/`, `tools/`), documenti (`docs/`, `CLAUDE.md`, `CREDITS.md`) | sì | sì, con `git pull` | solo `game/` e `api/` |
+| Mappe (`maps/`) | sì | sì, con `git pull` | solo i `.tmj` |
+| Asset del gioco (`assets/`: tileset, personaggi, audio) | **no** (licenze) | sì, copiati dalla cartella condivisa | sì, caricati da chi pubblica |
+| Pack originali, come scaricati (servono solo agli script di `tools/`) | **no** (licenze) | sì, copiati dalla cartella condivisa | **no** |
+| Chiave dell'API di Gemini | **mai** | **mai** | solo nelle variabili d'ambiente |
+
+**Cartella condivisa degli asset:** una cartella privata (es. Google Drive) con esattamente il contenuto di `assets/` e, a parte, i pack originali. La gestisce il responsabile degli asset.
+
+---
+
+## 3. Preparazione (una volta sola)
+
+1. Installa **Git**, **Node.js 22** o successivo e **Python 3**. Chi genera o controlla mappe con gli script installa anche Pillow: `pip install pillow`.
+2. Clona la repository:
+   ```bash
+   git clone <url della repository>
+   cd <nome della repository>
+   ```
+3. Dalla cartella condivisa copia il contenuto di `assets/` dentro `assets/` e i pack originali nella radice del progetto (per esempio `modernexteriors-win/`). Nomi e struttura **identici**, maiuscole e minuscole comprese.
+4. Controlla che tutto sia a posto:
+   ```bash
+   python3 tools/check_map.py
+   cd game
+   npm test
+   ```
+   Se `assets.test.js` segnala file mancanti, la tua copia degli asset non è completa o aggiornata.
+5. Avvia il gioco: dalla radice `python3 serve.py`, poi apri http://localhost:8000/game/. Il gioco va aperto da un server, non come file.
+
+---
+
+## 4. Lavoro di tutti i giorni
+
+1. **Parti dal branch principale aggiornato:** `git checkout main` e `git pull`.
+2. **Crea un branch** con villaggio e argomento nel nome: `git checkout -b blackhat/sqli-livello-3`.
+3. **Lavora e prova in locale** con `python3 serve.py`.
+4. **Commit piccoli**, uno per modifica, con un messaggio che dice cosa cambia.
+5. **Prima di chiedere l'unione**, controlla la lista del §10.
+6. **Carica il branch e apri una pull request:** `git push -u origin <nome del branch>`. Un compagno la rivede; poi si unisce a `main`. Non si fa push diretto su `main`.
+7. Se il branch dura più di qualche giorno, porta dentro le novità di `main` (`git pull origin main`) per evitare conflitti grossi alla fine.
+
+**Chatbot in locale.** La funzione in `api/` e la chiave di Gemini vivono su Vercel: con `python3 serve.py` l'NPC assistente funziona nella modalità di riserva (suggerimenti predefiniti). È normale. Chi lavora sul chatbot lo prova con `vercel dev` o sulla versione pubblicata.
+
+---
+
+## 5. Tecnologia e struttura
+
+- **Phaser 3.80.1**, caricato come script classico (`game/vendor/phaser.min.js`, variabile globale `Phaser`), più **moduli ES** per tutto il resto. Nessun bundler e nessuna build.
+- **Nessun backend**, tranne la funzione serverless del chatbot (`api/`). La chiave dell'API sta solo nelle variabili d'ambiente di Vercel: mai nel codice, nel repository o nei log (RNF-6.1).
+- **Test:** `npm test` dentro `game/` (nessun pacchetto da installare) e `python3 tools/check_map.py` per le mappe.
+- I percorsi distinguono maiuscole e minuscole, perché il server di Vercel è Linux.
+
+```
+/                       radice del repository
+├── CLAUDE.md           queste linee guida
+├── CREDITS.md          crediti di tutti gli asset di terze parti
+├── serve.py            server locale
+├── .gitignore
+├── .vercelignore
+├── .env.example        nomi delle variabili d'ambiente, senza valori
+├── api/                funzione serverless del chatbot
+├── assets/             asset del gioco (fuori da Git, dalla cartella condivisa)
+│   ├── tilesets/       immagini dei tileset, con il nome del tileset di Tiled
+│   └── characters/     personaggi, in versione 48 e 32 (§7.2)
+├── maps/               mappe: <nome>.tmj (letto dal gioco), <nome>.tmx (da aprire in Tiled)
+│   └── tilesets/       tileset esterni .tsx usati dai .tmx
+├── tools/              script Python: check_map.py (controllo delle mappe), gen_<villaggio>_map.py (generatori)
+├── <pack originali>/   come scaricati (fuori da Git e da Vercel): li usano solo gli script
+├── docs/               requisiti, specifiche dei minigiochi
+└── game/
+    ├── index.html      pagina, CSS e struttura HTML delle finestre dei minigiochi
+    ├── vendor/         Phaser
+    ├── tests/          test automatici
+    └── src/
+        ├── main.js     avvio
+        ├── context.js  stato condiviso: salvataggio, lingua, testi
+        ├── config/     assets.config.js, animations.config.js, game.config.js
+        ├── data/       testi (it.js, en.js, maptext.en.js) e dati dei minigiochi
+        ├── logic/      logica pura, senza Phaser
+        ├── ui/         componenti riusabili: telefono, avvisi, finestre, armadio
+        ├── minigames/  un file (o una cartella) per minigioco
+        └── scenes/     scene Phaser
+```
+
+**`.gitignore`**
+```
+# Asset e pack originali: non vanno su GitHub (licenze). Ogni nuovo pack va aggiunto qui e in .vercelignore
+assets/
+modernexteriors-win/
+Green Apocalypse/
+Cyberpunk City-5/
+tools/preview/
+
+# File di lavoro e di sistema
+*.bak
+__pycache__/
+.DS_Store
+
+# Segreti e file locali
+.env*
+!.env.example
+.vercel/
+node_modules/
+```
+
+**`.vercelignore`** (Vercel non legge il `.gitignore`: senza questo file pubblicherebbe anche documenti, strumenti e pack originali)
+```
+docs/
+tools/
+game/tests/
+maps/*.tmx
+maps/tilesets/
+maps/varianti/
+modernexteriors-win/
+Green Apocalypse/
+Cyberpunk City-5/
+*.bak
+CLAUDE.md
+CREDITS.md
+serve.py
+.env*
+```
+
+---
+
+## 6. Regole per scrivere il codice
+
+### 6.1 Asset
+- Il codice usa **solo nomi logici** degli asset (`player`, `npc_phishing`, `tileset_town`…), definiti in `src/config/assets.config.js`: percorsi, dimensioni dei frame, dimensione delle tile (`TILE`), formato dei personaggi nelle due scale (§7.2), tileset di Tiled, elenco delle mappe.
+- Tutte le animazioni stanno in `src/config/animations.config.js`, registrate una volta all'avvio.
+- Fuori da questi file non devono comparire percorsi di asset, numeri di frame, dimensioni degli sprite o delle tile.
+- **Nessun file di `assets/` o dei pack originali va aggiunto a Git.** Se Git propone di aggiungerne uno, il `.gitignore` non funziona: fermati e chiedi.
+- Nomi dei file in `assets/`: minuscole, niente spazi, definitivi. I pack originali mantengono i nomi con cui sono stati scaricati: non li carica il gioco, solo gli script.
+- **Per aggiungere o cambiare un asset:**
+  1. il file va nella cartella condivisa, nella posizione giusta (lo fa o lo concorda il responsabile degli asset);
+  2. nel tuo branch aggiorni `assets.config.js` (ed eventualmente `animations.config.js`) e `CREDITS.md` con pack, autore, link e licenza;
+  3. avvisi il gruppo: tutti aggiornano la propria copia **prima** di fare `git pull` del codice che lo usa.
+- Non si rinomina né si sposta un asset già usato senza averlo concordato. Nella cartella condivisa vanno solo i file usati dal gioco, più i pack originali.
+- Ogni asset di terze parti ha una licenza compatibile (V-6). `CREDITS.md` è l'elenco ufficiale; la schermata dei crediti del gioco lo riprende.
+- Per usare pezzi di pack diversi nella stessa mappa valgono le regole del §7.3.
+
+### 6.2 Niente coordinate nel codice
+Posizioni di NPC, effetti, punti speciali e aree vanno nelle mappe, come oggetti (§8). Il codice li cerca per tipo e nome.
+
+### 6.3 Logica separata dalla grafica
+- La logica (valutazioni, punteggi, regole, interpreti, salvataggio, progressione) sta in `src/logic/`, in moduli **senza Phaser e senza DOM**, ognuno con i suoi test.
+- Scene, minigiochi e interfaccia chiamano la logica e mostrano il risultato.
+
+### 6.4 Testi e lingue
+- Nessun testo visibile nel codice. Tutti i testi stanno in `src/data/it.js` ed `en.js`, con le stesse chiavi, come moduli JS (`export default { … }`).
+- Ogni testo esiste in italiano **e** in inglese (RNF-4.4).
+- I testi scritti nelle mappe (battute degli NPC, cartelli, titoli) sono in italiano; la traduzione inglese va in `src/data/maptext.en.js`, con il testo italiano **esatto** come chiave. Se cambi un testo nella mappa, aggiorna anche la chiave.
+- Gli NPC hanno un **genere** (§8.3), così i testi accordano aggettivi e participi ("Lena è arrabbiata", "Marco è arrabbiato").
+
+### 6.5 Salvataggio
+- Un solo oggetto JSON nel localStorage, alla chiave `cyberquest_save`, con il campo `v` (versione). Nessun dato personale oltre al nickname (RNF-10.1).
+- **Non rinominare né togliere campi** senza una migrazione: aumenta `SAVE_VERSION` in `src/logic/save.js`, aggiungi il passaggio in `migrate()` e un test.
+- Un salvataggio corrotto o non riconosciuto non blocca il gioco: si propone una nuova partita (RNF-5.4).
+- Si salva al completamento di ogni attività (RF-9.1).
+- Campi principali: `v`, `lang`, `nick`, `skin`, stato di ogni attività (per id, §1), avanzamento della SQL injection, avviso etico del Black Hat già visto, NPC con cui si è già parlato (`talked`, chiave `<mappa>:<nome NPC>`), voci dell'Enciclopedia sbloccate e lette (`ency`), notifiche già gestite (`notif`). Prima di aggiungere un campo, controlla che non esista già.
+
+### 6.6 Minigiochi
+Ogni minigioco segue la sua specifica in `docs/` e queste regole comuni:
+1. Si avvia da un oggetto `activity` della mappa, con l'id dell'attività.
+2. Tutorial di al massimo 3 schermate (RNF-4.5), saltabile se l'attività è già completata.
+3. Pulsante *Esci* sempre disponibile; un'attività interrotta non risulta completata.
+4. Al completamento: salvataggio, sblocco della voce dell'Enciclopedia (al massimo 60 parole, RNF-1.2) con l'avviso "Nuova voce nell'Enciclopedia", ritorno alla mappa.
+5. La finestra del minigioco è un overlay HTML definito in `game/index.html`, con un elemento radice con un id proprio. Il codice cerca i suoi elementi solo dentro quella radice.
+6. I contenuti (testi, domande, messaggi, opzioni) stanno in file di dati, non nel codice (RNF-7.1).
+7. La logica di valutazione ha test automatici, con copertura di almeno il 70% (RNF-7.2).
+
+### 6.7 Controlli e dispositivi
+- Tastiera: frecce o WASD per muoversi, un tasto azione per interagire, T per il telefono, Esc per chiudere.
+- Touch: comando direzionale in basso a sinistra, tasti azione in basso a destra, icona del telefono in alto a destra. Modalità scelta in automatico, con un interruttore nelle impostazioni (automatica, touch, tastiera).
+- Pulsanti touch di almeno 44 × 44 px (RNF-4.2). Nessuna azione funziona solo con l'hover: ogni azione si fa anche con un tocco (tocco lungo al posto dell'hover).
+- Dove basta una scelta, usa pulsanti invece della digitazione.
+- Il gioco si usa in orizzontale; in verticale compare un avviso per ruotare il dispositivo.
+
+### 6.8 Accessibilità, sicurezza, etica
+- Contrasto del testo almeno 4,5:1 (RNF-4.3). Il colore non è mai l'unico segnale: aggiungi sempre testo o icone.
+- Nessun effetto lampeggia più di 3 volte al secondo (RNF-9.1).
+- Tutti gli attacchi sono simulati: nessuna richiesta di rete verso sistemi esterni (RNF-10.3).
+- Le password inserite nei minigiochi non vengono salvate, inviate o scritte in console (RNF-6.2).
+- Marchi, siti e servizi nei minigiochi sono inventati (per esempio il social *Snapmatic*): niente nomi, loghi o colori di aziende reali, tranne dove una specifica li cita come esempio nei testi.
+
+### 6.9 Debug
+Parametri nell'URL, solo per lo sviluppo: `?reset` (cancella il salvataggio), `?lang=it|en`, `?map=<nome>` (parte da quella mappa, nello spawn `default`). Se ne aggiungi uno, documentalo qui.
+
+---
+
+## 7. Risoluzione, scala e asset pack
+
+### 7.1 Griglia e risoluzione
+- **Griglia di 48 × 48 px** (`TILE = 48`) in tutte le mappe. Ogni immagine di tileset è a griglia di 48: un pezzo che non ne è multiplo si allinea su un rettangolo di tile da 48 (centrato in orizzontale, base sull'ultima riga).
+- **Risoluzione interna: 1280 × 720**: si vedono circa 26,7 × 15 tile. È stata alzata da 960 × 540 (20 × 11 tile) perché il personaggio Modern Exteriors è alto circa 1,4 tile e a 540 px di altezza la visuale era troppo corta. Si ottiene **solo** con la dimensione del gioco, in `src/config/game.config.js`:
+  ```js
+  new Phaser.Game({
+    type: Phaser.AUTO,
+    width: 1280, height: 720,                 // risoluzione interna
+    pixelArt: true, roundPixels: true,        // pixel nitidi, niente sfocature
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },  // si adatta a PC e smartphone, con bande nere se il rapporto è diverso
+    physics: { default: 'arcade' },
+    // ...
+  });
+  ```
+  Lo zoom della camera resta **1** e gli sprite non si scalano con `setScale`: con zoom o scala diversi cambia la grana dei pixel e le proporzioni non tornano più. Le finestre HTML (minigiochi, telefono) sono indipendenti dalla risoluzione interna e si dimensionano con il CSS.
+- Le velocità si esprimono in tile al secondo e si convertono con `TILE` (riferimento: 4 tile/s camminando).
+
+### 7.2 Scala del personaggio
+I pack usati hanno la stessa griglia ma proporzioni diverse: un personaggio che sta bene in un villaggio Modern Exteriors è troppo grande in uno Green Apocalypse o Cyberpunk, e viceversa. Per questo **ogni mappa dichiara la scala del personaggio** con la proprietà `charScale` (§8.1) e il gioco usa la versione del personaggio corrispondente.
+
+| `charScale` | Pack principale della mappa | Fotogramma | Figura visibile |
+|---|---|---|---|
+| `48` | Modern Exteriors (LimeZu) | 48 × 96 | ~66 px, circa 1,4 tile |
+| `32` | Green Apocalypse, Cyberpunk City (RPG Maker) | 32 × 64 | ~44 px, circa 0,9 tile |
+
+| Villaggio | Pack principale | `charScale` |
+|---|---|---|
+| White Hat | Modern Exteriors | 48 (previsto) |
+| Black Hat | Cyberpunk City | 32 (previsto) |
+| Malware Groove | Green Apocalypse | 32 (previsto) |
+| Red Hat | Modern Exteriors | 48 |
+
+Le righe "previsto" vanno confermate prima di iniziare la mappa.
+
+- **Stesso personaggio, due file.** Giocatore e NPC si esportano dal Character Generator di LimeZu **a 48 e a 32**, con le stesse scelte (corpo, capelli, vestiti, accessori) e la stessa disposizione dei fotogrammi: `assets/characters/<nome>_48.png` e `<nome>_32.png`. La versione 32 è ridisegnata dall'autore, quindi resta nitida.
+- **In `assets.config.js`** ogni personaggio di `CHARACTERS` ha le due versioni, ognuna con fotogramma e corpo per le collisioni. La proprietà `sprite` degli NPC nomina il personaggio, non la versione: il codice sceglie la versione da `charScale`. Se `charScale` manca, si usa 48.
+- **Animazioni** definite una volta in `animations.config.js` con gli stessi indici di fotogramma e registrate per le due versioni (`walk_down_48`, `walk_down_32`, …).
+- **Origine ai piedi:** gli sprite dei personaggi hanno origine `(0.5, 1)`, così il punto della mappa indica i piedi in entrambe le versioni.
+- **Corpo per le collisioni** solo sui piedi, diverso per le due versioni. Valori di partenza da tarare sul personaggio definitivo: 48 → 28 × 16 px con scostamento (10, 76); 32 → 18 × 10 px con scostamento (7, 51).
+- **Profondità:** i personaggi stanno tra `decor` (3) e `above` (1000) e si ordinano tra loro per `y`: profondità = `10 + y / altezza della mappa in px`. Non usare `setDepth(y)`: nelle mappe grandi supererebbe 1000 e il personaggio finirebbe sopra chiome e tetti.
+- **Cambio di villaggio:** la scala cambia al cambio di mappa, coperto da una dissolvenza (`cameras.main.fadeOut` → caricamento della mappa → `fadeIn`), così il cambio di taglia non si percepisce come un difetto. Lo stato del giocatore non dipende dallo sprite.
+
+### 7.3 Mescolare asset di pack diversi
+Ogni pack ha una **grana**: il lato, sullo schermo, di un pixel del disegno.
+
+| Pack | Grana | Note |
+|---|---|---|
+| Modern Exteriors 48 × 48 | 3 px | disegnato a 16 e ingrandito ×3 dall'autore |
+| Modern Exteriors 32 × 32 | 2 px | stessa grafica a 2/3 della taglia |
+| Green Apocalypse, Cyberpunk City | 1 px | RPG Maker, personaggio "chibi" di circa 1 tile |
+
+Regole:
+1. **Il pack principale del villaggio** (§7.2) fissa grana e `charScale`. Terreno, edifici e mezzi vengono prima di tutto da lì.
+2. **Pezzi di altri pack sono ammessi**, ma con taglia e proporzioni coerenti con il personaggio e con gli altri pezzi della mappa (un'auto non più grande di un carro armato, una porta alta almeno quanto il personaggio):
+   - oggetti senza una taglia riconoscibile (insegne, ologrammi, cartelli, vegetazione, oggetti piccoli) si usano come sono;
+   - pezzi RPG Maker con una taglia riconoscibile (veicoli, edifici) in una mappa a 48 si ingrandiscono **×3** (stessa grana del Modern Exteriors, preferibile) o **×2**, se ×3 è troppo grande;
+   - pezzi Modern Exteriors 48 troppo grandi rispetto al resto si prendono dalla **versione 32** dello stesso pack (es. i furgoni di Red Hat);
+   - in una mappa a 32 i pezzi Modern Exteriors si prendono dalla **versione 32**, fatta per personaggi 32 × 64. Restano comunque più grandi dei pezzi RPG Maker: usali poco, e solo dove la taglia non stona.
+3. **Solo fattori interi**, con ricampionamento "nearest" (pixel ripetuti, nessuna sfumatura), fatti dallo script che costruisce l'atlante. Mai `setScale` nel gioco, mai uno zoom diverso per mappa: un fattore non intero rende i pixel irregolari.
+4. **Il terreno ha la stessa grana degli oggetti sopra:** un terreno a 1 px sotto pezzi a 3 px sembra uno stile diverso. Per cambiare il tono del terreno si ricolorano le tile del pack principale (saturazione, luminosità, tinta) invece di prendere texture da un altro pack. La ricolorazione è ammessa anche per armonizzare la palette dei pezzi di altri pack.
+5. **Strade e sentieri si leggono sul terreno:** se non c'è un marciapiede, la distanza di colore (luce + tinta) tra terreno e asfalto deve essere almeno ~25. Sotto quel valore si confondono.
+6. **Niente griglia visibile:** su grandi superfici alterna varianti della stessa tile (es. prato con e senza ciuffi) o specchiale a caso, ma solo le texture senza una direzione. Il bordo tra due tile uguali non deve vedersi.
+7. **Approvazione:** ogni pezzo ingrandito, ridotto o preso da un pack diverso dal principale va approvato dal gruppo. Nella pull request metti un'immagine del pezzo nella mappa, accanto al personaggio.
+8. Ogni pack usato è in `CREDITS.md`. Modern Exteriors richiede il credito a https://limezu.itch.io/.
+
+### 7.4 Visibilità su PC e smartphone
+- Ogni immagine di tileset misura **al massimo 8192 px per lato**: oltre questa misura molti smartphone non caricano la texture e la mappa appare vuota. Gli atlanti nuovi stanno **entro 4096 px per lato**, per avere margine anche sui dispositivi più vecchi.
+- I fogli dei pack che superano questi limiti non si copiano interi: lo script della mappa costruisce un **atlante** con i soli pezzi usati, presi dai PNG "Singles" del pack.
+- Le mappe esistenti non si modificano per questo: rispettano già il limite di 8192 px.
+- Al cambio di mappa il codice rimuove dalla memoria le texture dei tileset che la nuova mappa non usa: gli smartphone hanno poca memoria video.
+- Le mappe grandi sono ammesse: Phaser disegna solo le tile visibili. Per orientarsi ci saranno una mappa completa consultabile nel gioco e una minimappa sempre presente (§11).
+
+---
+
+## 8. Mappe
+
+Le mappe si disegnano con **Tiled** (o si generano con uno script in `tools/`). Il codice legge le mappe **solo** tramite nomi dei livelli, tipi degli oggetti e loro proprietà, mai tramite gli id delle tile. Rispettando queste regole, una mappa nuova funziona senza toccare il codice.
+
+### 8.1 Impostazioni e file
+| Impostazione | Valore |
+|---|---|
+| Orientamento | ortogonale |
+| Tile | 48 × 48 px |
+| Mappa infinita | no |
+| File letto dal gioco | `maps/<nome>.tmj`, esportato **con i tileset incorporati** (Phaser non legge tileset esterni) |
+| File di lavoro | `maps/<nome>.tmx`, per riaprire la mappa in Tiled, con i tileset esterni in `maps/tilesets/<nome del tileset>.tsx` |
+| Immagini dei tileset | `assets/tilesets/<nome del tileset>.png` |
+
+**Esportare da Tiled con i tileset incorporati** (una volta sola per computer):
+1. *Modifica → Preferenze → Generale → Opzioni di esportazione*: attiva **Incorpora i tileset** (*Embed tilesets*) e **Risolvi tipi e proprietà degli oggetti** (*Resolve object types and properties*).
+2. *File → Esporta come…* → formato **JSON map files (\*.tmj \*.json)** → `maps/<nome>.tmj`.
+3. Dalle volte successive basta *File → Esporta* (Ctrl+E / Cmd+E): Tiled riusa lo stesso file. Esporta sempre dopo aver salvato il `.tmx`: il gioco legge solo il `.tmj`.
+
+**Proprietà della mappa** (*Mappa → Proprietà della mappa → +*):
+| Proprietà | Tipo | Valore |
+|---|---|---|
+| `title` | string | nome del luogo mostrato a schermo, in italiano (traduzione in `maptext.en.js`) |
+| `village` | string | villaggio a cui appartiene la mappa: `whitehat`, `blackhat`, `malwaregroove` o `redhat`. In una mappa di villaggio è uguale al nome della mappa; in un interno è il villaggio in cui si trova l'edificio |
+| `charScale` | int | `48` o `32`, scala del personaggio (§7.2) |
+
+Regole:
+- Ogni mappa nuova va aggiunta all'elenco `MAPS` in `assets.config.js`.
+- Il **nome del tileset dentro Tiled** (non il nome del file) va aggiunto a `TILED_TILESETS` in `assets.config.js`, che lo collega all'immagine in `ASSETS`. Il percorso dell'immagine scritto nel `.tmj` non conta.
+- **Nomi delle mappe:** villaggi `whitehat`, `blackhat`, `malwaregroove`, `redhat`. Gli interni iniziano con `house_` seguito dal nome del luogo (per esempio `house_wh_password`): il codice riconosce gli interni da questo prefisso.
+- Una mappa può essere generata da uno script in `tools/`. Una mappa rifinita a mano in Tiled non si rigenera più: lo script non deve sovrascriverla (senza `--force` si rifiuta, e con `--force` salva prima una copia `.bak`).
+- **La mappa e il suo atlante vanno insieme.** Se uno script costruisce un atlante (es. `assets/tilesets/redhat_props.png`), le tile della mappa puntano alle posizioni dentro l'atlante: rigenerando l'atlante con un pezzo in più le posizioni cambiano e la mappa si rovina. Quando la mappa passa a Tiled, il suo atlante si congela. Se proprio va cambiato, si aggiornano insieme: atlante nella cartella condivisa e mappa nello stesso branch, con il gruppo avvisato (§6.1).
+- Le varianti di prova di una mappa stanno in `maps/varianti/` e non si pubblicano.
+- Due persone non modificano la stessa mappa nello stesso momento: i file di Tiled sono difficili da unire.
+
+### 8.2 Livelli di tile
+Nomi in minuscolo. Il nome decide l'ordine di disegno rispetto ai personaggi:
+
+| Livello | Profondità | Uso |
+|---|---|---|
+| `ground` | 0 | terreno all'aperto |
+| `path` | 1 | sentieri, strade, piazzali |
+| `water` | 2 | acqua |
+| `decor` | 3 | edifici, alberi, oggetti (sotto i personaggi) |
+| `above` | 1000 | **sopra i personaggi**: chiome degli alberi, tetti, archi |
+| `floor` | 0 | pavimento degli interni |
+| `rugs` | 1 | tappeti |
+| `walls` | 2 | pareti |
+| `furniture` | 3 | mobili |
+
+- Usa solo i livelli che ti servono. Un nome diverso non è ammesso (lo segnala `check_map.py`).
+- Le tile **non bloccano** il passaggio: i blocchi si disegnano nel livello `collisions`.
+- Gli oggetti grandi (edifici, alberi) si disegnano con le tile: la base in `decor`, la parte alta in `above`.
+
+### 8.3 Livelli di oggetti
+Quattro livelli, con questi nomi esatti. Il **tipo** di un oggetto (in Tiled si chiama *Classe*) decide cosa fa il gioco.
+
+| Livello | Tipi ammessi |
+|---|---|
+| `collisions` | rettangoli senza tipo |
+| `spawn` | `player`, `npc`, `point` |
+| `interactive` | `activity`, `terminal`, `wardrobe`, `sign`, `door`, `exit`, `portal` |
+| `objects` | `breakable`, `anim`, `fx` |
+
+Le coordinate dei **punti** sono quelle del punto; per i personaggi il punto indica **i piedi**.
+
+**`collisions`.** Rettangoli che bloccano giocatore e NPC: muri, edifici, acqua, recinti, mobili. Coprono solo la base degli oggetti alti, così il giocatore può passare dietro chiome e tetti. Il nome è libero; `pond` indica un laghetto (gli NPC che passeggiano ci vanno a guardare l'acqua).
+
+**`spawn`.**
+| Tipo | Identificativo | Significato |
+|---|---|---|
+| `player` | proprietà **`id`** (string); il nome dell'oggetto si mette uguale, per leggerlo in Tiled | dove compare il giocatore. **`default` è obbligatorio in ogni mappa**: è il punto usato quando non ne viene indicato un altro (inizio del gioco in `whitehat`, `?map=`), e da lì `check_map.py` controlla che tutto sia raggiungibile. `entrance` = arrivo dal villaggio precedente. `from_<mappa>` = arrivo da un interno o dal villaggio successivo, davanti alla porta o al passaggio (es. `from_house_wh_password`) |
+| `npc` | nome dell'oggetto | personaggio con dialogo. Il nome compare nel dialogo ed è la chiave salvata di "ci hai già parlato": **non rinominare** un NPC esistente |
+| `point` | nome dell'oggetto | punto di riferimento usato dal codice. `phishingNpc` = posizione di Mirtilla |
+
+**Proprietà degli NPC:**
+| Proprietà | Obbligatoria | Significato |
+|---|---|---|
+| `sprite` | sì | personaggio in `CHARACTERS` (`assets.config.js`); la versione 48 o 32 la sceglie il gioco da `charScale`; il volto del dialogo viene dallo stesso personaggio |
+| `lines` | sì | battute, separate da `|` |
+| `gender` | sì | `m` o `f`, per accordare i testi |
+| `story` | no | `true` = NPC della storia: **non si può colpire** |
+| `hp` | se non è `story` | colpi necessari per sconfiggerlo |
+| `angry` | no | battute dopo essere stato colpito |
+| `done` | no | battute dopo che il giocatore ha completato il villaggio |
+| `wander` | no | raggio in pixel entro cui passeggia attorno al punto (0 o assente = fermo) |
+| `tip` | no | consiglio mostrato quando viene sconfitto |
+
+Sono NPC della storia (`story = true`) Mirtilla, l'NPC assistente, gli NPC che avviano un'attività e quelli citati dalle specifiche.
+
+**`interactive`.** Tutti gli oggetti hanno la proprietà obbligatoria **`id`** (string), unica nella mappa. Gli oggetti che si usano con il tasto azione sono **punti**; quelli che si attraversano camminando sono **rettangoli**.
+| Tipo | Forma | `id` | Altre proprietà | Significato |
+|---|---|---|---|---|
+| `activity` | punto | id dell'attività (§1) | — | avvia l'attività con il tasto azione vicino al punto |
+| `terminal` | punto | `terminal` | — | terminale della SQL injection |
+| `wardrobe` | punto | `wardrobe` | — | armadio per cambiare aspetto |
+| `sign` | punto, alla base del cartello | libero | `text` (in italiano) | cartello: il tasto azione vicino al punto mostra il testo |
+| `door` | rettangolo | libero | `targetMap` (mappa), `targetSpawn` (`id` dello spawn di arrivo) | ingresso di un edificio: si attraversa camminandoci sopra |
+| `exit` | rettangolo | libero | `targetMap`, `targetSpawn` | uscita di un interno |
+| `portal` | rettangolo, al bordo della mappa | libero | `targetMap`, `targetSpawn` | passaggio verso un altro villaggio (strada, ponte, cancello). Il passaggio verso il villaggio **successivo** resta chiuso finché il villaggio corrente non è completato e in quel caso mostra le sfide mancanti (RF-2.3); quello verso il villaggio **precedente** è sempre aperto. Il gioco ricava la direzione dall'ordine dei villaggi (§1) |
+
+Ogni id di attività compare **una volta sola** in tutte le mappe.
+
+**`objects`.**
+| Tipo | Forma | Proprietà | Significato |
+|---|---|---|---|
+| `breakable` | rettangolo (area delle tile) | `hp`, `layers`, `tx`, `ty`, `tw`, `th`, `cx`, `cy`, `cw`, `ch` | si rompe dopo `hp` colpi: cancella le tile del rettangolo `tx, ty, tw, th` (in tile) dai livelli in `layers` (es. `decor,above`) e toglie la collisione `cx, cy, cw, ch` (in px; `cw` = 0 se non blocca). **Solo vegetazione:** alberi, cespugli e simili. Mai edifici, veicoli o altri oggetti. Nome `tree` = albero (gli NPC ci si riposano sotto) |
+| `anim` | punto | `kind` | oggetto animato; i tipi disponibili sono definiti in `animations.config.js` |
+| `fx` | rettangolo | `kind` | effetto in un'area (es. `sparkle` = scintille sull'acqua) |
+
+### 8.4 Come costruire un villaggio
+- **Dimensioni:** libere. Le mappe grandi sono ammesse (Red Hat misura 140 × 120 tile), perché ci saranno mappa completa e minimappa (§7.4); quindi la mappa deve leggersi anche vista dall'alto in piccolo: strade, piazze ed edifici delle attività riconoscibili. Interni di circa 12 × 9 tile.
+- **Bordo:** almeno 2 tile non calpestabili e decorate, così non si vede mai il vuoto oltre la mappa. Fanno eccezione i `portal`.
+- **Disposizione:** un punto centrale riconoscibile (una piazza o un edificio principale); ingresso da un bordo (`portal` verso il villaggio precedente, spawn `entrance` subito dentro) e `portal` verso il villaggio successivo sul bordo opposto. Il primo villaggio (White Hat) ha solo il passaggio verso il successivo. Nell'ultimo (Red Hat) la strada d'ingresso fa anche da uscita (§11).
+- **Attività dentro gli edifici:** `door` verso un interno `house_…`; nell'interno l'oggetto `activity` (su un computer, un tavolo o accanto a un NPC) e un'`exit` che riporta davanti alla porta. Davanti a ogni porta c'è uno spawn `from_house_…` per il ritorno.
+- **Leggibilità:** gli edifici delle attività si distinguono dalle case decorative e il percorso per raggiungerli si capisce a colpo d'occhio.
+- **Vita:** 2–3 NPC che passeggiano (`wander`), lontani dalle porte, e un cartello con il nome del villaggio e cosa serve per completarlo.
+- **Pack:** pack principale e pezzi di altri pack secondo il §7.3.
+
+### 8.5 Controlli dopo ogni modifica a una mappa
+1. `python3 tools/check_map.py` (tutte le mappe di `maps/`, oppure i file indicati). Controlla:
+   - tile da 48 e tileset incorporati;
+   - nomi dei livelli ammessi;
+   - ogni tileset presente in `assets.config.js`;
+   - `charScale` uguale a 32 o 48;
+   - `village` coerente con il nome della mappa;
+   - `id` presenti e unici in `interactive`;
+   - ogni `door`, `exit` e `portal` punta a una mappa e a uno spawn esistenti;
+   - ogni attività in una sola mappa;
+   - nessuno spawn dentro una collisione;
+   - spawn `default` presente, e da lì tutti gli spawn, le porte, le uscite e i passaggi raggiungibili a piedi.
+2. `npm test` in `game/`: tipi e proprietà degli oggetti ammessi, traduzione inglese di ogni testo della mappa, file degli asset presenti.
+3. Prova nel gioco, da PC e in modalità touch: movimento, collisioni, ingresso e uscita dagli edifici, avvio delle attività, passaggio tra villaggi, proporzioni del personaggio accanto a porte, veicoli e oggetti.
+
+### 8.6 Provare una mappa prima che esista il gioco (facoltativo)
+Chi disegna una mappa prima che il motore sia pronto può farsi un'anteprima navigabile. **Non fa parte della repository:** `tools/preview/` è nel `.gitignore`, anche perché contiene uno sprite del pack. Serve una pagina Phaser minima:
+- `tools/preview/index.html`: un `<script>` con Phaser (copia di `game/vendor/phaser.min.js`) e `preview.js` come modulo; facoltativi quattro pulsanti di direzione per provarla da smartphone.
+- `tools/preview/player.png`: un personaggio Modern Exteriors 48 × 96 copiato dal pack.
+- `tools/preview/preview.js`, una sola scena:
+  - legge `?map=<nome>` dall'URL;
+  - nel `preload` carica `../../maps/<nome>.tmj` con `load.tilemapTiledJSON`. Quando il JSON è arrivato (evento `filecomplete-tilemapJSON-<chiave>`), carica ogni tileset dell'elenco `tilesets` da `../../assets/tilesets/<nome del tileset>.png`, con il nome del tileset come chiave;
+  - nel `create` crea ogni livello di tile con la profondità del §8.2, una zona statica di Arcade per ogni rettangolo del livello `collisions`, e il giocatore nello spawn `default` con origine `(0.5, 1)`, corpo ai piedi e collisione con le zone. Imposta i limiti di mondo e camera alla mappa e fa seguire il giocatore dalla camera;
+  - nell'`update` muove il giocatore con frecce o WASD a 4 tile/s. Un tasto (es. C) che attiva il debug di Arcade mostra le collisioni.
+- Configurazione di Phaser identica al gioco (§7.1). Per confrontare un'altra visuale si può leggere `?res=<larghezza>x<altezza>` e usarla al posto di 1280 × 720.
+- Per avviarla: dalla radice `python3 -m http.server 8000`, poi http://localhost:8000/tools/preview/?map=redhat.
+
+---
+
+## 9. Pubblicazione su Vercel
+
+La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` aggiornato. Claude Code non pubblica mai, a meno che non glielo chieda lui.
+
+**Quando:** almeno una volta alla settimana e prima di ogni incontro con la docente. Alcuni problemi si vedono solo online: maiuscole e minuscole nei nomi dei file, la prova sul vero smartphone, il chatbot.
+
+**Una volta sola:**
+1. Installa lo strumento di Vercel (versione 54.17.2 o successiva, necessaria per `--dry`) e accedi: `npm install -g vercel`, poi `vercel login`.
+2. Dalla radice collega la cartella al progetto: `vercel link`.
+3. Nelle impostazioni del progetto su vercel.com aggiungi la chiave di Gemini tra le **variabili d'ambiente**.
+4. **Non collegare il progetto Vercel alla repository GitHub:** Vercel pubblicherebbe da solo a ogni push, senza asset.
+
+**Ogni pubblicazione:**
+1. `git checkout main` e `git pull`; controlla di avere l'ultima versione della cartella condivisa degli asset.
+2. `python3 tools/check_map.py`, poi `cd game && npm test`, poi torna alla radice.
+3. Controlla cosa verrebbe caricato, senza caricare nulla: `vercel deploy --dry`. Devono esserci `game/`, `api/`, `assets/` e `maps/` (solo i `.tmj`); non devono esserci `docs/`, `tools/`, i test, i `.tmx`, i `.tsx`, `maps/varianti/`, i pack originali e i file `.env`.
+4. Pubblica: `vercel deploy --prod`.
+5. Apri il link, prova il gioco da computer e da smartphone, e avvisa il gruppo.
+
+---
+
+## 10. Prima di chiedere l'unione di un branch
+
+- `npm test` e `python3 tools/check_map.py` passano.
+- Il gioco si avvia senza errori in console.
+- Hai provato la tua parte da computer e in modalità touch.
+- Testi presenti in italiano e inglese.
+- Nessun percorso di asset, frame, coordinata o testo scritto nel codice.
+- Nessun asset, pack originale o segreto nel commit.
+- Se hai aggiunto un asset: `assets.config.js` e `CREDITS.md` aggiornati, gruppo avvisato.
+- Se hai usato pezzi ingranditi, ridotti o di un pack diverso dal principale: approvati dal gruppo, con l'immagine accanto al personaggio nella pull request (§7.3).
+- Se hai cambiato una mappa generata da uno script: atlante e mappa aggiornati insieme (§8.1).
+- Se hai cambiato una regola o aggiunto un tipo, una proprietà o un campo del salvataggio, hai aggiornato questo file.
+
+---
+
+## 11. Punti ancora da definire
+
+- Id delle attività di Malware Groove e Red Hat: arriveranno con le rispettive specifiche.
+- Red Hat: la mappa attuale è un campo militare con 6 edifici per le attività, mentre il §1 prevede un centro investigativo con 3 attività. Va deciso come allinearli.
+- Asset pack definitivo: nomi dei tileset e dei personaggi in `assets.config.js`; conferma del pack principale di White Hat, Black Hat e Malware Groove (§7.2).
+- Character Generator di LimeZu: è un prodotto separato (nel progetto ci sono solo gli add-on) e serve per esportare i personaggi a 48 e a 32.
+- Velocità del personaggio nelle mappe a 32: uguale in tile al secondo (stessi tempi di percorrenza) oppure ridotta in proporzione. Da decidere dopo una prova.
+- Primo e ultimo villaggio: cosa c'è prima di White Hat e dopo Red Hat. Per ora in Red Hat la strada d'ingresso fa anche da uscita (`portal` verso `malwaregroove`).
+- Mappa completa consultabile nel gioco e minimappa sempre presente (§7.4).
+- Licenze: verificare per ogni pack acquistato se un solo acquisto permette di condividere i file tra i membri del gruppo tramite la cartella condivisa. Se la licenza non è chiara, chiedere all'autore o far acquistare il pack a ciascun membro. Per Green Apocalypse e Cyberpunk City nel progetto manca il file di licenza: va recuperato.
+- Nomi nella tabella dei ruoli (§2.1).
