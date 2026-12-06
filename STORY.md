@@ -94,3 +94,53 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - Aggiungere Cyberpunk City a `CREDITS.md` (§2.2).
   - `charScale` 32 da confermare col gruppo dopo una prova in gioco.
   - Push e PR impossibili da questa sessione (solo lettura): consegna tramite patch e zip con l'atlante.
+
+## 2026-12-06 – Mappa Black Hat, versione 2: più piccola, più fitta, più cyberpunk
+- Branch: `blackhat/mappa-base`
+- Cosa: rifatta la disposizione nel generatore `tools/gen_blackhat_map.py`, dopo il primo giro di commenti ("troppo vuota e troppo piccola", "isolati troppo grandi e ordinati", "edifici poco distinguibili", "poco cyberpunk"). Il risultato è una mappa di **72 × 54** tile (prima 128 × 96).
+  - Disposizione irregolare:
+    - il viale E-O si spezza nella piazza ottagonale centrale: entra da ovest più in basso ed esce verso est più in alto;
+    - due sole strade N-S, che finiscono nei garage sotto i palazzi del bordo nord;
+    - il resto sono vicoli pedonali tra edifici di larghezze, altezze e arretramenti diversi: vicolo dei ramen, mercato notturno con bancarelle, food court, retro del Data Bar, giardino pensile, scalo dei droni.
+  - Edifici:
+    - facciate più alte e tetti più bassi;
+    - piani alti con vetrate accese (giallo, azzurro, magenta) o spente, scelte a caso per colonna;
+    - più insegne al neon;
+    - nuove texture di parete dal foglio `Auto-tile-A4-walls-2.png` (vetrate, mattoni, lamiera arrugginita, circuiti).
+  - Edifici delle attività riconoscibili, ciascuno con il suo colore (`ACT` nel generatore). Il colore compare su tre elementi:
+    - bordo al neon e tinta del tetto, che si vedono anche nella minimappa;
+    - un grande alone di luce davanti alla porta;
+    - texture e insegne proprie.
+
+    | Attività | Edificio | Colore | Punto di uscita |
+    |---|---|---|---|
+    | MITM | Data Bar (nord, sulla piazza) | azzurro | `from_house_bh_mitm` |
+    | Phishing | Clonoc (ovest, all'ingresso) | verde | `from_house_bh_phishing` |
+    | DoS | New Club (sud della piazza, con la coda) | magenta | `from_house_bh_dos` |
+    | SSH | server farm recintata (nord-est) | ambra | `from_house_bh_ssh` |
+    | SQL injection | banca dati DATA (est) | viola | `from_house_bh_sqli` (provvisorio) |
+
+  - Atmosfera:
+    - aloni di luce colorata a terra sotto lampioni, pilastri al neon, bancarelle e vetrine;
+    - droni in volo nel livello `above`;
+    - robot di guardia, moto e cartelloni olografici.
+  - Spawn: `default` ed `entrance` in (3, 29) sul viale ovest; `from_malwaregroove` in (68, 23) sul viale est.
+  - Atlante 3072 × 1632.
+    - In cima c'è una **tavolozza** con ogni pezzo del pack usato dallo script, intero e con la sua forma: in Tiled si seleziona e si timbra.
+    - Sotto ci sono le tile composte della mappa.
+  - Controlli aggiunti nello script: errore se un edificio o un pezzo si sovrappone a un altro.
+  - Sgabelli presi da `tile-B-09` (1 tile): i vecchi da `tile-B-04` si portavano dietro un pezzo dell'oggetto sotto.
+- Perché: commenti dell'utente sulla prima bozza. Inoltre la tavolozza permette di rifinire la mappa a mano in Tiled.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `maps/tilesets/blackhat_props.tsx`. L'atlante `assets/tilesets/blackhat_props.png` è rigenerato e resta fuori da Git.
+- Regole applicate:
+  - §7.3: vetrate, aloni, bordi e tinte dei tetti sono ricolorazioni e disegni dello script sulle tile del pack principale (regola 4), non pezzi di altri pack. Nessun pezzo ingrandito o ridotto.
+  - §7.4: atlante entro 4096 px.
+  - §8.1: mappa e atlante rigenerati insieme; `--force` con copia `.bak`.
+  - §8.4: bordo decorato di almeno 2 tile, punto centrale riconoscibile, ingresso a ovest e uscita a est, edifici delle attività distinguibili.
+- Controlli:
+  - `python3 tools/check_map.py maps/blackhat.tmj` → OK (controllo 3 saltato: `assets.config.js` non esiste ancora);
+  - il generatore non segnala spawn dentro collisioni, strade bloccate o sovrapposizioni.
+- Da fare / aperto:
+  - restano aperti i punti della voce precedente (porte e portali, id SQLi, `maptext.en.js`, `assets.config.js`, `CREDITS.md`, conferma di `charScale`);
+  - **quando la mappa passa a Tiled per le rifiniture a mano**, non si rigenera più con lo script e l'atlante si congela (§8.1). Prima si fissa la disposizione con il generatore, poi si passa a Tiled;
+  - mancano ancora 2–3 NPC che passeggiano (§8.4): si aggiungono con le specifiche del villaggio.
