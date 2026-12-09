@@ -270,7 +270,7 @@ I pack usati hanno la stessa griglia ma proporzioni diverse: un personaggio che 
 |---|---|---|
 | White Hat | Modern Exteriors | 48 (previsto) |
 | Black Hat | Cyberpunk City | 32 (previsto) |
-| Malware Groove | Green Apocalypse | 32 (previsto) |
+| Malware Groove | Green Apocalypse | 32 |
 | Red Hat | Modern Exteriors | 48 |
 
 Le righe "previsto" vanno confermate prima di iniziare la mappa.
