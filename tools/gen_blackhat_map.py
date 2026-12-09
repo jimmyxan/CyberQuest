@@ -15,7 +15,9 @@ combinazione diversa. Le tile restano riusabili in Tiled come in qualsiasi tiles
 In cima all'atlante c'e' una TAVOLOZZA con ogni pezzo del pack usato dallo script, intero e con la sua forma:
 in Tiled si seleziona col mouse e si timbra (parte bassa in `decor`, parte alta in `above`, collisione a mano).
 Effetti generati dallo script (CLAUDE.md §7.3 regola 4, ricolorazione): notte, aloni di luce a terra sotto
-lampioni e vetrine, vetrate accese o spente, tinta e bordo al neon dei tetti degli edifici delle attivita'.
+lampioni e vetrine, finestre accese o spente una per una, tinta e bordo al neon dei tetti degli edifici delle attivita',
+strisce pedonali (colore del tratteggio del pack). Un passaggio di ARREDO AUTOMATICO (seme fisso) riempie muri, facciate,
+tetti e marciapiedi; ogni pezzo che blocca viene messo solo se tutto resta raggiungibile dallo spawn `default`.
 
 Dopo la prima generazione la fonte e' il .tmx: lo script non lo sovrascrive senza --force
 (e con --force ne salva prima una copia .bak). La mappa e il suo atlante vanno insieme (CLAUDE.md §8.1).
@@ -54,6 +56,8 @@ TERRAINS = {
     'grate': (('a2', 2, 0), False, [], NIGHT),                        # piazzali tecnici: grigliato
     'hazard': (('a2', 4, 3), False, [], NIGHT),                       # pista dei droni: strisce di pericolo
     'lot': (('w4', 6, 1), False, [], WALK_NIGHT),                     # piazzali dei data center: cemento scuro
+    'ring': (('a2', 7, 0), False, [], NIGHT),                         # anello di pannelli con luci attorno alla statua
+    'club': (('a2', 6, 0), False, [], (0.8, 0.5, (240, 140, 230))),  # piazzale del New Club: pannelli tinti di rosa
 }
 VARIANT_P = 0.04                             # probabilita' di una variante (crepa) al posto della tile base
 # Tetti: autotile con bordi. 'w1' = tetto (col, riga) di Walls-1; 'a4' = tetto nero di walls-3 riempito di lamiera
@@ -75,7 +79,15 @@ GLOW = {'lamp_cyan': (90, 230, 255), 'lamp_pink2': (255, 100, 210), 'lamp_blue':
         'pillar_pink': (255, 110, 220), 'pillar_violet': (190, 120, 255), 'pillar_green': (120, 255, 160),
         'pillar_rainbow': (255, 140, 230), 'neon_pole_pink': (255, 100, 190), 'neon_pole_rainbow': (200, 150, 255),
         'neon_tubes_v': (120, 200, 255), 'cart_burger': (255, 190, 120), 'cart_tech': (120, 255, 200),
-        'cart_stripes': (255, 150, 230), 'cart_pink': (255, 120, 220)}
+        'cart_stripes': (255, 150, 230), 'cart_pink': (255, 120, 220),
+        'post_pink': (255, 100, 210), 'post_y': (255, 210, 110), 'post_cyan': (90, 230, 255),
+        'post_violet': (190, 120, 255), 'post_pink2': (255, 110, 220), 'post_or': (255, 170, 90),
+        'post_teal': (70, 240, 210), 'post_blue': (110, 140, 255), 'lamp_s_violet': (200, 120, 255),
+        'lamp_s_green': (130, 255, 150), 'lamp_cube': (220, 200, 255), 'lamp_banner': (150, 200, 255),
+        'lamp_brass': (255, 200, 120), 'beacon_g': (120, 255, 160), 'beacon_p': (230, 120, 255),
+        'bin_neon_g': (110, 255, 150), 'bin_neon_p': (255, 120, 230), 'vend_g2': (120, 255, 150),
+        'vend_r2': (255, 110, 110), 'arcade_a': (120, 200, 255), 'holo_cone': (110, 220, 255),
+        'proj_cyan': (110, 220, 255)}
 SHOP_GLOW = [(255, 90, 200), (80, 220, 255), (190, 120, 255), (255, 180, 90)]
 
 # Pezzi del pack: nome: (foglio, col, riga, larghezza, altezza) in tile da 48. Ogni pezzo e' ritagliato sul suo
@@ -188,6 +200,76 @@ PIECES = {
     'neon_mise': (B(9), 12, 2, 1, 2), 'neon_tubes_v': (B(9), 14, 6, 1, 2), 'neon_pole_pink': (B(9), 14, 10, 1, 2),
     'neon_pole_rainbow': (B(9), 15, 10, 1, 2), 'adb_violet': (B(5), 9, 0, 1, 1), 'adb_arrow': (B(5), 11, 0, 1, 1),
     'adb_screen': (B(5), 12, 0, 1, 1), 'adb_card': (B(5), 13, 0, 1, 1), 'adb_blue': (B(5), 14, 1, 1, 1),
+    # --- v4: arredo fitto (ingombri a terra, tetti, pareti) ---
+    # casse, container e quadri elettrici (B-05, B-01)
+    'box_brown': (B(5), 12, 6, 1, 1), 'box_orange': (B(5), 13, 6, 1, 1), 'box_red': (B(5), 14, 6, 1, 1),
+    'box_white': (B(5), 15, 6, 1, 1), 'box_brown2': (B(5), 12, 7, 1, 1), 'box_low': (B(5), 13, 7, 1, 1),
+    'box_panel': (B(5), 15, 7, 1, 1), 'crate_or': (B(5), 10, 2, 1, 1), 'crate_hz': (B(5), 11, 2, 1, 1),
+    'crate_gray': (B(5), 12, 2, 1, 1), 'crate_clock': (B(5), 13, 2, 1, 1), 'crate_gray2': (B(5), 10, 3, 1, 1),
+    'crate_hz2': (B(5), 11, 3, 1, 1), 'crates2': (B(1), 13, 3, 1, 1), 'container_blue': (B(1), 15, 2, 1, 1),
+    'generator': (B(1), 15, 3, 1, 1),
+    'ebox_a': (B(5), 12, 15, 1, 1), 'ebox_b': (B(5), 13, 15, 1, 1), 'ebox_c': (B(5), 14, 15, 1, 1),
+    'ebox_warn': (B(5), 12, 14, 1, 1), 'ebox_screen': (B(5), 13, 14, 1, 1), 'ebox_or': (B(5), 14, 14, 1, 1),
+    'cabinet': (B(5), 15, 14, 1, 1), 'trash_metal': (B(5), 8, 14, 1, 1), 'trash_green2': (B(5), 9, 14, 1, 1),
+    'tank_cyan': (B(5), 0, 6, 1, 1), 'tank_teal': (B(5), 1, 6, 1, 1), 'tank_amber': (B(5), 2, 6, 1, 1),
+    'wifi_box': (B(5), 3, 6, 1, 1),
+    # chioschi, bancomat, pannelli pubblicitari a terra
+    'atm_blue': (B(5), 0, 13, 1, 1), 'atm_pink': (B(5), 1, 13, 1, 1), 'kiosk_a': (B(5), 0, 14, 1, 1),
+    'kiosk_b': (B(5), 1, 14, 1, 1), 'kiosk_c': (B(5), 2, 14, 1, 1), 'kiosk_d': (B(5), 3, 14, 1, 1),
+    'atm_s': (B(5), 8, 12, 1, 1), 'atm_s2': (B(5), 9, 12, 1, 1),
+    'adp_violet': (B(5), 0, 3, 1, 1), 'adp_orange': (B(5), 1, 3, 1, 1), 'adp_green': (B(5), 2, 3, 1, 1),
+    'adp_purple': (B(5), 3, 3, 1, 1), 'adp_v2': (B(5), 4, 3, 1, 1), 'adp_teal': (B(5), 5, 3, 1, 1),
+    'adp_arrow': (B(5), 6, 3, 1, 1), 'adp_no': (B(5), 7, 3, 1, 1), 'adp_screen': (B(5), 8, 3, 1, 1),
+    'gbb_violet': (B(5), 4, 2, 1, 1), 'gbb_car': (B(5), 5, 2, 1, 1), 'gbb_green': (B(5), 6, 2, 1, 1),
+    'gbb_teal': (B(5), 7, 2, 1, 1), 'gbb_cyan': (B(5), 8, 2, 1, 1), 'gbb_board': (B(5), 9, 2, 1, 1),
+    'kiosk_lean': (B(4), 0, 13, 1, 2), 'kiosk_scr2': (B(4), 1, 13, 1, 2), 'kiosk_scr3': (B(4), 2, 13, 1, 2),
+    'kiosk_pink': (B(4), 3, 13, 1, 2), 'arcade_a': (B(4), 4, 13, 1, 2), 'atm_b4': (B(4), 12, 11, 1, 2),
+    'info_tall': (B(4), 14, 8, 1, 2), 'info_tall2': (B(4), 15, 8, 1, 2),
+    'vend_g2': (B(2), 8, 14, 1, 2), 'vend_r2': (B(2), 9, 14, 1, 2),
+    'bin_neon_g': (B(4), 14, 14, 1, 2), 'bin_neon_p': (B(4), 15, 14, 1, 2),
+    # luci basse (paletti luminosi) e lampioni in piu'
+    'post_pink': (B(5), 0, 0, 1, 1), 'post_y': (B(5), 1, 0, 1, 1), 'post_cyan': (B(5), 2, 0, 1, 1),
+    'post_violet': (B(5), 3, 0, 1, 1), 'post_pink2': (B(5), 0, 5, 1, 1), 'post_or': (B(5), 1, 5, 1, 1),
+    'post_teal': (B(5), 2, 5, 1, 1), 'post_blue': (B(5), 3, 5, 1, 1),
+    'lamp_banner': (B(10), 3, 0, 1, 2), 'lamp_brass': (B(10), 8, 0, 1, 2), 'lamp_dbl': (B(10), 5, 0, 1, 2),
+    'lamp_s_violet': (B(10), 4, 14, 1, 2), 'lamp_s_green': (B(10), 5, 14, 1, 2), 'lamp_cube': (B(10), 6, 14, 1, 2),
+    'beacon_g': (B(10), 12, 12, 1, 1), 'beacon_p': (B(10), 13, 12, 1, 1), 'ebox_neon': (B(10), 14, 12, 1, 1),
+    'atm_g': (B(10), 12, 13, 1, 1), 'atm_p': (B(10), 13, 13, 1, 1), 'meter_blue': (B(10), 10, 14, 1, 1),
+    'meter': (B(10), 11, 14, 1, 1), 'atm_pole': (B(10), 14, 6, 1, 2), 'charger_post': (B(10), 12, 10, 1, 2),
+    # tubi, cavi, prese d'aria (tetti e pareti)
+    'pipe_h': (B(5), 12, 8, 1, 1), 'pipe_box': (B(5), 13, 8, 1, 1), 'pipe_box2': (B(5), 14, 8, 1, 1),
+    'pipe_neon': (B(5), 13, 9, 1, 1), 'pipe_neon2': (B(5), 14, 9, 1, 1), 'pipe_cab': (B(5), 13, 11, 1, 1),
+    'pipe_cab2': (B(5), 14, 11, 1, 1),
+    'cable_v': (B(10), 14, 0, 1, 1), 'cable_h': (B(10), 14, 1, 1, 1), 'cable_v2': (B(10), 15, 12, 1, 1),
+    'cable_bend': (B(10), 15, 13, 1, 1), 'cable_v3': (B(10), 14, 13, 1, 1), 'cable_mess': (B(10), 12, 14, 1, 1),
+    'jbox_a': (B(10), 15, 0, 1, 1), 'jbox_b': (B(10), 15, 1, 1, 1), 'cable_box': (B(10), 13, 14, 1, 1),
+    'panel_a': (B(10), 12, 15, 1, 1), 'panel_b': (B(10), 13, 15, 1, 1),
+    'neon_pipe_v': (B(4), 12, 14, 1, 2), 'neon_pipe_v2': (B(4), 13, 14, 1, 2),
+    'ac_big': (B(5), 12, 5, 1, 1), 'ac_dark': (B(5), 13, 5, 1, 1), 'louver': (B(5), 14, 5, 1, 1),
+    'vent_mesh': (B(5), 8, 5, 1, 1), 'vent_bars': (B(5), 10, 5, 1, 1), 'vent_dark': (B(5), 11, 5, 1, 1),
+    'vent_box': (B(5), 9, 6, 1, 1), 'vent_slots': (B(5), 10, 6, 1, 1), 'vent_mesh2': (B(5), 8, 7, 1, 1),
+    'vent_grille': (B(5), 9, 7, 1, 1),
+    'antenna_cross': (B(1), 9, 12, 1, 1), 'dish_small': (B(1), 10, 12, 1, 1), 'tower_s': (B(1), 9, 13, 1, 1),
+    'mast_box': (B(1), 14, 12, 1, 1), 'radio': (B(1), 11, 12, 1, 1), 'battery': (B(1), 11, 13, 1, 1),
+    # tombini e griglie (a terra, calpestabili)
+    'grate_star': (B(10), 10, 10, 1, 1), 'grate_sq': (B(10), 11, 10, 1, 1), 'grate_gold': (B(10), 10, 11, 1, 1),
+    'mh_a': (B(10), 8, 10, 1, 1), 'mh_b': (B(10), 9, 10, 1, 1), 'mh_c': (B(10), 8, 11, 1, 1),
+    'mh_d': (B(10), 9, 11, 1, 1),
+    # rottami elettronici sparsi (non bloccano)
+    'junk_a': (B(1), 0, 14, 1, 1), 'junk_b': (B(1), 1, 14, 1, 1), 'junk_c': (B(1), 2, 14, 1, 1),
+    'junk_d': (B(1), 4, 14, 1, 1), 'junk_e': (B(1), 0, 15, 1, 1), 'junk_f': (B(1), 1, 15, 1, 1),
+    'junk_g': (B(1), 2, 15, 1, 1), 'junk_h': (B(1), 3, 15, 1, 1),
+    # robot fermi, schermi olografici, macchinari
+    'robot_a': (B(1), 8, 6, 1, 1), 'robot_b': (B(1), 10, 6, 1, 1), 'robot_c': (B(1), 12, 7, 1, 1),
+    'robot_d': (B(1), 13, 7, 1, 1), 'robot_e': (B(1), 14, 8, 1, 1), 'robot_f': (B(1), 9, 7, 1, 1),
+    'robot_g': (B(1), 15, 9, 1, 1), 'robot_h': (B(1), 12, 5, 1, 1),
+    'holo_scr_a': (B(1), 4, 10, 1, 1), 'holo_scr_b': (B(1), 5, 10, 1, 1), 'holo_scr_c': (B(1), 4, 11, 1, 1),
+    'holo_scr_d': (B(1), 5, 11, 1, 1), 'barrier_y': (B(1), 2, 11, 1, 1), 'barrier_y2': (B(1), 3, 11, 1, 1),
+    'proj_cyan': (B(1), 0, 12, 1, 1), 'holo_cone': (B(1), 8, 12, 1, 1), 'console': (B(1), 12, 12, 1, 1),
+    'workbench': (B(1), 14, 13, 1, 1), 'workbench2': (B(1), 15, 13, 1, 1), 'desk_term': (B(1), 15, 12, 1, 1),
+    'term_c': (B(2), 4, 10, 2, 2), 'term_d': (B(2), 6, 10, 2, 2), 'term_e': (B(2), 8, 10, 2, 2),
+    'holo_proj': (B(2), 2, 10, 2, 2), 'holo_globe': (B(2), 0, 12, 2, 2), 'holo_cube': (B(2), 2, 12, 2, 2),
+    'tank_lab': (B(2), 14, 12, 2, 2), 'rack_f': (B(2), 4, 6, 1, 2), 'rack_g': (B(2), 5, 6, 1, 2),
 }
 # (righe in alto nel livello `above`, base solida (dx, dy, w, h) o None = non blocca)
 # se manca: 1 riga sopra se il pezzo e' alto almeno 2, resto solido
@@ -199,7 +281,11 @@ SPEC = {
 # veicoli: possono stare in sosta sulla corsia esterna (bloccano solo quella)
 VEHICLES = ('police_', 'car_', 'van_', 'pickup_', 'tanker', 'truck_', 'sport_', 'wagon', 'bike_')
 # pezzi a terra, calpestabili: vanno nel livello `path`
-FLAT = {'manhole', 'manhole2', 'drain', 'grate_tile', 'grate_ornate'}
+FLAT = {'manhole', 'manhole2', 'drain', 'grate_tile', 'grate_ornate', 'grate_star', 'grate_sq', 'grate_gold',
+        'mh_a', 'mh_b', 'mh_c', 'mh_d'}
+# pezzi bassi che non bloccano il passaggio (rottami a terra, cavi): livello `decor`, senza collisione
+NONSOLID = {'junk_a', 'junk_b', 'junk_c', 'junk_d', 'junk_e', 'junk_f', 'junk_g', 'junk_h', 'cable_h', 'cable_mess',
+            'cable_bend'}
 
 
 def graded(im, g):
@@ -314,6 +400,15 @@ def tile(key):
                 p[x, y] = s[x - 10, y]
         if key[1] == 'plain': im = plain
         elif key[1] == 'dash': im = src
+        elif key[1] == 'zebra':                       # strisce pedonali: barre del colore del tratteggio del pack
+            im = plain.copy(); q = im.load()
+            dash = [s[x, y] for y in range(T) for x in range(T) if sum(s[x, y][:3]) > 450]
+            col = tuple(sum(c[i] for c in dash) // len(dash) for i in range(3))
+            for y in range(T):
+                for x in range(T):
+                    if (x - 3) % 12 < 7:                  # barre lungo la direzione di marcia
+                        r, g, b, al = q[x, y]
+                        q[x, y] = (int(r * .25 + col[0] * .75), int(g * .25 + col[1] * .75), int(b * .25 + col[2] * .75), al)
         else:                                         # meta' tratteggio sul bordo destro ('r') o sinistro ('l'):
             im = plain.copy(); q = im.load()          # due tile affiancate formano una linea sul confine
             for y in range(T):
@@ -346,6 +441,10 @@ def tile(key):
                         c = (150, 160, 200) if col is None else col
                         q[x, y] = (min(255, int(r * c[0] / 255 * f * 1.4)), min(255, int(g * c[1] / 255 * f * 1.4)),
                                    min(255, int(b * c[2] / 255 * f * 1.25)), a)
+            for y in range(5):                        # solaio tra un piano e l'altro: ogni tile e' una finestra
+                for x in range(T):
+                    r, g, b, a = q[x, y]
+                    q[x, y] = (int(r * .38), int(g * .38), int(b * .42), a)
     elif kind == 'light':                             # ('light', colore, raggio, alfa, centro x, centro y) in px
         _, col, R, a, cx, cy = key
         im = Image.new('RGBA', (T, T)); q = im.load()
@@ -374,6 +473,10 @@ def main():
     bcells = set()                                   # celle degli edifici (niente luce a terra)
     spawns, signs = [], []
     lights = []                                      # (centro x, centro y in tile, colore, raggio in tile, alfa)
+    uabove = set()                                   # celle con la parte alta di un pezzo (livello above)
+    blds = []                                        # edifici, per l'arredo automatico di pareti e tetti
+    odecor, oabove = set(), set()                    # celle di parete / tetto che hanno gia' un pezzo sovrapposto
+    reserve = set()                                  # celle da lasciare libere (davanti a porte e vetrine, spawn)
 
     def inside(x, y): return 0 <= x < W and 0 <= y < H
 
@@ -391,7 +494,7 @@ def main():
     def place(name, x, y, base=True):
         im, w, h = piece(name)
         ab, sol = SPEC.get(name, (1 if h >= 2 else 0, ...))
-        if sol is ...: sol = None if name in FLAT else (0, ab, w, h - ab)
+        if sol is ...: sol = None if name in FLAT or name in NONSOLID else (0, ab, w, h - ab)
         for dy in range(h):
             for dx in range(w):
                 if not inside(x + dx, y + dy) or not im.crop((dx * T, dy * T, dx * T + T, dy * T + T)).getbbox():
@@ -401,8 +504,10 @@ def main():
                     raise SystemExit(f'{name} in ({x},{y}) si sovrappone a qualcosa in ({x + dx},{y + dy})')
                 layers[L][y + dy][x + dx].append(('p', name, dx, dy))
                 if L == 'decor': used.add((x + dx, y + dy))
+                if L == 'above': uabove.add((x + dx, y + dy))
         if name in GLOW:                             # alone colorato a terra, ai piedi del pezzo
-            lights.append((x + w / 2, y + h - .25, GLOW[name], 1.7, 80))
+            small = h == 1                           # paletti e oggetti bassi: alone piu' piccolo
+            lights.append((x + w / 2, y + h - .25, GLOW[name], 1.2 if small else 1.7, 70 if small else 80))
         if base and sol:
             cells = {(x + sol[0] + i, y + sol[1] + j) for i in range(sol[2]) for j in range(sol[3])}
             if cells & road and not name.startswith(VEHICLES):
@@ -416,6 +521,7 @@ def main():
             for dx in range(w):
                 if inside(x + dx, y + dy) and im.crop((dx * T, dy * T, dx * T + T, dy * T + T)).getbbox():
                     layers[layer][y + dy][x + dx].append(('p', name, dx, dy))
+                    (odecor if layer == 'decor' else oabove).add((x + dx, y + dy))
 
     # ===================== EDIFICI ===================================================
     def building(x, bottom, w, roof_h, wall_h, roof='rivet', wall='rivet', wall_top=None, neon=None, fronts=(),
@@ -428,7 +534,10 @@ def main():
         neon: colore di un edificio delle attivita' (bordo al neon del tetto e alone davanti alla porta)."""
         h = roof_h + wall_h; y = bottom - h + 1
         def region(k): return 'top' if wall_top and k < wall_h - 2 else 'base'
-        lit_col = [rng.choices((0, 1, 2, 3), (60, 20, 12, 8))[0] for _ in range(w)]   # vetrata accesa o spenta
+        # finestre accese o spente una per una; ogni piano ha la sua probabilita' (uffici vuoti, appartamenti abitati)
+        floor_p = [rng.choice((.1, .2, .3, .45)) for _ in range(wall_h)]
+        lit = {(i, k): (rng.choices((1, 2, 3), (50, 30, 20))[0] if rng.random() < floor_p[k] else 0)
+               for i in range(w) for k in range(wall_h)}
         for j in range(h):
             for i in range(w):
                 cx, cy = x + i, y + j
@@ -443,14 +552,15 @@ def main():
                     m = (int(k > 0 and region(k - 1) == rg), int(i < w - 1),
                          int(k < wall_h - 1 and region(k + 1) == rg), int(i > 0))
                     tex = wall_top if rg == 'top' else wall
-                    lit = lit_col[i] if tex == 'glasswin' else 0
-                    layers['decor'][cy][cx].append(('wall', tex, m, lit))
+                    layers['decor'][cy][cx].append(('wall', tex, m, lit[(i, k)] if tex == 'glasswin' else 0))
                 if (cx, cy) in used:
                     raise SystemExit(f'edificio in ({x},{bottom}) si sovrappone a qualcosa in ({cx},{cy})')
                 used.add((cx, cy)); bcells.add((cx, cy))
         block(x, y + (0 if solid_top else 1), w, h - (0 if solid_top else 1))
+        blds.append(dict(x=x, y=y, w=w, bottom=bottom, roof_h=roof_h, wall_h=wall_h, neon=neon))
         for k, (name, dx) in enumerate(fronts):
             overlay(name, x + dx, bottom - 1)
+            reserve.update({(x + dx, bottom + 1), (x + dx + 1, bottom + 1)})
             if not neon and wall_h:                  # luce delle vetrine sul marciapiede
                 lights.append((x + dx + 1, bottom + 1.1, SHOP_GLOW[(x + k) % len(SHOP_GLOW)], 1.5, 60))
         for name, dx, dy in signs_:
@@ -459,6 +569,7 @@ def main():
             overlay(name, x + dx, y + dy, 'above')
         if door:
             spawns.append((door[0], x + door[1], bottom + 1))
+            reserve.update({(x + door[1] + a, bottom + 1 + b) for a in (-1, 0, 1) for b in (0, 1)})
             if neon: lights.append((x + door[1] + .5, bottom + 1.3, neon, 2.8, 120))
 
     # ===================== STRADE ====================================================
@@ -486,6 +597,10 @@ def main():
     road_h(0, 71, 27, 4)                                   # viale principale: y 27-30
     road_v(6, 49, 14, 3); road_v(6, 49, 56, 3)             # strade ovest ed est, da un capo all'altro
     crossing(14, 27, 16, 30); crossing(56, 27, 58, 30)
+    for x in (11, 12, 18, 19, 53, 54, 60, 61):             # strisce pedonali ai due incroci
+        for y in range(27, 31): set_path(x, y, ('asph', 'zebra', False))
+    for y in (24, 25, 32, 33):
+        for x in (14, 15, 16, 56, 57, 58): set_path(x, y, ('asph', 'zebra', True))
 
     # ===================== PIAZZA (a nord del viale, ottagonale) ========================
     area('plaza', 29, 11, 43, 24)
@@ -494,8 +609,11 @@ def main():
         terrain[y][x] = 'walk'
     for y in range(12, 24):
         for x in range(30, 43):
-            if (x - 36) ** 2 / 5.2 ** 2 + (y - 17.5) ** 2 / 3.9 ** 2 <= 1:
+            e = (x - 36) ** 2 / 5.2 ** 2 + (y - 17.5) ** 2 / 3.9 ** 2
+            if e <= 1:
                 terrain[y][x] = 'glow'
+            elif e <= 1.7 and terrain[y][x] == 'plaza':
+                terrain[y][x] = 'ring'
 
     # ===================== BORDO =========================================================
     # nord: palazzi alti con finestre illuminate e insegne; al centro c'e' il Data Bar (vedi sotto)
@@ -614,7 +732,7 @@ def main():
                      ('neon_tube_b', 1, 1), ('neon_tube_g', 11, 1), ('neon_mask', 4, 2), ('neon_mask', 9, 2)],
              roof_props=[('antenna', 1, 0), ('roof_fan', 5, 1), ('roof_fan2', 8, 1), ('dish_d', 11, 0)],
              door=('from_house_bh_dos', 7))
-    area('plaza', 30, 42, 43, 49)
+    area('club', 30, 42, 43, 49)
     for x in (32, 34, 39, 41):                              # transenne della coda
         place('rope_red', x, 44)
     place('pillar_rainbow', 30, 42); place('pillar_rainbow', 43, 42)
@@ -682,8 +800,194 @@ def main():
                     (63, 28, 'drone_a'), (21, 43, 'drone_d'), (48, 45, 'drone_b'), (66, 10, 'drone_c')):
         overlay(n, x, y, 'above')                           # droni in volo sopra strade e tetti
 
-    # ===================== SPAWN ======================================================
+    # ===================== ARREDO AUTOMATICO ===========================================
+    # Riempie i vuoti come in una citta' vera: ingombri lungo i muri, condizionatori e cavi sulle facciate,
+    # impianti sui tetti, rottami e tombini a terra. Ogni pezzo che blocca viene messo solo se tutte le celle
+    # raggiungibili dallo spawn `default` restano raggiungibili (nessuna zona chiusa, nessuna porta isolata).
     spawns += [('default', 3, 28), ('entrance', 3, 28), ('from_malwaregroove', 68, 28)]
+    for _, x, y in spawns:
+        reserve.update({(x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1)})
+    for _, x, y, _ in signs:
+        reserve.update({(x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0)})
+
+    def reach():
+        seen = {(3, 28)}; st = [(3, 28)]
+        while st:
+            x, y = st.pop()
+            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= nx < W and 0 <= ny < H and not solid[ny][nx] and (nx, ny) not in seen:
+                    seen.add((nx, ny)); st.append((nx, ny))
+        return len(seen)
+    nreach = reach()
+
+    def try_place(name, x, y, need=None):
+        nonlocal nreach
+        im, w, h = piece(name)
+        ab, sol = SPEC.get(name, (1 if h >= 2 else 0, ...))
+        if sol is ...: sol = None if name in FLAT or name in NONSOLID else (0, ab, w, h - ab)
+        for dy in range(h):
+            for dx in range(w):
+                c = (x + dx, y + dy)
+                if not inside(*c): return False
+                if dy < ab:
+                    if c in uabove: return False
+                elif (c in used or c in road or c in reserve or c in bcells or solid[c[1]][c[0]]
+                      or (need and terrain[c[1]][c[0]] not in need)):
+                    return False
+        cells = [(x + sol[0] + i, y + sol[1] + j) for i in range(sol[2]) for j in range(sol[3])] if sol else []
+        if cells:
+            for cx, cy in cells: solid[cy][cx] = True
+            ok = reach() == nreach - len(cells)
+            for cx, cy in cells: solid[cy][cx] = False
+            if not ok: return False
+        place(name, x, y)
+        nreach -= len(cells)
+        return True
+
+    def pick(table):
+        names, weights = zip(*table)
+        return rng.choices(names, weights)[0]
+
+    def put(name, x, y):
+        if not try_place(name, x, y):
+            print(f'  nota: {name} in ({x},{y}) non messo (occupato o chiuderebbe un passaggio)')
+
+    # dettagli a mano delle zone ancora vuote
+    # server farm (SSH): file di rack, serbatoio di raffreddamento, cavi a terra, generatori
+    for x, n in ((59, 'rack_f'), (60, 'rack_g'), (67, 'rack_f')):
+        put(n, x, 17)
+    put('tank_lab', 61, 18); put('term_c', 65, 17); put('generator', 67, 20); put('container_blue', 68, 20)
+    put('ac_big', 59, 21); put('ac_dark', 60, 21); put('cam_pole', 61, 15)
+    for x in range(63, 67):
+        put('cable_h', x, 20)
+    # banca dati (SQLi): sentinella e schermi davanti all'ingresso
+    put('holo_scr_a', 60, 41); put('holo_scr_b', 67, 41); put('robot_h', 62, 41)
+    # parcheggio: seconda fila di auto, colonnine, parchimetri
+    for x in (3, 5, 7):
+        put(rng.choice(['sport_silver', 'sport_blue', 'sport_pink', 'sport_violet', 'sport_azure']), x, 35)
+    put('charger_post', 9, 35); put('charger_post', 10, 35); put('meter_blue', 12, 36); put('meter', 13, 36)
+    # cortile sud-ovest: officina dei robot
+    put('workbench', 10, 48); put('workbench2', 11, 48); put('robot_g', 12, 49);
+    # New Club: buttafuori robot e luci basse sul piazzale
+    put('robot_c', 35, 43); put('robot_a', 39, 43)
+    for x in (31, 34, 38, 41):
+        put('post_pink2' if x % 2 else 'post_violet', x, 49)
+    put('kiosk_pink', 42, 47); put('arcade_a', 33, 47)
+    # food court e piazza
+    put('lamp_s_violet', 52, 44); put('kiosk_lean', 53, 47); put('gbb_teal', 47, 45)
+    for x, y in ((29, 14), (43, 14), (29, 19), (43, 18)):
+        put('planter_round', x, y)
+    put('post_cyan', 33, 13); put('post_violet', 39, 13); put('post_cyan', 33, 20); put('post_violet', 39, 20)
+    # parco: lampioncini
+    put('lamp_s_green', 47, 15); put('lamp_s_green', 52, 20)
+    # marciapiedi del viale: paletti luminosi tra un lampione e l'altro
+    for x in range(6, 69, 10):
+        for y in (26, 31):
+            try_place(rng.choice(['post_cyan', 'post_pink', 'post_violet', 'post_teal', 'post_blue']), x, y)
+    for x, y, n in ((22, 28, 'police_dark'), (42, 29, 'car_purple'),
+                    (65, 29, 'pickup_gray')):
+        place(n, x, y)
+
+    # ingombri lungo i muri (sul marciapiede, ai piedi delle facciate e dei fianchi degli edifici)
+    WALLBASE = [('bin_green', 3), ('bin_blue', 3), ('bin_brown', 2), ('bin_big', 3), ('bin_big2', 3),
+                ('trash_metal', 3), ('trash_green2', 2), ('box_brown', 3), ('box_orange', 2), ('box_red', 2),
+                ('box_white', 2), ('box_brown2', 2), ('box_low', 2), ('crate_or', 2), ('crate_hz', 2),
+                ('crate_gray', 2), ('crate_gray2', 1), ('crates', 2), ('crates2', 2), ('ebox_a', 2), ('ebox_b', 2),
+                ('ebox_c', 1), ('ebox_warn', 2), ('ebox_screen', 1), ('ebox_or', 1), ('cabinet', 1),
+                ('generator', 1), ('ac_big', 1), ('container_blue', 1), ('vend_g2', 2), ('vend_r2', 2),
+                ('vend_pink', 1), ('vend_dark', 1), ('vend_red', 1), ('vend_blue', 1), ('vend_yellow', 1),
+                ('atm_b4', 1), ('bin_neon_g', 2), ('bin_neon_p', 2), ('planter', 1), ('planter2', 1),
+                ('plant_b', 1), ('plant_d', 1), ('bike_a', 1), ('bike_b', 1), ('bike_c', 1), ('bike_d', 1),
+                ('wifi_box', 1), ('tank_amber', 1), ('barrels_tech', 1), ('meter_blue', 1), ('atm_s', 1)]
+    GROUND = ('walk', 'cobble', 'lot', 'grate', 'plaza', 'club')
+    for y in range(H):
+        for x in range(W):
+            n_ = (x, y - 1) in bcells
+            s_ = (x - 1, y) in bcells or (x + 1, y) in bcells
+            if (n_ and rng.random() < .40) or (s_ and not n_ and rng.random() < .22):
+                name = pick(WALLBASE)
+                h = piece(name)[2]
+                if h > 1 and not n_: continue                 # i pezzi alti solo contro una facciata
+                try_place(name, x, y - h + 1, GROUND)
+
+    # facciate: condizionatori, quadri, schermi e cavi che scendono lungo il muro
+    WALLDECO = [('wall_ac', 2), ('wall_ac2', 4), ('wall_vent', 3), ('wall_box', 2), ('jbox_a', 2), ('jbox_b', 2),
+                ('panel_a', 1), ('panel_b', 1), ('ebox_neon', 1), ('wall_cam', 1), ('adb_violet', 1),
+                ('adb_screen', 1), ('adb_card', 1), ('adb_blue', 1), ('pipe_box', 1)]
+    for b in blds:
+        if not b['wall_h']: continue
+        x0, y0 = b['x'], b['y'] + b['roof_h']
+        if b['wall_h'] >= 4 and b['w'] >= 4:                 # un fascio di cavi o un tubo al neon dal tetto
+            for _ in range(2):
+                i = rng.randrange(b['w'])
+                col = [(x0 + i, y0 + k) for k in range(b['wall_h'] - 2)]
+                if any(c in odecor for c in col): continue
+                cab = rng.choice(('cable_v2', 'cable_v3'))
+                for c in col: overlay(cab, *c)
+        for k in range(b['wall_h'] - 1):                     # non la riga dei negozi
+            for i in range(b['w']):
+                c = (x0 + i, y0 + k)
+                if inside(*c) and c not in odecor and rng.random() < (.08 if b['neon'] else .15):
+                    overlay(pick(WALLDECO), *c)
+
+    # tetti: impianti, prese d'aria, antenne, tubi; sui tetti del bordo anche cartelloni rivolti verso la citta'
+    ROOFDECO = [('roof_ac', 4), ('roof_ac2', 4), ('roof_fan', 4), ('roof_fan2', 3), ('roof_vent', 3), ('roof_unit', 2),
+                ('roof_box', 1), ('roof_grill', 2), ('ac_big', 1), ('ac_dark', 2), ('louver', 2), ('vent_mesh', 2),
+                ('vent_bars', 2), ('vent_dark', 1), ('vent_box', 2), ('vent_slots', 2), ('vent_mesh2', 1),
+                ('vent_grille', 1), ('tank_cyan', 1), ('tank_teal', 1), ('crate_gray', 1), ('ebox_a', 1),
+                ('ebox_b', 1), ('antenna_cross', 2), ('dish_small', 2), ('tower_s', 1), ('mast_box', 1),
+                ('cable_box', 1), ('jbox_a', 1), ('generator', 1), ('container_blue', 1), ('battery', 1),
+                ('radio', 1), ('cable_mess', 1)]
+    BIG = ['dish_a', 'dish_b', 'dish_c', 'dish_d', 'dish_e', 'antenna', 'board_lr', 'board_car', 'board_exit',
+           'holo_board', 'mast']
+    BILL = ['gbb_violet', 'gbb_car', 'gbb_green', 'gbb_teal', 'gbb_cyan', 'gbb_board', 'adp_violet', 'adp_orange',
+            'adp_green', 'adp_purple', 'adp_teal']
+    def roof_free(cx, cy, w, h, b):
+        return all(b['x'] <= cx + i < b['x'] + b['w'] and b['y'] <= cy + j < b['y'] + b['roof_h']
+                   and (cx + i, cy + j) not in oabove for i in range(w) for j in range(h))
+    for b in blds:
+        x0, y0, w, rh = b['x'], b['y'], b['w'], b['roof_h']
+        border = b['wall_h'] == 0
+        if border or (w >= 6 and rh >= 3 and not b['neon']):
+            for _ in range((w * rh) // (10 if border else 18)):
+                name = rng.choice(BIG); _, pw, ph = piece(name)
+                cx, cy = rng.randrange(x0, x0 + w - pw + 1), rng.randrange(y0, y0 + max(1, rh - ph + 1))
+                if roof_free(cx, cy, pw, ph, b): overlay(name, cx, cy, 'above')
+        if border:
+            for _ in range(max(1, (w * rh) // 25)):          # tubi che corrono sul tetto
+                L = rng.randrange(3, 7); cy = rng.randrange(y0, y0 + rh)
+                if rh > L + 1 and w <= 3:                    # strisce del bordo ovest/est: tubo verticale
+                    cx, cy = rng.randrange(x0, x0 + w), rng.randrange(y0, y0 + rh - L)
+                    if roof_free(cx, cy, 1, L, b):
+                        for j in range(L): overlay('cable_v2', cx, cy + j, 'above')
+                elif w > L:
+                    cx = rng.randrange(x0, x0 + w - L + 1); kind = rng.choice(('pipe_h', 'pipe_neon', 'pipe_cab'))
+                    if roof_free(cx, cy, L, 1, b):
+                        for i in range(L):
+                            overlay(kind if i % 3 else rng.choice(('pipe_box', 'pipe_box2', kind)), cx + i, cy, 'above')
+        for j in range(rh):
+            for i in range(w):
+                c = (x0 + i, y0 + j)
+                edge = i in (0, w - 1) or j in (0, rh - 1)
+                if c in oabove or (b['neon'] and edge): continue
+                p = .1 if b['neon'] else .32 if border else .22
+                if rng.random() < p:
+                    overlay(pick(ROOFDECO) if not (border and j == 0 and rng.random() < .25) else rng.choice(BILL),
+                            *c, 'above')
+
+    # a terra: rottami elettronici, tombini e griglie (non bloccano)
+    JUNK = ['junk_a', 'junk_b', 'junk_c', 'junk_d', 'junk_e', 'junk_f', 'junk_g', 'junk_h']
+    FLATS = ['grate_star', 'grate_sq', 'mh_a', 'mh_b', 'mh_c', 'mh_d', 'drain', 'grate_tile']
+    for y in range(H):
+        for x in range(W):
+            t = terrain[y][x]
+            r = rng.random()
+            if t in ('cobble', 'lot', 'grate') and r < .07 or t == 'walk' and r < .03:
+                try_place(rng.choice(JUNK), x, y)
+            elif t in ('walk', 'cobble', 'lot') and r < .085:
+                try_place(rng.choice(FLATS), x, y)
+
+    # ===================== SPAWN ======================================================
     for sid, x, y in spawns:
         if solid[y][x]:
             raise SystemExit(f'spawn {sid} in ({x},{y}) dentro una collisione')

@@ -173,3 +173,40 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - `python3 tools/check_map.py maps/blackhat.tmj` → OK (controllo 3 saltato: `assets.config.js` non esiste ancora);
   - il generatore non segnala sovrapposizioni, spawn in collisione o strade bloccate.
 - Da fare / aperto: come nelle voci precedenti.
+
+## 2026-12-09 – Mappa Black Hat, versione 4: città fitta, al livello delle mappe del gruppo
+- Branch: `blackhat/mappa-base`
+- Cosa: stessa disposizione della versione 3 (72 × 54 tile, viale continuo, piazza a nord, stessi edifici e spawn), molto più dettagliata. Tutto nel generatore `tools/gen_blackhat_map.py`.
+  - **Circa 170 pezzi nuovi** del pack Cyberpunk City (B-01, B-02, B-04, B-05, B-10): casse, container, quadri elettrici, cestini, distributori, bancomat, chioschi, pannelli pubblicitari, paletti luminosi, lampioncini, tubi, cavi, prese d'aria, antenne, tombini e griglie, rottami elettronici, robot fermi, schermi olografici, terminali. Sono tutti anche nella tavolozza in cima all'atlante, per timbrarli in Tiled.
+  - **Arredo automatico** (seme fisso, quindi rigenerando la mappa non cambia):
+    - ingombri ai piedi delle facciate e lungo i fianchi degli edifici;
+    - condizionatori, quadri, schermi e fasci di cavi sulle facciate;
+    - impianti, prese d'aria, antenne, parabole, tubi e cartelloni sui tetti, anche su quelli del bordo;
+    - rottami, tombini e griglie a terra.
+    Ogni pezzo che blocca viene messo solo se tutte le celle raggiungibili dallo spawn `default` restano raggiungibili. Restano libere le celle davanti a porte e vetrine, gli spawn e il cartello del villaggio.
+  - **Finestre**: ogni tile delle vetrate è una finestra, accesa (calda, azzurra o rosa) o spenta, con il solaio tra un piano e l'altro. Prima ogni colonna era tutta accesa o tutta spenta, e le facciate sembravano a strisce.
+  - **Strisce pedonali** ai due incroci.
+  - **Piazza**: anello di pannelli luminosi attorno alla statua, fioriere e paletti luminosi.
+  - **New Club**: piazzale con pannelli tinti di rosa, robot buttafuori, luci basse.
+  - **Zone che erano vuote**, ora arredate:
+    - server farm: file di rack, serbatoio di raffreddamento, cavi a terra, generatori;
+    - parcheggio: seconda fila di auto, colonnine e parchimetri;
+    - officina dei robot nel cortile sud-ovest;
+    - marciapiedi del viale con paletti luminosi e più veicoli.
+  - Atlante 3072 × 2016 (2373 tile), 191 rettangoli di collisione.
+- Perché: l'utente ha chiesto di portare la mappa al livello delle mappe dei compagni (Red Hat con Modern Exteriors, Malware Groove con Green Apocalypse), che sono molto più fitte di dettagli.
+  - Il pack Cyberpunk City non ha edifici interi già disegnati come Modern Exteriors: ha pezzi e autotile. La differenza si colma con densità e varietà dei dettagli, non con edifici più grandi.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `maps/tilesets/blackhat_props.tsx`. L'atlante è rigenerato e resta fuori da Git.
+- Regole applicate:
+  - §7.3:
+    - tutti i pezzi vengono dal pack principale, senza ingrandimenti o riduzioni;
+    - le finestre, il pavimento rosa del club e le strisce pedonali sono ricolorazioni di tile del pack (regola 4), come gli aloni e i bordi al neon della versione 2.
+  - §7.4: atlante entro 4096 px.
+  - §8.1: mappa e atlante rigenerati insieme; `--force` con copia `.bak`.
+  - §8.2: rottami e cavi a terra stanno in `decor` senza collisione; tombini e griglie in `path`.
+  - §8.4: bordo decorato, tutto raggiungibile a piedi.
+- Controlli:
+  - `python3 tools/check_map.py maps/blackhat.tmj` → OK (controllo 3 saltato: `assets.config.js` non esiste ancora);
+  - il generatore non segnala sovrapposizioni, spawn in collisione o strade bloccate;
+  - l'arredo automatico verifica la raggiungibilità a ogni pezzo.
+- Da fare / aperto: come nelle voci precedenti (porte e portali, id SQLi, `maptext.en.js`, `assets.config.js`, `CREDITS.md`, conferma di `charScale`, NPC che passeggiano).
