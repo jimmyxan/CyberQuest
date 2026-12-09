@@ -210,3 +210,38 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - il generatore non segnala sovrapposizioni, spawn in collisione o strade bloccate;
   - l'arredo automatico verifica la raggiungibilità a ogni pezzo.
 - Da fare / aperto: come nelle voci precedenti (porte e portali, id SQLi, `maptext.en.js`, `assets.config.js`, `CREDITS.md`, conferma di `charScale`, NPC che passeggiano).
+
+## 2026-12-09 – Mappa Black Hat, versione 5: strade e spazi asimmetrici, arredo misurato
+- Branch: `blackhat/mappa-base`
+- Cosa: nuova disposizione nel generatore `tools/gen_blackhat_map.py`, sempre 72 × 54 tile. **Tolto l'arredo automatico della versione 4.** Gli oggetti sono di nuovo pochi e messi a mano, ognuno dove ha un senso.
+  - **Viale con un gomito.** Entra da ovest (White Hat) in y 31–34, sale verso nord in x 35–38 ed esce a est (Malware Groove) più in alto, in y 20–23. È sempre continuo.
+  - **Strade secondarie di lunghezza diversa:**
+    - una strada nord, cieca, che finisce nel garage sotto i palazzi del bordo;
+    - un anello a sud, che scende da ovest (x 22–24), corre lungo il fondo (y 46–48) e risale fino al viale (x 58–60).
+  - **Isolati di forme e misure diverse**, ognuno con uno spazio aperto che ha una funzione:
+    - ovest: vicolo dei ramen, Clonoc (phishing) all'ingresso, cartello del villaggio;
+    - piazza a L a nord del viale, aperta sull'angolo del gomito, con il Data Bar (MITM) sul lato nord e una striscia di bancarelle tra la strada nord e la piazza;
+    - nord-est: due palazzi, un giardino tascabile, la server farm recintata (SSH) con il cancello allineato alla strada che scende a sud;
+    - sud: il New Club (DoS) con il piazzale e la coda, il food court, il parcheggio;
+    - sud-ovest: case, un'officina dei robot, un giardinetto;
+    - sud-est: la banca dati (SQLi) con lo scalo dei droni.
+  - **Lampioni** a ritmo regolare lungo le strade, strisce pedonali dove si attraversa davvero, pochi veicoli e droni.
+  - Spawn: `default` ed `entrance` in (3, 32); `from_malwaregroove` in (68, 21). Gli spawn davanti alle porte delle attività hanno gli stessi id.
+  - Restano dalla versione 4: i pezzi nuovi nella tavolozza dell'atlante, le finestre accese o spente una per una, le strisce pedonali.
+  - Atlante 3072 × 1728 (1983 tile), 129 rettangoli di collisione.
+- Perché:
+  - la versione 4 era troppo piena e riempita a caso;
+  - il riferimento alle mappe dei compagni riguardava l'impostazione di strade e spazi: non simmetrici, non riempiti a caso.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `maps/tilesets/blackhat_props.tsx`. L'atlante è rigenerato e resta fuori da Git.
+- Regole applicate:
+  - §8.4:
+    - punto centrale riconoscibile (piazza);
+    - ingresso e uscita su bordi opposti;
+    - bordo decorato;
+    - percorso verso gli edifici delle attività leggibile.
+  - §8.1: mappa e atlante rigenerati insieme.
+  - §7.3 e §7.4 come nelle versioni precedenti.
+- Controlli:
+  - `python3 tools/check_map.py maps/blackhat.tmj` → OK (controllo 3 saltato: `assets.config.js` non esiste ancora);
+  - il generatore non segnala sovrapposizioni, spawn in collisione o strade bloccate.
+- Da fare / aperto: come nelle voci precedenti.
