@@ -17,7 +17,8 @@ in Tiled si seleziona col mouse e si timbra (parte bassa in `decor`, parte alta 
 Effetti generati dallo script (CLAUDE.md §7.3 regola 4, ricolorazione): notte, aloni di luce a terra sotto
 lampioni e vetrine, finestre accese o spente una per una, tinta e bordo al neon dei tetti degli edifici delle attivita',
 spiazzi davanti alle loro porte (pavimento a circuito del loro colore), velo di luce del giorno all'ingresso da
-White Hat; nel colore del tratteggio del pack: strisce pedonali, frecce a terra del percorso principale, stalli del
+White Hat, tetti piu' scuri del terreno con un bordo sottile (neutro, o al neon per le attivita'), ombra sulla mezza
+tile a est di ogni edificio; nel colore del tratteggio del pack: strisce pedonali, frecce a terra del percorso principale, stalli del
 parcheggio. Nessun arredo casuale: ogni pezzo della mappa e' messo a mano qui sotto.
 
 Oggetti scritti: collisioni, spawn dei giocatori, NPC fermi della coda al New Club (sprite provvisorio
@@ -51,10 +52,13 @@ NIGHT = (0.80, 0.60, (196, 206, 255))
 WALK_NIGHT = (0.75, 0.80, (200, 208, 255))     # marciapiedi: piu' chiari dell'asfalto (CLAUDE.md §7.3 punto 5)
 WALK_MAIN = (0.70, 1.00, (214, 220, 255))      # marciapiedi del percorso principale: i piu' chiari
 WALL_NIGHT = (0.85, 0.72, (205, 212, 255))
-COBBLE = (0.60, 1.12, (236, 230, 224))         # vicoli e cortili pedonali: ciottoli schiariti, tono caldo
+ROOF_NIGHT = (0.80, 0.44, (196, 206, 255))     # tetti: piu' scuri di marciapiedi e piazzali (luminosita' 32-60)
+ROOF_EDGE = (190, 198, 215)                    # bordo sottile e neutro dei tetti che non sono di un'attivita'
+SLAB = (0.50, 0.70, (200, 208, 255))           # vicoli, cortili, mercato, food court: lastre lisce, grigio freddo
+STEELPLATE = (0.45, 0.78, (205, 212, 255))     # officina: lamiera mandorlata, grigio freddo
 PLAZA = (0.55, 0.66, (196, 204, 255))          # piazza: lastre chiare, ricolorate per la notte ma ben distinte
 LOT = (1.0, 0.78, (160, 182, 255))             # piazzali dei data center: cemento freddo, piu' scuro dei marciapiedi
-PARK = (0.45, 0.70, (240, 232, 222))           # parcheggio: cemento caldo, con gli stalli disegnati
+PARK = (0.45, 0.64, (205, 212, 255))           # parcheggio: cemento grigio freddo, con gli stalli disegnati
 
 
 def fore(col):
@@ -73,7 +77,8 @@ ACT = {'mitm': (80, 220, 255), 'phishing': (110, 255, 120), 'dos': (255, 80, 210
 TERRAINS = {
     'walk': (('w4', 4, 1), False, [(('w4', 5, 1), 1)], WALK_NIGHT),   # marciapiedi: cemento, qualche crepa
     'walkmain': (('w4', 4, 1), False, [(('w4', 5, 1), 1)], WALK_MAIN),  # marciapiedi del percorso principale
-    'cobble': (('a2', 2, 3), False, [], COBBLE),                      # vicoli e cortili
+    'slab': (('a2', 3, 1), False, [], SLAB),                          # vicoli, cortili, mercato, food court
+    'steelplate': (('a2b', 2, 1), False, [], STEELPLATE),             # officina
     'grass': (('a2', 0, 3), True, [], NIGHT),                         # parco
     'plaza': (('a2b', 5, 2), False, [], PLAZA),                       # piazza: lastre chiare con rombi
     'glow': (('a2', 3, 0), True, [], NIGHT),                          # anello luminoso al centro della piazza
@@ -98,7 +103,7 @@ WALLS = {'concrete': (A4, 0, 0), 'rivet': (A4, 1, 0), 'steel': (A4, 7, 0), 'pane
 # Luce a terra di lampioni e neon (colore dell'alone)
 GLOW = {'lamp_cyan': (90, 230, 255), 'lamp_pink2': (255, 100, 210), 'lamp_blue': (100, 150, 255),
         'lamp_violet': (190, 120, 255), 'lamp_teal': (70, 240, 210), 'lamp_y': (255, 215, 110),
-        'lamp_plain': (255, 214, 140),
+        'lamp_plain': (225, 235, 255),
         'lamp_lantern': (255, 170, 90), 'lamp_green': (130, 255, 150), 'pillar_blue': (90, 170, 255),
         'pillar_pink': (255, 110, 220), 'pillar_violet': (190, 120, 255), 'pillar_green': (120, 255, 160),
         'pillar_rainbow': (255, 140, 230), 'neon_pole_pink': (255, 100, 190), 'neon_pole_rainbow': (200, 150, 255),
@@ -112,7 +117,7 @@ GLOW = {'lamp_cyan': (90, 230, 255), 'lamp_pink2': (255, 100, 210), 'lamp_blue':
         'bin_neon_g': (110, 255, 150), 'bin_neon_p': (255, 120, 230), 'vend_g2': (120, 255, 150),
         'vend_r2': (255, 110, 110), 'arcade_a': (120, 200, 255), 'holo_cone': (110, 220, 255),
         'proj_cyan': (110, 220, 255), 'term_d': (180, 120, 255)}
-MAIN_LAMP = 'lamp_plain'                     # lampione del percorso principale (luce calda, alone piu' ampio)
+MAIN_LAMP = 'lamp_plain'                     # lampione del percorso principale (luce bianco-azzurra, alone ampio)
 SHOP_GLOW = [(255, 90, 200), (80, 220, 255), (190, 120, 255), (255, 180, 90)]
 
 # Pezzi del pack: nome: (foglio, col, riga, larghezza, altezza) in tile da 48. Ogni pezzo e' ritagliato sul suo
@@ -383,16 +388,17 @@ def terrain_img(src, mask):
     return autotile_wall(a4_wall(A4T, c, r), (1, 1, 1, 1))          # 'w4': interno della lastra, senza bordi
 
 
-def neon_roof(im, mask, col):
-    """Tetto di un edificio delle attivita': leggera tinta del suo colore e bordo al neon sui lati esterni."""
+def neon_roof(im, mask, col, tint=0.35, k=1.0):
+    """Bordo sui lati esterni di un tetto. Edifici delle attivita': leggera tinta del loro colore e bordo al neon
+    (tint 0.35, k 1). Altri edifici: bordo neutro, chiaro e poco intenso (tint 0, k basso), senza tinta."""
     tinted = ImageChops.multiply(im.convert('RGB'), Image.new('RGB', im.size, col))
-    out = Image.blend(im.convert('RGB'), tinted, 0.35); out.putalpha(im.getchannel('A'))
+    out = Image.blend(im.convert('RGB'), tinted, tint); out.putalpha(im.getchannel('A'))
     n, e, s, w = mask[:4]; q = out.load()
     def px(x, y, a):
         r, g, b, al = q[x, y]
         q[x, y] = (int(r + (col[0] - r) * a), int(g + (col[1] - g) * a), int(b + (col[2] - b) * a), al)
     for i in range(T):
-        for d, a in ((2, .45), (3, 1), (4, 1), (5, .45)):         # linea di 2 px con un alone di 1 px
+        for d, a in ((2, .45 * k), (3, k), (4, k), (5, .45 * k)):  # linea di 2 px con un alone di 1 px
             x0 = d if not w else 0; x1 = T - 1 - d if not e else T - 1
             y0 = d if not n else 0; y1 = T - 1 - d if not s else T - 1
             if not n and x0 <= i <= x1: px(i, d, a)
@@ -461,9 +467,8 @@ def tile(key):
             for y in range(T):
                 for x in range(T):
                     if sum(p[x, y][:3]) < 40: p[x, y] = t[x, y]
-        im = graded(im, NIGHT)
-        if key[3]:
-            im = neon_roof(im, key[2], key[3])
+        im = graded(im, ROOF_NIGHT)
+        im = neon_roof(im, key[2], key[3]) if key[3] else neon_roof(im, key[2], ROOF_EDGE, 0, .4)
     elif kind == 'wall':                              # ('wall', nome, mask)
         im = graded(autotile_wall(a4_wall(*WALLS[key[1]]), key[2]), WALL_NIGHT)
         if key[1] == 'glasswin':                      # vetri: spenti (scuri) o accesi di un colore
@@ -510,6 +515,12 @@ def tile(key):
             a = int(key[2] + (key[3] - key[2]) * x / (T - 1))
             for y in range(T):
                 q[x, y] = (*key[1], a)
+    elif kind == 'shade':                             # ('shade', alfa): ombra a est di un edificio, sulla mezza tile
+        im = Image.new('RGBA', (T, T)); q = im.load()  # vicina al muro, sfumata verso l'esterno
+        for x in range(T // 2):
+            a = int(key[1] * (1 - x / (T // 2)) ** 1.3)
+            for y in range(T):
+                q[x, y] = (4, 6, 18, a)
     elif kind == 'light':                             # ('light', colore, raggio, alfa, centro x, centro y) in px
         _, col, R, a, cx, cy = key
         im = Image.new('RGBA', (T, T)); q = im.load()
@@ -591,15 +602,23 @@ def main():
 
     # ===================== EDIFICI ===================================================
     def building(x, bottom, w, roof_h, wall_h, roof='rivet', wall='rivet', wall_top=None, neon=None, fronts=(),
-                 signs_=(), roof_props=(), door=None, solid_top=False):
+                 signs_=(), roof_props=(), door=None, solid_top=False, band=None):
         """Edificio visto da sud, con la base sulla riga `bottom`: tetto (roof_h righe) sopra la parete (wall_h).
         fronts: (pezzo, dx) vetrine 2x2 appoggiate in fondo alla parete; signs_: (pezzo, dx, dy) sulla parete,
         dy dalla prima riga della parete; roof_props: (pezzo, dx, dy) sul tetto. door: (id, dx) -> spawn davanti.
         La prima riga del tetto va in `above` e non blocca (ci si passa dietro), salvo solid_top.
         wall_top: texture dei piani alti (tutte le righe della parete tranne le ultime 2, quelle dei negozi).
-        neon: colore di un edificio delle attivita' (bordo al neon del tetto e alone davanti alla porta)."""
+        neon: colore di un edificio delle attivita' (bordo al neon del tetto e alone davanti alla porta).
+        band: (texture, riga della parete) fascia di una sola riga con un'altra texture (es. 'circuit' luminoso)."""
         h = roof_h + wall_h; y = bottom - h + 1
-        def region(k): return 'top' if wall_top and k < wall_h - 2 else 'base'
+        for b in blds:                               # un tetto non tocca la facciata di un altro edificio
+            if max(x, b['x']) < min(x + w, b['x'] + b['w']) and (
+                    (b['wall_h'] and b['bottom'] == y - 1) or (wall_h and bottom == b['y'] - 1)):
+                raise SystemExit(f'edificio in ({x},{bottom}): il tetto tocca la facciata di quello in '
+                                 f'({b["x"]},{b["bottom"]}); lascia almeno una riga di terreno o fondili')
+        def region(k):
+            if band and k == band[1]: return 'band'
+            return 'top' if wall_top and k < wall_h - 2 else 'base'
         # finestre accese o spente una per una; ogni piano ha la sua probabilita' (uffici vuoti, appartamenti abitati)
         floor_p = [rng.choice((.1, .2, .3, .45)) for _ in range(wall_h)]
         lit = {(i, k): (rng.choices((1, 2, 3), (50, 30, 20))[0] if rng.random() < floor_p[k] else 0)
@@ -617,7 +636,7 @@ def main():
                     k = j - roof_h; rg = region(k)
                     m = (int(k > 0 and region(k - 1) == rg), int(i < w - 1),
                          int(k < wall_h - 1 and region(k + 1) == rg), int(i > 0))
-                    tex = wall_top if rg == 'top' else wall
+                    tex = {'band': band[0] if band else None, 'top': wall_top, 'base': wall}[rg]
                     layers['decor'][cy][cx].append(('wall', tex, m, lit[(i, k)] if tex == 'glasswin' else 0))
                 if (cx, cy) in used:
                     raise SystemExit(f'edificio in ({x},{bottom}) si sovrappone a qualcosa in ({cx},{cy})')
@@ -711,9 +730,11 @@ def main():
              (58, 14, 'corr2', [('dish_small', 9, 1), ('roof_fan2', 3, 2), ('radio', 5, 1)])]
     for x0, w, roof, rp in south:
         building(x0, 53, w, 4, 0, roof, solid_top=True, roof_props=rp)
-    building(0, 30, 3, 25, 0, 'corr', solid_top=True, roof_props=[('roof_vent', 1, 11)])
+    building(0, 30, 3, 24, 0, 'corr', solid_top=True, roof_props=[('roof_vent', 1, 10)])
     building(0, 49, 3, 15, 0, 'rust', solid_top=True, roof_props=[('roof_ac', 1, 6)])
-    building(69, 19, 3, 14, 0, 'rust2', solid_top=True, roof_props=[('roof_ac', 1, 5)])
+    building(69, 19, 3, 13, 0, 'rust2', solid_top=True, roof_props=[('roof_ac', 1, 4)])
+    # sotto la fila nord resta una riga di terreno fra le facciate e i tetti; ai bordi e' chiusa (§8.4)
+    area('slab', 0, 6, 10, 6); block(0, 6, 3, 1); block(69, 6, 3, 1)
     building(69, 49, 3, 26, 0, 'dark', solid_top=True, roof_props=[('vent_dark', 1, 13)])
 
     # ===================== EDIFICI DELLE ATTIVITA': ingresso riconoscibile ==========================
@@ -731,13 +752,13 @@ def main():
         doors.append((f'door_bh_{act}', door_x, bottom, f'house_bh_{act}'))
 
     # ===================== OVEST (A): ingresso, vicolo dei ramen, CLINIC =====================
-    building(3, 12, 8, 2, 5, 'rust', 'concrete', wall_top='glasswin',
+    building(3, 12, 8, 2, 4, 'rust', 'concrete', wall_top='glasswin',
              fronts=[('shop_ramen', 1), ('shop_ramen2', 5)],
              signs_=[('neon_kanji', 1, 0), ('neon_sake', 7, 0), ('wall_ac', 4, 1)], roof_props=[('roof_ac', 2, 0)])
-    area('cobble', 3, 13, 10, 15)                          # vicolo dei ramen
+    area('slab', 3, 13, 10, 15)                          # vicolo dei ramen
     place('lamp_lantern', 3, 13); place('cart_pink', 6, 14); place('stool_p', 9, 15); place('bin_green', 10, 13)
     building(6, 19, 5, 2, 2, 'rivet', 'hazard', fronts=[('shop_tags', 1)], signs_=[('neon_mask', 0, 0)])
-    area('cobble', 3, 16, 5, 20); area('cobble', 6, 20, 10, 20)  # passaggio tra il vicolo e il cortile della CLINIC
+    area('slab', 3, 16, 5, 20); area('slab', 6, 20, 10, 20)  # passaggio tra il vicolo e il cortile della CLINIC
     place('vend_dark', 3, 18); place('crates', 3, 20)
     # BH_PHISHING: la CLINIC (verde), il primo edificio che si incontra entrando
     building(3, 28, 8, 3, 5, 'steel', 'green', wall_top='greenconc', neon=ACT['phishing'],
@@ -785,13 +806,14 @@ def main():
             elif e <= 1.7 and terrain[y][x] == 'plaza':
                 terrain[y][x] = 'ring'
     # BH_MITM: il Data Bar col Wi-Fi gratis (azzurro): torre sul bordo nord, la facciata guarda la piazza
-    building(19, 11, 12, 4, 7, 'steel', 'panel', wall_top='circuit', neon=ACT['mitm'], solid_top=True,
-             fronts=[('shop_databar', 3), ('shop_glass', 8)],
-             signs_=[('neon_tate', 1, 0), ('neon_wave', 5, 1), ('wall_screen', 4, 3), ('neon_cup', 9, 1),
-                     ('neon_tate', 10, 0), ('wall_cam', 7, 4)],
-             roof_props=[('antenna', 2, 1), ('dish_e', 8, 1)],
+    # facciata di 4 righe (vetri, fascia luminosa a circuito, vetrine) sotto un tetto alto: si legge come un
+    # palazzo visto dall'alto e non come un pavimento
+    building(19, 11, 12, 7, 4, 'steel', 'panel', wall_top='glasswin', band=('circuit', 1), neon=ACT['mitm'],
+             solid_top=True, fronts=[('shop_databar', 3), ('shop_glass', 8)],
+             signs_=[('neon_tate', 1, 0), ('neon_wave', 5, 0), ('neon_tate', 10, 0), ('wall_cam', 7, 1)],
+             roof_props=[('antenna', 2, 2), ('dish_e', 8, 2), ('roof_unit', 5, 4), ('louver', 6, 4)],
              door=('from_house_bh_mitm', 4))
-    entrance('mitm', 11, 4, [('shop_databar', 0, 0), ('shop_databar', 1, 0)], 22, 'neon_tube_b', 23,
+    entrance('mitm', 11, 7, [('shop_databar', 0, 0), ('shop_databar', 1, 0)], 22, 'neon_tube_b', 23,
              posts=[('post_cyan', 21), ('post_cyan', 25)])
     for x in (27, 28, 30):                                 # dehors davanti al bar
         place('stool_c' if x % 2 else 'stool_p', x, 12)
@@ -803,19 +825,22 @@ def main():
     place('arcade_cab', 23, 25); place('arcade_a', 24, 25); place('arcade_cab', 25, 25)
     place('stool_p', 23, 27); place('stool_c', 25, 27); place('bin_neon_p', 27, 25)
     place('holo_statue_pink', 29, 26); place('kiosk_ad', 33, 24)
-    building(15, 11, 4, 2, 4, 'rust2', 'plate', fronts=[('shop_tags', 1)], signs_=[('neon_cup', 0, 0)])
-    building(31, 11, 3, 2, 4, 'dark', 'rivet', signs_=[('neon_ohayo', 1, 0)])
+    # i due edifici ai lati della torre lasciano una riga di vicolo sotto la fila di palazzi del bordo nord
+    building(15, 11, 4, 2, 3, 'rust2', 'dark', wall_top='glasswin', fronts=[('shop_tags', 1)],
+             signs_=[('neon_cup', 0, 0)])
+    building(31, 11, 3, 2, 3, 'dark', 'rivet', signs_=[('neon_ohayo', 1, 0)])
+    area('slab', 15, 6, 18, 6); area('slab', 31, 6, 39, 6)
     # mercato notturno: una striscia di bancarelle tra la strada nord e la piazza
-    area('cobble', 15, 12, 17, 23)
+    area('slab', 15, 12, 17, 23)
     place('cart_burger', 15, 13); place('cart_tech', 15, 18); place('lamp_lantern', 17, 16)
     place('stool_c', 17, 14); place('stool_p', 17, 20)
     building(15, 29, 8, 2, 4, 'dark', 'concrete', wall_top='glasswin', fronts=[('shop_arcade', 1), ('shop_neon', 5)],
              signs_=[('neon_rocket', 0, 0), ('neon_your', 7, 0), ('wall_vent', 4, 1)])
 
     # ===================== NORD-EST (C): negozi, giardino, server farm ===========================
-    building(35, 11, 5, 2, 4, 'corr', 'concrete', wall_top='glasswin', fronts=[('shop_cybernetics', 1)],
+    building(35, 11, 5, 2, 3, 'corr', 'concrete', wall_top='glasswin', fronts=[('shop_cybernetics', 1)],
              signs_=[('neon_gnosu', 4, 0)], roof_props=[('roof_ac2', 2, 0)])
-    area('cobble', 40, 7, 42, 12)                          # vicolo fino al bordo nord
+    area('slab', 40, 7, 42, 12)                          # vicolo fino al bordo nord
     place('bin_big', 41, 8); place('box_brown', 42, 10)
     building(43, 15, 7, 3, 5, 'rust2', 'redbrick', wall_top='glasswin', fronts=[('shop_culaas', 0), ('shop_bio', 4)],
              signs_=[('neon_banner', 1, 0), ('neon_venus', 6, 0)], roof_props=[('dish_a', 3, 0)])
@@ -824,7 +849,7 @@ def main():
     place('holo_gem_green', 38, 15); place('flower_violet', 35, 17)
     # BH_SSH: la server farm recintata (ambra); il cancello e' allineato con la strada che scende a sud
     area('lot', 51, 6, 68, 18)
-    building(56, 13, 9, 3, 5, 'steel', 'steel', wall_top='panel', neon=ACT['ssh'], fronts=[('shop_vault', 3)],
+    building(56, 13, 9, 2, 5, 'steel', 'steel', wall_top='panel', neon=ACT['ssh'], fronts=[('shop_vault', 3)],
              signs_=[('neon_lines', 0, 0), ('neon_lines', 7, 0), ('wall_cam', 3, 0), ('wall_pipes', 2, 2)],
              roof_props=[('dish_a', 1, 0), ('dish_b', 6, 0)],
              door=('from_house_bh_ssh', 4))
@@ -867,12 +892,12 @@ def main():
              ('coda_club_4', 52, 34, 'm', "Se tutti chiedono di entrare nello stesso momento, chi e' in regola "
               "resta fuori."),
              ('coda_club_5', 53, 34, 'f', "Ultima della fila, come sempre.|Spero che aprano un'altra porta.")]
-    area('cobble', 55, 25, 56, 38)                         # vicolo di servizio del club
+    area('slab', 55, 25, 56, 38)                         # vicolo di servizio del club
     place('bin_big2', 55, 27); place('crates2', 56, 28); place('trash_metal', 55, 31)
     # food court: una fila di locali che guarda il viale e i carretti nel cortile dietro
     building(26, 40, 9, 2, 3, 'corr2', 'concrete', fronts=[('shop_pink', 1), ('shop_teal', 5)],
              signs_=[('neon_welcome', 3, 0)], roof_props=[('roof_fan2', 6, 0)])
-    area('cobble', 25, 41, 39, 45); area('cobble', 35, 35, 39, 40)
+    area('slab', 25, 41, 39, 45); area('slab', 35, 35, 39, 40)
     place('cart_burger', 27, 42); place('cart_stripes', 31, 42); place('cart_tech', 36, 41)
     for x, y in ((26, 44), (29, 44), (33, 44), (35, 44)):
         place('stool_c' if x % 2 else 'stool_p', x, y)
@@ -897,7 +922,7 @@ def main():
              signs_=[('neon_hten', 0, 0), ('wall_ac2', 5, 1)])
     building(11, 40, 6, 2, 3, 'rivet', 'redbrick', fronts=[('shop_blue', 2)], signs_=[('neon_effigy', 0, 0)])
     building(18, 44, 3, 2, 4, 'rust', 'rustpanel', signs_=[('neon_patio', 1, 0)])
-    area('cobble', 3, 42, 17, 49); area('cobble', 18, 45, 21, 49)
+    area('steelplate', 3, 42, 17, 49); area('steelplate', 18, 45, 21, 49)
     # officina di riparazione di droni e moto, davanti alla saracinesca
     place('workbench', 3, 42); place('workbench2', 4, 42); place('desk_term', 8, 42)
     place('box_brown', 9, 42); place('crate_or', 10, 42); place('crates2', 10, 43)
@@ -962,7 +987,7 @@ def main():
         return all(inside(x + i, y + j) and (x + i, y + j) not in uabove for i in range(w) for j in range(h - 1)) and \
             all((x + i, b) not in used and (x + i, b) not in road and (x + i, b) not in court and not solid[b][x + i]
                 and (x + i, b) not in reserve for i in range(w))
-    # percorso principale: lampioni stradali a luce calda ogni 4 tile per lato, sfalsati tra i due lati
+    # percorso principale: lampioni stradali a luce bianco-azzurra ogni 4 tile per lato, sfalsati tra i due lati
     for d, c, rg in (('h', 30, range(6, 34, 4)), ('h', 35, range(8, 34, 4)), ('v', 34, range(21, 31, 4)),
                      ('v', 39, range(23, 31, 4)), ('h', 19, range(40, 68, 4)), ('h', 24, range(42, 68, 4))):
         for v in rg:
@@ -994,6 +1019,13 @@ def main():
     for sid, x, y in spawns:
         if solid[y][x]:
             raise SystemExit(f'spawn {sid} in ({x},{y}) dentro una collisione')
+
+    # ===================== OMBRE A TERRA: mezza tile a est di ogni edificio, solo sul terreno =====
+    for b in blds:
+        cx = b['x'] + b['w']
+        for cy in range(b['y'], b['bottom'] + 1):
+            if inside(cx, cy) and (cx, cy) not in bcells and (cx, cy) not in used:
+                layers['path'][cy][cx].append(('shade', 110))
 
     # ===================== LUCI A TERRA (aloni di lampioni, vetrine e porte delle attivita') =====
     for cx, cy, col, r, a in lights:
