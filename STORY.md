@@ -306,3 +306,48 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - interni `house_bh_*` e spawn `from_blackhat` in White Hat, `entrance` in Malware Groove;
   - traduzione inglese dei testi (cartello, battute della coda) in `maptext.en.js`;
   - `assets.config.js`, `CREDITS.md`, conferma di `charScale`, 2–3 NPC che passeggiano.
+
+## 2026-12-10 – Mappa Black Hat: pavimenti grigi e profondità degli edifici
+- Branch: `blackhat/pavimenti-profondita` (da `blackhat/mappa-revisione`)
+- Stato di partenza: `maps/blackhat.tmx` non era stato modificato in Tiled (identico a una rigenerazione), quindi ho lavorato sullo script e rigenerato con `--force` (copia `.bak` salvata dallo script).
+- Cosa:
+  - **A. Pavimenti, solo grigi freddi.** Luminosità media dopo la ricolorazione, scala 0–255:
+
+    | Terreno | Luminosità | Rispetto all'asfalto | Rispetto al marciapiede |
+    |---|---|---|---|
+    | Asfalto | 31.5 | — | — |
+    | Marciapiede | 95.1 | +63.6 | — |
+    | Marciapiede del percorso | 125.9 | +94.4 | +30.8 |
+    | `slab` (lastre lisce, `Tile_A2-3` blocco 3,1) | 78.9 | +47.5 | −16.2 |
+    | `steelplate` (lamiera mandorlata, `Tile_A2-2` blocco 2,1) | 77.5 | +46.0 | −17.6 |
+    | Parcheggio (`PARK` = 0.45, 0.64, (205, 212, 255)) | 75.4 | +43.9 | −19.7 |
+
+    - `slab` al posto di `cobble` in vicoli e cortili, mercato e food court; `steelplate` nell'officina. `cobble` e `COBBLE` tolti.
+    - Lampioni del percorso principale (`lamp_plain`): luce bianco-azzurra `(225, 235, 255)`. Lanterne e carretti restano caldi.
+  - **B. Profondità degli edifici:**
+    - **Tetti staccati dalle facciate:** in `building()` un controllo ferma lo script se il tetto di un edificio tocca la facciata di un altro.
+      - Il controllo ha trovato anche il bordo ovest, il palazzo dei ramen, la server farm SSH e il bordo est, sistemati allo stesso modo.
+      - Gli edifici `(15, 11)`, `(31, 11)`, `(35, 11)`, i ramen `(3, 12)` e la server farm `(56, 13)` sono più bassi di una riga, con la base invariata.
+      - Sopra resta una riga di vicolo in `slab` (riga 6), calpestabile e raggiungibile.
+      - Ai bordi ovest ed est quella riga è nelle collisioni (§8.4).
+    - **Facciata del Data Bar:** parete da 7 a 4 righe (vetri `glasswin`, fascia `circuit` di una riga, vetrine), tetto da 4 a 7 righe, base sulla riga 11.
+      - Porta, spiazzo e oggetti della piazza non si spostano; l'insegna grande è sul nuovo bordo del tetto (riga 7).
+      - Nuova opzione `band` di `building()` per la fascia di una riga.
+    - **Tetti:**
+      - ricolorazione più scura (`ROOF_NIGHT`): luminosità da 34 a 61, prima da 47 a 84;
+      - bordo sottile grigio chiaro sui tetti che non sono di un'attività;
+      - le attività e il sottopassaggio tengono il bordo al neon.
+    - **Ombre:** mezza tile sfumata a est di ogni edificio, per tutta l'altezza, solo sul terreno (salta edifici e oggetti).
+    - **Edificio a sinistra del Data Bar:** parete `dark` in basso e `glasswin` in alto, al posto di `plate`.
+  - Spawn, porte, `portal`, strade e oggetti delle attività non cambiano.
+  - Atlante 3072 × 1824 (2131 tile).
+- Perché:
+  - i pavimenti marroni stonavano con la notte cyberpunk;
+  - attorno al Data Bar tetti e facciate si fondevano e la facciata `circuit` sembrava un pavimento.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`. L'atlante `assets/tilesets/blackhat_props.png` è rigenerato e fuori da Git: **va aggiornato nella cartella condivisa insieme alla mappa** (§8.1).
+- Regole applicate:
+  - §7.3: solo tile di Cyberpunk City ricolorate; spiazzi almeno 25 sopra l'asfalto e distinti dal marciapiede;
+  - §8.1: mappa e atlante rigenerati insieme;
+  - §8.4: bordi chiusi.
+- Controlli: `python3 tools/check_map.py maps/blackhat.tmj` → 7 errori, tutti attesi (`door` verso `house_bh_*` e `portal` verso `whitehat` e `malwaregroove`, mappe che non esistono ancora).
+- Da fare / aperto: come nella voce precedente.
