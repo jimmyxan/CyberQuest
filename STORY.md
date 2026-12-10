@@ -351,3 +351,13 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - §8.4: bordi chiusi.
 - Controlli: `python3 tools/check_map.py maps/blackhat.tmj` → 7 errori, tutti attesi (`door` verso `house_bh_*` e `portal` verso `whitehat` e `malwaregroove`, mappe che non esistono ancora).
 - Da fare / aperto: come nella voce precedente.
+
+## 2026-12-10 – Mappa Black Hat: l'ARCADE si stacca dalle strisce pedonali
+- Cosa:
+  - L'edificio dell'ARCADE, a sinistra della piazza, si sposta di una colonna a destra: ora va da x 16 a 23, prima da 15 a 22.
+  - Tra l'edificio e le strisce pedonali della strada nord (x 12-14, righe 28-29) resta una colonna di marciapiede (x 15).
+  - I cabinati, gli sgabelli e il cestino della sala giochi all'aperto si spostano anch'essi di una colonna a destra, per lasciare posto all'edificio.
+  - Atlante 3072 × 1824 (2130 tile).
+- Perché: l'edificio confinava direttamente con le strisce pedonali, che finivano contro il muro invece che su un marciapiede.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`. L'atlante `assets/tilesets/blackhat_props.png` è rigenerato e fuori da Git: **va aggiornato nella cartella condivisa insieme alla mappa** (§8.1).
+- Controlli: `python3 tools/check_map.py maps/blackhat.tmj` → 7 errori, tutti attesi (`door` verso `house_bh_*` e `portal` verso `whitehat` e `malwaregroove`).

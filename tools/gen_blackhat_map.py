@@ -822,8 +822,8 @@ def main():
     place('pillar_blue', 20, 16); place('pillar_violet', 31, 15); place('pillar_pink', 30, 21)
     place('bench_glass', 21, 22); place('info_holo', 32, 18)
     # sotto la piazza: la sala giochi all'aperto, accanto all'ARCADE
-    place('arcade_cab', 23, 25); place('arcade_a', 24, 25); place('arcade_cab', 25, 25)
-    place('stool_p', 23, 27); place('stool_c', 25, 27); place('bin_neon_p', 27, 25)
+    place('arcade_cab', 24, 25); place('arcade_a', 25, 25); place('arcade_cab', 26, 25)
+    place('stool_p', 24, 27); place('stool_c', 26, 27); place('bin_neon_p', 28, 25)
     place('holo_statue_pink', 29, 26); place('kiosk_ad', 33, 24)
     # i due edifici ai lati della torre lasciano una riga di vicolo sotto la fila di palazzi del bordo nord
     building(15, 11, 4, 2, 3, 'rust2', 'dark', wall_top='glasswin', fronts=[('shop_tags', 1)],
@@ -834,7 +834,8 @@ def main():
     area('slab', 15, 12, 17, 23)
     place('cart_burger', 15, 13); place('cart_tech', 15, 18); place('lamp_lantern', 17, 16)
     place('stool_c', 17, 14); place('stool_p', 17, 20)
-    building(15, 29, 8, 2, 4, 'dark', 'concrete', wall_top='glasswin', fronts=[('shop_arcade', 1), ('shop_neon', 5)],
+    # una colonna di marciapiede tra l'ARCADE e le strisce pedonali della strada nord (x 12-14)
+    building(16, 29, 8, 2, 4, 'dark', 'concrete', wall_top='glasswin', fronts=[('shop_arcade', 1), ('shop_neon', 5)],
              signs_=[('neon_rocket', 0, 0), ('neon_your', 7, 0), ('wall_vent', 4, 1)])
 
     # ===================== NORD-EST (C): negozi, giardino, server farm ===========================
