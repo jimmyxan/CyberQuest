@@ -70,7 +70,7 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
     |---|---|---|
     | MITM | Data Bar (nord) | `from_house_bh_mitm` |
     | SSH | server farm (est) | `from_house_bh_ssh` |
-    | Phishing | "Clonoc" (sud-ovest) | `from_house_bh_phishing` |
+    | Phishing | CLINIC (sud-ovest; il nome "Clonoc" era sbagliato, corretto nella revisione del 2026-12-10) | `from_house_bh_phishing` |
     | DoS | New Club (sud) | `from_house_bh_dos` |
     | SQL injection | banca dati "DATA" (sud-est) | `from_house_bh_sqli` (id provvisorio) |
 
@@ -115,7 +115,7 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
     | Attività | Edificio | Colore | Punto di uscita |
     |---|---|---|---|
     | MITM | Data Bar (nord, sulla piazza) | azzurro | `from_house_bh_mitm` |
-    | Phishing | Clonoc (ovest, all'ingresso) | verde | `from_house_bh_phishing` |
+    | Phishing | CLINIC (ovest, all'ingresso) | verde | `from_house_bh_phishing` |
     | DoS | New Club (sud della piazza, con la coda) | magenta | `from_house_bh_dos` |
     | SSH | server farm recintata (nord-est) | ambra | `from_house_bh_ssh` |
     | SQL injection | banca dati DATA (est) | viola | `from_house_bh_sqli` (provvisorio) |
@@ -219,7 +219,7 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
     - una strada nord, cieca, che finisce nel garage sotto i palazzi del bordo;
     - un anello a sud, che scende da ovest (x 22–24), corre lungo il fondo (y 46–48) e risale fino al viale (x 58–60).
   - **Isolati di forme e misure diverse**, ognuno con uno spazio aperto che ha una funzione:
-    - ovest: vicolo dei ramen, Clonoc (phishing) all'ingresso, cartello del villaggio;
+    - ovest: vicolo dei ramen, CLINIC (phishing) all'ingresso, cartello del villaggio;
     - piazza a L a nord del viale, aperta sull'angolo del gomito, con il Data Bar (MITM) sul lato nord e una striscia di bancarelle tra la strada nord e la piazza;
     - nord-est: due palazzi, un giardino tascabile, la server farm recintata (SSH) con il cancello allineato alla strada che scende a sud;
     - sud: il New Club (DoS) con il piazzale e la coda, il food court, il parcheggio;
@@ -245,3 +245,64 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - `python3 tools/check_map.py maps/blackhat.tmj` → OK (controllo 3 saltato: `assets.config.js` non esiste ancora);
   - il generatore non segnala sovrapposizioni, spawn in collisione o strade bloccate.
 - Da fare / aperto: come nelle voci precedenti.
+
+## 2026-12-10 – Revisione della mappa Black Hat: percorso, contrasto, ingressi, passaggi
+- Branch: `blackhat/mappa-revisione` (da `blackhat/mappa-base`)
+- Stato di partenza: la mappa era ancora generata dallo script, non rifinita in Tiled (`.tmx`, `.tmj`, `.tsx` e atlante identici a una rigenerazione). Mappa e atlante sono rigenerati insieme (§8.1): le posizioni delle tile nell'atlante cambiano, chi ha la mappa aperta in Tiled deve sostituire entrambi.
+- Cosa, punto per punto (il tracciato delle strade non cambia):
+  1. **Percorso principale** (ingresso ovest → gomito → uscita est):
+     - marciapiedi lungo il viale più chiari degli altri (terreno `walkmain`);
+     - lampioni stradali a luce calda (`lamp_plain`, alone più ampio) ogni 4 tile per lato, sfalsati; le strade secondarie hanno gli stessi lampioni di prima;
+     - frecce a terra: dritte ogni ~10 tile, di svolta prima delle due curve;
+     - cartelli: freccia all'ingresso (`adb_arrow`), svolta a sinistra prima del gomito (`sign_turn`), svolta a destra in fondo al gomito (`sign_right`, pezzo nuovo), EXIT all'uscita (`board_exit`).
+  2. **Contrasto** (distanza di colore dall'asfalto, che ha luminosità 12; prima → dopo):
+
+     | Superficie | Prima | Dopo | Come |
+     |---|---|---|---|
+     | Marciapiedi | 25 | 29 | stesso cemento, meno effetto notte |
+     | Marciapiedi del percorso | 25 | 41 | come sopra, ancora più chiari |
+     | Vicoli e cortili (ciottoli) | 6 | 28 | ciottoli schiariti, tono appena caldo |
+     | Piazza | 9 | 39 | lastre chiare con rombi di `Tile_A2-2` (blocco col 5, riga 2), ricolorate per la notte |
+     | Parcheggio | 24 | 28 | cemento caldo e stalli disegnati |
+     | Piazzali dei data center | 24 | 25 | cemento più freddo e scuro dei marciapiedi |
+
+     Asfalto, prato, piazzale del club e scalo dei droni non cambiano.
+  3. **Zone vuote**, una funzione ciascuna:
+     - officina (sud-ovest): banchi da lavoro, terminale e casse contro il muro, robot in riparazione con schermo, moto; la porta diventa una saracinesca;
+     - sotto la piazza: sala giochi all'aperto accanto all'ARCADE (tre cabinati, sgabelli, cestino); tolto il vaso;
+     - parcheggio: stalli disegnati, auto negli stalli (stesse auto, stessa taglia), colonnina, cassa e cartello P;
+     - fascia tra giardino e SSH: impianto della server farm (condizionatori, serbatoi, generatori, quadri elettrici).
+  4. **Edifici delle attività:**
+     - tutti e cinque: insegna grande sul bordo del tetto sopra la porta (gli stessi pixel dell'insegna della vetrina, tra due neon; per SSH il lucchetto del `lock_pole`), spiazzo a circuito del colore dell'attività (`fore_*`) e paletti luminosi; il contorno colorato dei tetti resta. Per il New Club lo spiazzo è il piazzale rosa che c'era già;
+     - New Club: 5 `npc` fermi in coda (`coda_club_1…5`, `sprite = npc_segnaposto` **provvisorio**, `hp = 2`, `gender` alternato, battute in italiano);
+     - Data (SQLi): terminale del pack `term_d` accanto alla porta, con alone viola, e oggetto `terminal` (`id = terminal`) alla sua base;
+     - `door` sulle cinque porte (`door_bh_<attività>` → `house_bh_<attività>`, `targetSpawn = default`).
+  5. **Ingresso e uscita:**
+     - ingresso da White Hat: il viale entra in un sottopassaggio sotto il palazzo del bordo ovest (tetto nel livello `above`, bordo al neon caldo, scritta WELCOME); all'uscita l'asfalto conserva un velo sfumato di luce del giorno. Cartello del villaggio (`info_tall`) subito dopo, con il nuovo testo (nome del villaggio e le cinque sfide). `portal_whitehat` sul bordo; `default` ed `entrance` spostati in (6, 32);
+     - uscita verso Malware Groove: paletti rossi con luce rossa attraverso il viale, divieto (`adp_no`) e cartello EXIT, niente vegetazione. I paletti non hanno collisione: il passaggio lo chiude il codice (RF-2.3) e da `default` il `portal` deve restare raggiungibile. `portal_malwaregroove` sul bordo; `from_malwaregroove` in (66, 21). Le sbarre `gate_arm` previste nel piano non sono usate: nel pack esistono solo orientate per una strada nord-sud.
+  6. **Ripetizioni:**
+     - facciate nord: ogni palazzo ha parete, piani alti, altezza del tetto, insegne e dettagli diversi;
+     - tetti sud: impianti diversi per ogni tetto, al massimo una parabola;
+     - panchina olografica azzurra solo in piazza; nel giardino l'ologramma a foglia verde (`holo_gem_green`), nel giardinetto la fontana olografica viola (`holo_crystal`, tolta dal tetto della CLINIC).
+  7. **Proporzioni:** nessun pezzo ingrandito o ridotto.
+  8. **Regole del CLAUDE.md:**
+     - `point` `phishingNpc` (Mirtilla) nello spiazzo della CLINIC, vicino all'ingresso del villaggio;
+     - bordo nord chiuso anche dietro la torre del Data Bar (riga 0, prima senza collisione); bordi ovest ed est bloccati tranne i `portal`;
+     - "Clonoc" corretto: l'edificio del phishing usava la vetrina del pack con la scritta CLONOC. Ora usa quella con CYBERNETICS CLINIC; il pezzo CLONOC è tolto dalla tavolozza. La casa decorativa che aveva la vetrina CLINIC ora ne ha un'altra (`shop_blue`), così sulla mappa c'è una sola CLINIC. Corretti anche i nomi nello script e nelle voci precedenti di questo file.
+- Pezzi nuovi nell'atlante (approvati): cartello di svolta a destra (`tile-B-10`, col 9, riga 12, `sign_right`), pavimento della piazza (`Tile_A2-2`, blocco col 5, riga 2). Generati dallo script come le strisce pedonali: frecce a terra, stalli del parcheggio, velo di luce del giorno, spiazzi colorati.
+- Perché: il percorso dall'ingresso all'uscita, le superfici e gli edifici delle attività non si leggevano a colpo d'occhio, né nella minimappa (§7.4, §8.4); alcune zone erano vuote, altre ripetitive.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `maps/tilesets/blackhat_props.tsx`. Atlante `assets/tilesets/blackhat_props.png` rigenerato (3072 × 1824, 2122 tile), fuori da Git. 162 rettangoli di collisione.
+- Regole applicate:
+  - §7.3 punti 4 e 5: solo tile del pack principale ricolorate, distanze dall'asfalto ≥ 25;
+  - §7.4: lettura in piccolo verificata su una resa a 1/12;
+  - §8.1: mappa e atlante rigenerati insieme;
+  - §8.3: `npc`, `point`, `terminal`, `door`, `portal` con le proprietà richieste;
+  - §8.4: bordo, ingresso e uscita, edifici delle attività riconoscibili.
+- Controlli: `python3 tools/check_map.py maps/blackhat.tmj` → 7 errori, tutti attesi (porte e portali verso mappe che non esistono ancora: `house_bh_phishing`, `house_bh_mitm`, `house_bh_ssh`, `house_bh_dos`, `house_bh_sqli`, `whitehat`, `malwaregroove`). Nessun altro errore; controllo 3 saltato perché `assets.config.js` non esiste ancora.
+- Da fare / aperto:
+  - sprite definitivo degli NPC in coda (ora `npc_segnaposto`);
+  - tema dell'edificio del phishing (idee proposte, nessuna applicata);
+  - in alternativa al sottopassaggio, la passerella di vetro del pack (`tile-B-06`, colonne 8–15, righe 8–15): richiede pezzi nuovi;
+  - interni `house_bh_*` e spawn `from_blackhat` in White Hat, `entrance` in Malware Groove;
+  - traduzione inglese dei testi (cartello, battute della coda) in `maptext.en.js`;
+  - `assets.config.js`, `CREDITS.md`, conferma di `charScale`, 2–3 NPC che passeggiano.
