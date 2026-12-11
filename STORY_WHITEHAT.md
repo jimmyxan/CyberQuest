@@ -249,3 +249,9 @@ Una voce per ogni modifica, la più recente in fondo. Formato: data, cosa, file,
 - **Non fatto, per scelta:** `portal` verso `blackhat`, attività dentro interni `house_wh_…`, spostamento di `maps/whitehat_quartieri.pdf`.
 - **File:** `STORY_WHITEHAT.md`, `assets/tilesets/whitehat_props.png`.
 - **Controlli:** `python tools/check_map.py` → `whitehat.tmj: OK`, `redhat.tmj: OK`; `blackhat.tmj` ha 6 errori già presenti su `main` (interni `house_bh_…` e `malwaregroove` non ancora esistenti), non legati a White Hat. Nessun push.
+
+## 2026-12-11 – Push del branch
+- `maps/whitehat_quartieri.pdf` tolto dalla pull request (resta solo in locale, escluso in `.git/info/exclude`).
+- Push di `whitehat/mappa` su `origin`, su richiesta esplicita, per aprire la pull request verso `main`.
+- **File:** `STORY_WHITEHAT.md`; rimosso da Git `maps/whitehat_quartieri.pdf`.
+- **Controlli:** `python tools/check_map.py` → `whitehat.tmj: OK`.
