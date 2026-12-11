@@ -361,3 +361,11 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Perché: l'edificio confinava direttamente con le strisce pedonali, che finivano contro il muro invece che su un marciapiede.
 - File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`. L'atlante `assets/tilesets/blackhat_props.png` è rigenerato e fuori da Git: **va aggiornato nella cartella condivisa insieme alla mappa** (§8.1).
 - Controlli: `python3 tools/check_map.py maps/blackhat.tmj` → 7 errori, tutti attesi (`door` verso `house_bh_*` e `portal` verso `whitehat` e `malwaregroove`).
+
+## 2026-12-11 – Atlante della mappa Black Hat in Git
+- Cosa:
+  - `assets/tilesets/blackhat_props.png` (3072 × 1824, 2130 tile) entra in Git insieme alla mappa, aggiunto con `git add -f` perché il `.gitignore` esclude ancora `assets/`.
+  - CLAUDE.md: nuova eccezione al §6.1 per gli atlanti generati dagli script di `tools/`, richiamata nella tabella del §2.2, al §8.1 e nella lista del §10. Gli altri file di `assets/` restano fuori da Git.
+- Perché: mappa e atlante vanno insieme (§8.1). Con l'atlante nella stessa pull request, chi prova la mappa ha la versione giusta senza dipendere dalla cartella condivisa.
+- Da verificare: la licenza di Cyberpunk City (§11) deve permettere di tenere in un repository le tile ritagliate dal pack.
+- Controlli: l'atlante in Git è identico a quello rigenerato da `python3 tools/gen_blackhat_map.py --force` (stesso SHA-1).

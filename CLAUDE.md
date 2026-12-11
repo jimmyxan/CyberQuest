@@ -53,7 +53,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 |---|---|---|---|
 | Codice (`game/`, `api/`, `tools/`), documenti (`docs/`, `CLAUDE.md`, `CREDITS.md`) | sì | sì, con `git pull` | solo `game/` e `api/` |
 | Mappe (`maps/`) | sì | sì, con `git pull` | solo i `.tmj` |
-| Asset del gioco (`assets/`: tileset, personaggi, audio) | **no** (licenze) | sì, copiati dalla cartella condivisa | sì, caricati da chi pubblica |
+| Asset del gioco (`assets/`: tileset, personaggi, audio) | **no** (licenze), tranne gli atlanti generati dagli script (§6.1) | sì, copiati dalla cartella condivisa | sì, caricati da chi pubblica |
 | Pack originali, come scaricati (servono solo agli script di `tools/`) | **no** (licenze) | sì, copiati dalla cartella condivisa | **no** |
 | Chiave dell'API di Gemini | **mai** | **mai** | solo nelle variabili d'ambiente |
 
@@ -182,6 +182,7 @@ serve.py
 - Tutte le animazioni stanno in `src/config/animations.config.js`, registrate una volta all'avvio.
 - Fuori da questi file non devono comparire percorsi di asset, numeri di frame, dimensioni degli sprite o delle tile.
 - **Nessun file di `assets/` o dei pack originali va aggiunto a Git.** Se Git propone di aggiungerne uno, il `.gitignore` non funziona: fermati e chiedi.
+- **Eccezione: gli atlanti generati dagli script di `tools/`** (es. `assets/tilesets/blackhat_props.png`) vanno in Git nello stesso branch e nella stessa pull request della mappa che li usa, perché mappa e atlante vanno insieme (§8.1). Il `.gitignore` li esclude ancora: la prima volta si aggiungono con `git add -f <file>`; da lì Git ne segue le modifiche. Vanno comunque anche nella cartella condivisa. Gli altri file di `assets/` restano fuori da Git.
 - Nomi dei file in `assets/`: minuscole, niente spazi, definitivi. I pack originali mantengono i nomi con cui sono stati scaricati: non li carica il gioco, solo gli script.
 - **Per aggiungere o cambiare un asset:**
   1. il file va nella cartella condivisa, nella posizione giusta (lo fa o lo concorda il responsabile degli asset);
@@ -346,7 +347,7 @@ Regole:
 - Il **nome del tileset dentro Tiled** (non il nome del file) va aggiunto a `TILED_TILESETS` in `assets.config.js`, che lo collega all'immagine in `ASSETS`. Il percorso dell'immagine scritto nel `.tmj` non conta.
 - **Nomi delle mappe:** villaggi `whitehat`, `blackhat`, `malwaregroove`, `redhat`. Gli interni iniziano con `house_` seguito dal nome del luogo (per esempio `house_wh_password`): il codice riconosce gli interni da questo prefisso.
 - Una mappa può essere generata da uno script in `tools/`. Una mappa rifinita a mano in Tiled non si rigenera più: lo script non deve sovrascriverla (senza `--force` si rifiuta, e con `--force` salva prima una copia `.bak`).
-- **La mappa e il suo atlante vanno insieme.** Se uno script costruisce un atlante (es. `assets/tilesets/redhat_props.png`), le tile della mappa puntano alle posizioni dentro l'atlante: rigenerando l'atlante con un pezzo in più le posizioni cambiano e la mappa si rovina. Quando la mappa passa a Tiled, il suo atlante si congela. Se proprio va cambiato, si aggiornano insieme: atlante nella cartella condivisa e mappa nello stesso branch, con il gruppo avvisato (§6.1).
+- **La mappa e il suo atlante vanno insieme.** Se uno script costruisce un atlante (es. `assets/tilesets/redhat_props.png`), le tile della mappa puntano alle posizioni dentro l'atlante: rigenerando l'atlante con un pezzo in più le posizioni cambiano e la mappa si rovina. Quando la mappa passa a Tiled, il suo atlante si congela. Se proprio va cambiato, si aggiornano insieme: atlante e mappa nello stesso branch (l'atlante è in Git, §6.1) e atlante nella cartella condivisa, con il gruppo avvisato.
 - Le varianti di prova di una mappa stanno in `maps/varianti/` e non si pubblicano.
 - Due persone non modificano la stessa mappa nello stesso momento: i file di Tiled sono difficili da unire.
 
@@ -491,10 +492,10 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 - Hai provato la tua parte da computer e in modalità touch.
 - Testi presenti in italiano e inglese.
 - Nessun percorso di asset, frame, coordinata o testo scritto nel codice.
-- Nessun asset, pack originale o segreto nel commit.
+- Nessun asset, pack originale o segreto nel commit (tranne l'atlante generato della mappa, §6.1).
 - Se hai aggiunto un asset: `assets.config.js` e `CREDITS.md` aggiornati, gruppo avvisato.
 - Se hai usato pezzi ingranditi, ridotti o di un pack diverso dal principale: approvati dal gruppo, con l'immagine accanto al personaggio nella pull request (§7.3).
-- Se hai cambiato una mappa generata da uno script: atlante e mappa aggiornati insieme (§8.1).
+- Se hai cambiato una mappa generata da uno script: atlante e mappa aggiornati insieme, nello stesso commit o branch (§6.1, §8.1).
 - Se hai cambiato una regola o aggiunto un tipo, una proprietà o un campo del salvataggio, hai aggiornato questo file.
 
 ---
