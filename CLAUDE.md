@@ -8,6 +8,31 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 
 ---
 
+## Prima di iniziare: allineati a GitHub
+
+**Claude Code: all'inizio di ogni sessione, prima di creare o modificare qualsiasi file, fai questo controllo da solo, senza che te lo chiedano.** Rifallo prima di caricare il branch o aprire una pull request.
+
+1. **Controlla cosa c'è di nuovo.** Questi comandi non modificano i tuoi file:
+   ```bash
+   git fetch origin
+   git status -sb
+   git log --oneline HEAD..origin/main
+   git diff --name-status HEAD...origin/main
+   ```
+   Se gli ultimi due non mostrano nulla e `git status` non dice `behind`, sei allineato: vai avanti. Se `git fetch` fallisce o la cartella non è una copia Git, dillo alla persona: non sai se sei allineato.
+2. **Se c'è qualcosa di nuovo**, di' in poche righe cosa è cambiato, partendo da: file `.md`, mappe (`maps/`), atlanti (`assets/tilesets/`), motore (`game/`). Segnala se tocca i file su cui devi lavorare.
+3. **Sincronizza prima di lavorare:**
+   - su `main`: `git pull --ff-only`;
+   - sul tuo branch: `git pull` se il branch ha novità su GitHub, poi `git merge origin/main`;
+   - **modifiche locali non salvate in un commit, oppure conflitti:** fermati e chiedi. Non usare mai `git reset --hard`, `git stash`, `git checkout -- <file>` o `git push --force` per allinearti: cancellano o nascondono il lavoro di qualcuno. I conflitti nelle mappe non si risolvono a mano (§8.1).
+4. **Dopo la sincronizzazione:**
+   - file `.md` cambiati: **rileggili da capo**, questo compreso. Quelli letti a inizio sessione sono la versione vecchia;
+   - mappe o atlanti cambiati: `python3 tools/check_map.py`;
+   - `assets.config.js` o `CREDITS.md` cambiati: avvisa la persona che forse deve aggiornare la copia degli asset (§6.1).
+5. **Prima di modificare una mappa**, controlla che nessuno ci stia già lavorando: guarda le pull request aperte (`gh pr list`, o la pagina GitHub). Se una tocca la stessa mappa, fermati e chiedi.
+
+---
+
 ## 1. Il gioco
 
 **CyberQuest** è un gioco educativo 2D top-down sulla cybersecurity, in stile Pokémon, per il corso di Ingegneria del Software (Politecnico di Bari). Si gioca nel browser, da computer e da smartphone, ed è pubblicato su Vercel.
@@ -86,7 +111,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 
 ## 4. Lavoro di tutti i giorni
 
-1. **Parti dal branch principale aggiornato:** `git checkout main` e `git pull`.
+1. **Parti dal branch principale aggiornato:** `git checkout main` e `git pull`, dopo il controllo di allineamento (*Prima di iniziare*, in cima).
 2. **Crea un branch** con villaggio e argomento nel nome: `git checkout -b blackhat/sqli-livello-3`.
 3. **Lavora e prova in locale** con `python3 serve.py`.
 4. **Commit piccoli**, uno per modifica, con un messaggio che dice cosa cambia.
