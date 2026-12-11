@@ -385,3 +385,11 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Da fare / aperto:
   - Caricare `assets/tilesets/blackhat_props.png` anche nella cartella condivisa, come chiede il §6.1.
   - `STORY_BLACKHAT.md` non è nel `.vercelignore`: verrebbe pubblicato su Vercel (vedi la voce del 2026-12-06).
+
+## 2026-12-11 – STORY_BLACKHAT.md escluso dalla pubblicazione
+- Branch: `blackhat/vercelignore-story`
+- Cosa: aggiunto `STORY_BLACKHAT.md` al `.vercelignore`. Il CLAUDE.md non cambia: la copia del `.vercelignore` nel §5 non ha questa riga.
+- Perché: è un documento di lavoro come `CLAUDE.md` e `CREDITS.md`, e non deve essere pubblicato su Vercel (punto aperto dalla voce del 2026-12-06).
+- File: `.vercelignore`, `STORY_BLACKHAT.md`.
+- Regole applicate: §5 (il `.vercelignore` esclude documenti e strumenti), §9 (`vercel deploy --dry` non deve elencare documenti).
+- Da fare / aperto: l'atlante nella cartella condivisa (§6.1) resta in sospeso per scelta.

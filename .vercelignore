@@ -10,5 +10,6 @@ Cyberpunk City-5/
 *.bak
 CLAUDE.md
 CREDITS.md
+STORY_BLACKHAT.md
 serve.py
 .env*
