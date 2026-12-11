@@ -1,0 +1,387 @@
+# STORY Black Hat – Registro delle modifiche
+
+Diario di tutte le modifiche fatte al progetto per il villaggio Black Hat, per mantenerne la tracciabilità. Fino al 2026-12-11 il file si chiamava `STORY.md`: le voci precedenti lo citano con quel nome.
+Ogni voce dice **cosa** è cambiato, **perché**, **quali file** e **quali regole del [CLAUDE.md](CLAUDE.md)** sono state applicate.
+Le voci più recenti stanno in fondo. Le regole del gruppo restano quelle del `CLAUDE.md`: questo file le segue, non le sostituisce.
+
+**Formato di una voce**
+```
+## AAAA-MM-GG – <titolo breve>
+- Branch: <villaggio>/<argomento>   (CLAUDE.md §4)
+- Cosa: ...
+- Perché: ...
+- File: ...
+- Regole applicate: §x.y, ...
+- Controlli: python3 tools/check_map.py → ...; npm test → ...
+- Da fare / aperto: ...
+```
+
+---
+
+## Stato di partenza (rilevato il 2026-12-06)
+
+Repository `jimmyxan/CyberQuest`, branch `main` al commit `ceea740` (merge della PR #1 `setup/linee-guida-mappe`).
+
+| File | Contenuto |
+|---|---|
+| `CLAUDE.md` | linee guida del gruppo: gioco e villaggi (§1), ruoli (§2), preparazione (§3), flusso Git (§4), struttura e tecnologia (§5), regole del codice (§6), griglia, scala e pack (§7), mappe (§8), pubblicazione (§9), checklist prima dell'unione (§10), punti aperti (§11) |
+| `README.md` | presentazione breve, rimanda al `CLAUDE.md` |
+| `tools/check_map.py` | controlli del §8.5 sulle mappe `.tmj` |
+| `tools/gen_redhat_map.py` | generatore della mappa Red Hat e del suo atlante (Pillow + pack originali) |
+| `maps/redhat.tmj`, `.tmx`, `maps/tilesets/*.tsx` | mappa Red Hat di riferimento (140 × 120 tile, `charScale` 48) |
+| `.gitignore`, `.vercelignore` | come nel §5 |
+
+Branch remoti non ancora uniti: `setup/tileset-redhat` (commit `bcb04c7`): mette in Git i tre tileset di Red Hat come eccezione al §6.1, aggiornando `.gitignore`, `CLAUDE.md` e `README.md`.
+
+Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo 3 saltato: `game/src/config/assets.config.js` non esiste ancora). `game/` non esiste ancora, quindi `npm test` non è eseguibile.
+
+### Paradigmi del gruppo da rispettare in ogni modifica (sintesi del CLAUDE.md)
+- **Flusso Git (§4):** branch `<villaggio>/<argomento>` da `main` aggiornato, commit piccoli, pull request revisionata da un compagno, mai push diretto su `main`.
+- **Asset (§6.1, §2.2):** solo nomi logici in `assets.config.js`; nessun file di `assets/` o dei pack in Git; ogni asset nuovo in `CREDITS.md`.
+- **Niente coordinate né testi nel codice (§6.2, §6.4):** posizioni nelle mappe, testi in `it.js`/`en.js`/`maptext.en.js`, sempre in italiano e inglese.
+- **Logica separata (§6.3):** `src/logic/` senza Phaser né DOM, con test (copertura ≥ 70% per i minigiochi, §6.6).
+- **Salvataggio (§6.5):** chiave `cyberquest_save`, campi mai rinominati senza migrazione e `SAVE_VERSION`.
+- **Mappe (§7, §8):** tile 48, tileset incorporati nel `.tmj`, livelli e tipi di oggetti ammessi, `title`/`village`/`charScale`, spawn `default`, `check_map.py` verde.
+- **Script delle mappe:** non sovrascrivono una mappa rifinita senza `--force` (con copia `.bak`); atlante e mappa si aggiornano insieme.
+- **Prima dell'unione (§10):** test verdi, testi IT/EN, nessun segreto o asset nel commit; se cambia una regola, si aggiorna il `CLAUDE.md`.
+
+---
+
+## 2026-12-06 – Creazione di STORY.md
+- Branch: `setup/story`
+- Cosa: aggiunto questo file, registro delle modifiche con lo stato di partenza e la sintesi delle regole del gruppo.
+- Perché: richiesta di tenere traccia di tutte le modifiche fatte d'ora in poi.
+- File: `STORY.md` (nuovo).
+- Regole applicate: §4 (branch dedicato, commit singolo), §2.1 (nessuna modifica a file di altri).
+- Controlli: `python3 tools/check_map.py` → OK.
+- Da fare / aperto:
+  - `STORY.md` non compare nella struttura del §5 né nel `.vercelignore`: così com'è verrebbe pubblicato su Vercel. Proposta, da concordare col gruppo: aggiungere `STORY.md` al `.vercelignore` e alla struttura del §5.
+  - Il push richiede l'accesso in scrittura alla repository (questa sessione per ora ha solo accesso in lettura).
+
+## 2026-12-06 – Bozza della mappa Black Hat (solo esterno)
+- Branch: `blackhat/mappa-base`
+- Cosa: nuovo generatore `tools/gen_blackhat_map.py` che produce la mappa del villaggio Black Hat e il suo atlante a partire dal pack **Cyberpunk City** (cartella `Cyberpunk City-5/`, da Drive, ignorata da Git).
+  - Mappa 128 × 96 tile da 48 px, proprietà `title` "Black Hat", `village` "blackhat", `charScale` 32.
+  - Quartiere notturno: griglia di isolati con viale principale E-O (4 tile, varchi ai due bordi), viale N-S, strade secondarie con asfalto e linea di mezzeria, marciapiedi, piazza pedonale con anello luminoso e statua olografica, parco, porto droni, parcheggio, cantiere, sottostazione, negozi, lampioni, semafori, tombini, auto parcheggiate.
+  - Bordo: grattacieli a nord con insegne al neon, tetti a sud, ovest ed est (almeno 2 tile decorate e non calpestabili).
+  - Cinque edifici delle attività, con tetto in acciaio per riconoscerli sulla minimappa, ciascuno con lo spawn davanti alla porta:
+
+    | Attività | Edificio | Spawn |
+    |---|---|---|
+    | MITM | Data Bar (nord) | `from_house_bh_mitm` |
+    | SSH | server farm (est) | `from_house_bh_ssh` |
+    | Phishing | CLINIC (sud-ovest; il nome "Clonoc" era sbagliato, corretto nella revisione del 2026-12-10) | `from_house_bh_phishing` |
+    | DoS | New Club (sud) | `from_house_bh_dos` |
+    | SQL injection | banca dati "DATA" (sud-est) | `from_house_bh_sqli` (id provvisorio) |
+
+  - Spawn `default` ed `entrance` all'ingresso ovest (6, 47); `from_malwaregroove` all'uscita est (121, 48).
+  - Cartello del villaggio `blackhat_village_sign` nel parco, con testo in italiano.
+  - Atlante `blackhat_props` 3072 × 672 (847 tile, 64 colonne). Collisioni unite in 297 rettangoli.
+- Perché: richiesta di una prima bozza grande della mappa Black Hat, con più elementi di arredo oltre agli edifici delle sfide. Per ora solo l'esterno: le attività avverranno negli interni.
+- File: `tools/gen_blackhat_map.py` (nuovo), `maps/blackhat.tmx`, `maps/blackhat.tmj`, `maps/tilesets/blackhat_props.tsx` (generati). `assets/tilesets/blackhat_props.png` è generato ma **non** è in Git (§6.1).
+- Regole applicate:
+  - §7: tile 48, `charScale` 32 come previsto per Black Hat, atlante entro 4096 px.
+  - §7.3: ricolorazione notturna del pack; specchiatura solo delle texture senza direzione (marciapiedi).
+  - §8: livelli ammessi (`ground`, `path`, `decor`, `above`, `collisions`, `spawn`, `interactive` vuoto, `objects`), tileset incorporato nel `.tmj`, spawn `default`, bordo decorato.
+  - Script: non sovrascrive senza `--force` (copia `.bak`); mappa e atlante generati insieme.
+  - §6.1: niente pack né PNG in Git.
+- Controlli: `python3 tools/check_map.py maps/blackhat.tmj` → OK (controllo 3 saltato: `assets.config.js` non esiste ancora). Il generatore verifica da sé che nessuno spawn sia dentro una collisione e che nessun oggetto non-veicolo blocchi una strada.
+- Da fare / aperto:
+  - Nessuna porta, portale o oggetto d'attività nella mappa: gli interni e le mappe vicine non esistono ancora. Quando ci saranno, si aggiungono gli oggetti `door` / `portal` con le destinazioni.
+  - `from_house_bh_sqli` è un id provvisorio, da confermare col gruppo insieme ai nomi delle attività.
+  - Il testo del cartello va tradotto in `maptext.en.js` (§6.4).
+  - In `assets.config.js` (quando esisterà) servono la mappa `blackhat` in `MAPS` e `blackhat_props` in `TILED_TILESETS`.
+  - Aggiungere Cyberpunk City a `CREDITS.md` (§2.2).
+  - `charScale` 32 da confermare col gruppo dopo una prova in gioco.
+  - Push e PR impossibili da questa sessione (solo lettura): consegna tramite patch e zip con l'atlante.
+
+## 2026-12-06 – Mappa Black Hat, versione 2: più piccola, più fitta, più cyberpunk
+- Branch: `blackhat/mappa-base`
+- Cosa: rifatta la disposizione nel generatore `tools/gen_blackhat_map.py`, dopo il primo giro di commenti ("troppo vuota e troppo piccola", "isolati troppo grandi e ordinati", "edifici poco distinguibili", "poco cyberpunk"). Il risultato è una mappa di **72 × 54** tile (prima 128 × 96).
+  - Disposizione irregolare:
+    - il viale E-O si spezza nella piazza ottagonale centrale: entra da ovest più in basso ed esce verso est più in alto;
+    - due sole strade N-S, che finiscono nei garage sotto i palazzi del bordo nord;
+    - il resto sono vicoli pedonali tra edifici di larghezze, altezze e arretramenti diversi: vicolo dei ramen, mercato notturno con bancarelle, food court, retro del Data Bar, giardino pensile, scalo dei droni.
+  - Edifici:
+    - facciate più alte e tetti più bassi;
+    - piani alti con vetrate accese (giallo, azzurro, magenta) o spente, scelte a caso per colonna;
+    - più insegne al neon;
+    - nuove texture di parete dal foglio `Auto-tile-A4-walls-2.png` (vetrate, mattoni, lamiera arrugginita, circuiti).
+  - Edifici delle attività riconoscibili, ciascuno con il suo colore (`ACT` nel generatore). Il colore compare su tre elementi:
+    - bordo al neon e tinta del tetto, che si vedono anche nella minimappa;
+    - un grande alone di luce davanti alla porta;
+    - texture e insegne proprie.
+
+    | Attività | Edificio | Colore | Punto di uscita |
+    |---|---|---|---|
+    | MITM | Data Bar (nord, sulla piazza) | azzurro | `from_house_bh_mitm` |
+    | Phishing | CLINIC (ovest, all'ingresso) | verde | `from_house_bh_phishing` |
+    | DoS | New Club (sud della piazza, con la coda) | magenta | `from_house_bh_dos` |
+    | SSH | server farm recintata (nord-est) | ambra | `from_house_bh_ssh` |
+    | SQL injection | banca dati DATA (est) | viola | `from_house_bh_sqli` (provvisorio) |
+
+  - Atmosfera:
+    - aloni di luce colorata a terra sotto lampioni, pilastri al neon, bancarelle e vetrine;
+    - droni in volo nel livello `above`;
+    - robot di guardia, moto e cartelloni olografici.
+  - Spawn: `default` ed `entrance` in (3, 29) sul viale ovest; `from_malwaregroove` in (68, 23) sul viale est.
+  - Atlante 3072 × 1632.
+    - In cima c'è una **tavolozza** con ogni pezzo del pack usato dallo script, intero e con la sua forma: in Tiled si seleziona e si timbra.
+    - Sotto ci sono le tile composte della mappa.
+  - Controlli aggiunti nello script: errore se un edificio o un pezzo si sovrappone a un altro.
+  - Sgabelli presi da `tile-B-09` (1 tile): i vecchi da `tile-B-04` si portavano dietro un pezzo dell'oggetto sotto.
+- Perché: commenti dell'utente sulla prima bozza. Inoltre la tavolozza permette di rifinire la mappa a mano in Tiled.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `maps/tilesets/blackhat_props.tsx`. L'atlante `assets/tilesets/blackhat_props.png` è rigenerato e resta fuori da Git.
+- Regole applicate:
+  - §7.3: vetrate, aloni, bordi e tinte dei tetti sono ricolorazioni e disegni dello script sulle tile del pack principale (regola 4), non pezzi di altri pack. Nessun pezzo ingrandito o ridotto.
+  - §7.4: atlante entro 4096 px.
+  - §8.1: mappa e atlante rigenerati insieme; `--force` con copia `.bak`.
+  - §8.4: bordo decorato di almeno 2 tile, punto centrale riconoscibile, ingresso a ovest e uscita a est, edifici delle attività distinguibili.
+- Controlli:
+  - `python3 tools/check_map.py maps/blackhat.tmj` → OK (controllo 3 saltato: `assets.config.js` non esiste ancora);
+  - il generatore non segnala spawn dentro collisioni, strade bloccate o sovrapposizioni.
+- Da fare / aperto:
+  - restano aperti i punti della voce precedente (porte e portali, id SQLi, `maptext.en.js`, `assets.config.js`, `CREDITS.md`, conferma di `charScale`);
+  - **quando la mappa passa a Tiled per le rifiniture a mano**, non si rigenera più con lo script e l'atlante si congela (§8.1). Prima si fissa la disposizione con il generatore, poi si passa a Tiled;
+  - mancano ancora 2–3 NPC che passeggiano (§8.4): si aggiungono con le specifiche del villaggio.
+
+## 2026-12-06 – Mappa Black Hat, versione 3: viale continuo e piazza a nord
+- Branch: `blackhat/mappa-base`
+- Cosa: nuova disposizione nel generatore `tools/gen_blackhat_map.py`, sempre 72 × 54 tile.
+  - **Viale principale continuo** da ovest a est (y 27–30, 4 corsie), con l'ingresso da White Hat e l'uscita verso Malware Groove ai due capi. Prima si interrompeva nella piazza e ripartiva più a nord.
+  - Le due strade N-S lo incrociano in (14–16) e (56–58).
+  - **Piazza ottagonale spostata a nord del viale**, tra le due strade (x 29–43, y 11–24), aperta sul marciapiede del viale.
+  - **Data Bar (MITM)**:
+    - ora è una torre sul lato nord della piazza, addossata al bordo della mappa e con la facciata a circuiti sulla piazza;
+    - sparisce il cortile sul retro con telecamere e tubi, che non aveva senso;
+    - è anche un tratto del bordo nord (tetto contro il margine).
+  - Di conseguenza:
+    - il mercato notturno si apre sulla piazza e il giardino a est è più grande;
+    - il New Club (DoS) scende a sud del viale, con una fermata davanti al retro;
+    - il food court occupa tutto l'isolato sud-est;
+    - la server farm (SSH) ha il cortile recintato con il cancello sul viale;
+    - la banca dati (SQLi) è a sud-est del viale, con lo scalo dei droni dietro.
+  - Spawn: `default` ed `entrance` in (3, 28); `from_malwaregroove` in (68, 28). Gli spawn davanti alle porte delle attività restano con gli stessi id.
+  - Atlante 3072 × 1680 (tavolozza dei pezzi in cima, come nella versione 2).
+- Perché: commenti dell'utente sulla versione 2. Viale spezzato no (o strade del tutto divise o collegate); piazza leggermente a nord; retro del MITM senza senso.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `maps/tilesets/blackhat_props.tsx`. L'atlante è rigenerato e resta fuori da Git.
+- Regole applicate:
+  - §8.4: punto centrale riconoscibile, ingresso e uscita su bordi opposti, bordo decorato;
+  - §8.1: mappa e atlante rigenerati insieme;
+  - §7.3 e §7.4 come nella versione 2.
+- Controlli:
+  - `python3 tools/check_map.py maps/blackhat.tmj` → OK (controllo 3 saltato: `assets.config.js` non esiste ancora);
+  - il generatore non segnala sovrapposizioni, spawn in collisione o strade bloccate.
+- Da fare / aperto: come nelle voci precedenti.
+
+## 2026-12-09 – Mappa Black Hat, versione 4: città fitta, al livello delle mappe del gruppo
+- Branch: `blackhat/mappa-base`
+- Cosa: stessa disposizione della versione 3 (72 × 54 tile, viale continuo, piazza a nord, stessi edifici e spawn), molto più dettagliata. Tutto nel generatore `tools/gen_blackhat_map.py`.
+  - **Circa 170 pezzi nuovi** del pack Cyberpunk City (B-01, B-02, B-04, B-05, B-10): casse, container, quadri elettrici, cestini, distributori, bancomat, chioschi, pannelli pubblicitari, paletti luminosi, lampioncini, tubi, cavi, prese d'aria, antenne, tombini e griglie, rottami elettronici, robot fermi, schermi olografici, terminali. Sono tutti anche nella tavolozza in cima all'atlante, per timbrarli in Tiled.
+  - **Arredo automatico** (seme fisso, quindi rigenerando la mappa non cambia):
+    - ingombri ai piedi delle facciate e lungo i fianchi degli edifici;
+    - condizionatori, quadri, schermi e fasci di cavi sulle facciate;
+    - impianti, prese d'aria, antenne, parabole, tubi e cartelloni sui tetti, anche su quelli del bordo;
+    - rottami, tombini e griglie a terra.
+    Ogni pezzo che blocca viene messo solo se tutte le celle raggiungibili dallo spawn `default` restano raggiungibili. Restano libere le celle davanti a porte e vetrine, gli spawn e il cartello del villaggio.
+  - **Finestre**: ogni tile delle vetrate è una finestra, accesa (calda, azzurra o rosa) o spenta, con il solaio tra un piano e l'altro. Prima ogni colonna era tutta accesa o tutta spenta, e le facciate sembravano a strisce.
+  - **Strisce pedonali** ai due incroci.
+  - **Piazza**: anello di pannelli luminosi attorno alla statua, fioriere e paletti luminosi.
+  - **New Club**: piazzale con pannelli tinti di rosa, robot buttafuori, luci basse.
+  - **Zone che erano vuote**, ora arredate:
+    - server farm: file di rack, serbatoio di raffreddamento, cavi a terra, generatori;
+    - parcheggio: seconda fila di auto, colonnine e parchimetri;
+    - officina dei robot nel cortile sud-ovest;
+    - marciapiedi del viale con paletti luminosi e più veicoli.
+  - Atlante 3072 × 2016 (2373 tile), 191 rettangoli di collisione.
+- Perché: l'utente ha chiesto di portare la mappa al livello delle mappe dei compagni (Red Hat con Modern Exteriors, Malware Groove con Green Apocalypse), che sono molto più fitte di dettagli.
+  - Il pack Cyberpunk City non ha edifici interi già disegnati come Modern Exteriors: ha pezzi e autotile. La differenza si colma con densità e varietà dei dettagli, non con edifici più grandi.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `maps/tilesets/blackhat_props.tsx`. L'atlante è rigenerato e resta fuori da Git.
+- Regole applicate:
+  - §7.3:
+    - tutti i pezzi vengono dal pack principale, senza ingrandimenti o riduzioni;
+    - le finestre, il pavimento rosa del club e le strisce pedonali sono ricolorazioni di tile del pack (regola 4), come gli aloni e i bordi al neon della versione 2.
+  - §7.4: atlante entro 4096 px.
+  - §8.1: mappa e atlante rigenerati insieme; `--force` con copia `.bak`.
+  - §8.2: rottami e cavi a terra stanno in `decor` senza collisione; tombini e griglie in `path`.
+  - §8.4: bordo decorato, tutto raggiungibile a piedi.
+- Controlli:
+  - `python3 tools/check_map.py maps/blackhat.tmj` → OK (controllo 3 saltato: `assets.config.js` non esiste ancora);
+  - il generatore non segnala sovrapposizioni, spawn in collisione o strade bloccate;
+  - l'arredo automatico verifica la raggiungibilità a ogni pezzo.
+- Da fare / aperto: come nelle voci precedenti (porte e portali, id SQLi, `maptext.en.js`, `assets.config.js`, `CREDITS.md`, conferma di `charScale`, NPC che passeggiano).
+
+## 2026-12-09 – Mappa Black Hat, versione 5: strade e spazi asimmetrici, arredo misurato
+- Branch: `blackhat/mappa-base`
+- Cosa: nuova disposizione nel generatore `tools/gen_blackhat_map.py`, sempre 72 × 54 tile. **Tolto l'arredo automatico della versione 4.** Gli oggetti sono di nuovo pochi e messi a mano, ognuno dove ha un senso.
+  - **Viale con un gomito.** Entra da ovest (White Hat) in y 31–34, sale verso nord in x 35–38 ed esce a est (Malware Groove) più in alto, in y 20–23. È sempre continuo.
+  - **Strade secondarie di lunghezza diversa:**
+    - una strada nord, cieca, che finisce nel garage sotto i palazzi del bordo;
+    - un anello a sud, che scende da ovest (x 22–24), corre lungo il fondo (y 46–48) e risale fino al viale (x 58–60).
+  - **Isolati di forme e misure diverse**, ognuno con uno spazio aperto che ha una funzione:
+    - ovest: vicolo dei ramen, CLINIC (phishing) all'ingresso, cartello del villaggio;
+    - piazza a L a nord del viale, aperta sull'angolo del gomito, con il Data Bar (MITM) sul lato nord e una striscia di bancarelle tra la strada nord e la piazza;
+    - nord-est: due palazzi, un giardino tascabile, la server farm recintata (SSH) con il cancello allineato alla strada che scende a sud;
+    - sud: il New Club (DoS) con il piazzale e la coda, il food court, il parcheggio;
+    - sud-ovest: case, un'officina dei robot, un giardinetto;
+    - sud-est: la banca dati (SQLi) con lo scalo dei droni.
+  - **Lampioni** a ritmo regolare lungo le strade, strisce pedonali dove si attraversa davvero, pochi veicoli e droni.
+  - Spawn: `default` ed `entrance` in (3, 32); `from_malwaregroove` in (68, 21). Gli spawn davanti alle porte delle attività hanno gli stessi id.
+  - Restano dalla versione 4: i pezzi nuovi nella tavolozza dell'atlante, le finestre accese o spente una per una, le strisce pedonali.
+  - Atlante 3072 × 1728 (1983 tile), 129 rettangoli di collisione.
+- Perché:
+  - la versione 4 era troppo piena e riempita a caso;
+  - il riferimento alle mappe dei compagni riguardava l'impostazione di strade e spazi: non simmetrici, non riempiti a caso.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `maps/tilesets/blackhat_props.tsx`. L'atlante è rigenerato e resta fuori da Git.
+- Regole applicate:
+  - §8.4:
+    - punto centrale riconoscibile (piazza);
+    - ingresso e uscita su bordi opposti;
+    - bordo decorato;
+    - percorso verso gli edifici delle attività leggibile.
+  - §8.1: mappa e atlante rigenerati insieme.
+  - §7.3 e §7.4 come nelle versioni precedenti.
+- Controlli:
+  - `python3 tools/check_map.py maps/blackhat.tmj` → OK (controllo 3 saltato: `assets.config.js` non esiste ancora);
+  - il generatore non segnala sovrapposizioni, spawn in collisione o strade bloccate.
+- Da fare / aperto: come nelle voci precedenti.
+
+## 2026-12-10 – Revisione della mappa Black Hat: percorso, contrasto, ingressi, passaggi
+- Branch: `blackhat/mappa-revisione` (da `blackhat/mappa-base`)
+- Stato di partenza: la mappa era ancora generata dallo script, non rifinita in Tiled (`.tmx`, `.tmj`, `.tsx` e atlante identici a una rigenerazione). Mappa e atlante sono rigenerati insieme (§8.1): le posizioni delle tile nell'atlante cambiano, chi ha la mappa aperta in Tiled deve sostituire entrambi.
+- Cosa, punto per punto (il tracciato delle strade non cambia):
+  1. **Percorso principale** (ingresso ovest → gomito → uscita est):
+     - marciapiedi lungo il viale più chiari degli altri (terreno `walkmain`);
+     - lampioni stradali a luce calda (`lamp_plain`, alone più ampio) ogni 4 tile per lato, sfalsati; le strade secondarie hanno gli stessi lampioni di prima;
+     - frecce a terra: dritte ogni ~10 tile, di svolta prima delle due curve;
+     - cartelli: freccia all'ingresso (`adb_arrow`), svolta a sinistra prima del gomito (`sign_turn`), svolta a destra in fondo al gomito (`sign_right`, pezzo nuovo), EXIT all'uscita (`board_exit`).
+  2. **Contrasto** (distanza di colore dall'asfalto, che ha luminosità 12; prima → dopo):
+
+     | Superficie | Prima | Dopo | Come |
+     |---|---|---|---|
+     | Marciapiedi | 25 | 29 | stesso cemento, meno effetto notte |
+     | Marciapiedi del percorso | 25 | 41 | come sopra, ancora più chiari |
+     | Vicoli e cortili (ciottoli) | 6 | 28 | ciottoli schiariti, tono appena caldo |
+     | Piazza | 9 | 39 | lastre chiare con rombi di `Tile_A2-2` (blocco col 5, riga 2), ricolorate per la notte |
+     | Parcheggio | 24 | 28 | cemento caldo e stalli disegnati |
+     | Piazzali dei data center | 24 | 25 | cemento più freddo e scuro dei marciapiedi |
+
+     Asfalto, prato, piazzale del club e scalo dei droni non cambiano.
+  3. **Zone vuote**, una funzione ciascuna:
+     - officina (sud-ovest): banchi da lavoro, terminale e casse contro il muro, robot in riparazione con schermo, moto; la porta diventa una saracinesca;
+     - sotto la piazza: sala giochi all'aperto accanto all'ARCADE (tre cabinati, sgabelli, cestino); tolto il vaso;
+     - parcheggio: stalli disegnati, auto negli stalli (stesse auto, stessa taglia), colonnina, cassa e cartello P;
+     - fascia tra giardino e SSH: impianto della server farm (condizionatori, serbatoi, generatori, quadri elettrici).
+  4. **Edifici delle attività:**
+     - tutti e cinque: insegna grande sul bordo del tetto sopra la porta (gli stessi pixel dell'insegna della vetrina, tra due neon; per SSH il lucchetto del `lock_pole`), spiazzo a circuito del colore dell'attività (`fore_*`) e paletti luminosi; il contorno colorato dei tetti resta. Per il New Club lo spiazzo è il piazzale rosa che c'era già;
+     - New Club: 5 `npc` fermi in coda (`coda_club_1…5`, `sprite = npc_segnaposto` **provvisorio**, `hp = 2`, `gender` alternato, battute in italiano);
+     - Data (SQLi): terminale del pack `term_d` accanto alla porta, con alone viola, e oggetto `terminal` (`id = terminal`) alla sua base;
+     - `door` sulle cinque porte (`door_bh_<attività>` → `house_bh_<attività>`, `targetSpawn = default`).
+  5. **Ingresso e uscita:**
+     - ingresso da White Hat: il viale entra in un sottopassaggio sotto il palazzo del bordo ovest (tetto nel livello `above`, bordo al neon caldo, scritta WELCOME); all'uscita l'asfalto conserva un velo sfumato di luce del giorno. Cartello del villaggio (`info_tall`) subito dopo, con il nuovo testo (nome del villaggio e le cinque sfide). `portal_whitehat` sul bordo; `default` ed `entrance` spostati in (6, 32);
+     - uscita verso Malware Groove: paletti rossi con luce rossa attraverso il viale, divieto (`adp_no`) e cartello EXIT, niente vegetazione. I paletti non hanno collisione: il passaggio lo chiude il codice (RF-2.3) e da `default` il `portal` deve restare raggiungibile. `portal_malwaregroove` sul bordo; `from_malwaregroove` in (66, 21). Le sbarre `gate_arm` previste nel piano non sono usate: nel pack esistono solo orientate per una strada nord-sud.
+  6. **Ripetizioni:**
+     - facciate nord: ogni palazzo ha parete, piani alti, altezza del tetto, insegne e dettagli diversi;
+     - tetti sud: impianti diversi per ogni tetto, al massimo una parabola;
+     - panchina olografica azzurra solo in piazza; nel giardino l'ologramma a foglia verde (`holo_gem_green`), nel giardinetto la fontana olografica viola (`holo_crystal`, tolta dal tetto della CLINIC).
+  7. **Proporzioni:** nessun pezzo ingrandito o ridotto.
+  8. **Regole del CLAUDE.md:**
+     - `point` `phishingNpc` (Mirtilla) nello spiazzo della CLINIC, vicino all'ingresso del villaggio;
+     - bordo nord chiuso anche dietro la torre del Data Bar (riga 0, prima senza collisione); bordi ovest ed est bloccati tranne i `portal`;
+     - "Clonoc" corretto: l'edificio del phishing usava la vetrina del pack con la scritta CLONOC. Ora usa quella con CYBERNETICS CLINIC; il pezzo CLONOC è tolto dalla tavolozza. La casa decorativa che aveva la vetrina CLINIC ora ne ha un'altra (`shop_blue`), così sulla mappa c'è una sola CLINIC. Corretti anche i nomi nello script e nelle voci precedenti di questo file.
+- Pezzi nuovi nell'atlante (approvati): cartello di svolta a destra (`tile-B-10`, col 9, riga 12, `sign_right`), pavimento della piazza (`Tile_A2-2`, blocco col 5, riga 2). Generati dallo script come le strisce pedonali: frecce a terra, stalli del parcheggio, velo di luce del giorno, spiazzi colorati.
+- Perché: il percorso dall'ingresso all'uscita, le superfici e gli edifici delle attività non si leggevano a colpo d'occhio, né nella minimappa (§7.4, §8.4); alcune zone erano vuote, altre ripetitive.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `maps/tilesets/blackhat_props.tsx`. Atlante `assets/tilesets/blackhat_props.png` rigenerato (3072 × 1824, 2122 tile), fuori da Git. 162 rettangoli di collisione.
+- Regole applicate:
+  - §7.3 punti 4 e 5: solo tile del pack principale ricolorate, distanze dall'asfalto ≥ 25;
+  - §7.4: lettura in piccolo verificata su una resa a 1/12;
+  - §8.1: mappa e atlante rigenerati insieme;
+  - §8.3: `npc`, `point`, `terminal`, `door`, `portal` con le proprietà richieste;
+  - §8.4: bordo, ingresso e uscita, edifici delle attività riconoscibili.
+- Controlli: `python3 tools/check_map.py maps/blackhat.tmj` → 7 errori, tutti attesi (porte e portali verso mappe che non esistono ancora: `house_bh_phishing`, `house_bh_mitm`, `house_bh_ssh`, `house_bh_dos`, `house_bh_sqli`, `whitehat`, `malwaregroove`). Nessun altro errore; controllo 3 saltato perché `assets.config.js` non esiste ancora.
+- Da fare / aperto:
+  - sprite definitivo degli NPC in coda (ora `npc_segnaposto`);
+  - tema dell'edificio del phishing (idee proposte, nessuna applicata);
+  - in alternativa al sottopassaggio, la passerella di vetro del pack (`tile-B-06`, colonne 8–15, righe 8–15): richiede pezzi nuovi;
+  - interni `house_bh_*` e spawn `from_blackhat` in White Hat, `entrance` in Malware Groove;
+  - traduzione inglese dei testi (cartello, battute della coda) in `maptext.en.js`;
+  - `assets.config.js`, `CREDITS.md`, conferma di `charScale`, 2–3 NPC che passeggiano.
+
+## 2026-12-10 – Mappa Black Hat: pavimenti grigi e profondità degli edifici
+- Branch: `blackhat/pavimenti-profondita` (da `blackhat/mappa-revisione`)
+- Stato di partenza: `maps/blackhat.tmx` non era stato modificato in Tiled (identico a una rigenerazione), quindi ho lavorato sullo script e rigenerato con `--force` (copia `.bak` salvata dallo script).
+- Cosa:
+  - **A. Pavimenti, solo grigi freddi.** Luminosità media dopo la ricolorazione, scala 0–255:
+
+    | Terreno | Luminosità | Rispetto all'asfalto | Rispetto al marciapiede |
+    |---|---|---|---|
+    | Asfalto | 31.5 | — | — |
+    | Marciapiede | 95.1 | +63.6 | — |
+    | Marciapiede del percorso | 125.9 | +94.4 | +30.8 |
+    | `slab` (lastre lisce, `Tile_A2-3` blocco 3,1) | 78.9 | +47.5 | −16.2 |
+    | `steelplate` (lamiera mandorlata, `Tile_A2-2` blocco 2,1) | 77.5 | +46.0 | −17.6 |
+    | Parcheggio (`PARK` = 0.45, 0.64, (205, 212, 255)) | 75.4 | +43.9 | −19.7 |
+
+    - `slab` al posto di `cobble` in vicoli e cortili, mercato e food court; `steelplate` nell'officina. `cobble` e `COBBLE` tolti.
+    - Lampioni del percorso principale (`lamp_plain`): luce bianco-azzurra `(225, 235, 255)`. Lanterne e carretti restano caldi.
+  - **B. Profondità degli edifici:**
+    - **Tetti staccati dalle facciate:** in `building()` un controllo ferma lo script se il tetto di un edificio tocca la facciata di un altro.
+      - Il controllo ha trovato anche il bordo ovest, il palazzo dei ramen, la server farm SSH e il bordo est, sistemati allo stesso modo.
+      - Gli edifici `(15, 11)`, `(31, 11)`, `(35, 11)`, i ramen `(3, 12)` e la server farm `(56, 13)` sono più bassi di una riga, con la base invariata.
+      - Sopra resta una riga di vicolo in `slab` (riga 6), calpestabile e raggiungibile.
+      - Ai bordi ovest ed est quella riga è nelle collisioni (§8.4).
+    - **Facciata del Data Bar:** parete da 7 a 4 righe (vetri `glasswin`, fascia `circuit` di una riga, vetrine), tetto da 4 a 7 righe, base sulla riga 11.
+      - Porta, spiazzo e oggetti della piazza non si spostano; l'insegna grande è sul nuovo bordo del tetto (riga 7).
+      - Nuova opzione `band` di `building()` per la fascia di una riga.
+    - **Tetti:**
+      - ricolorazione più scura (`ROOF_NIGHT`): luminosità da 34 a 61, prima da 47 a 84;
+      - bordo sottile grigio chiaro sui tetti che non sono di un'attività;
+      - le attività e il sottopassaggio tengono il bordo al neon.
+    - **Ombre:** mezza tile sfumata a est di ogni edificio, per tutta l'altezza, solo sul terreno (salta edifici e oggetti).
+    - **Edificio a sinistra del Data Bar:** parete `dark` in basso e `glasswin` in alto, al posto di `plate`.
+  - Spawn, porte, `portal`, strade e oggetti delle attività non cambiano.
+  - Atlante 3072 × 1824 (2131 tile).
+- Perché:
+  - i pavimenti marroni stonavano con la notte cyberpunk;
+  - attorno al Data Bar tetti e facciate si fondevano e la facciata `circuit` sembrava un pavimento.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`. L'atlante `assets/tilesets/blackhat_props.png` è rigenerato e fuori da Git: **va aggiornato nella cartella condivisa insieme alla mappa** (§8.1).
+- Regole applicate:
+  - §7.3: solo tile di Cyberpunk City ricolorate; spiazzi almeno 25 sopra l'asfalto e distinti dal marciapiede;
+  - §8.1: mappa e atlante rigenerati insieme;
+  - §8.4: bordi chiusi.
+- Controlli: `python3 tools/check_map.py maps/blackhat.tmj` → 7 errori, tutti attesi (`door` verso `house_bh_*` e `portal` verso `whitehat` e `malwaregroove`, mappe che non esistono ancora).
+- Da fare / aperto: come nella voce precedente.
+
+## 2026-12-10 – Mappa Black Hat: l'ARCADE si stacca dalle strisce pedonali
+- Cosa:
+  - L'edificio dell'ARCADE, a sinistra della piazza, si sposta di una colonna a destra: ora va da x 16 a 23, prima da 15 a 22.
+  - Tra l'edificio e le strisce pedonali della strada nord (x 12-14, righe 28-29) resta una colonna di marciapiede (x 15).
+  - I cabinati, gli sgabelli e il cestino della sala giochi all'aperto si spostano anch'essi di una colonna a destra, per lasciare posto all'edificio.
+  - Atlante 3072 × 1824 (2130 tile).
+- Perché: l'edificio confinava direttamente con le strisce pedonali, che finivano contro il muro invece che su un marciapiede.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`. L'atlante `assets/tilesets/blackhat_props.png` è rigenerato e fuori da Git: **va aggiornato nella cartella condivisa insieme alla mappa** (§8.1).
+- Controlli: `python3 tools/check_map.py maps/blackhat.tmj` → 7 errori, tutti attesi (`door` verso `house_bh_*` e `portal` verso `whitehat` e `malwaregroove`).
+
+## 2026-12-11 – Atlante della mappa Black Hat in Git
+- Cosa:
+  - `assets/tilesets/blackhat_props.png` (3072 × 1824, 2130 tile) entra in Git insieme alla mappa, aggiunto con `git add -f` perché il `.gitignore` esclude ancora `assets/`.
+  - CLAUDE.md: nuova eccezione al §6.1 per gli atlanti generati dagli script di `tools/`, richiamata nella tabella del §2.2, al §8.1 e nella lista del §10. Gli altri file di `assets/` restano fuori da Git.
+- Perché: mappa e atlante vanno insieme (§8.1). Con l'atlante nella stessa pull request, chi prova la mappa ha la versione giusta senza dipendere dalla cartella condivisa.
+- Da verificare: la licenza di Cyberpunk City (§11) deve permettere di tenere in un repository le tile ritagliate dal pack.
+- Controlli: l'atlante in Git è identico a quello rigenerato da `python3 tools/gen_blackhat_map.py --force` (stesso SHA-1).
+
+## 2026-12-11 – Atlanti generati solo in Git
+- Cosa: CLAUDE.md, eccezione del §6.1: gli atlanti generati dagli script non vanno più anche nella cartella condivisa. L'unica copia è quella in Git. Aggiornati di conseguenza il §2.2 (arrivano con `git pull`), il §3 (preparazione) e il §8.1.
+- Perché: con due copie, una versione vecchia nella cartella condivisa copiata sopra `assets/` (§3, punto 3) sovrascriverebbe quella di Git e la mappa si vedrebbe sbagliata.
+
+## 2026-12-11 – Regola del gruppo sugli atlanti e nuovo nome del registro
+- Branch: `blackhat/pavimenti-profondita`
+- Cosa:
+  - Unito `main` nel branch. Il CLAUDE.md e il `.gitignore` sono quelli di `main` (PR #4 del gruppo, "Linee guida: gli atlanti delle mappe vanno in Git"). Le modifiche al CLAUDE.md delle due voci precedenti non ci sono più: le sostituisce la regola del gruppo.
+  - Regola in vigore (§6.1, §8.1): gli atlanti delle mappe vanno in Git insieme alla mappa, con un normale `git add` (il `.gitignore` ammette `assets/tilesets/*.png`), e **anche** nella cartella condivisa.
+  - Questo registro si chiama ora `STORY_BLACKHAT.md` (prima `STORY.md`).
+- Perché: allineare la pull request alle linee guida approvate dal gruppo; un nome che dice a quale villaggio si riferisce il registro.
+- File: `STORY_BLACKHAT.md` (rinominato), `CLAUDE.md` e `.gitignore` (da `main`).
+- Da fare / aperto:
+  - Caricare `assets/tilesets/blackhat_props.png` anche nella cartella condivisa, come chiede il §6.1.
+  - `STORY_BLACKHAT.md` non è nel `.vercelignore`: verrebbe pubblicato su Vercel (vedi la voce del 2026-12-06).
