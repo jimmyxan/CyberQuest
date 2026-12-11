@@ -2,6 +2,8 @@
 
 Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, disegna mappe, aggiunge asset o pubblica il gioco segue queste regole. Claude Code lo legge in automatico all'inizio di ogni sessione.
 
+**Se devi creare o modificare un minigioco (attività), leggi prima tutto il file [`LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`](LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md), nella radice, e seguilo:** dove differisce da queste regole, per i minigiochi vale quel file.
+
 **Se una richiesta va contro queste regole, o non è chiaro come applicarle, fermati e chiedi prima di procedere.** Non inventare soluzioni alternative e non modificare parti del progetto che non riguardano il tuo compito.
 
 ---
