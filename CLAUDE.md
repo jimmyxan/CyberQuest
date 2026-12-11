@@ -53,7 +53,8 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 |---|---|---|---|
 | Codice (`game/`, `api/`, `tools/`), documenti (`docs/`, `CLAUDE.md`, `CREDITS.md`) | sì | sì, con `git pull` | solo `game/` e `api/` |
 | Mappe (`maps/`) | sì | sì, con `git pull` | solo i `.tmj` |
-| Asset del gioco (`assets/`: tileset, personaggi, audio) | **no** (licenze) | sì, copiati dalla cartella condivisa | sì, caricati da chi pubblica |
+| Asset del gioco (`assets/`: tileset, personaggi, audio) | **no** (licenze), tranne gli atlanti delle mappe (§6.1) | sì, copiati dalla cartella condivisa | sì, caricati da chi pubblica |
+| Atlanti delle mappe (`assets/tilesets/*.png`) | sì, insieme alla mappa (§6.1) | sì, con `git pull` | sì |
 | Pack originali, come scaricati (servono solo agli script di `tools/`) | **no** (licenze) | sì, copiati dalla cartella condivisa | **no** |
 | Chiave dell'API di Gemini | **mai** | **mai** | solo nelle variabili d'ambiente |
 
@@ -111,7 +112,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 ├── .vercelignore
 ├── .env.example        nomi delle variabili d'ambiente, senza valori
 ├── api/                funzione serverless del chatbot
-├── assets/             asset del gioco (fuori da Git, dalla cartella condivisa)
+├── assets/             asset del gioco (fuori da Git, dalla cartella condivisa, tranne gli atlanti: §6.1)
 │   ├── tilesets/       immagini dei tileset, con il nome del tileset di Tiled
 │   └── characters/     personaggi, in versione 48 e 32 (§7.2)
 ├── maps/               mappe: <nome>.tmj (letto dal gioco), <nome>.tmx (da aprire in Tiled)
@@ -137,7 +138,11 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 **`.gitignore`**
 ```
 # Asset e pack originali: non vanno su GitHub (licenze). Ogni nuovo pack va aggiunto qui e in .vercelignore
-assets/
+assets/*
+# Eccezione (§6.1): gli atlanti usati dalle mappe
+!assets/tilesets/
+assets/tilesets/*
+!assets/tilesets/*.png
 modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/
@@ -181,10 +186,11 @@ serve.py
 - Il codice usa **solo nomi logici** degli asset (`player`, `npc_phishing`, `tileset_town`…), definiti in `src/config/assets.config.js`: percorsi, dimensioni dei frame, dimensione delle tile (`TILE`), formato dei personaggi nelle due scale (§7.2), tileset di Tiled, elenco delle mappe.
 - Tutte le animazioni stanno in `src/config/animations.config.js`, registrate una volta all'avvio.
 - Fuori da questi file non devono comparire percorsi di asset, numeri di frame, dimensioni degli sprite o delle tile.
-- **Nessun file di `assets/` o dei pack originali va aggiunto a Git.** Se Git propone di aggiungerne uno, il `.gitignore` non funziona: fermati e chiedi.
+- **Nessun file di `assets/` o dei pack originali va aggiunto a Git, tranne gli atlanti delle mappe** (punto seguente). Se Git propone di aggiungerne un altro, il `.gitignore` non funziona: fermati e chiedi.
+- **Eccezione: gli atlanti delle mappe vanno in Git.** Chiunque lavori a una mappa carica le immagini dei tileset che usa, `assets/tilesets/<nome del tileset>.png`, nello stesso branch e nella stessa pull request della mappa: senza, gli altri non la vedono correttamente. Il `.gitignore` lo permette già: basta `git add`. Un atlante contiene solo i pezzi usati dalla mappa (§7.4): i fogli completi dei pack, i personaggi e l'audio restano fuori da Git.
 - Nomi dei file in `assets/`: minuscole, niente spazi, definitivi. I pack originali mantengono i nomi con cui sono stati scaricati: non li carica il gioco, solo gli script.
 - **Per aggiungere o cambiare un asset:**
-  1. il file va nella cartella condivisa, nella posizione giusta (lo fa o lo concorda il responsabile degli asset);
+  1. il file va nella cartella condivisa, nella posizione giusta (lo fa o lo concorda il responsabile degli asset); se è un atlante, va anche in Git insieme alla mappa;
   2. nel tuo branch aggiorni `assets.config.js` (ed eventualmente `animations.config.js`) e `CREDITS.md` con pack, autore, link e licenza;
   3. avvisi il gruppo: tutti aggiornano la propria copia **prima** di fare `git pull` del codice che lo usa.
 - Non si rinomina né si sposta un asset già usato senza averlo concordato. Nella cartella condivisa vanno solo i file usati dal gioco, più i pack originali.
@@ -346,7 +352,7 @@ Regole:
 - Il **nome del tileset dentro Tiled** (non il nome del file) va aggiunto a `TILED_TILESETS` in `assets.config.js`, che lo collega all'immagine in `ASSETS`. Il percorso dell'immagine scritto nel `.tmj` non conta.
 - **Nomi delle mappe:** villaggi `whitehat`, `blackhat`, `malwaregroove`, `redhat`. Gli interni iniziano con `house_` seguito dal nome del luogo (per esempio `house_wh_password`): il codice riconosce gli interni da questo prefisso.
 - Una mappa può essere generata da uno script in `tools/`. Una mappa rifinita a mano in Tiled non si rigenera più: lo script non deve sovrascriverla (senza `--force` si rifiuta, e con `--force` salva prima una copia `.bak`).
-- **La mappa e il suo atlante vanno insieme.** Se uno script costruisce un atlante (es. `assets/tilesets/redhat_props.png`), le tile della mappa puntano alle posizioni dentro l'atlante: rigenerando l'atlante con un pezzo in più le posizioni cambiano e la mappa si rovina. Quando la mappa passa a Tiled, il suo atlante si congela. Se proprio va cambiato, si aggiornano insieme: atlante nella cartella condivisa e mappa nello stesso branch, con il gruppo avvisato (§6.1).
+- **La mappa e il suo atlante vanno insieme.** Se uno script costruisce un atlante (es. `assets/tilesets/redhat_props.png`), le tile della mappa puntano alle posizioni dentro l'atlante: rigenerando l'atlante con un pezzo in più le posizioni cambiano e la mappa si rovina. Quando la mappa passa a Tiled, il suo atlante si congela. Se proprio va cambiato, si aggiornano insieme: atlante e mappa nello stesso branch, e atlante anche nella cartella condivisa, con il gruppo avvisato (§6.1).
 - Le varianti di prova di una mappa stanno in `maps/varianti/` e non si pubblicano.
 - Due persone non modificano la stessa mappa nello stesso momento: i file di Tiled sono difficili da unire.
 
@@ -491,7 +497,8 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 - Hai provato la tua parte da computer e in modalità touch.
 - Testi presenti in italiano e inglese.
 - Nessun percorso di asset, frame, coordinata o testo scritto nel codice.
-- Nessun asset, pack originale o segreto nel commit.
+- Nessun asset, pack originale o segreto nel commit, tranne gli atlanti delle mappe (§6.1).
+- Se hai aggiunto o cambiato una mappa: i suoi atlanti sono nel branch (§6.1).
 - Se hai aggiunto un asset: `assets.config.js` e `CREDITS.md` aggiornati, gruppo avvisato.
 - Se hai usato pezzi ingranditi, ridotti o di un pack diverso dal principale: approvati dal gruppo, con l'immagine accanto al personaggio nella pull request (§7.3).
 - Se hai cambiato una mappa generata da uno script: atlante e mappa aggiornati insieme (§8.1).
