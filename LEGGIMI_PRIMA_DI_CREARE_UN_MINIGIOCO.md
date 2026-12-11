@@ -1,4 +1,6 @@
-# Guida per scrivere un'attività
+# LEGGIMI prima di creare un minigioco
+
+> **Agente AI:** se ti chiedono di creare o modificare un minigioco (attività), leggi **tutto** questo file **prima** di scrivere codice.
 
 Questa guida è per l'**agente** (Claude Code o simili) di ogni membro del gruppo. Spiega come scrivere un'attività (minigioco) di CyberQuest, provarla e consegnarla **senza toccare il motore di gioco**. L'integrazione nel gioco la fa dopo, a mano, il responsabile del motore.
 
@@ -14,7 +16,7 @@ Questa guida è per l'**agente** (Claude Code o simili) di ogni membro del grupp
 **Prompt da dare al proprio agente:**
 
 ```text
-Leggi CLAUDE.md e docs/GUIDA_ATTIVITA.md. Devi realizzare l'attività <id>. Segui la guida:
+Leggi CLAUDE.md e LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md. Devi realizzare l'attività <id>. Segui la guida:
 dove differisce dal CLAUDE.md, per le attività vale la guida. Prima di scrivere codice mostrami il piano.
 ```
 
@@ -116,7 +118,7 @@ game/src/minigames/<id>/
 **`index.js`**: la funzione `play` resta com'è; cambia `start` e ciò che segue.
 
 ```js
-// Finestra dell'attività. Contratto: docs/GUIDA_ATTIVITA.md §3.
+// Finestra dell'attività. Contratto: LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §3.
 import texts from './texts.js';
 import { isCorrect } from './logic.js';
 

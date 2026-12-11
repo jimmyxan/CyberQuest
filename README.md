@@ -2,6 +2,8 @@
 
 Gioco educativo 2D sulla cybersecurity (Ingegneria del Software, Politecnico di Bari).
 
+> **Devi creare un minigioco?** Prima di scrivere codice leggi **[LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md](LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md)**. Vale per le persone e per gli agenti AI.
+
 Prima di iniziare leggi **[CLAUDE.md](CLAUDE.md)**: regole per codice, mappe, asset e pubblicazione (Claude Code lo legge in automatico).
 
 - `tools/check_map.py`: controllo delle mappe (`python3 tools/check_map.py`).
