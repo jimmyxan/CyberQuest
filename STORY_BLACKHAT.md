@@ -1,6 +1,6 @@
-# STORY – Registro delle modifiche
+# STORY Black Hat – Registro delle modifiche
 
-Diario di tutte le modifiche fatte al progetto in questa linea di lavoro, per mantenerne la tracciabilità.
+Diario di tutte le modifiche fatte al progetto per il villaggio Black Hat, per mantenerne la tracciabilità. Fino al 2026-12-11 il file si chiamava `STORY.md`: le voci precedenti lo citano con quel nome.
 Ogni voce dice **cosa** è cambiato, **perché**, **quali file** e **quali regole del [CLAUDE.md](CLAUDE.md)** sono state applicate.
 Le voci più recenti stanno in fondo. Le regole del gruppo restano quelle del `CLAUDE.md`: questo file le segue, non le sostituisce.
 
@@ -373,3 +373,15 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 ## 2026-12-11 – Atlanti generati solo in Git
 - Cosa: CLAUDE.md, eccezione del §6.1: gli atlanti generati dagli script non vanno più anche nella cartella condivisa. L'unica copia è quella in Git. Aggiornati di conseguenza il §2.2 (arrivano con `git pull`), il §3 (preparazione) e il §8.1.
 - Perché: con due copie, una versione vecchia nella cartella condivisa copiata sopra `assets/` (§3, punto 3) sovrascriverebbe quella di Git e la mappa si vedrebbe sbagliata.
+
+## 2026-12-11 – Regola del gruppo sugli atlanti e nuovo nome del registro
+- Branch: `blackhat/pavimenti-profondita`
+- Cosa:
+  - Unito `main` nel branch. Il CLAUDE.md e il `.gitignore` sono quelli di `main` (PR #4 del gruppo, "Linee guida: gli atlanti delle mappe vanno in Git"). Le modifiche al CLAUDE.md delle due voci precedenti non ci sono più: le sostituisce la regola del gruppo.
+  - Regola in vigore (§6.1, §8.1): gli atlanti delle mappe vanno in Git insieme alla mappa, con un normale `git add` (il `.gitignore` ammette `assets/tilesets/*.png`), e **anche** nella cartella condivisa.
+  - Questo registro si chiama ora `STORY_BLACKHAT.md` (prima `STORY.md`).
+- Perché: allineare la pull request alle linee guida approvate dal gruppo; un nome che dice a quale villaggio si riferisce il registro.
+- File: `STORY_BLACKHAT.md` (rinominato), `CLAUDE.md` e `.gitignore` (da `main`).
+- Da fare / aperto:
+  - Caricare `assets/tilesets/blackhat_props.png` anche nella cartella condivisa, come chiede il §6.1.
+  - `STORY_BLACKHAT.md` non è nel `.vercelignore`: verrebbe pubblicato su Vercel (vedi la voce del 2026-12-06).
