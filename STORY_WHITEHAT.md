@@ -255,3 +255,8 @@ Una voce per ogni modifica, la più recente in fondo. Formato: data, cosa, file,
 - Push di `whitehat/mappa` su `origin`, su richiesta esplicita, per aprire la pull request verso `main`.
 - **File:** `STORY_WHITEHAT.md`; rimosso da Git `maps/whitehat_quartieri.pdf`.
 - **Controlli:** `python tools/check_map.py` → `whitehat.tmj: OK`.
+
+## 2026-12-11 – Pull request aperta
+- Installato GitHub CLI 2.106.1 (`winget`), login con l'account `alelop5`.
+- Aperta la PR #7 `whitehat/mappa` → `main`: https://github.com/jimmyxan/CyberQuest/pull/7
+- **File:** `STORY_WHITEHAT.md`. Commit solo locale, non ancora caricato.
