@@ -369,3 +369,7 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Perché: mappa e atlante vanno insieme (§8.1). Con l'atlante nella stessa pull request, chi prova la mappa ha la versione giusta senza dipendere dalla cartella condivisa.
 - Da verificare: la licenza di Cyberpunk City (§11) deve permettere di tenere in un repository le tile ritagliate dal pack.
 - Controlli: l'atlante in Git è identico a quello rigenerato da `python3 tools/gen_blackhat_map.py --force` (stesso SHA-1).
+
+## 2026-12-11 – Atlanti generati solo in Git
+- Cosa: CLAUDE.md, eccezione del §6.1: gli atlanti generati dagli script non vanno più anche nella cartella condivisa. L'unica copia è quella in Git. Aggiornati di conseguenza il §2.2 (arrivano con `git pull`), il §3 (preparazione) e il §8.1.
+- Perché: con due copie, una versione vecchia nella cartella condivisa copiata sopra `assets/` (§3, punto 3) sovrascriverebbe quella di Git e la mappa si vedrebbe sbagliata.
