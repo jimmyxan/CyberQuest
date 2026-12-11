@@ -238,3 +238,14 @@ Una voce per ogni modifica, la più recente in fondo. Formato: data, cosa, file,
 - **Esclusi:**
   - `maps/varianti/`: copie di riserva, restano solo sul computer;
   - `assets/`, i pack e i `.bak`, ignorati da Git.
+
+---
+
+## 2026-12-11 – Preparazione della pull request
+- **Branch** rinominato da `mappa-white-hat` a `whitehat/mappa` (CLAUDE.md §4: `<villaggio>/<argomento>`).
+- **Registro** rinominato da `STORY.md` a `STORY_WHITEHAT.md`, come `STORY_BLACKHAT.md` di Black Hat, per evitare il conflitto sullo stesso file.
+- **Unito `main` aggiornato** (`a6bc9c4`): mappa Black Hat, regola sugli atlanti in Git, `.gitignore` aggiornato. Nessun conflitto.
+- **Atlante in Git:** `assets/tilesets/whitehat_props.png` (3840 × 2496), come chiede la nuova regola del §6.1. `me_terrains.png` e `me_city_terrains.png` restano fuori: sono fogli del pack Modern Exteriors condivisi con Red Hat, non atlanti costruiti per la mappa.
+- **Non fatto, per scelta:** `portal` verso `blackhat`, attività dentro interni `house_wh_…`, spostamento di `maps/whitehat_quartieri.pdf`.
+- **File:** `STORY_WHITEHAT.md`, `assets/tilesets/whitehat_props.png`.
+- **Controlli:** `python tools/check_map.py` → `whitehat.tmj: OK`, `redhat.tmj: OK`; `blackhat.tmj` ha 6 errori già presenti su `main` (interni `house_bh_…` e `malwaregroove` non ancora esistenti), non legati a White Hat. Nessun push.
