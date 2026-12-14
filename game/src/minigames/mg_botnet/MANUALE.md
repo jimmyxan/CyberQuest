@@ -3,7 +3,7 @@
 - **Autore:** AndreaGio2243
 - **Stato:** pronta
 - **Aggiornato il:** 2026-12-14
-- **Specifica:** `docs/malwaregroove_botnet.md` (pull request #13, ancora da unire al momento della scrittura)
+- **Specifica:** `docs/malwaregroove_botnet.md`
 
 ## 1. In breve
 Il giocatore aiuta il responsabile di una centrale informatica sotto attacco DDoS da parte di una botnet che nessuno controlla più (il server C&C è offline). Legge un grafico e una tabella del traffico, riconosce il DDoS, individua i tre bot evitando un falso positivo, sceglie la contromisura giusta, associa quattro tecniche di difesa alla loro funzione e decide come bonificare i dispositivi infetti. Dura circa 5–8 minuti.
@@ -68,7 +68,6 @@ Funzioni di `start` in `index.js`, una per schermata: `intro` (⇄ `botnetInfo`,
 | bassa | A 844 × 390 la scena e l'intestazione occupano circa 110 px su 390: le schede dei dispositivi richiedono scorrimento | `style.css`, media query finale | prova.html → "Apri a misura di smartphone" | nascondere la scena sotto una certa altezza, o rimpicciolirla ancora |
 
 ## 7. Da completare
-- [ ] Unire la specifica (PR #13) prima di questa attività, così il riferimento in `docs/` esiste in `main`
 - [ ] Revisione dei testi inglesi da parte di qualcuno del gruppo
 - [ ] Prova su uno smartphone vero (le prove sono state fatte con Chromium a 844 × 390)
 - [ ] Effetti nella stanza vera, quando esisterà l'interno (vedi Richieste al motore)
