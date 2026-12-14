@@ -11,7 +11,7 @@ Il giocatore aiuta il responsabile di una centrale informatica sotto attacco DDo
 ## 2. Come si gioca
 In alto c'è sempre la **scena** della sala: rack con le spie (rosse → gialle → verdi, con una scritta di stato accanto), monitor che lampeggia finché c'è l'allarme, mappa dei quartieri (le linee C, D ed E pulsano più veloci) e la faccia del responsabile (preoccupata, poi sollevata). Sotto, le schermate in ordine:
 
-1. **Tutorial (Fase 1), 3 schermate:** dialogo d'introduzione (pulsante facoltativo "Cos'è una botnet?" che spiega bot e C&C), poi la spiegazione di IP, mittente e destinatario. Se l'attività è già completata, c'è "Salta il tutorial" che porta alla postazione 1.
+1. **Tutorial (Fase 1), 3 schermate:** dialogo d'introduzione con il pulsante facoltativo "Cos'è una botnet?" (spiega bot e C&C, poi "Torna al dialogo" riporta al dialogo iniziale), poi con "Continua" la spiegazione di IP, mittente e destinatario. Se l'attività è già completata, c'è "Salta il tutorial" che porta alla postazione 1.
 2. **Postazione 1 – Traffico (Fase 2):** grafico delle richieste totali dell'ultima ora (piatto, poi il picco), tabella dei 7 IP verso 10.0.0.1 e valore normale 5–15. Domanda a 4 risposte. Sbagliata: suggerimento (confronta col valore normale, conta i quartieri), si riprova. Giusta: conferma più la battuta del responsabile sui bot che possono essere migliaia.
 3. **Postazione 2 – Dispositivi (Fase 3):** 7 schede con tutti gli indizi. Si selezionano con clic o tocco, oppure con le frecce più E o Spazio, poi *Verifica*. Messaggi d'errore, in quest'ordine di priorità: Biblioteca selezionata (falso positivo), dispositivo regolare selezionato (con il nome del dispositivo), bot mancante. Giusta: il messaggio della specifica più la nota sul C&C 203.0.113.66.
 4. **Postazione 3 – Contromisure (Fase 4):** domanda sull'intervento, con la spiegazione della specifica per ogni risposta. Dopo la giusta le spie diventano gialle. Poi l'associazione: si sceglie una tecnica a sinistra e poi una funzione a destra. Sbagliata: suggerimento sulla tecnica scelta. Giusta: tutti e due i pulsanti diventano ✓ e sotto compare la spiegazione. Alla quarta associazione le spie diventano verdi e il monitor smette di lampeggiare.
@@ -31,7 +31,7 @@ In alto c'è sempre la **scena** della sala: rack con le spie (rosse → gialle 
 | `style.css` | aspetto; ogni regola comincia con `#mg-mg_botnet` |
 | `prova.html` | pagina di prova della guida, non modificata |
 
-Funzioni di `start` in `index.js`, una per schermata: `intro` → `botnetInfo` (facoltativa) → `ipInfo` → `traffic` → `devices` → `defense` → `match` → `cleanup` → `ending`. `show(stage, ...)` cambia schermata e aggiorna scena e indicatore della postazione. `quiz({...})` costruisce le domande a scelta (usata da traffico, contromisure e bonifica). `buildScene()` disegna la scena in SVG, e `scene.set(stage)` la aggiorna usando `sceneFor` di `logic.js`.
+Funzioni di `start` in `index.js`, una per schermata: `intro` (⇄ `botnetInfo`, facoltativa, che torna a `intro`) → `ipInfo` → `traffic` → `devices` → `defense` → `match` → `cleanup` → `ending`. `show(stage, ...)` cambia schermata e aggiorna scena e indicatore della postazione. `quiz({...})` costruisce le domande a scelta (usata da traffico, contromisure e bonifica). `buildScene()` disegna la scena in SVG, e `scene.set(stage)` la aggiorna usando `sceneFor` di `logic.js`.
 
 **Protezione dai doppi clic:** `button()` ignora i clic arrivati entro 300 ms da un cambio di schermata (`mark()`), così un doppio clic non salta una schermata.
 

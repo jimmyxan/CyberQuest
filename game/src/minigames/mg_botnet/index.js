@@ -176,9 +176,10 @@ function start({ root, t, done, nick, finish, signal }) {
     npcSay(`${fill(t.greeting, { nick })} ${t.intro}`),
     actions(button(t.askBotnet, botnetInfo), button(t.next, ipInfo, { class: 'primary' }), ...skip()));
 
+  // Risposta alla domanda facoltativa: si torna al dialogo iniziale.
   const botnetInfo = () => show('intro',
     npcSay(t.botnet),
-    actions(button(t.next, ipInfo, { class: 'primary' }), ...skip()));
+    actions(button(t.back, intro, { class: 'primary' }), ...skip()));
 
   const ipInfo = () => show('intro',
     npcSay(t.ipTerms),
