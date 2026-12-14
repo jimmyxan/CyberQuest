@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 10,
- "nextobjectid": 237,
+ "nextobjectid": 239,
  "properties": [
   {
    "name": "title",
@@ -27,6 +27,11 @@
    "name": "charScale",
    "type": "int",
    "value": 48
+  },
+  {
+   "name": "viewHeight",
+   "type": "int",
+   "value": 720
   }
  ],
  "tilesets": [
@@ -61055,9 +61060,9 @@
      "rotation": 0,
      "visible": true,
      "width": 96,
-     "height": 192,
+     "height": 96,
      "x": 5472,
-     "y": 2208
+     "y": 2304
     },
     {
      "id": 84,
@@ -62878,6 +62883,34 @@
        "name": "text",
        "type": "string",
        "value": "Verso Black Hat. Strada chiusa finché non completi le sfide di White Hat."
+      }
+     ]
+    },
+    {
+     "id": 237,
+     "name": "portal_blackhat",
+     "type": "portal",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 192,
+     "x": 5616,
+     "y": 2208,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "portal_blackhat"
+      },
+      {
+       "name": "targetMap",
+       "type": "string",
+       "value": "blackhat"
+      },
+      {
+       "name": "targetSpawn",
+       "type": "string",
+       "value": "entrance"
       }
      ]
     }
@@ -65554,6 +65587,29 @@
        "name": "kind",
        "type": "string",
        "value": "sparkle"
+      }
+     ]
+    },
+    {
+     "id": 238,
+     "name": "barrier",
+     "type": "gate",
+     "rotation": 0,
+     "visible": true,
+     "width": 96,
+     "height": 144,
+     "x": 5472,
+     "y": 2160,
+     "properties": [
+      {
+       "name": "layers",
+       "type": "string",
+       "value": "above"
+      },
+      {
+       "name": "portal",
+       "type": "string",
+       "value": "portal_blackhat"
       }
      ]
     }

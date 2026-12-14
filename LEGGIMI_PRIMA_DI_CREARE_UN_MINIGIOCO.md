@@ -76,6 +76,7 @@ play({ lang, done, nick })  →  Promise<boolean>
 | `lang` | `'it'` o `'en'` |
 | `done` | `true` se l'attività è già stata completata: il tutorial si può saltare |
 | `nick` | nickname del giocatore |
+| `timer` | facoltativo, solo per le attività a tempo (oggi `rh_incident`): `{ left() → ms, penalize(ms) }`, il countdown dell'allarme partito sulla mappa (CLAUDE.md §6.7). `left()` può essere negativo (tempo supplementare). Se manca, l'attività usa un countdown suo |
 
 | Cosa succede | Cosa fa `play` |
 |---|---|

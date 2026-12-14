@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 9,
- "nextobjectid": 238,
+ "nextobjectid": 242,
  "properties": [
   {
    "name": "title",
@@ -27,6 +27,11 @@
    "name": "charScale",
    "type": "int",
    "value": 48
+  },
+  {
+   "name": "viewHeight",
+   "type": "int",
+   "value": 720
   }
  ],
  "tilesets": [
@@ -69956,6 +69961,25 @@
        "value": "entrance"
       }
      ]
+    },
+    {
+     "id": 239,
+     "name": "from_house_rh_cyberlab",
+     "type": "player",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 984,
+     "y": 1440,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "from_house_rh_cyberlab"
+      }
+     ]
     }
    ]
   },
@@ -69984,6 +70008,81 @@
        "name": "id",
        "type": "string",
        "value": "redhat_village_sign"
+      }
+     ]
+    },
+    {
+     "id": 238,
+     "name": "cyberlab_door",
+     "type": "door",
+     "rotation": 0,
+     "visible": true,
+     "width": 144,
+     "height": 28,
+     "x": 912,
+     "y": 1392,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "cyberlab_door"
+      },
+      {
+       "name": "targetMap",
+       "type": "string",
+       "value": "house_rh_cyberlab"
+      },
+      {
+       "name": "targetSpawn",
+       "type": "string",
+       "value": "default"
+      }
+     ]
+    },
+    {
+     "id": 240,
+     "name": "portal_malwaregroove",
+     "type": "portal",
+     "rotation": 0,
+     "visible": true,
+     "width": 192,
+     "height": 48,
+     "x": 3264,
+     "y": 5664,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "portal_malwaregroove"
+      },
+      {
+       "name": "targetMap",
+       "type": "string",
+       "value": "malwaregroove"
+      },
+      {
+       "name": "targetSpawn",
+       "type": "string",
+       "value": "from_redhat"
+      }
+     ]
+    },
+    {
+     "id": 241,
+     "name": "rh_incident",
+     "type": "activity",
+     "point": true,
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 5424,
+     "y": 3300,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "rh_incident"
       }
      ]
     }
