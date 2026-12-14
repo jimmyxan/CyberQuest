@@ -46,7 +46,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 | White Hat | `whitehat` | difesa e buone pratiche | quartiere moderno, chiaro e ordinato | `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` (notifica sul telefono, non sulla mappa) |
 | Black Hat | `blackhat` | attacchi simulati | quartiere notturno, cyberpunk, neon | `bh_ssh`, `bh_mitm`, `bh_dos`, `bh_phishing`, SQL injection (oggetto `terminal`) |
 | Malware Groove | `malwaregroove` | tipi di malware | foresta | trojan, ransomware, botnet, worm, podio dei malware (id da definire) |
-| Red Hat | `redhat` | investigazione e risposta agli incidenti | centro investigativo | analisi dei pacchetti, analisi dei log, incident response (id da definire) |
+| Red Hat | `redhat` | investigazione e risposta agli incidenti | centro investigativo | `rh_packets` (analisi dei pacchetti), analisi dei log (id da definire), `rh_incident` (risposta all'incidente, con l'allarme) |
 
 **Elementi presenti in tutto il gioco**
 - **Mirtilla, l'NPC del phishing:** propone sfide di riconoscimento del phishing (RF-7). Nel codice è `phishingNpc`.
@@ -173,6 +173,7 @@ assets/tilesets/*
 modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/
+Modern tiles_Free/
 tools/preview/
 
 # File di lavoro e di sistema
@@ -198,11 +199,15 @@ maps/varianti/
 modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/
+Modern tiles_Free/
 *.bak
 CLAUDE.md
 CREDITS.md
 serve.py
 .env*
+game/src/minigames/*/prova.html
+game/src/minigames/*/MANUALE.md
+game/src/minigames/*/*.test.js
 ```
 
 ---
@@ -234,7 +239,7 @@ Posizioni di NPC, effetti, punti speciali e aree vanno nelle mappe, come oggetti
 ### 6.4 Testi e lingue
 - Nessun testo visibile nel codice. Tutti i testi stanno in `src/data/it.js` ed `en.js`, con le stesse chiavi, come moduli JS (`export default { … }`).
 - Ogni testo esiste in italiano **e** in inglese (RNF-4.4).
-- I testi scritti nelle mappe (battute degli NPC, cartelli, titoli) sono in italiano; la traduzione inglese va in `src/data/maptext.en.js`, con il testo italiano **esatto** come chiave. Se cambi un testo nella mappa, aggiorna anche la chiave.
+- I testi scritti nelle mappe (battute degli NPC, cartelli, titoli) sono in italiano; la traduzione inglese va in `src/data/maptext.en.js`, con il testo italiano **esatto** come chiave; le battute degli NPC (`lines`, `angry`, `done`) si traducono una per una, divise dal `|`. Se cambi un testo nella mappa, aggiorna anche la chiave.
 - Gli NPC hanno un **genere** (§8.3), così i testi accordano aggettivi e participi ("Lena è arrabbiata", "Marco è arrabbiato").
 
 ### 6.5 Salvataggio
@@ -242,7 +247,7 @@ Posizioni di NPC, effetti, punti speciali e aree vanno nelle mappe, come oggetti
 - **Non rinominare né togliere campi** senza una migrazione: aumenta `SAVE_VERSION` in `src/logic/save.js`, aggiungi il passaggio in `migrate()` e un test.
 - Un salvataggio corrotto o non riconosciuto non blocca il gioco: si propone una nuova partita (RNF-5.4).
 - Si salva al completamento di ogni attività (RF-9.1).
-- Campi principali: `v`, `lang`, `nick`, `skin`, stato di ogni attività (per id, §1), avanzamento della SQL injection, avviso etico del Black Hat già visto, NPC con cui si è già parlato (`talked`, chiave `<mappa>:<nome NPC>`), voci dell'Enciclopedia sbloccate e lette (`ency`), notifiche già gestite (`notif`). Prima di aggiungere un campo, controlla che non esista già.
+- Campi principali: `v`, `lang`, `nick`, `skin`, `ctrl` (modalità dei controlli: `auto`, `touch`, `keyboard`), `minimap` (minimappa: `off`, `small`, `medium`, `large`), stato di ogni attività (`act`, per id, §1), avanzamento della SQL injection (`sqli`), avviso etico del Black Hat già visto (`bhEthics`), NPC con cui si è già parlato (`talked`, chiave `<mappa>:<nome NPC>`), voci dell'Enciclopedia sbloccate e lette (`ency`), notifiche ricevute e lette (`notif`, chiave `<key>:<ref>`, vedi `src/logic/notifications.js`). Prima di aggiungere un campo, controlla che non esista già.
 
 ### 6.6 Minigiochi
 Ogni minigioco segue la sua specifica in `docs/` e queste regole comuni:
@@ -255,8 +260,9 @@ Ogni minigioco segue la sua specifica in `docs/` e queste regole comuni:
 7. La logica di valutazione ha test automatici, con copertura di almeno il 70% (RNF-7.2).
 
 ### 6.7 Controlli e dispositivi
-- Tastiera: frecce o WASD per muoversi, un tasto azione per interagire, T per il telefono, Esc per chiudere.
-- Touch: comando direzionale in basso a sinistra, tasti azione in basso a destra, icona del telefono in alto a destra. Modalità scelta in automatico, con un interruttore nelle impostazioni (automatica, touch, tastiera).
+- Tastiera: frecce o WASD per muoversi, Shift per correre, E (o Spazio, Invio) per interagire, F per colpire, T per il telefono, M per la mappa, Esc per chiudere. I tasti sono in `KEYS` di `src/config/game.config.js`. A telefono aperto frecce o WASD spostano il focus tra i pulsanti, Invio o Spazio li premono. In alto a sinistra c'è la minimappa (dimensione o disattivazione nelle impostazioni del telefono) e sotto la legenda dei comandi (solo in modalità tastiera). La mappa intera si apre con M, toccando la minimappa o dall'app Mappa del telefono; si sposta con frecce, WASD o trascinando e si ingrandisce con + e −, rotella o due dita. Segna le attività da fare e quelle completate, anche dentro gli edifici: sulla porta compare l'attività dell'interno oppure, se l'interno non esiste ancora, quella del nome `house_<id attività>`. Segna anche i passaggi verso gli altri villaggi (`portal`, quadrato azzurro con la freccia verso il bordo da cui si esce): nella mappa intera sempre, con il nome del villaggio; nella minimappa solo entro `MINIMAP.portalNear` tile dal giocatore. Quando arriva una notifica compare un banner in alto a destra: Spazio, un clic o un tocco apre il telefono su quella notifica; senza risposta sparisce dopo qualche secondo e resta nell'app Notifiche. Le notifiche che avviano un'attività (es. `wh_2fa`) restano a schermo finché l'attività non è completata, ma solo se l'attività ha un minigioco registrato. Se il minigioco va in errore, l'attività resta non completata, compare un avviso e per il resto della sessione non si riavvia; la notifica smette di restare a schermo.
+- **Allarme di Red Hat** (`ALARM` in `src/config/game.config.js`, `src/ui/alarm.js`): 20 s dopo il completamento di `rh_packets` (se c'è una finestra aperta, appena si chiude) il bordo dello schermo pulsa in rosso come una sirena (ogni 1,2 s; fermo con *riduci movimento*), in alto al centro parte un countdown di 10 minuti, arriva una notifica e Ada dice di correre al deposito server. Durante l'allarme minimappa e mappa intera mostrano in fucsia il percorso fino all'oggetto `activity` di `rh_incident`, ricalcolato mentre il giocatore si muove (`src/logic/route.js`): segue le tile del livello `path` ed evita le collisioni. `rh_incident` parte da sola quando il giocatore arriva sul suo punto; se la si chiude senza completarla, riparte solo dopo essersi allontanati (o con il tasto azione). Il countdown continua dentro `rh_incident` (parametro `timer` di `play`): ogni errore toglie 15 s, a zero si passa al tempo supplementare (countdown negativo). Completata `rh_incident`, l'allarme si spegne. Lo stato è solo in memoria: dopo una ricarica l'allarme riparte da 10:00 entrando in una mappa di Red Hat, se `rh_incident` non è ancora completata.
+- Touch: comando direzionale in basso a sinistra, tasti azione in basso a destra (A interagisci, B colpisci), icona del telefono in alto a destra. Modalità scelta in automatico, con un interruttore nelle impostazioni (automatica, touch, tastiera).
 - Pulsanti touch di almeno 44 × 44 px (RNF-4.2). Nessuna azione funziona solo con l'hover: ogni azione si fa anche con un tocco (tocco lungo al posto dell'hover).
 - Dove basta una scelta, usa pulsanti invece della digitazione.
 - Il gioco si usa in orizzontale; in verticale compare un avviso per ruotare il dispositivo.
@@ -269,7 +275,7 @@ Ogni minigioco segue la sua specifica in `docs/` e queste regole comuni:
 - Marchi, siti e servizi nei minigiochi sono inventati (per esempio il social *Snapmatic*): niente nomi, loghi o colori di aziende reali, tranne dove una specifica li cita come esempio nei testi.
 
 ### 6.9 Debug
-Parametri nell'URL, solo per lo sviluppo: `?reset` (cancella il salvataggio), `?lang=it|en`, `?map=<nome>` (parte da quella mappa, nello spawn `default`). Se ne aggiungi uno, documentalo qui.
+Parametri nell'URL, solo per lo sviluppo: `?reset` (cancella il salvataggio), `?lang=it|en`, `?map=<nome>` (parte da quella mappa, nello spawn `default`), `?debug` (tasto N: notifica di prova; Shift+N: notifica di prova che avvia un'attività e resta a schermo; Alt+N: notifica che avvia un'attività che va in errore), `?alarm` (fa partire subito l'allarme di Red Hat, §6.7). Se ne aggiungi uno, documentalo qui.
 
 ---
 
@@ -277,7 +283,7 @@ Parametri nell'URL, solo per lo sviluppo: `?reset` (cancella il salvataggio), `?
 
 ### 7.1 Griglia e risoluzione
 - **Griglia di 48 × 48 px** (`TILE = 48`) in tutte le mappe. Ogni immagine di tileset è a griglia di 48: un pezzo che non ne è multiplo si allinea su un rettangolo di tile da 48 (centrato in orizzontale, base sull'ultima riga).
-- **Risoluzione interna: 1280 × 720**: si vedono circa 26,7 × 15 tile. È stata alzata da 960 × 540 (20 × 11 tile) perché il personaggio Modern Exteriors è alto circa 1,4 tile e a 540 px di altezza la visuale era troppo corta. Si ottiene **solo** con la dimensione del gioco, in `src/config/game.config.js`:
+- **Risoluzione interna: 1280 × 720** (White Hat e Red Hat): si vedono circa 26,7 × 15 tile. È stata alzata da 960 × 540 (20 × 11 tile) perché il personaggio Modern Exteriors è alto circa 1,4 tile e a 540 px di altezza la visuale era troppo corta. Si ottiene **solo** con la dimensione del gioco, in `src/config/game.config.js`:
   ```js
   new Phaser.Game({
     type: Phaser.AUTO,
@@ -288,6 +294,8 @@ Parametri nell'URL, solo per lo sviluppo: `?reset` (cancella il salvataggio), `?
     // ...
   });
   ```
+  **Ogni mappa può avere la sua altezza della visuale** con la proprietà `viewHeight` (§8.1): al cambio di mappa il gioco cambia la risoluzione interna (larghezza in proporzione 16:9). Black Hat e Malware Groove usano **540** (960 × 540, 20 × 11 tile), perché con il personaggio a 32 la visuale a 720 è troppo alta.
+
   Lo zoom della camera resta **1** e gli sprite non si scalano con `setScale`: con zoom o scala diversi cambia la grana dei pixel e le proporzioni non tornano più. Le finestre HTML (minigiochi, telefono) sono indipendenti dalla risoluzione interna e si dimensionano con il CSS.
 - Le velocità si esprimono in tile al secondo e si convertono con `TILE` (riferimento: 4 tile/s camminando).
 
@@ -344,7 +352,7 @@ Regole:
 - I fogli dei pack che superano questi limiti non si copiano interi: lo script della mappa costruisce un **atlante** con i soli pezzi usati, presi dai PNG "Singles" del pack.
 - Le mappe esistenti non si modificano per questo: rispettano già il limite di 8192 px.
 - Al cambio di mappa il codice rimuove dalla memoria le texture dei tileset che la nuova mappa non usa: gli smartphone hanno poca memoria video.
-- Le mappe grandi sono ammesse: Phaser disegna solo le tile visibili. Per orientarsi ci saranno una mappa completa consultabile nel gioco e una minimappa sempre presente (§11).
+- Le mappe grandi sono ammesse: Phaser disegna solo le tile visibili. Per orientarsi ci sono una mappa completa consultabile nel gioco e una minimappa sempre presente (§6.7).
 
 ---
 
@@ -373,6 +381,7 @@ Le mappe si disegnano con **Tiled** (o si generano con uno script in `tools/`). 
 | `title` | string | nome del luogo mostrato a schermo, in italiano (traduzione in `maptext.en.js`) |
 | `village` | string | villaggio a cui appartiene la mappa: `whitehat`, `blackhat`, `malwaregroove` o `redhat`. In una mappa di villaggio è uguale al nome della mappa; in un interno è il villaggio in cui si trova l'edificio |
 | `charScale` | int | `48` o `32`, scala del personaggio (§7.2) |
+| `viewHeight` | int | altezza della visuale in px (§7.1): `720` in White Hat e Red Hat, `540` in Black Hat e Malware Groove e nei loro interni. Se manca vale `720` |
 
 Regole:
 - Ogni mappa nuova va aggiunta all'elenco `MAPS` in `assets.config.js`.
@@ -410,7 +419,7 @@ Quattro livelli, con questi nomi esatti. Il **tipo** di un oggetto (in Tiled si 
 | `collisions` | rettangoli senza tipo |
 | `spawn` | `player`, `npc`, `point` |
 | `interactive` | `activity`, `terminal`, `wardrobe`, `sign`, `door`, `exit`, `portal` |
-| `objects` | `breakable`, `anim`, `fx` |
+| `objects` | `breakable`, `anim`, `fx`, `gate` |
 
 Le coordinate dei **punti** sono quelle del punto; per i personaggi il punto indica **i piedi**.
 
@@ -457,9 +466,10 @@ Ogni id di attività compare **una volta sola** in tutte le mappe.
 | `breakable` | rettangolo (area delle tile) | `hp`, `layers`, `tx`, `ty`, `tw`, `th`, `cx`, `cy`, `cw`, `ch` | si rompe dopo `hp` colpi: cancella le tile del rettangolo `tx, ty, tw, th` (in tile) dai livelli in `layers` (es. `decor,above`) e toglie la collisione `cx, cy, cw, ch` (in px; `cw` = 0 se non blocca). **Solo vegetazione:** alberi, cespugli e simili. Mai edifici, veicoli o altri oggetti. Nome `tree` = albero (gli NPC ci si riposano sotto) |
 | `anim` | punto | `kind` | oggetto animato; i tipi disponibili sono definiti in `animations.config.js` |
 | `fx` | rettangolo | `kind` | effetto in un'area (es. `sparkle` = scintille sull'acqua) |
+| `gate` | rettangolo (area delle tile) | `portal`, `layers` | sbarra di un passaggio: le tile del rettangolo nei livelli in `layers` (es. `above`) restano disegnate finché il `portal` con quell'`id` è chiuso; quando si apre (anche durante il gioco, al completamento del villaggio) si cancellano. Non blocca il passaggio: lo blocca il `portal`. Es. la sbarra all'uscita di White Hat |
 
 ### 8.4 Come costruire un villaggio
-- **Dimensioni:** libere. Le mappe grandi sono ammesse (Red Hat misura 140 × 120 tile), perché ci saranno mappa completa e minimappa (§7.4); quindi la mappa deve leggersi anche vista dall'alto in piccolo: strade, piazze ed edifici delle attività riconoscibili. Interni di circa 12 × 9 tile.
+- **Dimensioni:** libere. Le mappe grandi sono ammesse (Red Hat misura 140 × 120 tile), perché ci sono mappa completa e minimappa (§7.4); quindi la mappa deve leggersi anche vista dall'alto in piccolo: strade, piazze ed edifici delle attività riconoscibili. Interni di circa 12 × 9 tile.
 - **Bordo:** almeno 2 tile non calpestabili e decorate, così non si vede mai il vuoto oltre la mappa. Fanno eccezione i `portal`.
 - **Disposizione:** un punto centrale riconoscibile (una piazza o un edificio principale); ingresso da un bordo (`portal` verso il villaggio precedente, spawn `entrance` subito dentro) e `portal` verso il villaggio successivo sul bordo opposto. Il primo villaggio (White Hat) ha solo il passaggio verso il successivo. Nell'ultimo (Red Hat) la strada d'ingresso fa anche da uscita (§11).
 - **Attività dentro gli edifici:** `door` verso un interno `house_…`; nell'interno l'oggetto `activity` (su un computer, un tavolo o accanto a un NPC) e un'`exit` che riporta davanti alla porta. Davanti a ogni porta c'è uno spawn `from_house_…` per il ritorno.
@@ -535,12 +545,11 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 
 ## 11. Punti ancora da definire
 
-- Id delle attività di Malware Groove e Red Hat: arriveranno con le rispettive specifiche.
+- Id delle attività di Malware Groove e dell'analisi dei log di Red Hat: arriveranno con le rispettive specifiche.
 - Red Hat: la mappa attuale è un campo militare con 6 edifici per le attività, mentre il §1 prevede un centro investigativo con 3 attività. Va deciso come allinearli.
 - Asset pack definitivo: nomi dei tileset e dei personaggi in `assets.config.js`; conferma del pack principale di White Hat, Black Hat e Malware Groove (§7.2).
 - Character Generator di LimeZu: è un prodotto separato (nel progetto ci sono solo gli add-on) e serve per esportare i personaggi a 48 e a 32.
 - Velocità del personaggio nelle mappe a 32: uguale in tile al secondo (stessi tempi di percorrenza) oppure ridotta in proporzione. Da decidere dopo una prova.
 - Primo e ultimo villaggio: cosa c'è prima di White Hat e dopo Red Hat. Per ora in Red Hat la strada d'ingresso fa anche da uscita (`portal` verso `malwaregroove`).
-- Mappa completa consultabile nel gioco e minimappa sempre presente (§7.4).
-- Licenze: verificare per ogni pack acquistato se un solo acquisto permette di condividere i file tra i membri del gruppo tramite la cartella condivisa. Se la licenza non è chiara, chiedere all'autore o far acquistare il pack a ciascun membro. Per Green Apocalypse e Cyberpunk City nel progetto manca il file di licenza: va recuperato.
+- Licenze: verificare per ogni pack acquistato se un solo acquisto permette di condividere i file tra i membri del gruppo tramite la cartella condivisa. Se la licenza non è chiara, chiedere all'autore o far acquistare il pack a ciascun membro. Per Green Apocalypse e Cyberpunk City nel progetto manca il file di licenza: va recuperato. L'eccezione dei tileset di Red Hat in Git (§6.1) va confermata con le licenze: Modern Exteriors vieta di distribuire gli asset e `redhat_props.png` contiene anche pezzi di Green Apocalypse e Cyberpunk City. Intanto la repository resta privata.
 - Nomi nella tabella dei ruoli (§2.1).
