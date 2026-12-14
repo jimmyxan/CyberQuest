@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   STAGES, BOTS, isTrafficCorrect, isDefenseCorrect, isCleanupCorrect, evaluateSelection,
-  matches, allMatched, isHotZone, sceneFor, chartPoints,
+  matches, allMatched, isHotZone, sceneFor, chartPoints, shuffledOrder,
 } from './logic.js';
 import { DEVICES, ANSWERS, TECHNIQUES, FUNCTION_ORDER, ZONES, NORMAL } from './data.js';
 import texts from './texts.js';
@@ -65,6 +65,26 @@ test('scena: rosso durante l\'attacco, giallo col filtro, verde dopo le difese, 
   assert.deepEqual(sceneFor('end'), { rack: 'green', alarm: false, hot: false, npc: 'relieved' });
   assert.throws(() => sceneFor('boh'));
   assert.equal(STAGES.length, 7);
+});
+
+test('risposte mescolate: sempre una permutazione completa', () => {
+  for (let k = 0; k < 200; k++) {
+    const order = shuffledOrder(4);
+    assert.deepEqual([...order].sort(), [0, 1, 2, 3]);
+  }
+  assert.deepEqual(shuffledOrder(0), []);
+  assert.deepEqual(shuffledOrder(1), [0]);
+});
+
+test('risposte mescolate: la risposta giusta finisce in ogni posizione', () => {
+  const seen = new Set();
+  for (let k = 0; k < 400; k++) seen.add(shuffledOrder(4).indexOf(ANSWERS.traffic));
+  assert.deepEqual([...seen].sort(), [0, 1, 2, 3]);
+});
+
+test('risposte mescolate: con un generatore fisso il risultato è prevedibile', () => {
+  assert.deepEqual(shuffledOrder(4, () => 0), [1, 2, 3, 0]);
+  assert.deepEqual(shuffledOrder(4, () => 0.999), [0, 1, 2, 3]);
 });
 
 test('grafico: punti nell\'area, il massimo in alto', () => {

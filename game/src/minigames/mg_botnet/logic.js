@@ -44,6 +44,17 @@ export function sceneFor(stage) {
   };
 }
 
+// Ordine casuale delle risposte (Fisher–Yates): order[posizione] = indice originale della risposta.
+// random si può passare per i test; di default è Math.random.
+export function shuffledOrder(n, random = Math.random) {
+  const order = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
 // Punti del grafico: x da 0 a width, y da height (valore 0) a 0 (valore massimo).
 export function chartPoints(values, width, height) {
   const max = Math.max(...values);

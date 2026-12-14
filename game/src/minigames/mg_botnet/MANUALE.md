@@ -12,26 +12,28 @@ Il giocatore aiuta il responsabile di una centrale informatica sotto attacco DDo
 In alto c'è sempre la **scena** della sala: rack con le spie (rosse → gialle → verdi, con una scritta di stato accanto), monitor che lampeggia finché c'è l'allarme, mappa dei quartieri (le linee C, D ed E pulsano più veloci) e la faccia del responsabile (preoccupata, poi sollevata). Sotto, le schermate in ordine:
 
 1. **Tutorial (Fase 1), 3 schermate:** dialogo d'introduzione con il pulsante facoltativo "Cos'è una botnet?" (spiega bot e C&C, poi "Torna al dialogo" riporta al dialogo iniziale), poi con "Continua" la spiegazione di IP, mittente e destinatario. Se l'attività è già completata, c'è "Salta il tutorial" che porta alla postazione 1.
-2. **Postazione 1 – Traffico (Fase 2):** grafico delle richieste totali dell'ultima ora (piatto, poi il picco), tabella dei 7 IP verso 10.0.0.1 e valore normale 5–15. Domanda a 4 risposte. Sbagliata: suggerimento (confronta col valore normale, conta i quartieri), si riprova. Giusta: conferma più la battuta del responsabile sui bot che possono essere migliaia.
+2. **Postazione 1 – Traffico (Fase 2):** grafico delle richieste totali dell'ultima ora (piatto, poi il picco), tabella dei 7 IP verso 10.0.0.1 e valore normale 5–15. Domanda a 4 risposte, in ordine casuale (vedi sotto). Sbagliata: suggerimento (confronta col valore normale, conta i quartieri), si riprova. Giusta: conferma più la battuta del responsabile sui bot che possono essere migliaia.
 3. **Postazione 2 – Dispositivi (Fase 3):** 7 schede con tutti gli indizi. Si selezionano con clic o tocco, oppure con le frecce più E o Spazio, poi *Verifica*. Messaggi d'errore, in quest'ordine di priorità: Biblioteca selezionata (falso positivo), dispositivo regolare selezionato (con il nome del dispositivo), bot mancante. Giusta: il messaggio della specifica più la nota sul C&C 203.0.113.66.
 4. **Postazione 3 – Contromisure (Fase 4):** domanda sull'intervento, con la spiegazione della specifica per ogni risposta. Dopo la giusta le spie diventano gialle. Poi l'associazione: si sceglie una tecnica a sinistra e poi una funzione a destra. Sbagliata: suggerimento sulla tecnica scelta. Giusta: tutti e due i pulsanti diventano ✓ e sotto compare la spiegazione. Alla quarta associazione le spie diventano verdi e il monitor smette di lampeggiare.
 5. **Bonifica (Fase 5):** domanda del responsabile a 3 risposte, con le spiegazioni della specifica.
 6. **Fine:** Medaglia della Rete, faccia sollevata, linee della mappa normali, pulsante *Torna al gioco* → `play` restituisce `true`.
 
-**Soluzione completa:** Continua → Vai alla postazione 1 → **B** (Attacco DDoS) → Vai alla postazione 2 → seleziona **Telecamera, Router, Termostato smart** → Verifica → Vai alla postazione 3 → **B** (filtraggio) → Configura le difese → **Firewall** = Filtra…, **Rate Limiting** = Limita…, **Sistemi anti-DDoS** = Identificano…, **Segmentazione** = Divide… → Torna dal responsabile → **B** (avvisare i quartieri…) → Concludi la missione → Torna al gioco.
+**Le risposte delle tre domande a scelta sono mescolate a ogni partita**: la lettera della risposta giusta cambia (A, B, C o D), quindi la soluzione indica il testo, non la lettera.
+
+**Soluzione completa:** Continua → Vai alla postazione 1 → **Attacco DDoS** → Vai alla postazione 2 → seleziona **Telecamera, Router, Termostato smart** → Verifica → Vai alla postazione 3 → **Applicare un sistema di filtraggio del traffico** → Configura le difese → **Firewall** = Filtra…, **Rate Limiting** = Limita…, **Sistemi anti-DDoS** = Identificano…, **Segmentazione** = Divide… → Torna dal responsabile → **Avvisare i quartieri di rimuovere il malware…** → Concludi la missione → Torna al gioco.
 
 ## 3. Com'è fatta
 | File | Cosa contiene |
 |---|---|
 | `index.js` | `play` (dal modello, non modificata) e `start`: scena, schermate, input |
 | `logic.js` | regole senza DOM: risposte giuste, `evaluateSelection`, `matches`/`allMatched`, `sceneFor` (stato della scena per fase), `chartPoints`, `isHotZone` |
-| `logic.test.js` | 15 test della logica e dei testi |
+| `logic.test.js` | 18 test della logica e dei testi |
 | `data.js` | dati simulati: IP, dispositivi, valore normale, storico del grafico, indici delle risposte, tecniche |
 | `texts.js` | tutti i testi, italiano e inglese, con le stesse chiavi |
 | `style.css` | aspetto; ogni regola comincia con `#mg-mg_botnet` |
 | `prova.html` | pagina di prova della guida, non modificata |
 
-Funzioni di `start` in `index.js`, una per schermata: `intro` (⇄ `botnetInfo`, facoltativa, che torna a `intro`) → `ipInfo` → `traffic` → `devices` → `defense` → `match` → `cleanup` → `ending`. `show(stage, ...)` cambia schermata e aggiorna scena e indicatore della postazione. `quiz({...})` costruisce le domande a scelta (usata da traffico, contromisure e bonifica). `buildScene()` disegna la scena in SVG, e `scene.set(stage)` la aggiorna usando `sceneFor` di `logic.js`.
+Funzioni di `start` in `index.js`, una per schermata: `intro` (⇄ `botnetInfo`, facoltativa, che torna a `intro`) → `ipInfo` → `traffic` → `devices` → `defense` → `match` → `cleanup` → `ending`. `show(stage, ...)` cambia schermata e aggiorna scena e indicatore della postazione. `quiz({...})` costruisce le domande a scelta (usata da traffico, contromisure e bonifica) e ne mescola le risposte con `shuffledOrder` di `logic.js`: la lettera segue la posizione a schermo, la risposta giusta resta quella di `ANSWERS`. `buildScene()` disegna la scena in SVG, e `scene.set(stage)` la aggiorna usando `sceneFor` di `logic.js`.
 
 **Protezione dai doppi clic:** `button()` ignora i clic arrivati entro 300 ms da un cambio di schermata (`mark()`), così un doppio clic non salta una schermata.
 
@@ -41,7 +43,7 @@ Funzioni di `start` in `index.js`, una per schermata: `intro` (⇄ `botnetInfo`,
 | Dispositivi e richieste al secondo | `data.js`, `DEVICES` | 7 dispositivi, come la specifica | tabelle delle postazioni 1 e 2; `kind` decide bot / falso positivo / normale |
 | Valore normale | `data.js`, `NORMAL` | 5–15 | nota sotto la tabella |
 | Curva del grafico | `data.js`, `TRAFFIC_HISTORY` | 12 valori (uno ogni 5 min), picco 2858 | forma del grafico; il massimo diventa l'etichetta in alto |
-| Risposte giuste | `data.js`, `ANSWERS` | B per tutte | indice (A = 0) delle risposte giuste |
+| Risposte giuste | `data.js`, `ANSWERS` | 1 per tutte (la B della specifica) | indice della risposta giusta nell'elenco di `texts.js`, prima del mescolamento |
 | Ordine delle funzioni | `data.js`, `FUNCTION_ORDER` | anti-DDoS, segmentazione, firewall, rate limiting | ordine della colonna di destra |
 | Stato della scena per fase | `logic.js`, `sceneFor` | rosso fino alle contromisure, giallo dopo il filtro, verde dopo le associazioni | colore delle spie, allarme del monitor, linee, faccia |
 | Pausa anti doppio clic | `index.js`, `button()` | 300 ms | tempo in cui i clic dopo un cambio di schermata sono ignorati |
@@ -79,13 +81,14 @@ Funzioni di `start` in `index.js`, una per schermata: `intro` (⇄ `botnetInfo`,
 - **Fase 2:** la spiegazione di IP, mittente e destinatario è la terza schermata del tutorial, per restare entro le 3 schermate.
 - **Fase 3:** oltre a frecce ed E funzionano Spazio, Invio, clic e tocco. Se ci sono più errori insieme se ne mostra uno solo, con priorità Biblioteca → dispositivo regolare → bot mancante. Al messaggio "dispositivo regolare" è aggiunto il nome del dispositivo. La nota sul C&C (203.0.113.66) è mostrata dopo la selezione giusta, per non dare la soluzione prima.
 - **Fase 4:** i suggerimenti per le associazioni sbagliate non sono nella specifica: li ho scritti io (`matchHint` in `texts.js`). Le spiegazioni delle associazioni giuste restano visibili in un elenco.
+- **Risposte mescolate:** nella specifica la risposta giusta è sempre la B. Qui l'ordine delle risposte cambia a ogni partita (richiesta di Andrea dopo la prova), così non si impara la lettera a memoria. L'associazione delle tecniche resta in ordine fisso (`FUNCTION_ORDER`).
 - **Testi aggiunti:** saluto con il nickname, frase del responsabile prima della domanda sulle contromisure, frase finale, tutti i testi in inglese.
 - **Risposta giusta della Fase 2:** al suggerimento della specifica ho aggiunto una conferma che riassume le anomalie (`trafficRight`).
 
 ## 9. Verifiche
 | Prova (guida §5) | Esito | Chi e quando | Note |
 |---|---|---|---|
-| Test automatici | ✅ | Claude Code, 2026-12-14 | 15 test, copertura di `logic.js`: 100% delle righe, 97% dei rami |
+| Test automatici | ✅ | Claude Code, 2026-12-14 | 18 test, copertura di `logic.js`: 100% delle righe, 97% dei rami |
 | 1. Fino alla fine, italiano | ✅ | Claude Code con Playwright (Chromium 160), 2026-12-14 | COMPLETATA, tutti i controlli di prova.html ✓ |
 | 2. Inglese | ✅ | idem | COMPLETATA, nessuna parola italiana trovata nei testi a schermo |
 | 3. Esci e riavvia | ✅ | idem | USCITA, poi riparte dalla schermata "Missione" |

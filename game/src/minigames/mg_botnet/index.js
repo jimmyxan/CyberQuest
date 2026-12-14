@@ -4,7 +4,7 @@ import texts from './texts.js';
 import { DEVICES, SERVER_IP, CNC_IP, PROTOCOL, NORMAL, ZONES, TRAFFIC_HISTORY, TECHNIQUES, FUNCTION_ORDER } from './data.js';
 import {
   isTrafficCorrect, isDefenseCorrect, isCleanupCorrect, evaluateSelection,
-  matches, allMatched, isHotZone, sceneFor, chartPoints,
+  matches, allMatched, isHotZone, sceneFor, chartPoints, shuffledOrder,
 } from './logic.js';
 
 const ID = new URL('.', import.meta.url).pathname.split('/').at(-2);   // nome della cartella
@@ -152,14 +152,17 @@ function start({ root, t, done, nick, finish, signal }) {
 
   // Domanda a scelta: ogni risposta mostra la sua spiegazione; la giusta mostra il pulsante per andare avanti.
   // explain(i) → testo da mostrare; onRight() → elementi in più da mostrare dopo la risposta giusta.
+  // Le risposte sono mescolate ogni volta che la domanda viene mostrata, cioè a ogni partita:
+  // la lettera (A, B, C…) segue la posizione, la risposta giusta resta quella di data.js.
   function quiz({ question, options, isRight, explain, onRight = () => [], nextLabel, next }) {
     const feedback = el('div', { class: 'feedback', 'aria-live': 'polite' });
-    const buttons = options.map((text, i) => button(`${LETTERS[i]}. ${text}`, () => {
+    const order = shuffledOrder(options.length);
+    const buttons = order.map((i, pos) => button(`${LETTERS[pos]}. ${options[i]}`, () => {
       const ok = isRight(i);
       feedback.replaceChildren(el('p', { class: ok ? 'ok' : 'ko' }, `${ok ? '✓' : '✗'} ${explain(i, ok)}`));
       if (!ok) return;
       buttons.forEach(b => { b.disabled = true; });
-      buttons[i].classList.add('chosen');
+      buttons[pos].classList.add('chosen');
       const go = button(nextLabel, next, { class: 'primary' });
       feedback.append(...onRight(), go);
       mark();
