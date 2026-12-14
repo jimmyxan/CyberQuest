@@ -69,7 +69,6 @@ Funzioni di `start` in `index.js`, una per schermata: `intro` (⇄ `botnetInfo`,
 
 ## 7. Da completare
 - [ ] Revisione dei testi inglesi da parte di qualcuno del gruppo
-- [ ] Prova su uno smartphone vero (le prove sono state fatte con Chromium a 844 × 390)
 - [ ] Effetti nella stanza vera, quando esisterà l'interno (vedi Richieste al motore)
 
 ## 8. Scelte e differenze dalla specifica
@@ -95,5 +94,5 @@ Funzioni di `start` in `index.js`, una per schermata: `intro` (⇄ `botnetInfo`,
 | 5. Errori | ✅ | idem | 17 risposte sbagliate in tutte le fasi: ognuna ha la sua spiegazione, poi COMPLETATA |
 | 6. Già completata | ✅ | idem | "Salta il tutorial" porta alla postazione 1; senza "già completata" il pulsante non c'è |
 | 7. Solo tastiera | ✅ | idem | Tab, Invio, Spazio, frecce ed E: COMPLETATA |
-| 8. 844 × 390 | ✅ | idem | solo clic, COMPLETATA, nessuno scorrimento orizzontale |
+| 8. 844 × 390 | ✅ | idem; poi Andrea su smartphone vero, 2026-12-14 | solo clic, COMPLETATA, nessuno scorrimento orizzontale; sul telefono funziona |
 | 9. Clic veloci | ✅ | idem | doppi e tripli clic: nessuna schermata saltata, nessun errore |
