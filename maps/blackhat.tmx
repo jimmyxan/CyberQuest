@@ -4,6 +4,7 @@
   <property name="title" value="Black Hat"/>
   <property name="village" value="blackhat"/>
   <property name="charScale" type="int" value="32"/>
+  <property name="viewHeight" type="int" value="540"/>
  </properties>
  <tileset firstgid="1" source="tilesets/blackhat_props.tsx"/>
  <layer id="1" name="ground" width="72" height="54">

@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="120" height="100" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="237">
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="120" height="100" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="239">
  <properties>
   <property name="title" value="White Hat"/>
   <property name="village" value="whitehat"/>
   <property name="charScale" type="int" value="48"/>
+  <property name="viewHeight" type="int" value="720"/>
  </properties>
  <tileset firstgid="1" source="tilesets/me_terrains.tsx"/>
  <tileset firstgid="2369" source="tilesets/me_city_terrains.tsx"/>
@@ -611,7 +612,7 @@
   <object id="80" x="4896" y="2160" width="48" height="48"/>
   <object id="81" x="3168" y="2208" width="144" height="96"/>
   <object id="82" x="4848" y="2208" width="48" height="48"/>
-  <object id="83" x="5472" y="2208" width="96" height="192"/>
+  <object id="83" x="5472" y="2304" width="96" height="96"/>
   <object id="84" x="1248" y="2256" width="384" height="48"/>
   <object id="85" x="1776" y="2256" width="336" height="48"/>
   <object id="86" x="1632" y="2304" width="48" height="48"/>
@@ -943,6 +944,13 @@
     <property name="text" value="Verso Black Hat. Strada chiusa finché non completi le sfide di White Hat."/>
    </properties>
    <point/>
+  </object>
+  <object id="237" name="portal_blackhat" type="portal" x="5616" y="2208" width="48" height="192">
+   <properties>
+    <property name="id" value="portal_blackhat"/>
+    <property name="targetMap" value="blackhat"/>
+    <property name="targetSpawn" value="entrance"/>
+   </properties>
   </object>
  </objectgroup>
  <objectgroup id="9" name="objects">
@@ -1537,6 +1545,12 @@
   <object id="236" name="pond_sparkle" type="fx" x="2448" y="480" width="864" height="336">
    <properties>
     <property name="kind" value="sparkle"/>
+   </properties>
+  </object>
+  <object id="238" name="barrier" type="gate" x="5472" y="2160" width="96" height="144">
+   <properties>
+    <property name="layers" value="above"/>
+    <property name="portal" value="portal_blackhat"/>
    </properties>
   </object>
  </objectgroup>

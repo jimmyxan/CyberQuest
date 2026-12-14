@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="140" height="120" tilewidth="48" tileheight="48" infinite="0" nextlayerid="9" nextobjectid="238">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="140" height="120" tilewidth="48" tileheight="48" infinite="0" nextlayerid="9" nextobjectid="242">
  <properties>
   <property name="charScale" type="int" value="48"/>
   <property name="title" value="Red Hat"/>
   <property name="village" value="redhat"/>
+  <property name="viewHeight" type="int" value="720"/>
  </properties>
  <tileset firstgid="1" source="tilesets/me_terrains.tsx"/>
  <tileset firstgid="2369" source="tilesets/me_city_terrains.tsx"/>
@@ -753,12 +754,38 @@
    </properties>
    <point/>
   </object>
+  <object id="239" name="from_house_rh_cyberlab" type="player" x="984" y="1440">
+   <properties>
+    <property name="id" value="from_house_rh_cyberlab"/>
+   </properties>
+   <point/>
+  </object>
  </objectgroup>
  <objectgroup id="7" name="interactive">
   <object id="237" name="redhat_village_sign" type="sign" x="3456" y="5328" width="96" height="48">
    <properties>
     <property name="id" value="redhat_village_sign"/>
    </properties>
+  </object>
+  <object id="238" name="cyberlab_door" type="door" x="912" y="1392" width="144" height="28">
+   <properties>
+    <property name="id" value="cyberlab_door"/>
+    <property name="targetMap" value="house_rh_cyberlab"/>
+    <property name="targetSpawn" value="default"/>
+   </properties>
+  </object>
+  <object id="240" name="portal_malwaregroove" type="portal" x="3264" y="5664" width="192" height="48">
+   <properties>
+    <property name="id" value="portal_malwaregroove"/>
+    <property name="targetMap" value="malwaregroove"/>
+    <property name="targetSpawn" value="from_redhat"/>
+   </properties>
+  </object>
+  <object id="241" name="rh_incident" type="activity" x="5424" y="3300">
+   <properties>
+    <property name="id" value="rh_incident"/>
+   </properties>
+   <point/>
   </object>
  </objectgroup>
  <objectgroup id="8" name="objects"/>
