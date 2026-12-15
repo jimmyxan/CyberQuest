@@ -1,0 +1,76 @@
+/* Ogni regola comincia con #mg-bh_ssh: non deve cambiare nulla fuori dalla finestra. */
+#mg-bh_ssh { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; outline: none;
+             padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+             background: #070b14; color: #f1f5f9; font: 17px/1.5 system-ui, sans-serif; }
+#mg-bh_ssh * { box-sizing: border-box; }
+#mg-bh_ssh header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+                    padding: 6px 16px; background: #111827; border-bottom: 1px solid #a855f7; }
+#mg-bh_ssh .heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+#mg-bh_ssh h2 { margin: 0; font-size: 20px; }
+#mg-bh_ssh h3 { margin: 0; font-size: 19px; }
+#mg-bh_ssh h4 { margin: 4px 0 0; font-size: 17px; }
+#mg-bh_ssh .step { color: #cbd5e1; font-size: 15px; }
+#mg-bh_ssh .body { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 12px 16px;
+                   display: grid; justify-items: center; align-content: safe center; }
+#mg-bh_ssh p { margin: 0; }
+#mg-bh_ssh ul { margin: 0; padding-left: 22px; }
+#mg-bh_ssh .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#mg-bh_ssh button { min-height: 44px; min-width: 44px; padding: 6px 16px; border: 1px solid #64748b; border-radius: 8px;
+                    background: #1b2540; color: #f1f5f9; font: inherit; cursor: pointer; }
+#mg-bh_ssh button:focus-visible, #mg-bh_ssh input:focus-visible, #mg-bh_ssh .term:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 2px; }
+#mg-bh_ssh button.primary { background: #6d28d9; border-color: #c4b5fd; font-weight: 600; }
+#mg-bh_ssh button:disabled { opacity: .7; cursor: default; }
+#mg-bh_ssh .muted { color: #cbd5e1; }
+
+/* ----- tutorial ed esito ----- */
+#mg-bh_ssh .card { width: 100%; max-width: 720px; display: grid; gap: 12px; padding: 20px;
+                   background: #111827; border: 1px solid #334155; border-radius: 12px; }
+#mg-bh_ssh .score { font-size: 20px; font-weight: 700; color: #86efac; }
+
+/* ----- terminale ----- */
+#mg-bh_ssh .game { width: 100%; max-width: 1100px; height: 100%; min-height: 300px; display: flex; flex-direction: column; gap: 8px; }
+#mg-bh_ssh .goalbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+#mg-bh_ssh .goal { font-size: 17px; }
+#mg-bh_ssh .goals { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+#mg-bh_ssh .goals li { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+                       font-size: 13px; border: 1px solid #64748b; color: #cbd5e1; }
+#mg-bh_ssh .goals li.done { background: #166534; border-color: #86efac; color: #fff; }
+#mg-bh_ssh .goals li.now { border: 2px solid #c4b5fd; color: #fff; font-weight: 700; }
+#mg-bh_ssh .term { flex: 1; min-height: 120px; overflow-y: auto; touch-action: pan-y; padding: 10px 12px;
+                   background: #000; border: 1px solid #334155; border-radius: 8px;
+                   font: 15px/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace; user-select: text; -webkit-user-select: text; }
+#mg-bh_ssh .ln { white-space: pre-wrap; overflow-wrap: anywhere; color: #e2e8f0; }
+#mg-bh_ssh .ln.cmd { color: #f8fafc; font-weight: 700; margin-top: 6px; }
+#mg-bh_ssh .ln.out { color: #4ade80; }
+#mg-bh_ssh .ln.ok { color: #86efac; font-weight: 700; }
+#mg-bh_ssh .ln.err { color: #fca5a5; }
+#mg-bh_ssh .ln.info { color: #93c5fd; }
+#mg-bh_ssh .hintbox { flex: none; display: grid; gap: 6px; justify-items: start; padding: 10px 12px;
+                      background: #1e1b4b; border: 1px solid #a78bfa; border-radius: 8px; }
+#mg-bh_ssh code { font: 15px ui-monospace, 'Cascadia Mono', Consolas, monospace; background: #000; color: #4ade80;
+                  padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+#mg-bh_ssh .line { flex: none; display: flex; align-items: center; gap: 8px; }
+#mg-bh_ssh .prompt { flex: none; max-width: 45%; font: 700 15px ui-monospace, 'Cascadia Mono', Consolas, monospace; color: #c4b5fd; }
+#mg-bh_ssh input { flex: 1; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid #64748b; border-radius: 8px;
+                   background: #000; color: #f8fafc; font: 16px ui-monospace, 'Cascadia Mono', Consolas, monospace;
+                   user-select: text; -webkit-user-select: text; }
+#mg-bh_ssh .chips { flex: none; display: flex; gap: 6px; overflow-x: auto; touch-action: pan-x; padding-bottom: 2px; }
+#mg-bh_ssh .chip { flex: none; font: 15px ui-monospace, 'Cascadia Mono', Consolas, monospace; padding: 4px 12px; }
+
+/* smartphone in orizzontale */
+@media (max-height: 480px) {
+  #mg-bh_ssh { font-size: 16px; }
+  #mg-bh_ssh header { padding: 2px 12px; }
+  #mg-bh_ssh h2 { font-size: 17px; }
+  #mg-bh_ssh .body { padding: 6px 10px; }
+  #mg-bh_ssh .game { gap: 6px; }
+  #mg-bh_ssh .goals { display: none; }
+  #mg-bh_ssh .goal { font-size: 15px; }
+  #mg-bh_ssh .term { min-height: 90px; font-size: 14px; }
+  #mg-bh_ssh .prompt { display: none; }
+  #mg-bh_ssh .term { min-height: 70px; }
+  #mg-bh_ssh .hintbox { grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 6px 10px; font-size: 14px; }
+  #mg-bh_ssh .hintbox h3 { display: none; }
+  #mg-bh_ssh .hintbox > :not(button) { grid-column: 1; }
+  #mg-bh_ssh .hintbox > button { grid-column: 2; }
+}

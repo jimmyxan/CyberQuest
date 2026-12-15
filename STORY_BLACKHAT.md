@@ -393,3 +393,19 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - File: `.vercelignore`, `STORY_BLACKHAT.md`.
 - Regole applicate: §5 (il `.vercelignore` esclude documenti e strumenti), §9 (`vercel deploy --dry` non deve elencare documenti).
 - Da fare / aperto: l'atlante nella cartella condivisa (§6.1) resta in sospeso per scelta.
+
+## 2026-12-15 – Minigioco SSH (`bh_ssh`), prima bozza giocabile
+- Branch: `blackhat/bh_ssh` (LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §2)
+- Cosa:
+  - Nuova attività `bh_ssh` in `game/src/minigames/bh_ssh/`, costruita dal modello della guida: terminale simulato con 8 obiettivi (`nmap` per trovare il server, banner SSH con l'utente, tentativo a mano, wordlist con gli indizi, `hydra`, accesso e lettura di `segreto.txt`), `help` che cambia con l'obiettivo, Suggerimento a due livelli, punteggio, comandi rapidi per il touch, esito con le difese.
+  - Specifica di claudio copiata in `docs/blackhat_ssh.md` (dal file `spec-bh-ssh.md`).
+- Perché: primo minigioco del villaggio Black Hat, scelto da claudio.
+- File: `game/src/minigames/bh_ssh/` (`index.js`, `logic.js`, `logic.test.js`, `data.js`, `texts.js`, `style.css`, `prova.html` non modificata, `MANUALE.md`), `docs/blackhat_ssh.md`, `STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §1 (tutto nella cartella dell'attività, niente rete, niente salvataggi, CSS con `#mg-bh_ssh`), §3 (contratto `play`), §6 (manuale); CLAUDE.md §6.4 (testi IT/EN), §6.7 (pulsanti ≥ 44 px, touch), §6.8 (attacchi simulati, nomi inventati, password mai salvate né mostrate), RNF-7.2 (copertura).
+- Differenze dalla specifica (dettagli nel §8 del manuale): logica e finestra nella cartella dell'attività invece di `src/logic/` e `index.html`, come vuole la guida; salvataggio ed Enciclopedia al motore.
+- Controlli: `node --test "game/src/minigames/bh_ssh/*.test.js"` → 24/24, copertura di `logic.js` righe 100%, rami 97%; prove 1–9 della guida con Playwright (Chromium), tutti i controlli di `prova.html` ✓; `python3 tools/check_map.py` → invariato (mancano gli interni `house_bh_*`, già noto).
+- Da fare / aperto:
+  - Prova su uno smartphone vero e rifiniture dei contenuti.
+  - Interno `house_bh_ssh` con l'oggetto `activity`.
+  - La guida (§7) vuole nella PR solo i file della cartella: qui ci sono anche la specifica in `docs/` e questo registro, da decidere con il gruppo se separarli.
+  - Pull request verso `main` solo dopo l'ok di claudio.
