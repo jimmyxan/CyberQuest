@@ -78,6 +78,8 @@ Le lettere delle risposte cambiano a ogni partita: per questo la soluzione indic
 | Dimensione dei nodi | `style.css`, `.node` | 52 px (46 px su smartphone) | non scendere sotto 44 px |
 | Pulsazione degli infetti | `style.css`, `.node.infected` | una ogni 2 s, ferma con "riduci movimento" | restare sotto i 3 lampeggi al secondo |
 | Pausa anti doppio clic | `index.js`, `button()` | 300 ms | tempo in cui i clic dopo un cambio sono ignorati |
+| Decorazioni del cortile | `index.js`, `courtyard()` | crepe, muschio (18% tossico), ciuffi, funghi, 3 rampicanti | quantità con i divisori di `n(...)`: più alto = meno elementi. Il seme in `buildBoard` rende ogni livello sempre uguale |
+| Colori dell'ambientazione | `style.css`, sezioni "cortile", "terminali", "pannello" | palette della mappa di Malware Groove | lastre, muschio, cavi viola, cemento; i colori degli stati restano quelli della specifica |
 
 ## 5. Per l'integrazione
 - **Nome:** Worm: la rete degli uffici / Worm: the office network
@@ -97,6 +99,7 @@ Le lettere delle risposte cambiano a ogni partita: per questo la soluzione indic
 | media | Le stelle si perdono uscendo: chi esce dopo due livelli deve rigiocarli tutti | `index.js`, `best` in `start` | gioca il livello 1, *Esci*, riavvia: 0 stelle | campo del salvataggio gestito dal motore (vedi Richieste al motore) |
 | bassa | Su smartphone (844 × 390) il pannello del livello è più alto dello schermo: per i pulsanti *Isola* di un nodo con molti collegamenti (lo Switch ne ha 5) bisogna scorrere | `style.css`, `.panel` | prova.html → "Apri a misura di smartphone", livello 3, seleziona lo Switch | il pulsante principale (*Avanza turno*) è già in cima; si potrebbero mettere i collegamenti in due colonne |
 | bassa | Dopo ogni cambio di schermata il focus va sulla finestra (come nel modello della guida): chi usa la tastiera preme Tab per arrivare al primo pulsante | `index.js`, `show()` | tastiera, cambiare schermata | portare il focus sul primo pulsante, attenzione all'Invio tenuto premuto |
+| bassa | Le decorazioni del cortile sono disegnate a caso (con un seme fisso): un fungo o un ciuffo può finire sotto un'etichetta di zona, e su smartphone l'etichetta "Zona Archivio" tocca il terminale H | `index.js`, `courtyard()`; `style.css`, `.zone-label` | livello 3 a 844 × 390 | cambiare il seme in `buildBoard`, o spostare le etichette in alto |
 | bassa | L'etichetta "nessuna patch disponibile" sotto lo Switch copre un tratto del cavo E–Switch | `index.js`, `buildBoard` (`tags`); `style.css`, `.tag` | livello 3 | spostare l'etichetta di lato, o abbreviarla |
 
 ## 7. Da completare
@@ -113,6 +116,13 @@ Le lettere delle risposte cambiano a ogni partita: per questo la soluzione indic
 - **Livello 1 come tutorial:** il tecnico commenta l'analisi, il primo turno e i turni successivi (`levels[0].guide`), senza dare la soluzione.
 - **Risposte mescolate** a ogni partita in tutte le domande, come chiede la specifica per la verifica finale.
 - **Aspetto degli stati:** colore più icona (scudo, lucchetto aperto, verme, vecchio monitor barrato, forbice) e nome dello stato nel pannello e nell'`aria-label`. Gli infetti pulsano lentamente (una volta ogni 2 s). Il server ha la forma quadrata. Gli ultimi infettati hanno un alone per un turno.
+- **Ambientazione Malware Groove** (richiesta di Andrea dopo la prima prova): colori e materiali presi dagli uffici della mappa (`tools/preview/malwaregroove_grande.png`).
+  - **Lo schema è il cortile degli uffici:** lastre crepate col muschio, chiazze tossiche, ciuffi d'erba, funghi turchesi, rampicanti, cavi viola come i tubi tra le scrivanie.
+  - **Gli uffici sono vecchi terminali:** cornice di cemento col muschio e lo schermo del colore dello stato. Lo Switch ha la cornice arrugginita, il Server è un armadio metallico.
+  - **Zona Archivio** recintata da una linea ambra, come un'area di pericolo.
+  - **Il tecnico è un sopravvissuto** con cappuccio e cuffie.
+  - **Pulsante principale** verde tossico, *Esci* arrugginito, pannelli come lastre consumate.
+  - Tutto in CSS e SVG, niente immagini dei pack (guida §1, regola 3).
 - **Testi aggiunti:** saluto con il nickname, criteri delle stelle mostrati nel risultato, avvisi sui livelli bloccati, tutti i testi in inglese.
 
 ## 9. Verifiche

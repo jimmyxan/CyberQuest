@@ -81,7 +81,57 @@ const icon = kind => svg('svg', { class: `icon icon-${kind}`, viewBox: '0 0 20 2
 const CELL_W = 100, CELL_H = 90;
 
 // Volto del tecnico accanto alle sue battute.
-const MOUTH = { worried: 'M13 25 Q18 21 23 25', relieved: 'M13 22 Q18 28 23 22' };
+const MOUTH = { worried: 'M14 27 Q18 24 22 27', relieved: 'M14 25 Q18 30 22 25' };
+
+// Numeri pseudo-casuali ripetibili: il cortile di un livello è sempre uguale.
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+}
+
+// Cortile degli uffici come nella mappa di Malware Groove: lastre crepate, muschio, chiazze tossiche,
+// ciuffi d'erba, funghi turchesi, rampicanti sui bordi. Solo decorazione, sotto cavi e terminali.
+let uid = 0;
+function courtyard(W, H, seed) {
+  const r = rng(seed);
+  const n = k => Math.round((W * H) / k);
+  const id = `mg-worm-slabs-${++uid}`;
+  const S = 30;
+  const out = [
+    svg('defs', {}, svg('pattern', { id, width: S, height: S, patternUnits: 'userSpaceOnUse' },
+      svg('rect', { class: 'slab', width: S, height: S }),
+      svg('path', { class: 'joint', d: `M0 .5 H${S} M.5 0 V${S}` }))),
+    svg('rect', { width: W, height: H, fill: `url(#${id})` }),
+  ];
+  for (let k = 0; k < n(5000); k++) {                                    // crepe
+    let x = r() * W, y = r() * H, d = `M${x | 0} ${y | 0}`;
+    for (let j = 0; j < 3; j++) { x += (r() - 0.5) * 44; y += (r() - 0.5) * 30; d += ` L${x | 0} ${y | 0}`; }
+    out.push(svg('path', { class: 'crack', d }));
+  }
+  for (let k = 0; k < n(2600); k++) {                                    // muschio, a volte tossico
+    out.push(svg('ellipse', {
+      class: r() < 0.18 ? 'moss toxic' : 'moss', cx: (r() * W) | 0, cy: (r() * H) | 0,
+      rx: (8 + r() * 24) | 0, ry: (5 + r() * 12) | 0,
+    }));
+  }
+  for (let k = 0; k < n(2600); k++) {                                    // ciuffi d'erba
+    const x = (r() * W) | 0, y = (r() * H) | 0;
+    out.push(svg('path', { class: 'tuft', d: `M${x} ${y} l-4 -8 M${x} ${y} l0 -10 M${x} ${y} l4 -7` }));
+  }
+  for (let k = 0; k < n(7000); k++) {                                    // funghi
+    const x = (r() * W) | 0, y = (r() * H) | 0;
+    out.push(svg('g', { class: 'shroom' }, svg('rect', { x: x - 1, y, width: 2, height: 5 }),
+      svg('ellipse', { cx: x, cy: y, rx: 4, ry: 3 })));
+  }
+  // rampicanti che entrano dagli angoli
+  const vine = (d, leaves) => svg('g', { class: 'vine' }, svg('path', { d }),
+    ...leaves.map(([x, y, a]) => svg('ellipse', { cx: x, cy: y, rx: 6, ry: 3, transform: `rotate(${a} ${x} ${y})` })));
+  out.push(
+    vine('M0 18 C30 10 40 34 70 24 S110 6 130 16', [[22, 14, -20], [48, 28, 30], [78, 22, -30], [108, 10, 20]]),
+    vine(`M${W} ${H - 16} C${W - 30} ${H - 6} ${W - 45} ${H - 32} ${W - 80} ${H - 22}`, [[W - 22, H - 12, 20], [W - 58, H - 26, -25]]),
+    vine(`M${W - 14} 0 C${W - 6} 30 ${W - 30} 40 ${W - 20} 70`, [[W - 10, 20, 60], [W - 24, 52, -50]]));
+  return out;
+}
 
 function start({ root, t, done, nick, finish }) {
   // Ignora i clic che arrivano subito dopo un cambio di schermata o un turno (doppio clic, Invio tenuto premuto).
@@ -131,10 +181,16 @@ function start({ root, t, done, nick, finish }) {
   // Battuta del tecnico, con il volto preoccupato o sollevato.
   const techSay = (text, mood = 'worried') => el('div', { class: 'npc' },
     svg('svg', { class: 'face', viewBox: '0 0 36 36', role: 'img', 'aria-label': t.techFace[mood] },
-      svg('circle', { class: 'skin', cx: 18, cy: 18, r: 16 }),
-      svg('circle', { class: 'eye', cx: 12, cy: 15, r: 2 }),
-      svg('circle', { class: 'eye', cx: 24, cy: 15, r: 2 }),
-      svg('path', { class: 'mouth', d: MOUTH[mood] })),
+      svg('path', { class: 'hood', d: 'M3 36 C1 18 6 4 18 3 C30 4 35 18 33 36 Z' }),
+      svg('ellipse', { class: 'skin', cx: 18, cy: 20, rx: 10, ry: 11 }),
+      svg('path', { class: 'smudge', d: 'M10 24 q2 -1 3 1' }),
+      svg('circle', { class: 'eye', cx: 14, cy: 19, r: 1.6 }),
+      svg('circle', { class: 'eye', cx: 22, cy: 19, r: 1.6 }),
+      svg('path', { class: 'mouth', d: MOUTH[mood] }),
+      svg('path', { class: 'headset', d: 'M7 20 C7 8 29 8 29 20' }),
+      svg('rect', { class: 'cup', x: 4, y: 17, width: 5, height: 8, rx: 2 }),
+      svg('rect', { class: 'cup', x: 27, y: 17, width: 5, height: 8, rx: 2 }),
+      svg('path', { class: 'headset', d: 'M6 25 Q8 31 14 30' })),
     el('div', {}, el('strong', {}, t.techName), el('p', {}, text)));
 
   const legend = () => el('ul', { class: 'legend', 'aria-label': t.legendTitle },
@@ -173,7 +229,8 @@ function start({ root, t, done, nick, finish }) {
       // forbice a metà del tratto centrale del cavo
       const k = Math.floor((pts.length - 1) / 2);
       const mid = [(pts[k][0] + pts[k + 1][0]) / 2, (pts[k][1] + pts[k + 1][1]) / 2];
-      const line = svg('polyline', { class: 'link', points: pts.map(p => p.join(',')).join(' ') });
+      const points = pts.map(p => p.join(',')).join(' ');
+      const line = svg('g', { class: 'link' }, svg('polyline', { class: 'casing', points }), svg('polyline', { class: 'core', points }));
       const scissors = svg('g', { class: 'scissors', transform: `translate(${mid[0] - 12} ${mid[1] - 12})` },
         svg('circle', { cx: 12, cy: 12, r: 12 }),
         svg('g', { transform: 'translate(2 2)' }, ...ICONS.cut.map(d => svg('path', { d }))));
@@ -185,8 +242,9 @@ function start({ root, t, done, nick, finish }) {
     const zoneLabels = (level.zones ?? []).map(z => el('span', {
       class: 'zone-label', style: `left:${(z.x / level.cols) * 100}%`,
     }, t.zones[z.id]));
+    const seed = level.cols * 97 + level.rows * 31 + level.links.length;
     const drawing = svg('svg', { viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' },
-      ...zones, ...links.map(l => l.line), ...links.map(l => l.scissors));
+      ...courtyard(W, H, seed), ...zones, ...links.map(l => l.line), ...links.map(l => l.scissors));
     const nodes = level.nodes.map(n => {
       const [x, y] = center(n.at);
       const label = el('span', { class: 'label' }, short(n.id));
