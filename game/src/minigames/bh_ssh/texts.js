@@ -4,8 +4,8 @@ export default {
   it: {
     title: 'Accesso SSH',
     exit: '✕ Esci',
-    place: 'Black Hat · Server farm',
-    mentor: 'Byte, istruttrice di sicurezza',
+    place: 'Black Hat · Port22, server farm',
+    mentor: 'Sally, istruttrice di sicurezza',
     scoreLabel: '★ Punteggio: {score}/100',
     monitorTitle: 'trainee@cyberquest: ~ (terminale simulato)',
     missionTitle: 'Missione · Nebula Logistica',
@@ -154,8 +154,8 @@ export default {
   en: {
     title: 'SSH access',
     exit: '✕ Exit',
-    place: 'Black Hat · Server farm',
-    mentor: 'Byte, security instructor',
+    place: 'Black Hat · Port22, server farm',
+    mentor: 'Sally, security instructor',
     scoreLabel: '★ Score: {score}/100',
     monitorTitle: 'trainee@cyberquest: ~ (simulated terminal)',
     missionTitle: 'Mission · Nebula Logistica',

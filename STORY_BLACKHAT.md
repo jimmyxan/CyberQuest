@@ -425,3 +425,12 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: guida dei minigiochi §1 (solo CSS e SVG, niente immagini dei pack, regole CSS con `#mg-bh_ssh`); CLAUDE.md §6.7 (pulsanti ≥ 44 px, touch), §6.8 (contrasto, nessun lampeggio, colore mai unico segnale: icone ✓ e 🔒).
 - Controlli: test 26/26 (copertura di `logic.js` righe 100%); prove 1–9 di `prova.html` con Playwright a 1280 × 720 e 844 × 390, tutti i controlli ✓.
 - Da fare / aperto: prova su uno smartphone vero; PR verso `main` solo dopo l'ok di claudio.
+
+## 2026-12-16 – Minigioco SSH (`bh_ssh`): Port22 e Sally
+- Branch: `blackhat/bh_ssh`
+- Cosa: la server farm si chiama **Port22** (intestazione del minigioco: "Black Hat · Port22, server farm"); l'istruttrice del tutorial non è più Byte ma **Sally**, l'NPC che nel gioco avvia l'attività. Manuale aggiornato: per l'integrazione, `sign` "Port22 - Server farm" davanti all'edificio e NPC Sally (`story = true`, `gender = f`) accanto alla postazione.
+- Perché: decisione di claudio, condivisa con il lavoro sugli interni degli edifici.
+- File: `game/src/minigames/bh_ssh/texts.js`, `game/src/minigames/bh_ssh/MANUALE.md`, `STORY_BLACKHAT.md`.
+- Regole applicate: CLAUDE.md §6.4 (testi in italiano e inglese), §8.3 (NPC della storia con `story` e `gender`; `sign` con `text`).
+- Controlli: test 26/26.
+- Da fare / aperto: il cartello e Sally nella mappa li aggiunge chi lavora agli interni (`house_bh_ssh`).

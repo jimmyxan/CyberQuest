@@ -9,8 +9,8 @@
 Il giocatore usa un terminale simulato per entrare nel server del magazzino di un'azienda inventata (Nebula Logistica): trova le macchine della rete con `nmap`, scopre che il server ha SSH, legge il nome utente nel messaggio di benvenuto, prova a entrare a mano (fallisce), arricchisce una lista di password con gli indizi pubblici sulla vittima e la fa provare a `hydra`. Con la password trovata entra e legge il file riservato. Impara che SSH è uno strumento legittimo e che l'attacco riesce solo perché la password è debole. Dura circa 5–10 minuti.
 
 ## 2. Come si gioca
-1. **Tutorial, 3 schede** con un disegno e Byte, l'istruttrice: cos'è SSH, la missione, come muoversi (`help` e Suggerimento). Con "già completata" c'è *Salta il tutorial*.
-2. **Postazione.** Intestazione con luogo, titolo, punteggio in tempo reale, *Suggerimento* ed *Esci*; ai lati i rack della server farm (spie fisse, nessun lampeggio).
+1. **Tutorial, 3 schede** con un disegno e Sally, l'istruttrice (l'NPC che nel gioco avvia l'attività): cos'è SSH, la missione, come muoversi (`help` e Suggerimento). Con "già completata" c'è *Salta il tutorial*.
+2. **Postazione.** Intestazione con luogo, titolo, punteggio in tempo reale, *Suggerimento* ed *Esci*; ai lati i rack della server farm Port22 (spie fisse, nessun lampeggio).
    - **Monitor** (a sinistra): il terminale, la riga del comando con *Invio* e la barra dei pulsanti: **Comandi** (scrivono l'inizio del comando; quelli completi come `help` partono subito) e **Scoperte** (pezzi già noti: rete, indirizzi, `mario@10.0.0.5`, file, `>>`, `-P`, la password trovata durante la richiesta di password; si aggiungono alla riga con un tocco). Freccia su/giù richiamano i comandi precedenti.
    - **Pannello Missione** (a destra): gli 8 obiettivi (✓ fatto, numero = attuale, 🔒 futuro) con la barra di avanzamento, il **taccuino del bersaglio** (rete, server, servizio, utente, password, che si riempiono man mano) e il **suggerimento** con i due livelli.
    - Quando un obiettivo è completato compare un avviso in alto e la voce si colora di verde per un attimo (niente animazione con *riduci movimento*).
@@ -65,7 +65,7 @@ Il giocatore usa un terminale simulato per entrare nel server del magazzino di u
 - **Voce dell'Enciclopedia**, massimo 60 parole per lingua:
   - IT: SSH permette di usare il terminale di un altro computer con un collegamento cifrato: non è un attacco. L'attacco a dizionario prova automaticamente molte password finché una funziona, partendo da quelle comuni e da quelle costruite con informazioni pubbliche sulla vittima. Lo fermano password lunghe e casuali, il blocco dopo pochi tentativi e l'accesso a sola chiave.
   - EN: SSH lets you use another computer's terminal over an encrypted connection: it is not an attack. A dictionary attack automatically tries many passwords until one works, starting from common ones and ones built from public information about the victim. Long random passwords, lockout after a few attempts and key-only login stop it.
-- **Dove metterla nella mappa:** interno `house_bh_ssh` (la server farm, porta `door_bh_ssh` già nella mappa `blackhat`), oggetto `activity` su una postazione davanti ai rack. L'interno non esiste ancora.
+- **Dove metterla nella mappa:** interno `house_bh_ssh` (la server farm **Port22**, porta `door_bh_ssh` già nella mappa `blackhat`; davanti all'edificio un `sign` "Port22 - Server farm"), oggetto `activity` su una postazione davanti ai rack, accanto all'NPC **Sally** (`story = true`, `gender = f`) che avvia l'attività. L'interno è in lavorazione in un altro branch.
 - **Richieste al motore:**
   - La specifica chiede che le battute dell'NPC e l'avviso etico (`bhEthics`) vengano dal motore: l'attività ripete l'etica solo nell'esito.
   - Il punteggio è solo mostrato: se il gruppo vuole salvarlo serve un campo nel salvataggio (oggi l'attività non salva nulla, come chiede la guida).
@@ -97,6 +97,7 @@ Il giocatore usa un terminale simulato per entrare nel server del magazzino di u
 - **Punteggio (spec §9, "da rifinire"):** 100, −10 per suggerimento completo, −2 per comando sbagliato, minimo 40.
 - **Touch:** comandi e scoperte sotto il terminale (CLAUDE.md §6.7).
 - **Interfaccia (2026-12-16):** rifatta su richiesta di claudio dopo le immagini di prova approvate: postazione con monitor e rack, pannello Missione con taccuino e suggerimento, tendina su smartphone, tutorial con disegni e istruttrice, esito come rapporto. Il terminale e la logica dei comandi non sono cambiati.
+- **Nomi (2026-12-16, claudio):** la server farm si chiama Port22; l'istruttrice del tutorial è Sally, l'NPC che avvia l'attività (prima si chiamava Byte).
 
 ## 9. Verifiche
 | Prova (guida §5) | Esito | Chi e quando | Note |
