@@ -11,7 +11,7 @@ Ogni interno ha il suo atlante, cosi' aggiungere o rifinire un interno non spost
   maps/house_bh_<nome>.tmx                    (sorgente da modificare in Tiled)
   maps/house_bh_<nome>.tmj                    (JSON con il tileset incorporato, per Phaser)
 
-Interni disponibili: ssh (server farm). Gli altri si aggiungono come funzioni in INTERIORS.
+Interni disponibili: ssh (Port22, la server farm). Gli altri si aggiungono come funzioni in INTERIORS.
 
 Dopo la prima generazione la fonte e' il .tmx: lo script non lo sovrascrive senza --force
 (e con --force ne salva prima una copia .bak). La mappa e il suo atlante vanno insieme (CLAUDE.md §8.1).
@@ -307,7 +307,7 @@ def region(W, H, cells):
 
 # =================================================================================================
 def interior_ssh():
-    """Server farm (bh_ssh). 14 x 11 tile: parete in alto (righe 1-2), pavimento righe 3-9, uscita a sud.
+    """Port22, la server farm (bh_ssh). 14 x 11 tile: parete in alto (righe 1-2), pavimento righe 3-9, uscita a sud.
 
         0 1 2 3 4 5 6 7 8 9 10 11 12 13
      0  soffitto
@@ -322,7 +322,7 @@ def interior_ssh():
      9  # casse    .  .  . spawn . .  drone cestino #
     10  soffitto ...... [uscita] ...... soffitto
     """
-    r = Room('house_bh_ssh', 14, 11, 'Server farm')
+    r = Room('house_bh_ssh', 14, 11, 'Port22 - Server farm')
     W, H = r.W, r.H
     shell(r, floor_kind=(3, 1), wall_block=(2, 1), exit_x=6, exit_w=2)
 
@@ -361,7 +361,7 @@ def interior_ssh():
     r.activities.append(('bh_ssh', 7 * T, 8 * T))               # alla base della postazione (punto)
     r.npcs.append(('Sally', 8 * T + T // 2, 7 * T + T // 2, dict(
         sprite='npc_segnaposto', gender='f', story=True,
-        lines='Ciao, sono Sally e mi occupo di questa server farm.'
+        lines='Ciao, sono Sally e mi occupo di Port22, la server farm del quartiere.'
               '|Uno dei nostri server ha una password debole: voglio sapere quanto resiste a un attacco.'
               '|Hai la mia autorizzazione scritta. Il terminale di addestramento e\' sulla postazione davanti ai rack.'
               '|E\' tutto simulato: nessun comando esce da questa stanza.')))

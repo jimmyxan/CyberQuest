@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="14" height="11" tilewidth="48" tileheight="48" infinite="0" nextlayerid="9" nextobjectid="16">
  <properties>
-  <property name="title" value="Server farm"/>
+  <property name="title" value="Port22 - Server farm"/>
   <property name="village" value="blackhat"/>
   <property name="charScale" type="int" value="32"/>
   <property name="viewHeight" type="int" value="540"/>
@@ -92,7 +92,7 @@
     <property name="sprite" value="npc_segnaposto"/>
     <property name="gender" value="f"/>
     <property name="story" type="bool" value="True"/>
-    <property name="lines" value="Ciao, sono Sally e mi occupo di questa server farm.|Uno dei nostri server ha una password debole: voglio sapere quanto resiste a un attacco.|Hai la mia autorizzazione scritta. Il terminale di addestramento e' sulla postazione davanti ai rack.|E' tutto simulato: nessun comando esce da questa stanza."/>
+    <property name="lines" value="Ciao, sono Sally e mi occupo di Port22, la server farm del quartiere.|Uno dei nostri server ha una password debole: voglio sapere quanto resiste a un attacco.|Hai la mia autorizzazione scritta. Il terminale di addestramento e' sulla postazione davanti ai rack.|E' tutto simulato: nessun comando esce da questa stanza."/>
    </properties>
    <point/>
   </object>

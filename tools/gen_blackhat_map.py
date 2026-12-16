@@ -22,7 +22,7 @@ tile a est di ogni edificio; nel colore del tratteggio del pack: strisce pedonal
 parcheggio. Nessun arredo casuale: ogni pezzo della mappa e' messo a mano qui sotto.
 
 Oggetti scritti: collisioni, spawn dei giocatori, NPC fermi della coda al New Club (sprite provvisorio
-`npc_segnaposto`), point `phishingNpc`, cartello del villaggio, terminale della SQL injection, `door` degli edifici
+`npc_segnaposto`), point `phishingNpc`, cartello del villaggio e cartello di Port22 (server farm), terminale della SQL injection, `door` degli edifici
 delle attivita' e `portal` verso White Hat e Malware Groove.
 
 Dopo la prima generazione la fonte e' il .tmx: lo script non lo sovrascrive senza --force
@@ -790,7 +790,7 @@ def main():
     place('info_tall', 5, 29)                              # cartello del villaggio, subito dopo il sottopassaggio
     signs.append(('blackhat_village_sign', 5, 31,
                   'Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera le cinque '
-                  'sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm, DoS al '
+                  'sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al '
                   'New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove.'))
     portals = [('portal_whitehat', 0, 31, 1, 4, 'whitehat', 'from_blackhat')]
 
@@ -856,6 +856,8 @@ def main():
              door=('from_house_bh_ssh', 4))
     entrance('ssh', 13, 8, [('lock_pole', 0, 2)], 60, 'neon_lines', 60,
              posts=[('post_or', 58), ('post_or', 62)])
+    place('info_tall2', 63, 13)                            # cartello col nome dell'edificio, a destra della porta
+    signs.append(('sign_port22', 63, 15, 'Port22 - Server farm'))
     for x, n in ((52, 'rack_d'), (53, 'rack_e'), (66, 'rack_b'), (67, 'rack_c')):
         place(n, x, 9)
     # impianto della server farm, nella fascia verso il giardino: condizionatori, serbatoi del raffreddamento,
@@ -1141,7 +1143,8 @@ def main():
     ogroups = ['collisions', 'spawn', 'interactive', 'objects']
     props = [{'name': 'title', 'type': 'string', 'value': 'Black Hat'},
              {'name': 'village', 'type': 'string', 'value': 'blackhat'},
-             {'name': 'charScale', 'type': 'int', 'value': 32}]   # pack RPG Maker: personaggio 32x64 (CLAUDE.md §7.2)
+             {'name': 'charScale', 'type': 'int', 'value': 32},   # pack RPG Maker: personaggio 32x64 (CLAUDE.md §7.2)
+             {'name': 'viewHeight', 'type': 'int', 'value': 540}]  # visuale 960x540 (CLAUDE.md §7.1)
     MAPS.mkdir(exist_ok=True); (MAPS / 'tilesets').mkdir(exist_ok=True)
     (MAPS / 'tilesets' / f'{ATLAS}.tsx').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'

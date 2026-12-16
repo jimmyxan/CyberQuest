@@ -427,3 +427,19 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - la stanza (672 × 528 px) è più piccola della visuale a 540 (960 × 540): il motore deve centrarla, come per tutti gli interni di circa 12 × 9 tile;
   - prova nel gioco, quando il motore ci sarà: movimento, collisioni, avvio di `bh_ssh`, uscita;
   - il branch `blackhat/bh_ssh` aggiunge anche lui una voce in fondo a questo file: all'unione il conflitto si risolve tenendo entrambe le voci.
+
+## 2026-12-16 – La server farm si chiama Port22
+- Branch: `blackhat/interno-ssh`
+- Cosa:
+  - **Cartello davanti all'edificio:** nella mappa `blackhat`, a destra della porta della server farm, c'è un cartello del pack (`info_tall2`, in (63, 13)). Il suo oggetto `sign` si chiama `sign_port22`, ha il punto alla base del cartello e il testo "Port22 - Server farm".
+  - **Cartello del villaggio:** ora dice "SSH alla server farm Port22".
+  - **Interno `house_bh_ssh`:** il `title` diventa "Port22 - Server farm". La prima battuta di Sally ora è "Ciao, sono Sally e mi occupo di Port22, la server farm del quartiere."
+  - **Generatore della mappa esterna:** scrive anche la proprietà `viewHeight` = 540. Era stata aggiunta a mano nel `.tmj` (PR #11) e senza questa riga una rigenerazione l'avrebbe persa. A parte questa proprietà, la mappa rigenerata era identica a quella su `main`, quindi non era stata rifinita in Tiled e si poteva rigenerare (§8.1).
+  - L'atlante `blackhat_props.png` non cambia: le tile del cartello esistevano già.
+- Perché: claudio ha scelto il nome Port22 per la server farm. Ha chiesto anche un cartello con il nome davanti all'edificio e ha stabilito che Sally è l'NPC che avvia il minigioco. Nel minigioco Sally prende il posto di Byte: lo cambia il branch `blackhat/bh_ssh`, non questo.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `tools/gen_blackhat_interiors.py`, `maps/house_bh_ssh.tmx`, `maps/house_bh_ssh.tmj`, `STORY_BLACKHAT.md`.
+- Regole applicate:
+  - §8.3: `sign` come punto alla base del cartello, con `id` e `text` in italiano;
+  - §8.1: mappa e atlante rigenerati insieme, con `--force` (copia `.bak` non tenuta).
+- Controlli: `python3 tools/check_map.py` → `house_bh_ssh.tmj: OK`; `blackhat.tmj` ha 4 errori, gli stessi di prima (gli interni che mancano). Il cartello blocca solo la sua base e non chiude nessun passaggio.
+- Da fare / aperto: la traduzione inglese in `maptext.en.js` dovrà avere come chiavi i testi nuovi, cioè il cartello di Port22, il cartello del villaggio cambiato e la battuta di Sally (§6.4).

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="72" height="54" tilewidth="48" tileheight="48" infinite="0" nextlayerid="9" nextobjectid="184">
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="72" height="54" tilewidth="48" tileheight="48" infinite="0" nextlayerid="9" nextobjectid="185">
  <properties>
   <property name="title" value="Black Hat"/>
   <property name="village" value="blackhat"/>
@@ -139,7 +139,7 @@
 2051,2052,2053,2009,2110,2111,2010,2010,2112,2113,2011,0,0,0,0,2032,2114,2115,2036,2116,2117,2117,2118,2119,2117,2117,2117,2120,2121,2117,2122,2123,2124,2125,0,2029,2126,2127,2030,2031,0,0,0,1949,2128,2129,1952,1953,1953,2130,0,0,0,0,0,0,2116,2117,2131,2132,2133,2134,2117,2117,2122,0,0,0,0,2068,2069,2070,
 2051,2052,2053,2029,2135,2136,2030,2030,2137,2138,2031,0,0,0,0,0,0,0,0,0,0,1084,0,0,0,1084,0,1113,1114,0,1114,0,0,0,0,0,0,0,0,0,0,0,0,2139,2140,2141,2141,2140,2141,2142,0,1116,1117,1116,0,0,2026,2027,2027,2143,2144,2027,2027,2027,2028,0,856,857,0,2068,2069,2070,
 2051,2052,2053,0,0,0,0,0,0,0,934,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1982,1985,1993,1983,1983,1983,1987,0,0,0,0,0,0,2041,2042,2042,2145,2146,2042,2042,2042,2043,0,0,0,0,2068,2069,2070,
-2051,2052,2053,595,0,0,0,0,0,0,0,0,0,0,0,103,104,1113,0,0,100,101,0,0,0,0,0,0,0,0,0,0,0,0,0,639,0,0,0,0,715,0,0,2147,2148,1996,1996,2149,2150,2000,0,998,997,988,0,102,0,0,1085,0,0,0,1085,0,0,0,941,0,0,2068,2069,2070,
+2051,2052,2053,595,0,0,0,0,0,0,0,0,0,0,0,103,104,1113,0,0,100,101,0,0,0,0,0,0,0,0,0,0,0,0,0,639,0,0,0,0,715,0,0,2147,2148,1996,1996,2149,2150,2000,0,998,997,988,0,102,0,0,1085,0,0,0,1085,582,0,0,941,0,0,2068,2069,2070,
 2051,2052,2053,0,0,0,105,106,0,1114,0,596,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,498,0,0,0,0,0,2151,2152,2021,2021,2153,2154,2025,0,982,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2068,2069,2070,
 2051,2052,2053,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,708,0,0,0,0,0,0,481,482,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2068,2069,2070,
 2051,2052,2053,0,0,0,2155,2156,2156,2156,2157,0,0,0,0,0,0,595,0,0,640,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2068,2069,2070,
@@ -196,7 +196,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,792,793,0,0,1101,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,980,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,531,0,0,0,0,0,0,0,0,0,0,0,39,40,0,0,0,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,575,0,0,0,0,651,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,531,0,0,0,0,0,0,0,0,0,0,0,39,40,0,0,0,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,575,0,0,0,0,651,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,0,0,0,0,0,0,0,518,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,41,42,0,0,0,532,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,434,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,644,0,0,0,0,0,0,417,418,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,2357,2358,2358,2358,2359,0,0,0,0,0,0,531,0,0,576,0,0,0,2,3,4,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -272,7 +272,7 @@
   <object id="30" x="2448" y="672" width="144" height="48"/>
   <object id="31" x="2640" y="672" width="48" height="48"/>
   <object id="32" x="2784" y="672" width="48" height="48"/>
-  <object id="33" x="2976" y="672" width="48" height="48"/>
+  <object id="33" x="2976" y="672" width="96" height="48"/>
   <object id="34" x="3168" y="672" width="48" height="48"/>
   <object id="35" x="288" y="720" width="96" height="48"/>
   <object id="36" x="432" y="720" width="48" height="48"/>
@@ -450,7 +450,7 @@
    </properties>
    <point/>
   </object>
-  <object id="170" name="coda_club_1" type="npc" x="2376" y="1656">
+  <object id="171" name="coda_club_1" type="npc" x="2376" y="1656">
    <properties>
     <property name="sprite" value="npc_segnaposto"/>
     <property name="lines" value="Sono qui da un'ora e la fila non si muove.|Dicono che dentro il server non regge piu' le richieste."/>
@@ -459,7 +459,7 @@
    </properties>
    <point/>
   </object>
-  <object id="171" name="coda_club_2" type="npc" x="2424" y="1656">
+  <object id="172" name="coda_club_2" type="npc" x="2424" y="1656">
    <properties>
     <property name="sprite" value="npc_segnaposto"/>
     <property name="lines" value="Stasera entrano tutti insieme: migliaia di richieste al secondo.|Il buttafuori non riesce a smaltire la coda."/>
@@ -468,7 +468,7 @@
    </properties>
    <point/>
   </object>
-  <object id="172" name="coda_club_3" type="npc" x="2472" y="1656">
+  <object id="173" name="coda_club_3" type="npc" x="2472" y="1656">
    <properties>
     <property name="sprite" value="npc_segnaposto"/>
     <property name="lines" value="Hai visto quanti ne arrivano? Sembrano tutti uguali.|Secondo me qualcuno li manda apposta."/>
@@ -477,7 +477,7 @@
    </properties>
    <point/>
   </object>
-  <object id="173" name="coda_club_4" type="npc" x="2520" y="1656">
+  <object id="174" name="coda_club_4" type="npc" x="2520" y="1656">
    <properties>
     <property name="sprite" value="npc_segnaposto"/>
     <property name="lines" value="Se tutti chiedono di entrare nello stesso momento, chi e' in regola resta fuori."/>
@@ -486,7 +486,7 @@
    </properties>
    <point/>
   </object>
-  <object id="174" name="coda_club_5" type="npc" x="2568" y="1656">
+  <object id="175" name="coda_club_5" type="npc" x="2568" y="1656">
    <properties>
     <property name="sprite" value="npc_segnaposto"/>
     <property name="lines" value="Ultima della fila, come sempre.|Spero che aprano un'altra porta."/>
@@ -495,7 +495,7 @@
    </properties>
    <point/>
   </object>
-  <object id="175" name="phishingNpc" type="point" x="408" y="1464">
+  <object id="176" name="phishingNpc" type="point" x="408" y="1464">
    <point/>
   </object>
  </objectgroup>
@@ -503,59 +503,66 @@
   <object id="169" name="blackhat_village_sign" type="sign" x="264" y="1488">
    <properties>
     <property name="id" value="blackhat_village_sign"/>
-    <property name="text" value="Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera le cinque sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm, DoS al New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove."/>
+    <property name="text" value="Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera le cinque sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove."/>
    </properties>
    <point/>
   </object>
-  <object id="176" name="terminal" type="terminal" x="3264" y="1680">
+  <object id="170" name="sign_port22" type="sign" x="3048" y="720">
+   <properties>
+    <property name="id" value="sign_port22"/>
+    <property name="text" value="Port22 - Server farm"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="177" name="terminal" type="terminal" x="3264" y="1680">
    <properties>
     <property name="id" value="terminal"/>
    </properties>
    <point/>
   </object>
-  <object id="177" name="door_bh_phishing" type="door" x="336" y="1344" width="48" height="48">
+  <object id="178" name="door_bh_phishing" type="door" x="336" y="1344" width="48" height="48">
    <properties>
     <property name="id" value="door_bh_phishing"/>
     <property name="targetMap" value="house_bh_phishing"/>
     <property name="targetSpawn" value="default"/>
    </properties>
   </object>
-  <object id="178" name="door_bh_mitm" type="door" x="1104" y="528" width="48" height="48">
+  <object id="179" name="door_bh_mitm" type="door" x="1104" y="528" width="48" height="48">
    <properties>
     <property name="id" value="door_bh_mitm"/>
     <property name="targetMap" value="house_bh_mitm"/>
     <property name="targetSpawn" value="default"/>
    </properties>
   </object>
-  <object id="179" name="door_bh_ssh" type="door" x="2880" y="624" width="48" height="48">
+  <object id="180" name="door_bh_ssh" type="door" x="2880" y="624" width="48" height="48">
    <properties>
     <property name="id" value="door_bh_ssh"/>
     <property name="targetMap" value="house_bh_ssh"/>
     <property name="targetSpawn" value="default"/>
    </properties>
   </object>
-  <object id="180" name="door_bh_dos" type="door" x="2304" y="1536" width="48" height="48">
+  <object id="181" name="door_bh_dos" type="door" x="2304" y="1536" width="48" height="48">
    <properties>
     <property name="id" value="door_bh_dos"/>
     <property name="targetMap" value="house_bh_dos"/>
     <property name="targetSpawn" value="default"/>
    </properties>
   </object>
-  <object id="181" name="door_bh_sqli" type="door" x="3120" y="1536" width="48" height="48">
+  <object id="182" name="door_bh_sqli" type="door" x="3120" y="1536" width="48" height="48">
    <properties>
     <property name="id" value="door_bh_sqli"/>
     <property name="targetMap" value="house_bh_sqli"/>
     <property name="targetSpawn" value="default"/>
    </properties>
   </object>
-  <object id="182" name="portal_whitehat" type="portal" x="0" y="1488" width="48" height="192">
+  <object id="183" name="portal_whitehat" type="portal" x="0" y="1488" width="48" height="192">
    <properties>
     <property name="id" value="portal_whitehat"/>
     <property name="targetMap" value="whitehat"/>
     <property name="targetSpawn" value="from_blackhat"/>
    </properties>
   </object>
-  <object id="183" name="portal_malwaregroove" type="portal" x="3408" y="960" width="48" height="192">
+  <object id="184" name="portal_malwaregroove" type="portal" x="3408" y="960" width="48" height="192">
    <properties>
     <property name="id" value="portal_malwaregroove"/>
     <property name="targetMap" value="malwaregroove"/>
