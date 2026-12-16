@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   STEPS, HINT2_AFTER, MAX_PW_TRIES, SCORE, newGame, run, tokenize, stepId, isPasswordPrompt, score,
-  helpFor, chipsFor, requestHint, hintInfo, prompt, canFullHint,
+  helpFor, chipsFor, requestHint, hintInfo, prompt, canFullHint, notes, tokens,
 } from './logic.js';
 import * as D from './data.js';
 import texts from './texts.js';
@@ -288,6 +288,45 @@ test('indizi.txt ha il numero di righe dichiarato e contiene gli indizi', () => 
     const all = texts[lang].cluesFile.join(' ').toLowerCase();
     assert.ok(all.includes('pixel') && all.includes('1998'));
   }
+});
+
+test('taccuino: si riempie solo con quello che il giocatore scopre', () => {
+  const g = newGame();
+  assert.deepEqual(notes(g), { network: D.NETWORK, server: null, service: null, user: null, password: null });
+  play(g, `nmap -sn ${D.NETWORK}`, 'nmap 10.0.0.12');
+  assert.equal(notes(g).server, null, 'una civetta non riempie il taccuino');
+  run(g, `nmap ${D.TARGET}`);
+  assert.equal(notes(g).server, `${D.TARGET} ${D.REMOTE_HOST}`);
+  assert.equal(notes(g).service, '22/tcp ssh');
+  run(g, `ssh ${D.TARGET}`);
+  assert.equal(notes(g).user, D.USER);
+  assert.equal(notes(g).password, null);
+  play(g, `ssh ${D.USER}@${D.TARGET}`, 'a', 'b', 'c', `cat ${D.CLUES_FILE}`);
+  assert.ok(g.found.clues);
+  play(g, `echo ${D.SECRET} >> ${D.WORDLIST_FILE}`, `hydra -l ${D.USER} -P ${D.WORDLIST_FILE} ssh://${D.TARGET}`);
+  assert.equal(notes(g).password, D.SECRET);
+});
+
+test('scoperte: mai la risposta prima del tempo', () => {
+  const g = newGame();
+  const texts = () => tokens(g).map(x => x.text);
+  assert.deepEqual(texts(), [D.NETWORK]);
+  run(g, `nmap -sn ${D.NETWORK}`);
+  for (const h of D.HOSTS) assert.ok(texts().includes(h.ip), 'dopo la scansione tutti gli host, non solo il bersaglio');
+  run(g, `nmap ${D.TARGET}`);
+  assert.ok(!texts().includes('10.0.0.12'));
+  assert.ok(!texts().some(x => x.includes('@')), 'l\'utente non si conosce ancora');
+  run(g, `ssh ${D.TARGET}`);
+  assert.ok(texts().includes(`${D.USER}@${D.TARGET}`));
+  run(g, `ssh ${D.USER}@${D.TARGET}`);
+  assert.deepEqual(tokens(g), [], 'alla richiesta di password nessuna scoperta finché non si conosce la password');
+  play(g, 'a', 'b', 'c');
+  assert.ok(texts().includes(D.WORDLIST_FILE) && texts().includes('>>'));
+  assert.ok(!texts().includes(D.SECRET));
+  play(g, `echo ${D.SECRET} >> ${D.WORDLIST_FILE}`, `hydra -l ${D.USER} -P ${D.WORDLIST_FILE} ssh://${D.TARGET}`, `ssh ${D.USER}@${D.TARGET}`);
+  assert.deepEqual(tokens(g), [{ text: D.SECRET, kind: 'pw' }]);
+  run(g, D.SECRET);
+  assert.deepEqual(texts(), [D.REMOTE_FILE]);
 });
 
 test('tutorial di al massimo 3 schermate', () => {

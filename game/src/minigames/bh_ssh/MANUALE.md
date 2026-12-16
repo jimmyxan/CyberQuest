@@ -2,15 +2,19 @@
 
 - **Autore:** modugnoclaudio (scritto con Claude Code)
 - **Stato:** giocabile (bozza da rifinire con il gruppo; le 9 prove sono passate in Chromium, manca la prova su uno smartphone vero)
-- **Aggiornato il:** 2026-12-15
+- **Aggiornato il:** 2026-12-16
 - **Specifica:** `docs/blackhat_ssh.md`
 
 ## 1. In breve
 Il giocatore usa un terminale simulato per entrare nel server del magazzino di un'azienda inventata (Nebula Logistica): trova le macchine della rete con `nmap`, scopre che il server ha SSH, legge il nome utente nel messaggio di benvenuto, prova a entrare a mano (fallisce), arricchisce una lista di password con gli indizi pubblici sulla vittima e la fa provare a `hydra`. Con la password trovata entra e legge il file riservato. Impara che SSH è uno strumento legittimo e che l'attacco riesce solo perché la password è debole. Dura circa 5–10 minuti.
 
 ## 2. Come si gioca
-1. **Tutorial, 3 schermate:** cos'è SSH, la missione, come muoversi (`help` e Suggerimento). Con "già completata" c'è *Salta il tutorial*.
-2. **Terminale.** In alto l'obiettivo corrente e 8 cerchi numerati (✓ per quelli fatti; nascosti su smartphone). Sotto: il terminale, il riquadro del suggerimento (se aperto), la riga del comando con *Invio* e i **comandi rapidi** (pulsanti che scrivono l'inizio del comando; quelli completi come `help` partono subito). Freccia su/giù richiamano i comandi precedenti.
+1. **Tutorial, 3 schede** con un disegno e Byte, l'istruttrice: cos'è SSH, la missione, come muoversi (`help` e Suggerimento). Con "già completata" c'è *Salta il tutorial*.
+2. **Postazione.** Intestazione con luogo, titolo, punteggio in tempo reale, *Suggerimento* ed *Esci*; ai lati i rack della server farm (spie fisse, nessun lampeggio).
+   - **Monitor** (a sinistra): il terminale, la riga del comando con *Invio* e la barra dei pulsanti: **Comandi** (scrivono l'inizio del comando; quelli completi come `help` partono subito) e **Scoperte** (pezzi già noti: rete, indirizzi, `mario@10.0.0.5`, file, `>>`, `-P`, la password trovata durante la richiesta di password; si aggiungono alla riga con un tocco). Freccia su/giù richiamano i comandi precedenti.
+   - **Pannello Missione** (a destra): gli 8 obiettivi (✓ fatto, numero = attuale, 🔒 futuro) con la barra di avanzamento, il **taccuino del bersaglio** (rete, server, servizio, utente, password, che si riempiono man mano) e il **suggerimento** con i due livelli.
+   - Quando un obiettivo è completato compare un avviso in alto e la voce si colora di verde per un attimo (niente animazione con *riduci movimento*).
+   - **Smartphone** (larghezza ≤ 900 px o altezza ≤ 520 px): sopra il monitor resta una barra con l'obiettivo attuale e il pulsante *Missione*, che apre il pannello in una tendina; *Suggerimento* apre la tendina sul suggerimento.
 3. **Obiettivi** (macchina a stati della specifica §5):
 
 | # | Obiettivo | Comando giusto | Cosa succede |
@@ -24,7 +28,7 @@ Il giocatore usa un terminale simulato per entrare nel server del magazzino di u
 | 7 | Entra | `ssh mario@10.0.0.5` + `pixel1998` | prompt `mario@magazzino:~$` |
 | 8 | Leggi il file riservato | `cat segreto.txt` (anche `ls`, `whoami`, `pwd`, `exit`) | fine: pulsante *Vedi il risultato* |
 
-4. **Esito:** password trovata, perché era debole, tre difese che avrebbero fermato l'attacco, frase sull'etica, punteggio. *Torna al gioco* → `play` restituisce `true`.
+4. **Esito:** "Rapporto del test di sicurezza" con il timbro *Superato*: bersaglio, password trovata e perché era debole, tre difese che avrebbero fermato l'attacco, frase sull'etica, punteggio. *Torna al gioco* → `play` restituisce `true`.
 
 **Errori (spec §8):** comando inesistente → "comando non trovato, scrivi help"; argomenti mancanti → forma con i vuoti; comando di un passo futuro → indizio sul passo corrente; `>` invece di `>>` → avviso che sovrascrive; hydra senza la password giusta → spiega cosa aggiungere. Nessun errore blocca.
 
@@ -33,12 +37,12 @@ Il giocatore usa un terminale simulato per entrare nel server del magazzino di u
 ## 3. Com'è fatta
 | File | Cosa contiene |
 |---|---|
-| `index.js` | `play` (dal modello, non modificata) e `start`: tutorial, terminale, suggerimento, esito |
-| `logic.js` | macchina a stati senza DOM né testi: `newGame`, `run` (un comando → righe ed effetti), `requestHint`/`hintInfo`, `helpFor`, `chipsFor`, `score` |
-| `logic.test.js` | 24 test: soluzione, ogni passo, errori, password mai nell'output, suggerimenti, punteggio, chiavi dei testi |
+| `index.js` | `play` (dal modello, non modificata) e `start`: rack e disegni SVG, tutorial, postazione (monitor, pannello, tendina, avviso), esito |
+| `logic.js` | macchina a stati senza DOM né testi: `newGame`, `run` (un comando → righe ed effetti), `requestHint`/`hintInfo`, `helpFor`, `chipsFor`, `notes` (taccuino), `tokens` (scoperte), `score` |
+| `logic.test.js` | 26 test: soluzione, ogni passo, errori, password mai nell'output, suggerimenti, taccuino, scoperte che non anticipano la risposta, punteggio, chiavi dei testi |
 | `data.js` | rete, host, banner, utente, password, wordlist iniziale, parole degli indizi, file |
 | `texts.js` | tutti i testi visibili, italiano e inglese |
-| `style.css` | aspetto; sotto i 480 px di altezza versione compatta |
+| `style.css` | aspetto in stile Black Hat (neon magenta, viola, ciano); versione per smartphone con la tendina |
 | `prova.html` | pagina di prova della guida (non modificata) |
 
 `run(g, riga)` restituisce `{ lines, prompt, animate, clear, progress, win }`. Ogni riga è `{ raw }` (output tecnico, uguale nelle due lingue, in inglese come i veri programmi) oppure `{ msg, vars }` (chiave di `texts.js`), con un `tone` (`out`, `ok`, `err`, `info`) che decide il colore. Quando il server chiede la password (`isPasswordPrompt`), la riga successiva è la password: si confronta e si dimentica.
@@ -50,6 +54,8 @@ Il giocatore usa un terminale simulato per entrare nel server del magazzino di u
 | Tentativi di password a mano | `logic.js`, `MAX_PW_TRIES` | 3 | dopo quanti errori il server chiude |
 | Punteggio | `logic.js`, `SCORE` | 100, −10 per suggerimento completo, −2 per errore, minimo 40 | severità del punteggio |
 | Velocità di hydra | `index.js`, `LINE_DELAY` | 90 ms per riga | animazione dei tentativi (istantanea con *riduci movimento*) |
+| Durata dell'avviso | `index.js`, `TOAST_TIME` | 2600 ms | quanto resta "Obiettivo completato" |
+| Scoperte mostrate | `logic.js`, `tokens` | vedi il codice | quali pezzi si inseriscono con un tocco, e da quale obiettivo |
 | Rete, host, utente, password, wordlist | `data.js` | `10.0.0.0/24`, `10.0.0.5`, `mario`, `pixel1998`, 12 password comuni | contenuti della missione |
 | Parole che completano "aggiungi gli indizi" | `data.js`, `CLUE_WORDS` | pixel, 1998, delfini, levante, rossi | quando si passa all'obiettivo di hydra |
 | Indizi e file finale | `texts.js`, `cluesFile`, `secretFile` | — | se cambi il numero di righe di `cluesFile` aggiorna `CLUES_LINES` in `data.js` (c'è un test) |
@@ -68,8 +74,9 @@ Il giocatore usa un terminale simulato per entrare nel server del magazzino di u
 ## 6. ⚠️ Attenzione
 | Gravità | Problema | Dove | Come riprodurlo | Idea per risolverlo |
 |---|---|---|---|---|
-| media | Su smartphone bisogna comunque digitare indirizzi e parole con la tastiera a schermo: i comandi rapidi scrivono solo l'inizio | `logic.js`, `CHIPS` | 844 × 390, obiettivo 1 | aggiungere pulsanti con gli indirizzi trovati e con le parole degli indizi; oppure il pulsante *Scrivilo nel terminale* del suggerimento completo |
-| media | Su smartphone la tastiera a schermo copre metà della finestra: terminale molto basso | `style.css` | provare su un telefono vero | da verificare sul dispositivo; eventualmente nascondere obiettivo e comandi rapidi mentre la tastiera è aperta |
+| media | Su smartphone la tastiera a schermo copre metà della finestra: terminale molto basso | `style.css` | provare su un telefono vero | da verificare sul dispositivo; eventualmente nascondere la barra dell'obiettivo mentre la tastiera è aperta |
+| bassa | Le parole per la wordlist (`pixel1998`) vanno ancora digitate: tra le scoperte non ci sono gli indizi, per non dare la risposta | `logic.js`, `tokens` | 844 × 390, obiettivo 5 | aggiungere pulsanti "pixel" e "1998" che si attaccano senza spazio |
+| bassa | Su PC con molte scoperte la barra dei pulsanti scorre in orizzontale | `style.css`, `.keys` | obiettivo 5 a 1280 × 720 | va bene così; in alternativa due righe |
 | bassa | Se il giocatore indovina `pixel1998` a mano all'obiettivo 4, entra subito e salta hydra | `logic.js`, `password` | `ssh mario@10.0.0.5` e scrivere `pixel1998` | scelta voluta (comportamento onesto del server); si può rendere obbligatorio hydra |
 | bassa | L'output dei comandi (`nmap`, `hydra`) è in inglese anche in italiano, come nei programmi veri | `logic.js`, righe `raw` | partita in italiano | se il gruppo preferisce, spostare queste righe in `texts.js` |
 | bassa | La password digitata è confrontata con la lettera esatta: `Pixel1998` non funziona | `logic.js`, `password`; `hydra` | aggiungere `Pixel1998` alla lista | i messaggi suggeriscono "tutto minuscolo"; si può accettare la maiuscola |
@@ -88,18 +95,19 @@ Il giocatore usa un terminale simulato per entrare nel server del magazzino di u
 - **Passo 6:** se hydra non trova la password, la spiegazione cambia: password comuni (mancano gli indizi), varianti sbagliate, utente sbagliato.
 - **Suggerimento di livello 2:** si sblocca dopo 2 comandi sbagliati sullo stesso obiettivo (la specifica dice 2–3) e c'è il pulsante *Scrivilo nel terminale*. Viene contato una volta per obiettivo.
 - **Punteggio (spec §9, "da rifinire"):** 100, −10 per suggerimento completo, −2 per comando sbagliato, minimo 40.
-- **Touch:** comandi rapidi sotto il terminale (CLAUDE.md §6.7).
+- **Touch:** comandi e scoperte sotto il terminale (CLAUDE.md §6.7).
+- **Interfaccia (2026-12-16):** rifatta su richiesta di claudio dopo le immagini di prova approvate: postazione con monitor e rack, pannello Missione con taccuino e suggerimento, tendina su smartphone, tutorial con disegni e istruttrice, esito come rapporto. Il terminale e la logica dei comandi non sono cambiati.
 
 ## 9. Verifiche
 | Prova (guida §5) | Esito | Chi e quando | Note |
 |---|---|---|---|
-| Test automatici | ✅ | Claude, 2026-12-15 | 24/24; copertura di `logic.js`: righe 100%, rami 97% |
-| 1. Fino alla fine, italiano | ✅ | Claude (Playwright, Chromium), 2026-12-15 | tutti i controlli di `prova.html` ✓ |
-| 2. Inglese | ✅ | Claude, 2026-12-15 | nessun testo in italiano nei testi dell'interfaccia; nomi propri (Nebula, magazzino) restano |
-| 3. Esci e riavvia | ✅ | Claude, 2026-12-15 | riparte dal tutorial |
-| 4. Esc | ✅ | Claude, 2026-12-15 | anche durante la richiesta di password |
-| 5. Errori | ✅ | Claude, 2026-12-15 | errori in ogni passo, suggerimento completo, punteggio 74 |
-| 6. Già completata | ✅ | Claude, 2026-12-15 | *Salta il tutorial* presente |
-| 7. Solo tastiera | ✅ | Claude, 2026-12-15 | Tab/Invio nel tutorial, comandi digitati, Invio sul risultato |
-| 8. 844 × 390 | ✅ (browser) | Claude, 2026-12-15 | solo clic e comandi rapidi; tutti i pulsanti ≥ 44 px; manca il telefono vero |
-| 9. Clic veloci | ✅ | Claude, 2026-12-15 | nessun passo saltato, nessun errore |
+| Test automatici | ✅ | Claude, 2026-12-16 | 26/26; copertura di `logic.js`: righe 100%, rami 98% |
+| 1. Fino alla fine, italiano | ✅ | Claude (Playwright, Chromium), 2026-12-16 (nuova interfaccia) | tutti i controlli di `prova.html` ✓ |
+| 2. Inglese | ✅ | Claude, 2026-12-16 | nessun testo in italiano nei testi dell'interfaccia; nomi propri (Nebula, magazzino) restano |
+| 3. Esci e riavvia | ✅ | Claude, 2026-12-16 | riparte dal tutorial |
+| 4. Esc | ✅ | Claude, 2026-12-16 | anche durante la richiesta di password |
+| 5. Errori | ✅ | Claude, 2026-12-16 | errori in ogni passo, suggerimento completo, punteggio 74 |
+| 6. Già completata | ✅ | Claude, 2026-12-16 | *Salta il tutorial* presente |
+| 7. Solo tastiera | ✅ | Claude, 2026-12-16 | Tab/Invio nel tutorial, comandi digitati, Invio sul risultato |
+| 8. 844 × 390 | ✅ (browser) | Claude, 2026-12-15 | solo clic, comandi, scoperte e tendina Missione; pulsanti ≥ 44 px; manca il telefono vero |
+| 9. Clic veloci | ✅ | Claude, 2026-12-16 | nessun passo saltato, nessun errore |

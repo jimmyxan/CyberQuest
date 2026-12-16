@@ -61,6 +61,8 @@ export function newGame() {
     pw: null,                    // { tries } mentre il server chiede la password
     inside: false,               // collegato al server
     won: false,
+    // Cose scoperte, per il taccuino del bersaglio e i pulsanti delle scoperte.
+    found: { hosts: false, server: false, user: false, clues: false, password: false },
   };
 }
 
@@ -147,6 +149,7 @@ const LOCAL = {
       if (target !== D.NETWORK) return fail(g, out, raw(`Nmap done: 0 hosts up`), msg('wrongNetwork', { network: D.NETWORK }, 'err'));
       for (const h of D.HOSTS) out.lines.push(raw(`Nmap scan report for ${h.name} (${h.ip})`), raw('Host is up.'));
       out.lines.push(raw(`Nmap done: 256 IP addresses (${D.HOSTS.length} hosts up)`));
+      g.found.hosts = true;
       if (g.step === S.scan) advance(g, out, S.ports);
       return;
     }
@@ -162,6 +165,7 @@ const LOCAL = {
       if (g.step === S.ports) fail(g, out, msg('notTarget', {}, 'err'));
       return;
     }
+    g.found.server = true;
     if (g.step === S.ports) advance(g, out, S.user);
   },
 
@@ -183,6 +187,7 @@ const LOCAL = {
     out.lines.push(...D.BANNER.map(l => raw(l)));
     if (!user) {
       out.lines.push(raw(`trainee@${D.TARGET}: Permission denied (publickey,password).`, 'err'), msg('needUser', { ip: D.TARGET }));
+      g.found.user = true;
       if (g.step === S.user) advance(g, out, S.manual);
       return;
     }
@@ -197,7 +202,7 @@ const LOCAL = {
   cat(g, args, out) {
     if (args.length !== 1) return fail(g, out, msg('form', { form: FORMS.cat }, 'err'));
     if (args[0] === D.WORDLIST_FILE) out.lines.push(...g.words.map(w => raw(w)));
-    else if (args[0] === D.CLUES_FILE) out.lines.push(msg('cluesFile', {}, 'out'));
+    else if (args[0] === D.CLUES_FILE) { out.lines.push(msg('cluesFile', {}, 'out')); g.found.clues = true; }
     else fail(g, out, raw(`cat: ${args[0]}: No such file or directory`, 'err'));
   },
 
@@ -259,6 +264,7 @@ const LOCAL = {
     out.lines.push(raw(`[22][ssh] host: ${D.TARGET}   login: ${D.USER}   password: ${D.SECRET}`, 'ok'),
       raw('1 of 1 target successfully completed, 1 valid password found', 'ok'),
       msg('hydraFound', { password: D.SECRET }, 'ok'));
+    g.found.password = true;
     if (g.step <= S.hydra) advance(g, out, S.login);
   },
 
@@ -272,6 +278,7 @@ function password(g, input, out) {
   if (input === D.SECRET) {
     g.pw = null;
     g.inside = true;
+    g.found.password = true;
     out.lines.push(raw(`Welcome to ${D.REMOTE_HOST} (simulated)`), raw('Last login: today from 10.0.0.42'), msg('loggedIn', {}, 'ok'));
     advance(g, out, S.read);
     return;
@@ -320,3 +327,38 @@ export const CHIPS = {
   whoami: 'whoami', exit: 'exit', help: 'help', clear: 'clear',
 };
 export const chipsFor = g => [...new Set(helpFor(g).map(k => CHIPS[k]))];
+
+// Taccuino del bersaglio: ciò che il giocatore ha scoperto finora (null = non ancora).
+export function notes(g) {
+  const ssh = D.HOSTS.find(h => h.ip === D.TARGET).ports.find(p => p[2] === 'ssh');
+  return {
+    network: D.NETWORK,
+    server: g.found.server ? `${D.TARGET} ${D.REMOTE_HOST}` : null,
+    service: g.found.server ? `${ssh[0]} ${ssh[2]}` : null,
+    user: g.found.user ? D.USER : null,
+    password: g.found.password ? D.SECRET : null,
+  };
+}
+
+// Pulsanti delle scoperte: pezzi di comando già noti, da inserire con un tocco.
+// kind: 'net' rete, 'ip' indirizzo, 'user' utente, 'file' file, 'op' operatore o opzione, 'pw' password.
+export function tokens(g) {
+  if (g.pw) return g.found.password ? [{ text: D.SECRET, kind: 'pw' }] : [];
+  if (g.inside) return [{ text: D.REMOTE_FILE, kind: 'file' }];
+  const list = [];
+  const add = (text, kind) => list.push({ text, kind });
+  const step = g.step;
+  if (step <= S.ports) add(D.NETWORK, 'net');
+  if (g.found.server) add(D.TARGET, 'ip');
+  else if (g.found.hosts) D.HOSTS.forEach(h => add(h.ip, 'ip'));
+  if (g.found.user) add(`${D.USER}@${D.TARGET}`, 'user');
+  if (step >= S.wordlist) {
+    add(D.USER, 'user');
+    add(D.CLUES_FILE, 'file');
+    add(D.WORDLIST_FILE, 'file');
+    add('>>', 'op');
+    add('-P', 'op');
+    add(`ssh://${D.TARGET}`, 'ip');
+  }
+  return list;
+}

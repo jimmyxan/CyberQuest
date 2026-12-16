@@ -2,7 +2,7 @@
 // Attività bh_ssh (SSH con attacco a dizionario). Specifica: docs/blackhat_ssh.md
 import texts from './texts.js';
 import {
-  STEPS, newGame, run, stepId, isPasswordPrompt, prompt, chipsFor, requestHint, hintInfo, score,
+  STEPS, newGame, run, stepId, isPasswordPrompt, prompt, chipsFor, requestHint, hintInfo, score, notes, tokens,
 } from './logic.js';
 import { SECRET } from './data.js';
 
@@ -57,23 +57,76 @@ function el(tag, attrs = {}, ...children) {
 // ---------- la tua attività ----------
 const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 const lookup = (t, key) => key.split('.').reduce((o, k) => o?.[k], t);
-const LINE_DELAY = 90;   // ms tra una riga e l'altra durante l'attacco di hydra
+const LINE_DELAY = 90;     // ms tra una riga e l'altra durante l'attacco di hydra
+const TOAST_TIME = 2600;   // ms di visibilità dell'avviso "obiettivo completato"
+const NOTES = ['network', 'server', 'service', 'user', 'password'];
+const TOKEN_ICON = { net: '🌐', ip: '🖥', user: '👤', file: '📄', op: '', pw: '🔑' };
+
+// Come el, ma per gli elementi SVG (disegni decorativi).
+function svg(tag, attrs = {}, ...children) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  e.append(...children);
+  return e;
+}
+
+// Rack della server farm ai lati della finestra, con le spie (fisse: nessun lampeggio).
+function racks() {
+  const g = svg('svg', { class: 'racks', viewBox: '0 0 1280 660', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  for (const x of [6, 38, 1214, 1246]) {
+    g.append(svg('rect', { x, y: 20, width: 28, height: 620, rx: 3, class: 'rack' }));
+    for (let y = 36; y < 628; y += 22) {
+      g.append(svg('rect', { x: x + 4, y, width: 20, height: 14, rx: 2, class: 'slot' }),
+        svg('circle', { cx: x + 9, cy: y + 7, r: 2, class: (x + y) % 3 ? 'led c' : 'led m' }),
+        svg('circle', { cx: x + 15, cy: y + 7, r: 2, class: (x * y) % 5 ? 'led g' : 'led off' }));
+    }
+  }
+  return g;
+}
+
+// Disegni del tutorial: server collegati (SSH), bersaglio, tastiera.
+const PICTURES = [
+  () => svg('svg', { viewBox: '0 0 220 110', 'aria-hidden': 'true' },
+    svg('rect', { x: 10, y: 25, width: 60, height: 60, rx: 6, class: 'p-box' }),
+    svg('rect', { x: 18, y: 33, width: 44, height: 30, rx: 2, class: 'p-scr' }),
+    svg('text', { x: 24, y: 53, class: 'p-txt' }, '>_'),
+    svg('path', { d: 'M75 55 H145', class: 'p-link' }),
+    svg('rect', { x: 98, y: 43, width: 24, height: 22, rx: 4, class: 'p-lock' }),
+    svg('path', { d: 'M103 43 v-6 a7 7 0 0 1 14 0 v6', class: 'p-shackle' }),
+    svg('rect', { x: 150, y: 15, width: 60, height: 80, rx: 5, class: 'p-box' }),
+    ...[30, 50, 70].map(y => svg('rect', { x: 158, y, width: 44, height: 12, rx: 2, class: 'p-scr' })),
+    ...[36, 56, 76].map(y => svg('circle', { cx: 196, cy: y, r: 3, class: 'p-led' }))),
+  () => svg('svg', { viewBox: '0 0 220 110', 'aria-hidden': 'true' },
+    ...[44, 32, 20, 8].map((r, i) => svg('circle', { cx: 110, cy: 55, r, class: i % 2 ? 'p-ring2' : 'p-ring' })),
+    svg('path', { d: 'M110 5 V25 M110 85 V105 M60 55 H80 M140 55 H160', class: 'p-link' })),
+  () => svg('svg', { viewBox: '0 0 220 110', 'aria-hidden': 'true' },
+    svg('rect', { x: 20, y: 30, width: 180, height: 70, rx: 8, class: 'p-box' }),
+    ...[0, 1, 2].flatMap(r => [...Array(9 - r)].map((_, c) =>
+      svg('rect', { x: 32 + c * 18 + r * 9, y: 40 + r * 18, width: 14, height: 14, rx: 2, class: 'p-key' }))),
+    svg('circle', { cx: 190, cy: 22, r: 14, class: 'p-bulb' }),
+    svg('path', { d: 'M184 38 h12', class: 'p-link' })),
+];
 
 function start({ root, t, done, nick, finish, signal }) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) root.classList.add('reduced');
   // Ignora i clic che arrivano subito dopo un cambio di schermata (doppio clic, Invio tenuto premuto).
   let shownAt = 0;
   const button = (text, fn, attrs = {}) =>
     el('button', { type: 'button', ...attrs, onclick: e => { if (performance.now() - shownAt >= 300) fn(e); } }, text);
 
-  const step = el('span', { class: 'step', 'aria-live': 'polite' });
-  let onHint = () => {};   // lo imposta il terminale
+  // ----- intestazione -----
+  let onHint = () => {};   // le imposta il terminale
+  const scorePill = el('div', { class: 'pill', hidden: '' });
   const hintBtn = button(t.hint, () => onHint(), { class: 'hint-btn', hidden: '' });
   const body = el('div', { class: 'body' });
   root.append(
+    racks(),
     el('header', {},
-      el('div', { class: 'heading' }, el('h2', {}, t.title), step),
-      el('div', { class: 'actions' }, hintBtn, el('button', { type: 'button', onclick: () => finish(false) }, t.exit))),
+      el('div', { class: 'logo', 'aria-hidden': 'true' }, '>_'),
+      el('div', { class: 'heading' }, el('small', {}, t.place), el('h2', {}, t.title)),
+      el('div', { class: 'actions' }, scorePill, hintBtn,
+        el('button', { type: 'button', class: 'exit', onclick: () => finish(false) }, t.exit))),
     body);
 
   const show = (...nodes) => {
@@ -83,17 +136,20 @@ function start({ root, t, done, nick, finish, signal }) {
     root.focus();
   };
 
-  // ----- tutorial: 3 schermate, saltabile se già completata -----
+  // ----- tutorial: 3 schede con disegno e istruttrice, saltabile se già completata -----
   const tutorial = i => {
     const page = t.tutorial[i];
     const last = i === t.tutorial.length - 1;
-    step.textContent = `${i + 1} / ${t.tutorial.length}`;
-    show(el('div', { class: 'card' },
-      el('h3', {}, page.title),
-      el('p', {}, fill(page.text, { nick })),
-      el('div', { class: 'actions' },
-        button(last ? t.begin : t.next, () => (last ? terminal() : tutorial(i + 1)), { class: 'primary' }),
-        ...(done && !last ? [button(t.skip, terminal)] : []))));
+    show(el('div', { class: 'card tut' },
+      el('div', { class: 'pic' }, PICTURES[i]()),
+      el('div', { class: 'talk' },
+        el('p', { class: 'who' }, el('span', { class: 'avatar', 'aria-hidden': 'true' }, '◉'), t.mentor),
+        el('h3', {}, page.title),
+        el('p', {}, fill(page.text, { nick })),
+        el('div', { class: 'actions' },
+          el('span', { class: 'dots', 'aria-hidden': 'true' }, ...t.tutorial.map((_, j) => el('i', { class: j === i ? 'on' : '' }))),
+          button(last ? t.begin : t.next, () => (last ? terminal() : tutorial(i + 1)), { class: 'primary' }),
+          ...(done && !last ? [button(t.skip, terminal)] : [])))));
   };
 
   // ----- terminale -----
@@ -102,17 +158,41 @@ function start({ root, t, done, nick, finish, signal }) {
     const history = [];
     let back = 0;          // posizione nella cronologia (freccia su/giù)
     let busy = false;      // true mentre hydra scrive le sue righe
+    let toastTimer = 0;
 
-    const goal = el('p', { class: 'goal', 'aria-live': 'polite' });
-    const goals = el('ol', { class: 'goals', 'aria-hidden': 'true' });
+    // monitor
     const log = el('div', { class: 'term', role: 'log', 'aria-live': 'polite', 'aria-label': t.terminalLabel, tabindex: '0' });
-    const hintBox = el('div', { class: 'hintbox', hidden: '' });
     const label = el('label', { class: 'prompt', for: `mg-${ID}-cmd` });
     const input = el('input', {
       id: `mg-${ID}-cmd`, type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'send',
     });
     const form = el('form', { class: 'line' }, label, input, el('button', { type: 'submit', class: 'primary' }, t.send));
-    const chips = el('div', { class: 'chips', role: 'group', 'aria-label': t.quickLabel });
+    const cmdKeys = el('div', { class: 'grp', role: 'group', 'aria-label': t.commandsLabel });
+    const tokKeys = el('div', { class: 'grp', role: 'group', 'aria-label': t.discoveriesLabel });
+    const keys = el('div', { class: 'keys' },
+      el('span', { class: 'lab', 'aria-hidden': 'true' }, t.commandsLabel), cmdKeys,
+      el('span', { class: 'sep', 'aria-hidden': 'true' }),
+      el('span', { class: 'lab', 'aria-hidden': 'true' }, t.discoveriesLabel), tokKeys);
+    const monitor = el('section', { class: 'mon' },
+      el('div', { class: 'bar', 'aria-hidden': 'true' }, el('i', { class: 'd r' }), el('i', { class: 'd y' }), el('i', { class: 'd g' }), el('span', {}, t.monitorTitle)),
+      log, form, keys);
+
+    // pannello Missione
+    const count = el('b');
+    const progress = el('i');
+    const goals = el('ol', { class: 'goals' });
+    const notesList = el('dl', { class: 'notes' });
+    const hintCard = el('div', { class: 'pcard hintc', 'aria-live': 'polite' });
+    const panel = el('aside', { class: 'panel', id: `mg-${ID}-panel` },
+      el('div', { class: 'pcard' }, el('div', { class: 'ch' }, el('span', {}, t.missionTitle), count), el('div', { class: 'prog' }, progress), goals),
+      el('div', { class: 'pcard' }, el('div', { class: 'ch' }, el('span', {}, t.notesTitle)), notesList),
+      hintCard);
+
+    // barra dell'obiettivo (solo telefono) e avviso
+    const mgoal = el('span', { class: 'g' });
+    const missionBtn = button(t.missionBtn, () => togglePanel(), { 'aria-controls': `mg-${ID}-panel`, 'aria-expanded': 'false' });
+    const mbar = el('div', { class: 'mbar' }, mgoal, missionBtn);
+    const toast = el('div', { class: 'toast', role: 'status', hidden: '' });
 
     form.addEventListener('submit', e => { e.preventDefault(); submit(); });
     input.addEventListener('keydown', e => {
@@ -123,13 +203,27 @@ function start({ root, t, done, nick, finish, signal }) {
         input.value = back ? history[history.length - back] : '';
       }
     });
+    signal.addEventListener('abort', () => clearTimeout(toastTimer));
 
     hintBtn.hidden = false;
-    onHint = () => showHint(true);
-    show(el('div', { class: 'game' }, el('div', { class: 'goalbar' }, goal, goals), log, hintBox, form, chips));
+    scorePill.hidden = false;
+    onHint = () => {
+      requestHint(g);
+      refresh();
+      if (isNarrow()) togglePanel(true);
+      hintCard.scrollIntoView({ block: 'nearest' });
+    };
+    show(el('div', { class: 'game' }, mbar, monitor, panel, toast));
     for (const line of t.intro) print(line, 'info');
     refresh();
     input.focus();
+
+    function isNarrow() { return getComputedStyle(mbar).display !== 'none'; }
+    function togglePanel(open = !root.classList.contains('open')) {
+      root.classList.toggle('open', open);
+      missionBtn.setAttribute('aria-expanded', String(open));
+      if (!open) input.focus();
+    }
 
     function print(text, tone = 'out') {
       log.append(el('div', { class: `ln ${tone}` }, text));
@@ -142,24 +236,66 @@ function start({ root, t, done, nick, finish, signal }) {
       return (Array.isArray(v) ? v : [v]).map(s => fill(s, line.vars));
     }
 
-    function refresh() {
+    function refresh(justDone = -1) {
       const id = stepId(g);
-      step.textContent = fill(t.stepLabel, { n: g.step + 1, total: STEPS.length });
-      goal.replaceChildren(el('strong', {}, `${t.objectiveLabel}: `), t.objectives[id]);
-      goals.replaceChildren(...STEPS.map((s, i) => el('li', { class: i < g.step ? 'done' : i === g.step ? 'now' : '' }, i < g.step ? '✓' : String(i + 1))));
+      const total = STEPS.length;
+      scorePill.replaceChildren(el('span', {}, fill(t.scoreLabel, { score: score(g) })));
+      count.textContent = `${g.step} / ${total}`;
+      progress.style.width = `${(g.step / total) * 100}%`;
+      goals.replaceChildren(...STEPS.map((s, i) => el('li', {
+        class: `${i < g.step ? 'done' : i === g.step ? 'now' : 'lock'}${i === justDone ? ' flash' : ''}`,
+        ...(i === g.step ? { 'aria-current': 'step' } : {}),
+      }, el('span', { class: 'ic', 'aria-hidden': 'true' }, i < g.step ? '✓' : i === g.step ? String(i + 1) : '🔒'), t.objectives[s])));
+      mgoal.replaceChildren(el('b', {}, `▶ ${g.step + 1}/${total} `), t.objectives[id]);
+      const n = notes(g);
+      notesList.replaceChildren(...NOTES.flatMap(k => [el('dt', {}, t.notes[k]), el('dd', { class: n[k] ? '' : 'unknown' }, n[k] ?? t.unknown)]));
       const pw = isPasswordPrompt(g);
       label.textContent = pw ? t.passwordLabel : prompt(g);
       input.type = pw ? 'password' : 'text';
       input.setAttribute('aria-label', pw ? t.passwordLabel : t.inputLabel);
-      chips.hidden = pw;
-      chips.replaceChildren(...chipsFor(g).map(c => button(c.trim(), () => chip(c), { class: 'chip' })));
-      if (!hintBox.hidden) showHint(false);
+      cmdKeys.replaceChildren(...(pw ? [] : chipsFor(g).map(c => button(c.trim(), () => chip(c), { class: 'k' }))));
+      tokKeys.replaceChildren(...tokens(g).map(tok =>
+        button(`${TOKEN_ICON[tok.kind] ? TOKEN_ICON[tok.kind] + ' ' : ''}${tok.text}`, () => insert(tok.text), { class: `k f ${tok.kind}` })));
+      renderHint();
+    }
+
+    function renderHint() {
+      const level = g.hint;
+      const bars = el('span', { class: 'lv', role: 'img', 'aria-label': fill(t.hintLevel, { n: level }) },
+        el('i', { class: level >= 1 ? 'on' : '' }), el('i', { class: level >= 2 ? 'on' : '' }));
+      const head = el('div', { class: 'ch' }, el('span', {}, t.hint), bars);
+      if (!level) { hintCard.replaceChildren(head, el('p', {}, t.hintIdle)); return; }
+      const h = hintInfo(g);
+      hintCard.replaceChildren(head,
+        el('code', {}, h.form),
+        el('p', {}, t.hintExplain[h.step]),
+        ...(h.full
+          ? [el('p', {}, t.hintFullLabel, ' ', el('code', {}, h.full)), button(t.hintUse, () => { input.value = h.full; togglePanel(false); input.focus(); })]
+          : h.canFull
+            ? [button(t.hintFull, () => { requestHint(g); refresh(); })]
+            : [el('p', { class: 'muted' }, t.hintLocked)]));
     }
 
     function chip(c) {
       if (busy) return;
-      if (c.endsWith(' ')) { input.value = c; input.focus(); input.setSelectionRange(c.length, c.length); }
-      else { input.value = c; submit(); }
+      input.value = c;
+      if (c.endsWith(' ')) { input.focus(); input.setSelectionRange(c.length, c.length); }
+      else submit();
+    }
+    // Aggiunge un pezzo scoperto alla riga, con uno spazio se serve.
+    function insert(text) {
+      if (busy) return;
+      const v = input.value;
+      input.value = isPasswordPrompt(g) ? text : v && !/[\s@/]$/.test(v) ? `${v} ${text}` : v + text;
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+
+    function celebrate(stepDone) {
+      toast.replaceChildren(fill(t.toast, { n: stepDone + 1 }), el('span', { class: 'tg' }, fill(t.toastGoal, { goal: t.objectives[STEPS[stepDone]] })));
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, TOAST_TIME);
     }
 
     function submit() {
@@ -167,18 +303,20 @@ function start({ root, t, done, nick, finish, signal }) {
       const value = input.value;
       input.value = '';
       back = 0;
-      const pw = isPasswordPrompt(g);
       // La password non si mostra, non va in cronologia e non si scrive in console (RNF-6.2).
-      if (!pw) {
+      if (!isPasswordPrompt(g)) {
         if (!value.trim()) return;
         history.push(value);
         print(`${prompt(g)} ${value}`, 'cmd');
       }
+      const before = g.step;
       const out = run(g, value);
       if (out.clear) log.replaceChildren();
       const lines = out.lines.flatMap(l => toText(l).map(s => [s, l.tone]));
       const after = () => {
-        refresh();
+        const advanced = g.step > before;
+        refresh(advanced ? before : -1);
+        if (advanced || out.win) celebrate(advanced ? before : STEPS.length - 1);
         if (out.win) won();
         else input.focus();
       };
@@ -195,47 +333,38 @@ function start({ root, t, done, nick, finish, signal }) {
       signal.addEventListener('abort', () => clearInterval(id));
     }
 
-    // Pulsante Suggerimento: primo livello la forma, secondo il comando completo (spec §7).
-    function showHint(ask) {
-      const h = ask ? requestHint(g) : hintInfo(g);
-      hintBox.hidden = false;
-      const full = h.full;
-      hintBox.replaceChildren(
-        el('h3', {}, t.hintTitle),
-        el('code', {}, h.form),
-        el('p', {}, t.hintExplain[h.step]),
-        ...(full
-          ? [el('p', {}, t.hintFullLabel, ' ', el('code', {}, h.full)),
-            button(t.hintUse, () => { input.value = h.full; input.focus(); })]
-          : h.canFull
-            ? [button(t.hintFull, () => showHint(true))]
-            : [el('p', { class: 'muted' }, t.hintLocked)]),
-        button(t.hintClose, () => { hintBox.hidden = true; input.focus(); }));
-      log.scrollTop = log.scrollHeight;
-    }
-
     function won() {
       input.disabled = true;
-      chips.hidden = true;
+      keys.hidden = true;
+      count.textContent = `${STEPS.length} / ${STEPS.length}`;
+      progress.style.width = '100%';
+      goals.lastChild.className = 'done flash';
+      goals.lastChild.firstChild.textContent = '✓';
       form.replaceChildren(button(t.toResult, () => result(g), { class: 'primary' }));
       form.querySelector('button').focus();
     }
   }
 
-  // ----- esito -----
+  // ----- esito: il rapporto del test di sicurezza -----
   function result(g) {
     hintBtn.hidden = true;
-    step.textContent = '';
-    show(el('div', { class: 'card' },
+    scorePill.hidden = true;
+    root.classList.remove('open');
+    show(el('div', { class: 'card report' },
+      el('div', { class: 'stamp', 'aria-hidden': 'true' }, t.reportStamp),
+      el('p', { class: 'kicker' }, t.reportTitle),
       el('h3', {}, `✓ ${t.winTitle}`),
-      el('p', {}, el('strong', {}, fill(t.winPassword, { password: SECRET }))),
-      el('p', {}, t.winWhy),
+      el('dl', {},
+        el('dt', {}, t.reportTarget), el('dd', {}, t.reportTargetValue),
+        el('dt', {}, t.notes.password), el('dd', {}, el('code', {}, SECRET), ' ', t.winWhy)),
       el('h4', {}, t.winDefenseTitle),
       el('ul', {}, ...t.winDefenses.map(d => el('li', {}, d))),
-      el('p', {}, t.winEthics),
-      el('p', { class: 'score' }, fill(t.winScore, { score: score(g) })),
-      el('p', { class: 'muted' }, fill(t.winStats, { hints: g.hints2, fails: g.failTotal })),
-      el('div', { class: 'actions' }, button(t.close, () => finish(true), { class: 'primary' }))));
+      el('p', { class: 'ethics' }, t.winEthics),
+      el('div', { class: 'foot' },
+        el('div', {},
+          el('p', { class: 'score' }, fill(t.winScore, { score: score(g) })),
+          el('p', { class: 'muted' }, fill(t.winStats, { hints: g.hints2, fails: g.failTotal }))),
+        button(t.close, () => finish(true), { class: 'primary' }))));
   }
 
   tutorial(0);

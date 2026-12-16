@@ -409,3 +409,19 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - Interno `house_bh_ssh` con l'oggetto `activity`.
   - La guida (§7) vuole nella PR solo i file della cartella: qui ci sono anche la specifica in `docs/` e questo registro, da decidere con il gruppo se separarli.
   - Pull request verso `main` solo dopo l'ok di claudio.
+
+## 2026-12-16 – Minigioco SSH (`bh_ssh`): nuova interfaccia
+- Branch: `blackhat/bh_ssh`
+- Cosa: rifatto il contorno del terminale, che resta uguale, sulle immagini di prova approvate da claudio:
+  - postazione nella server farm: monitor con il terminale, rack con le spie ai lati, neon del villaggio;
+  - pannello Missione: obiettivi con stato e barra di avanzamento, taccuino del bersaglio (rete, server, servizio, utente, password), suggerimento a due livelli;
+  - barra dei pulsanti con i comandi e le scoperte, da inserire con un tocco;
+  - intestazione con punteggio in tempo reale; avviso "Obiettivo completato";
+  - su smartphone: barra dell'obiettivo e tendina *Missione*;
+  - tutorial con disegni e l'istruttrice Byte; esito come "Rapporto del test di sicurezza".
+  - Logica: nuove funzioni `notes` e `tokens` (con test: le scoperte non anticipano mai la risposta).
+- Perché: claudio ha chiesto di rivedere tutta l'interfaccia intorno al terminale.
+- File: `game/src/minigames/bh_ssh/` (`index.js`, `logic.js`, `logic.test.js`, `texts.js`, `style.css`, `MANUALE.md`), `STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §1 (solo CSS e SVG, niente immagini dei pack, regole CSS con `#mg-bh_ssh`); CLAUDE.md §6.7 (pulsanti ≥ 44 px, touch), §6.8 (contrasto, nessun lampeggio, colore mai unico segnale: icone ✓ e 🔒).
+- Controlli: test 26/26 (copertura di `logic.js` righe 100%); prove 1–9 di `prova.html` con Playwright a 1280 × 720 e 844 × 390, tutti i controlli ✓.
+- Da fare / aperto: prova su uno smartphone vero; PR verso `main` solo dopo l'ok di claudio.
