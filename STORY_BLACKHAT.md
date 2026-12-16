@@ -403,7 +403,7 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
     - livelli `floor`, `walls`, `furniture`, `above` e i quattro livelli di oggetti;
     - soffitto e parete alta 2 tile (pannelli tecnici con la fascia gialla e nera, `Auto-tile-A4-walls-3` blocco 2,1), con telecamere, tubi, un quadro e un neon ambra, il colore di SSH sulla mappa esterna;
     - pavimento in lamiera (`Tile_A2-3` blocco 3,1), corridoio freddo di griglie (blocco 2,0) e circuito davanti alla postazione (blocco 3,0);
-    - fila di rack contro la parete con lo schermo della rete al centro; isola con rack, postazione con monitor e sedia, serbatoi di raffreddamento; casse, torri PC, drone e cestino;
+    - fila di rack contro la parete con lo schermo della rete al centro; isola con rack e postazione con monitor e sedia; casse, torri PC, drone e cestino. I serbatoi di raffreddamento della prima versione sono stati tolti su richiesta di claudio ("nella stanza dei server non hanno senso") e sostituiti da due rack;
     - nei pezzi liberi la riga alta è nel livello `above` e blocca solo la base, così ci si passa dietro.
   - Oggetti:
     - `activity` `bh_ssh` alla base della postazione;

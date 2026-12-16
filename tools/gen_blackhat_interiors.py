@@ -52,7 +52,7 @@ PIECES = {
     'wall_monitor': (B(9), 8, 6, 2, 2),     # schermo grande con la mappa della rete
     'desk_ssh': (B(9), 4, 0, 2, 2),         # postazione con monitor: qui parte bh_ssh
     'chair_office': (B(9), 8, 2, 1, 1),
-    'cool_tanks': (B(7), 12, 0, 2, 2),      # serbatoi del raffreddamento
+    'rack_pair_e': (B(2), 0, 8, 2, 2),
     'pc_towers': (B(9), 4, 14, 1, 1),
     'crate_open': (B(9), 4, 15, 1, 1),
     'crate_tools': (B(9), 5, 15, 1, 1),
@@ -316,7 +316,7 @@ def interior_ssh():
      3  # rack rack r r r [schermo] rack rack rack   rack contro la parete (2 tile)
      4  # ...
      5  # griglia del corridoio freddo ........ #
-     6  # rack rack r  .  [post.] . . . serbatoi #   isola: rack, postazione bh_ssh con Sally, serbatoi
+     6  # rack rack r  .  [post.] . . r rack rack #   isola: rack e postazione bh_ssh con Sally
      7  # ...                Sally            #
      8  # pc .  .  .  .  .  sedia . .  .  .  #
      9  # casse    .  .  . spawn . .  drone cestino #
@@ -346,7 +346,7 @@ def interior_ssh():
     r.put('rack_pair_c', 1, 6)
     r.put('rack_tall_b', 3, 6)
     r.put('desk_ssh', 6, 6)
-    r.put('cool_tanks', 11, 6)
+    r.put('rack_pair_e', 11, 6)
     r.put('rack_led_d', 10, 6)
 
     # arredo minore
