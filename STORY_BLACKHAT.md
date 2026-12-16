@@ -393,3 +393,37 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - File: `.vercelignore`, `STORY_BLACKHAT.md`.
 - Regole applicate: §5 (il `.vercelignore` esclude documenti e strumenti), §9 (`vercel deploy --dry` non deve elencare documenti).
 - Da fare / aperto: l'atlante nella cartella condivisa (§6.1) resta in sospeso per scelta.
+
+## 2026-12-16 – Interno della server farm (`house_bh_ssh`)
+- Branch: `blackhat/interno-ssh` (da `main`)
+- Cosa:
+  - Nuovo generatore `tools/gen_blackhat_interiors.py` per gli interni del Black Hat, uno alla volta (`python3 tools/gen_blackhat_interiors.py ssh`). Riusa le funzioni di `gen_blackhat_map.py` (pack, autotile A2 e A4, ricolorazione) senza modificarlo. Ogni interno ha il suo atlante, così aggiungerne o rifinirne uno non sposta le tile degli altri.
+  - Mappa `house_bh_ssh`, 14 × 11 tile:
+    - proprietà `title` "Server farm", `village` blackhat, `charScale` 32, `viewHeight` 540;
+    - livelli `floor`, `walls`, `furniture`, `above` e i quattro livelli di oggetti;
+    - soffitto e parete alta 2 tile (pannelli tecnici con la fascia gialla e nera, `Auto-tile-A4-walls-3` blocco 2,1), con telecamere, tubi, un quadro e un neon ambra, il colore di SSH sulla mappa esterna;
+    - pavimento in lamiera (`Tile_A2-3` blocco 3,1), corridoio freddo di griglie (blocco 2,0) e circuito davanti alla postazione (blocco 3,0);
+    - fila di rack contro la parete con lo schermo della rete al centro; isola con rack, postazione con monitor e sedia, serbatoi di raffreddamento; casse, torri PC, drone e cestino;
+    - nei pezzi liberi la riga alta è nel livello `above` e blocca solo la base, così ci si passa dietro.
+  - Oggetti:
+    - `activity` `bh_ssh` alla base della postazione;
+    - NPC **Sally** (nome scelto da claudio), responsabile della server farm: `story = true`, `gender f`, `sprite = npc_segnaposto` (provvisorio), quattro battute in italiano;
+    - spawn `default` appena dentro l'ingresso;
+    - `exit` `exit_bh_ssh` nel varco del muro sud → `blackhat`, spawn `from_house_bh_ssh` (già davanti alla porta `door_bh_ssh`).
+  - Atlante `assets/tilesets/house_bh_ssh_props.png` (768 × 288, 89 tile), in Git con la mappa (§6.1). 11 rettangoli di collisione.
+- Perché: primo interno del villaggio, per ospitare il minigioco `bh_ssh` (branch `blackhat/bh_ssh`, non toccato).
+- File: `tools/gen_blackhat_interiors.py` (nuovo), `maps/house_bh_ssh.tmx`, `maps/house_bh_ssh.tmj`, `maps/tilesets/house_bh_ssh_props.tsx`, `assets/tilesets/house_bh_ssh_props.png` (generati), `STORY_BLACKHAT.md`.
+- Regole applicate:
+  - §7.3: solo pezzi di Cyberpunk City, nessun ingrandimento o riduzione (non serve l'approvazione del gruppo); pavimento e pareti ricolorati leggermente;
+  - §7.4: atlante entro 4096 px;
+  - §8.1: nome `house_` + luogo, mappa e atlante generati insieme, lo script non sovrascrive il `.tmx` senza `--force` (copia `.bak`); rigenerando, atlante e `.tmj` restano identici (stesso SHA-1);
+  - §8.2, §8.3: livelli e tipi di oggetti ammessi, punti ai piedi per NPC e spawn;
+  - §8.4: interno di 14 × 11 tile, di cui 12 × 7 calpestabili (il CLAUDE.md indica circa 12 × 9), `activity` su una postazione accanto all'NPC, `exit` che riporta davanti alla porta.
+- Controlli: `python3 tools/check_map.py` → `house_bh_ssh.tmj: OK`; `blackhat.tmj` passa da 5 a 4 errori, tutti attesi (porte verso `house_bh_mitm`, `house_bh_dos`, `house_bh_sqli`, `house_bh_phishing`, che non esistono ancora). Controllo 3 saltato: `assets.config.js` non esiste ancora. Resa statica della stanza con un personaggio 32 × 64 di Modern Exteriors per le proporzioni: rack alti 2 tile, personaggio circa 1 tile.
+- Da fare / aperto:
+  - sprite definitivo di Sally (ora `npc_segnaposto`);
+  - traduzione inglese del titolo e delle battute in `maptext.en.js`;
+  - `house_bh_ssh` in `MAPS` e `house_bh_ssh_props` in `TILED_TILESETS` di `assets.config.js`;
+  - la stanza (672 × 528 px) è più piccola della visuale a 540 (960 × 540): il motore deve centrarla, come per tutti gli interni di circa 12 × 9 tile;
+  - prova nel gioco, quando il motore ci sarà: movimento, collisioni, avvio di `bh_ssh`, uscita;
+  - il branch `blackhat/bh_ssh` aggiunge anche lui una voce in fondo a questo file: all'unione il conflitto si risolve tenendo entrambe le voci.
