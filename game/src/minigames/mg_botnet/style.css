@@ -1,0 +1,338 @@
+/* Ogni regola comincia con #mg-mg_botnet: non deve cambiare nulla fuori dalla finestra.
+   A tutto schermo (scelta voluta: MANUALE.md §8). Cornice ripresa da mg_adware; sotto, la scena esplorabile. */
+#mg-mg_botnet {
+  --bg: #0b1020; --panel: #121a2e; --panel-2: #1b2540; --line: #33415f;
+  --text: #f1f5f9; --muted: #b6c2d6; --accent: #7dd3fc; --green: #8bf5a6; --bad: #fca5a5; --warn: #fde68a;
+  --case: #2a2e34; --case-hi: #474d57; --case-lo: #121418; --ink: #07090b;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  position: fixed; inset: 0; z-index: 45; outline: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--bg); color: var(--text);
+  font: clamp(16px, min(1.1vw + 9px, 2.2vh + 5px), 21px)/1.45 var(--font);
+}
+#mg-mg_botnet, #mg-mg_botnet * { box-sizing: border-box; }
+#mg-mg_botnet [hidden] { display: none !important; }
+#mg-mg_botnet :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#mg-mg_botnet h3:focus, #mg-mg_botnet h4:focus, #mg-mg_botnet svg:focus { outline: none; }
+#mg-mg_botnet h3, #mg-mg_botnet h4, #mg-mg_botnet p { margin: 0; }
+#mg-mg_botnet h3 { font-size: 1.2em; }
+#mg-mg_botnet h4 { font-size: 1.05em; }
+#mg-mg_botnet ul, #mg-mg_botnet ol { margin: 0; padding: 0; list-style: none; }
+#mg-mg_botnet em { font-style: normal; font-weight: 700; color: var(--accent); }
+#mg-mg_botnet .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#mg-mg_botnet .muted { color: var(--muted); }
+
+/* ---------- cornice: barra in alto, scena sotto ---------- */
+#mg-mg_botnet .app { width: 100%; height: 100%; display: flex; flex-direction: column; }
+#mg-mg_botnet .top { flex: none; display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 12px;
+  background: var(--case-lo); border-bottom: 3px solid var(--ink); box-shadow: inset 0 -2px 0 var(--case-hi); }
+#mg-mg_botnet .top .logo svg { display: block; width: 26px; height: 26px; }
+#mg-mg_botnet .top h2 { flex: 0 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 700 1em var(--mono); letter-spacing: .04em; color: var(--green); }
+#mg-mg_botnet .top .exit { margin-left: auto; }
+#mg-mg_botnet .body { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+
+/* barra delle fasi: ✓ fatte, numero evidenziato per l'attuale (non solo il colore) */
+#mg-mg_botnet .phases { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+#mg-mg_botnet .phases li { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 2px 8px; color: var(--muted);
+  background: var(--case); border: 2px solid var(--ink); border-radius: 3px; }
+#mg-mg_botnet .phases li span:not(.sr) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#mg-mg_botnet .phases b { flex: none; display: grid; place-items: center; width: 1.5em; height: 1.5em; border: 2px solid currentColor; border-radius: 50%; font-size: .9em; }
+#mg-mg_botnet .phases .done { color: var(--green); }
+#mg-mg_botnet .phases .now { color: var(--ink); background: var(--accent); font-weight: 700; }
+
+/* pulsanti: almeno 44 × 44 px */
+#mg-mg_botnet button { min-height: 44px; min-width: 44px; padding: 0 16px; font: inherit; font-weight: 700; color: var(--text); cursor: pointer;
+  background: linear-gradient(#243156, var(--panel-2)); border: 2px solid var(--ink); border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -3px 0 rgba(0,0,0,.35); transition: transform .08s, background .15s; }
+#mg-mg_botnet button:hover:not(:disabled) { background: linear-gradient(#2d3c6a, #24305a); }
+#mg-mg_botnet button:active:not(:disabled) { transform: translateY(1px); }
+#mg-mg_botnet button:disabled { cursor: default; opacity: .55; }
+#mg-mg_botnet button.main { background: linear-gradient(#a5e4fd, var(--accent)); color: var(--ink); }
+#mg-mg_botnet button.main:hover:not(:disabled) { background: linear-gradient(#c7effe, #a5e1fb); }
+#mg-mg_botnet button.ghost { background: transparent; border-color: var(--line); }
+#mg-mg_botnet button.exit { background: linear-gradient(#a12a2a, #7f1d1d); color: #fff; }
+#mg-mg_botnet button.exit:hover { background: linear-gradient(#b83232, #991b1b); }
+
+#mg-mg_botnet .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#mg-mg_botnet .row.end { justify-content: flex-end; }
+#mg-mg_botnet .row.between { justify-content: space-between; }
+#mg-mg_botnet .ic { display: inline-flex; flex: none; }
+#mg-mg_botnet .ic svg { width: 1.6em; height: 1.6em; }
+#mg-mg_botnet .art { display: block; flex: none; }
+#mg-mg_botnet .art svg { display: block; width: 100%; height: 100%; }
+
+/* note: icona + testo (il colore non è l'unico segnale) */
+#mg-mg_botnet .note { display: flex; align-items: start; gap: 10px; padding: 8px 12px; background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 0 4px 4px 0; }
+#mg-mg_botnet .note .ic svg { width: 1.4em; height: 1.4em; }
+#mg-mg_botnet .note.good { border-color: var(--green); }
+#mg-mg_botnet .note.bad { border-color: var(--bad); }
+#mg-mg_botnet .note.warn { border-color: var(--warn); }
+#mg-mg_botnet .hintline { color: var(--warn); }
+#mg-mg_botnet .out { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#mg-mg_botnet .out .note { flex: 1 1 18em; }
+#mg-mg_botnet .out .row.end { margin-left: auto; }
+#mg-mg_botnet .out:empty { display: none; }
+#mg-mg_botnet .vok { color: var(--green); font-weight: 700; }
+
+/* ---------- spiegazione e riepilogo ---------- */
+#mg-mg_botnet .cover { height: 100%; overflow-y: auto; display: grid; padding: 16px;
+  background: radial-gradient(circle at 30% 20%, #1e2d55, var(--bg) 70%); }
+#mg-mg_botnet .card { width: min(100%, 980px); margin: auto; display: grid; gap: 18px; padding: clamp(16px, 3vh, 32px);
+  background: var(--panel); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 10px 0 rgba(0,0,0,.35); }
+#mg-mg_botnet .what { display: grid; grid-template-columns: minmax(110px, 190px) 1fr; gap: 28px; align-items: center; }
+#mg-mg_botnet .what > div { display: grid; gap: 12px; }
+#mg-mg_botnet .big svg { display: block; width: 100%; height: auto; max-height: 32vh; }
+#mg-mg_botnet .pager { color: var(--muted); }
+#mg-mg_botnet .cards { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#mg-mg_botnet .cards li { display: grid; gap: 10px; align-content: start; padding: 14px; background: var(--bg); border: 2px solid var(--line); border-radius: 8px; }
+#mg-mg_botnet .cards .ic svg { width: 44px; height: 44px; }
+
+/* ---------- scena: mondo a tutto schermo con l'HUD sopra ---------- */
+#mg-mg_botnet .stage { position: absolute; inset: 0; display: flex; flex-direction: column; background: #3a2c22; }
+#mg-mg_botnet .stage.dark { background: #05070d; }
+#mg-mg_botnet .world, #mg-mg_botnet .town { display: block; flex: 1; min-height: 0; width: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#mg-mg_botnet .world { cursor: pointer; }
+#mg-mg_botnet .hud { position: absolute; inset: 0; pointer-events: none; padding: 10px; }
+#mg-mg_botnet .hud > * { pointer-events: auto; }
+#mg-mg_botnet .chips { flex: none; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 10px;
+  background: linear-gradient(#172238, #0e1528); border-bottom: 3px solid var(--ink); box-shadow: 0 3px 8px rgba(0,0,0,.35); position: relative; z-index: 1; }
+#mg-mg_botnet .place { padding: 2px 10px; font-weight: 700; color: var(--ink); background: var(--warn); border: 2px solid var(--ink); border-radius: 999px; }
+#mg-mg_botnet .goal, #mg-mg_botnet .counter { flex: 1 1 20em; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-height: 44px; padding: 0 12px;
+  border-left: 5px solid var(--accent); }
+#mg-mg_botnet .counter { font: 700 1.15em var(--mono); color: var(--bad); border-left-color: var(--bad); }
+#mg-mg_botnet .hint { position: absolute; left: 10px; bottom: 10px; max-width: min(34em, 60%); padding: 6px 12px;
+  background: rgba(11, 16, 32, .9); border: 2px solid var(--ink); border-radius: 6px; }
+#mg-mg_botnet .action { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 18px;
+  color: var(--ink); background: var(--warn); box-shadow: 0 5px 0 rgba(0,0,0,.4); }
+#mg-mg_botnet .action:hover:not(:disabled) { background: #fef3c7; }
+#mg-mg_botnet kbd { display: grid; place-items: center; width: 1.7em; height: 1.7em; font: 700 .95em var(--mono); color: var(--warn);
+  background: var(--ink); border-radius: 5px; }
+
+/* oggetti del mondo: anello quando sono a portata o hanno il focus, segnalino sopra */
+#mg-mg_botnet .target { cursor: pointer; }
+#mg-mg_botnet .target .ring { fill: rgba(253, 230, 138, .12); stroke: #facc15; stroke-width: 4; opacity: 0; }
+#mg-mg_botnet .target.near .ring, #mg-mg_botnet .target:focus-visible .ring { opacity: 1; }
+#mg-mg_botnet .target:focus-visible { outline: none; }
+#mg-mg_botnet .target:focus-visible .ring { stroke: var(--accent); stroke-width: 5; }
+#mg-mg_botnet .target.inf .ring { opacity: 1; fill: rgba(239, 68, 68, .14); stroke: #ef4444; stroke-dasharray: 8 6; }
+#mg-mg_botnet .target.safe .ring { opacity: 1; fill: rgba(34, 197, 94, .14); stroke: #22c55e; }
+#mg-mg_botnet .target.inf.near .ring, #mg-mg_botnet .target.safe.near .ring { stroke-width: 6; stroke-dasharray: none; }
+#mg-mg_botnet .badge > * { animation: mg-mg_botnet-pop .35s ease-out; }
+#mg-mg_botnet .mark { animation: mg-mg_botnet-bounce 1.4s ease-in-out infinite; }
+@keyframes mg-mg_botnet-pop { from { transform: scale(.2); opacity: 0; } }
+@keyframes mg-mg_botnet-bounce { 50% { transform: translateY(-8px); } }
+
+/* personaggi: si vede solo la faccia della direzione; mentre cammina oscilla piano */
+#mg-mg_botnet .f { display: none; }
+#mg-mg_botnet .f-down .f.f-down, #mg-mg_botnet .f-up .f.f-up, #mg-mg_botnet .f-left .f.f-left, #mg-mg_botnet .f-right .f.f-right { display: inline; }
+#mg-mg_botnet .hero { pointer-events: none; }
+#mg-mg_botnet .hero.walk .bob { animation: mg-mg_botnet-step .34s ease-in-out infinite alternate; }
+@keyframes mg-mg_botnet-step { to { transform: translateY(-3px); } }
+
+/* i dispositivi continuano a funzionare: movimenti lenti, nessun lampeggio (un ciclo ogni 2 s o più) */
+#mg-mg_botnet .mv { animation: mg-mg_botnet-work 2.4s ease-in-out infinite alternate; }
+#mg-mg_botnet .tvs { animation-name: mg-mg_botnet-tv; animation-duration: 3s; }
+#mg-mg_botnet .led { animation: mg-mg_botnet-work 2s ease-in-out infinite alternate; }
+@keyframes mg-mg_botnet-work { from { opacity: 1; } to { opacity: .45; } }
+@keyframes mg-mg_botnet-tv { from { fill: #38bdf8; } to { fill: #a78bfa; } }
+
+/* pannelli sopra il mondo: il mondo si ferma finché sono aperti */
+#mg-mg_botnet .veil { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; background: rgba(3, 5, 10, .55); }
+#mg-mg_botnet .sheet { width: min(100%, 680px); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px;
+  padding: clamp(14px, 2.4vh, 24px); background: linear-gradient(#18223b, var(--panel) 120px); border: 3px solid var(--ink); border-top: 5px solid var(--accent);
+  border-radius: 12px; box-shadow: 0 10px 0 rgba(0,0,0,.4), 0 20px 40px rgba(0,0,0,.35);
+  animation: mg-mg_botnet-rise .2s ease-out; }
+#mg-mg_botnet .sheet.wide { width: min(100%, 1180px); }
+#mg-mg_botnet .sheet > * { flex-shrink: 0; }
+@keyframes mg-mg_botnet-rise { from { transform: translateY(16px); opacity: 0; } }
+#mg-mg_botnet .devhead { display: flex; align-items: center; gap: 14px; }
+#mg-mg_botnet .devhead .art { width: 64px; height: 64px; padding: 6px; background: #e8dccb; border: 2px solid var(--ink); border-radius: 10px; }
+#mg-mg_botnet .big-q { font-size: 1.1em; font-weight: 700; }
+#mg-mg_botnet .pick { min-width: 7em; }
+#mg-mg_botnet .pick.on { background: var(--accent); color: var(--ink); }
+#mg-mg_botnet .pick.on::before { content: "✓ "; }
+#mg-mg_botnet .opts { display: grid; gap: 8px; width: 100%; }
+#mg-mg_botnet .opt { text-align: left; padding: 6px 14px; font-weight: 400; line-height: 1.3; }
+#mg-mg_botnet .opt.wrong { border-color: #b91c1c; }
+#mg-mg_botnet .opt.wrong::before { content: "✗ "; color: var(--bad); font-weight: 700; }
+#mg-mg_botnet .opt.right { opacity: 1; border-color: #15803d; background: #14532d; }
+#mg-mg_botnet .opt.right::before { content: "✓ "; font-weight: 700; }
+
+/* rivelazione: elenco dei punti deboli */
+#mg-mg_botnet .head { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+#mg-mg_botnet .weak { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#mg-mg_botnet .weak li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: start; padding: 6px 10px;
+  background: var(--bg); border: 2px solid #7f1d1d; border-radius: 8px; }
+#mg-mg_botnet .weak li.ok { border-color: #15803d; }
+#mg-mg_botnet .weak .art { width: 44px; height: 44px; }
+#mg-mg_botnet .weak p { line-height: 1.3; }
+#mg-mg_botnet .tag { font-size: .9em; font-weight: 700; color: var(--green); white-space: nowrap; }
+#mg-mg_botnet .tag.bad { color: var(--bad); }
+
+/* ---------- villaggio (fase 2): mappa sopra, didascalia sotto ---------- */
+#mg-mg_botnet .town-stage { display: flex; flex-direction: column; background: #cdeaf7; }
+#mg-mg_botnet .townrow { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 25%); background: linear-gradient(#9fd4f2, #e4f4fb); }
+#mg-mg_botnet .townrow .town { height: 100%; min-height: 0; }
+#mg-mg_botnet .thouse .glow { fill: url(#mgb-tglow); opacity: 0; transition: opacity .4s; }
+#mg-mg_botnet .thouse.inf .glow { opacity: 1; animation: mg-mg_botnet-work 2.4s ease-in-out infinite alternate; }
+#mg-mg_botnet .thouse .win { transition: fill .4s; }
+#mg-mg_botnet .thouse.inf .win { fill: #fca5a5; }
+#mg-mg_botnet .ttag .tnum { fill: #fff; stroke: #1f2937; }
+#mg-mg_botnet .ttag text { fill: #1f2937; }
+#mg-mg_botnet .ttag.home .tnum { stroke: #0284c7; stroke-width: 6; }
+#mg-mg_botnet .ttag.inf .tnum { fill: #fee2e2; stroke: #b91c1c; }
+#mg-mg_botnet .ttag .tbug { opacity: 0; transition: opacity .4s; }
+#mg-mg_botnet .ttag.inf .tbug { opacity: 1; }
+#mg-mg_botnet .legend { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; overflow-y: auto; background: var(--panel); border-left: 3px solid var(--ink); }
+#mg-mg_botnet .legend ol { display: grid; gap: 3px; }
+#mg-mg_botnet .legend li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 8px; align-items: center; padding: 1px 8px; border-radius: 8px; background: var(--bg); border: 2px solid transparent; }
+#mg-mg_botnet .legend li.home { border-color: #0284c7; border-style: dashed; }
+#mg-mg_botnet .legend .n { display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; color: var(--ink); background: #fff; }
+#mg-mg_botnet .legend .name { font-weight: 700; line-height: 1.2; }
+#mg-mg_botnet .legend .st { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: .9em; line-height: 1.2; white-space: nowrap; }
+#mg-mg_botnet .legend .st .ic svg { width: 1.2em; height: 1.2em; }
+#mg-mg_botnet .legend li.inf { border-color: #7f1d1d; }
+#mg-mg_botnet .legend li.inf .n { background: #fecaca; }
+#mg-mg_botnet .legend li.inf .st { color: var(--bad); font-weight: 700; }
+#mg-mg_botnet .legend .srv { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: auto; padding: 3px 10px; border-radius: 8px; background: var(--bg); border: 2px solid #15803d; }
+#mg-mg_botnet .legend .srv span { color: var(--green); font-weight: 700; }
+#mg-mg_botnet .legend .srv.down { border-color: #facc15; }
+#mg-mg_botnet .legend .srv.down span { color: var(--warn); }
+#mg-mg_botnet .tserver.down .shake { animation: mg-mg_botnet-strain 1.2s ease-in-out infinite; }
+@keyframes mg-mg_botnet-strain { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+#mg-mg_botnet .caption { flex: none; display: grid; gap: 8px; padding: 10px 16px; background: var(--panel); border-top: 3px solid var(--ink); }
+#mg-mg_botnet .caption .row.end { margin-top: 0; }
+#mg-mg_botnet .command { padding: 4px 10px; font-family: var(--mono); background: #2a0f14; border: 2px solid #7f1d1d; border-radius: 6px; }
+
+/* ---------- centrale (fase 3): pannelli delle postazioni ---------- */
+#mg-mg_botnet .boss { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: start; }
+#mg-mg_botnet .boss .art { width: 52px; height: 70px; }
+#mg-mg_botnet .bubble { display: grid; gap: 4px; padding: 8px 12px; background: var(--bg); border: 2px solid var(--line); border-radius: 8px; }
+#mg-mg_botnet .split { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+#mg-mg_botnet .stack { display: grid; gap: 10px; }
+#mg-mg_botnet .quiz { display: grid; gap: 10px; }
+#mg-mg_botnet .tablebox { overflow-x: auto; border: 2px solid var(--line); border-radius: 6px; }
+#mg-mg_botnet table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: .9em; }
+#mg-mg_botnet th, #mg-mg_botnet td { padding: 3px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+#mg-mg_botnet th { background: var(--panel-2); font-family: var(--font); }
+#mg-mg_botnet td.num { text-align: right; }
+#mg-mg_botnet .items { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#mg-mg_botnet .item { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0 10px; align-items: center; padding: 3px 12px; text-align: left; font-weight: 400; }
+#mg-mg_botnet .item .box { grid-row: span 2; width: 1.2em; height: 1.2em; border: 2px solid var(--text); border-radius: 3px; }
+#mg-mg_botnet .item[aria-pressed="true"] { background: #1c2a4d; border-color: var(--accent); }
+#mg-mg_botnet .item[aria-pressed="true"] .box { background: var(--accent); }
+#mg-mg_botnet .item[aria-pressed="true"] .box::after { content: "✓"; display: block; color: var(--ink); font-weight: 700; line-height: 1; text-align: center; }
+#mg-mg_botnet .item .name { grid-column: 2 / -1; font-weight: 700; }
+#mg-mg_botnet .item .state { grid-column: 2; font-family: var(--mono); white-space: nowrap; color: var(--muted); }
+/* esito sotto le richieste: accanto non c'è posto, perché la riga ha anche l'IP destinatario */
+#mg-mg_botnet .item .mark { grid-column: 2 / -1; font-size: .9em; font-weight: 700; animation: none; }
+#mg-mg_botnet .item .mark:empty { display: none; }
+#mg-mg_botnet .item.ok { border-color: #15803d; }
+#mg-mg_botnet .item.ok .mark { color: var(--green); }
+#mg-mg_botnet .item.ko { border-color: #b91c1c; }
+#mg-mg_botnet .item.ko .mark { color: var(--bad); }
+#mg-mg_botnet .item:disabled { opacity: 1; }
+#mg-mg_botnet .row.status { flex-wrap: nowrap; }
+#mg-mg_botnet .row.status .out { flex: 1; }
+/* abbinamento: difese a sinistra, funzioni a destra, linee colorate in mezzo; la funzione ripete forma e nome della difesa */
+#mg-mg_botnet .match { position: relative; display: grid; grid-template-columns: minmax(0, .8fr) clamp(48px, 8vw, 110px) minmax(0, 1.7fr); gap: 6px 0; }
+#mg-mg_botnet .links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+#mg-mg_botnet .tool { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 4px 12px; text-align: left;
+  border-left: 8px solid var(--c); }
+#mg-mg_botnet .fn { grid-column: 3; display: grid; gap: 2px; justify-items: start; align-content: center; padding: 4px 12px; line-height: 1.3; text-align: left; font-weight: 400; }
+#mg-mg_botnet .sym { display: inline-flex; flex: none; }
+#mg-mg_botnet .sym svg { width: 1.3em; height: 1.3em; }
+#mg-mg_botnet .tool .state { flex-basis: 100%; color: var(--green); font-weight: 700; }
+#mg-mg_botnet .tool .state:empty { display: none; }
+#mg-mg_botnet .tool.paired { border-color: var(--c); }
+#mg-mg_botnet .tool[aria-pressed="true"] { background: linear-gradient(#a5e4fd, var(--accent)); color: var(--ink); outline: 3px solid #fff; outline-offset: 2px; }
+#mg-mg_botnet .chip { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 999px; font-size: .9em; line-height: 1.5;
+  background: var(--bg); border: 2px solid var(--c); }
+#mg-mg_botnet .chip.free { border: 2px dashed var(--line); color: var(--muted); }
+#mg-mg_botnet .fn.paired { border-color: var(--c); border-width: 3px; box-shadow: inset 6px 0 0 var(--c); padding-left: 16px; }
+#mg-mg_botnet .tool.ok, #mg-mg_botnet .fn.ok { opacity: 1; }
+#mg-mg_botnet .fn.ok .chip { color: var(--green); font-weight: 700; }
+
+/* ---------- notifica del telefono (fase 4) ---------- */
+#mg-mg_botnet .notif { position: absolute; bottom: 10px; right: 10px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; width: min(calc(100% - 20px), 26em);
+  padding: 12px 14px; color: #0b1020; background: #f1f5f9; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 6px 0 rgba(0,0,0,.4);
+  animation: mg-mg_botnet-rise .5s ease-out; }
+#mg-mg_botnet .notif .muted { color: #334155; }
+
+/* ---------- smartphone in orizzontale ---------- */
+/* ---------- storia della Malware Groove: C&C, tanto tempo dopo, città distrutta ---------- */
+/* server di comando dei criminali: spie rosse; spento = fumo, croce e OFFLINE, lampeggia 3 volte (1 al secondo) */
+#mg-mg_botnet .cc .ccled { fill: #ef4444; }
+#mg-mg_botnet .cc .ccdown { display: none; }
+#mg-mg_botnet .cc.down .ccdown { display: inline; }
+#mg-mg_botnet .cc.down .ccled { fill: #3f3f46; }
+#mg-mg_botnet .cc.down > rect { animation: mg-mg_botnet-ccflash 1s steps(1) 3; }
+#mg-mg_botnet .cc.down .ccsmoke { animation: mg-mg_botnet-smoke 2.4s ease-in-out infinite alternate; }
+@keyframes mg-mg_botnet-ccflash { 50% { fill: #7f1d1d; } }
+@keyframes mg-mg_botnet-smoke { to { transform: translateY(-10px); opacity: .6; } }
+#mg-mg_botnet .legend .srv.cc { margin-top: auto; }
+/* con anche il C&C la legenda ha una riga in più: tutto un po' più compatto, per starci senza scorrere */
+#mg-mg_botnet .legend.has-cc { gap: 4px; padding-block: 6px; }
+#mg-mg_botnet .legend.has-cc ol { gap: 2px; }
+#mg-mg_botnet .legend.has-cc .srv { font-size: .88em; line-height: 1.15; padding: 2px 8px; }
+#mg-mg_botnet .legend .srv.cc + .srv { margin-top: 0; }
+#mg-mg_botnet .legend .srv.cc.off { border-color: #b91c1c; }
+#mg-mg_botnet .legend .srv.cc.off span { color: var(--bad); }
+/* tanto tempo dopo */
+#mg-mg_botnet .cover.later { background: radial-gradient(circle at 50% 40%, #1f3a1c, #070b06 75%); }
+#mg-mg_botnet .cover.later .card { width: min(100%, 640px); text-align: center; background: #10180d; border-color: #3f6b2a; }
+#mg-mg_botnet .cover.later h3 { font-size: 1.8em; color: #bef264; }
+#mg-mg_botnet .town-stage.ruin { background: #1a2615; }
+#mg-mg_botnet .town-stage.ruin .townrow { background: radial-gradient(circle at 50% 35%, #3d5a2a, #142010 80%); }
+#mg-mg_botnet .ttag.cut .tnum { fill: #d6d3d1; stroke: #44403c; }
+#mg-mg_botnet .legend li.cut { border-color: #57534e; }
+#mg-mg_botnet .legend li.cut .st { color: var(--muted); font-weight: 700; }
+#mg-mg_botnet .spore { animation: mg-mg_botnet-work 3s ease-in-out infinite alternate; }
+
+/* ---------- centrale: spie del rack, mappa a muro, allarme della postazione 1, volto del responsabile ---------- */
+#mg-mg_botnet .world .rled { fill: #ef4444; }
+#mg-mg_botnet .world[data-state="red"] .rled { animation: mg-mg_botnet-work 1.2s ease-in-out infinite alternate; }
+#mg-mg_botnet .world[data-state="yellow"] .rled { fill: #facc15; }
+#mg-mg_botnet .world[data-state="green"] .rled { fill: #22c55e; }
+#mg-mg_botnet .qline { stroke-dasharray: 6 5; animation: mg-mg_botnet-dash .6s linear infinite; }
+#mg-mg_botnet .world[data-state="yellow"] .qline { stroke: #ca8a04; animation-duration: 1.4s; }
+#mg-mg_botnet .world[data-state="green"] .qline { stroke: #15803d; animation-duration: 3.5s; }
+@keyframes mg-mg_botnet-dash { to { stroke-dashoffset: -22; } }
+#mg-mg_botnet .alarm { fill: #ef4444; opacity: 0; pointer-events: none; }
+#mg-mg_botnet .world[data-state="red"] .alarm { animation: mg-mg_botnet-alarm 1s steps(1) infinite; }
+@keyframes mg-mg_botnet-alarm { 50% { opacity: .45; } }
+#mg-mg_botnet .t-boss .mood-r, #mg-mg_botnet .t-boss.relieved .mood-w { display: none; }
+#mg-mg_botnet .t-boss.relieved .mood-r { display: inline; }
+
+@media (max-height: 499px), (max-width: 899px) {
+  #mg-mg_botnet .top { gap: 6px; padding: 2px 4px 2px 8px; }
+  #mg-mg_botnet .top h2 { display: none; }
+  #mg-mg_botnet .phases { grid-template-columns: repeat(4, auto); justify-content: start; }
+  #mg-mg_botnet .phases li:not(.now) span { display: none; }
+  #mg-mg_botnet .hud { padding: 6px; }
+  #mg-mg_botnet .chips { padding: 2px 6px; }
+  #mg-mg_botnet .chips .place { display: none; }
+  #mg-mg_botnet .hint { display: none; }
+  #mg-mg_botnet .action { right: 6px; bottom: 6px; min-height: 48px; }
+  #mg-mg_botnet .veil { padding: 4px; }
+  #mg-mg_botnet .sheet { padding: 10px 12px; gap: 8px; }
+  #mg-mg_botnet .split, #mg-mg_botnet .weak, #mg-mg_botnet .items, #mg-mg_botnet .cards { grid-template-columns: 1fr; }
+  #mg-mg_botnet .what { grid-template-columns: 90px 1fr; gap: 14px; }
+  #mg-mg_botnet .caption { padding: 6px 10px; gap: 4px; }
+  /* villaggio: a tutta larghezza, così le scritte restano leggibili; si scorre fino alla didascalia */
+  #mg-mg_botnet .town-stage { overflow-y: auto; overscroll-behavior: contain; }
+  #mg-mg_botnet .townrow { flex: none; grid-template-columns: 1fr; }
+  #mg-mg_botnet .townrow .town { height: auto; aspect-ratio: 1520 / 880; }
+  #mg-mg_botnet .legend { border-left: 0; border-top: 3px solid var(--ink); }
+  #mg-mg_botnet .legend ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #mg-mg_botnet .devhead .art { width: 48px; height: 48px; }
+  #mg-mg_botnet .notif { bottom: 6px; right: 6px; padding: 6px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mg-mg_botnet *, #mg-mg_botnet *::before, #mg-mg_botnet *::after { transition: none !important; animation: none !important; }
+  /* senza animazioni lo schermo della postazione 1 resta rosso fisso durante l'attacco */
+  #mg-mg_botnet .world[data-state="red"] .alarm { opacity: .3; }
+}
