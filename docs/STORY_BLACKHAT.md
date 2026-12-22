@@ -431,3 +431,18 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: guida dei minigiochi §5, prova 9 (clic veloci).
 - Controlli: `node --test` → 16 su 16; prove in Chromium a 1280 × 720 e 844 × 390.
 - Da fare / aperto: come nella voce precedente.
+
+## 2026-12-22 – Attività bh_sqli: livelli 2, 3 e 4, prova senza guida, Iris
+- Branch: `claude/project-thread-86mz5r`
+- Cosa:
+  - prova senza guida alla fine del livello 1: stessa falla su un'altra pagina, con tutte le tessere insieme;
+  - Iris interviene nei momenti chiave, tra un livello e l'altro e nel rapporto finale;
+  - livello 2 (catalogo, `UNION`), livello 3 (pagina che risponde solo sì o no), livello 4 (revisione di cinque pagine);
+  - riepilogo tra i livelli e rapporto finale; tolta la frase "Questa è una bozza";
+  - chi ha già completato l'attività sceglie il livello da cui ripartire.
+- Perché: claudio ha approvato la prova senza guida e gli interventi di Iris, e ha chiesto di continuare con il resto.
+- File: `game/src/minigames/bh_sqli/*` (nuovi `state.js` e `levels.js`), `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §1–§6; §6.3 (logica senza DOM), §6.7, §6.8.
+- Differenze dalla specifica precedente, ora aggiornata: nel livello 2 le tessere si compongono liberamente invece che in tre caselle; nel livello 3 non c'è la domanda iniziale senza risposta sbagliata; nel livello 4 una scheda sbagliata si riprova subito invece di tornare in fondo.
+- Controlli: `node --test` → 26 su 26; 1302 query confrontate con SQLite, nessuna differenza; prove della guida §5 in Chromium a 1280 × 720 e 844 × 390, italiano e inglese. Mappe non toccate.
+- Da fare / aperto: prova su uno smartphone vero e con chi non conosce SQL; interno `house_bh_sqli` e posizione del terminale; nome di Iris; salvataggio dei livelli superati (richiesta al motore).

@@ -11,9 +11,8 @@
 #mg-bh_sqli p { margin: 0; }
 #mg-bh_sqli h3 { margin: 0; font-size: 21px; }
 #mg-bh_sqli h4 { margin: 4px 0 0; font-size: 17px; }
-#mg-bh_sqli code, #mg-bh_sqli .logo, #mg-bh_sqli .url, #mg-bh_sqli .fld, #mg-bh_sqli .sql, #mg-bh_sqli .slots .in, #mg-bh_sqli .tok, #mg-bh_sqli .qm {
+#mg-bh_sqli code, #mg-bh_sqli .logo, #mg-bh_sqli .fld, #mg-bh_sqli .sql, #mg-bh_sqli .slots .in, #mg-bh_sqli .tok, #mg-bh_sqli .qm {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; }
-#mg-bh_sqli .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #mg-bh_sqli .muted { color: #cbd5e1; }
 
 /* pulsanti */
@@ -70,13 +69,12 @@
 #mg-bh_sqli .two h4 { margin: 0; }
 #mg-bh_sqli .old { background: #2a0f17; border: 1px solid #fb7185; }
 #mg-bh_sqli .new { background: #052e1a; border: 1px solid #4ade80; }
-#mg-bh_sqli .draft { color: #fde68a; }
 #mg-bh_sqli .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 #mg-bh_sqli .score { font-size: 20px; font-weight: 700; color: #86efac; }
 
 /* durante il gioco la finestra è piena: niente si sposta tra un passo e l'altro */
 #mg-bh_sqli .body.play { align-content: stretch; padding: 10px 20px 14px; }
-#mg-bh_sqli .game { width: 100%; max-width: 1240px; height: 100%; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; }
+#mg-bh_sqli .game { width: 100%; max-width: 1240px; height: 100%; min-height: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px; }
 
 /* fasi */
 #mg-bh_sqli .stages { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px 22px; font-size: 14px; }
@@ -87,7 +85,7 @@
 #mg-bh_sqli .stages .done .ic { background: #166534; border-color: #4ade80; color: #fff; }
 
 /* la richiesta: sempre qui, sempre la stessa finché il passo non è completato */
-#mg-bh_sqli .ask { position: relative; display: flex; align-items: center; min-height: 112px; padding: 12px 168px 12px 18px; border-radius: 12px; background: #f4ecff; color: #1d1233; }
+#mg-bh_sqli .ask { position: relative; display: flex; align-items: center; min-height: 120px; padding: 9px 168px 12px 18px; border-radius: 12px; background: #f4ecff; color: #1d1233; }
 #mg-bh_sqli .ask .what { flex: 1; min-width: 0; display: grid; gap: 3px; }
 #mg-bh_sqli .ask .kicker { font-size: 14px; font-weight: 600; color: #5b2bb0; }
 #mg-bh_sqli .ask h3 { font-size: 24px; line-height: 1.25; }
@@ -102,12 +100,12 @@
 #mg-bh_sqli .work { min-height: 0; display: grid; grid-template-columns: minmax(0, 31fr) minmax(0, 46fr) minmax(0, 43fr); gap: 12px; }
 #mg-bh_sqli .win { min-height: 0; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; border: 1px solid #3a4260; background: #0b0d1d; }
 #mg-bh_sqli .win .bar { flex: none; display: flex; align-items: baseline; gap: 10px; padding: 6px 14px; background: #1c2236; }
-#mg-bh_sqli .ttl { font-weight: 700; }
-#mg-bh_sqli .url { font-size: 13px; color: #40506f; }
+#mg-bh_sqli .ttl { font-weight: 700; white-space: nowrap; }
+#mg-bh_sqli .url { margin-left: auto; font-size: 12px; color: #cbd5e1; white-space: nowrap; }
 #mg-bh_sqli .win .page { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 
 /* scelte della lezione e difese */
-#mg-bh_sqli .opt { display: grid; gap: 2px; align-content: center; min-height: 60px; padding: 8px 14px; text-align: left; }
+#mg-bh_sqli .opt { flex: none; display: grid; gap: 2px; align-content: center; min-height: 60px; padding: 6px 14px; text-align: left; }
 #mg-bh_sqli .opt code { font-size: 15.5px; overflow-wrap: anywhere; }
 #mg-bh_sqli .opt span { font-weight: 400; font-size: 15px; color: #d6dcec; }
 #mg-bh_sqli .opt.last { border: 2px solid #fb7185; } #mg-bh_sqli .opt.good { border: 2px solid #4ade80; }
@@ -145,7 +143,8 @@
 #mg-bh_sqli .sym { color: #e6eaf5; }
 #mg-bh_sqli .seg { display: inline-grid; justify-items: center; }
 #mg-bh_sqli .sql .seg { margin-top: 19px; }   /* l'etichetta sta sotto: così il testo resta in riga con il resto */
-#mg-bh_sqli .seg .in { display: inline-flex; align-items: center; min-height: 34px; padding: 0 4px; border-radius: 6px; }
+#mg-bh_sqli .seg .in { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: 9px; max-width: 100%; min-height: 34px; padding: 0 4px; border-radius: 6px; }
+#mg-bh_sqli .seg { max-width: 100%; } #mg-bh_sqli .sql .in > .glue:first-child { margin-left: 0; }
 #mg-bh_sqli .seg .tok { min-height: 44px; margin: -5px 0; }
 #mg-bh_sqli .seg small { font: 600 13px/19px system-ui, sans-serif; }
 #mg-bh_sqli .seg.data .in { background: #061c24; outline: 2px dashed #22d3ee; } #mg-bh_sqli .seg.data, #mg-bh_sqli .seg.data .tok { color: #a5f3fc; }
@@ -157,6 +156,7 @@
 #mg-bh_sqli .explain.on { color: #fff; background: #26305c; }
 #mg-bh_sqli .cap { font-size: 14px; font-weight: 600; color: #c4b5fd; }
 #mg-bh_sqli .slots { display: grid; gap: 4px; }
+#mg-bh_sqli .srow .qm { flex: none; }
 #mg-bh_sqli .srow { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 #mg-bh_sqli .query .ph { min-width: 110px; padding: 5px 12px; border: 1px dashed #8f7bd0; border-radius: 6px; font: 15px/1.4 system-ui, sans-serif; }
 
@@ -176,11 +176,62 @@
 #mg-bh_sqli tr.miss { color: #a8b3c7; }
 
 /* esito dell'ultima mossa */
-#mg-bh_sqli .result { display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 16px; border-radius: 12px; font-size: 17px; border: 1px solid transparent; }
+#mg-bh_sqli .result { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 16px; border-radius: 12px; font-size: 17px; border: 1px solid transparent; }
 #mg-bh_sqli .result.none { border: 1px dashed #333a5a; }
 #mg-bh_sqli .result.ok { background: #052e1a; border-color: #4ade80; color: #dcfce7; } #mg-bh_sqli .result.bad { background: #3a0f1b; border-color: #fb7185; color: #ffe4e6; }
 #mg-bh_sqli .gi { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: #166534; }
 #mg-bh_sqli .bad .gi { background: #9f1239; }
+
+/* Iris parla */
+#mg-bh_sqli .says { display: flex; align-items: center; gap: 10px; }
+#mg-bh_sqli .says .avatar { flex: none; }
+#mg-bh_sqli .ask .says { color: #1d1233; }
+
+/* scelta del livello */
+#mg-bh_sqli .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+#mg-bh_sqli .levels button { min-height: 64px; text-align: left; }
+
+/* sito: pulsante ed esito sulla stessa riga */
+#mg-bh_sqli .send { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+
+/* tessere libere e domande sì o no */
+#mg-bh_sqli .page:has(.free) { gap: 7px; padding: 9px 14px; }
+#mg-bh_sqli .tiles.free { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+#mg-bh_sqli .free .tile { position: relative; flex: 1 0 auto; max-width: 100%; min-height: 44px; padding: 2px 12px; }
+#mg-bh_sqli .free .tile code { font-size: 15px; }
+#mg-bh_sqli .free .tile.on { background: #4c1d95; border-color: #c4b5fd; opacity: 1; }
+#mg-bh_sqli .free .tile:disabled:not(.on) { background: #4b5268; opacity: 1; }
+#mg-bh_sqli .nth { position: absolute; top: -7px; right: -5px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+                  font: 700 13px/1 system-ui, sans-serif; background: #fde68a; color: #1d1233; }
+#mg-bh_sqli .asker { display: grid; gap: 8px; margin-top: auto; }
+#mg-bh_sqli .stepper { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1fr 1fr; gap: 6px; align-items: center; }
+#mg-bh_sqli .stepper .tile { min-height: 48px; font-size: 17px; }
+#mg-bh_sqli output { text-align: center; font-size: 26px; font-weight: 800; }
+
+/* difese a coppie */
+#mg-bh_sqli .opt.check { grid-template-columns: 26px 1fr; gap: 0 12px; min-height: 52px; padding: 4px 12px; }
+#mg-bh_sqli .page:has(.check) { gap: 7px; padding: 10px 14px; }
+#mg-bh_sqli .check .box { grid-row: 1 / 3; align-self: center; width: 26px; height: 26px; border-radius: 6px; border: 2px solid #94a3b8; display: grid; place-items: center; font-style: normal; font-weight: 800; }
+#mg-bh_sqli .check.on { border: 2px solid #c4b5fd; background: #2a1a4d; opacity: 1; } #mg-bh_sqli .check.on .box { background: #6d28d9; border-color: #c4b5fd; }
+
+/* testo incollato dal sito (livello 4) */
+#mg-bh_sqli .seg.pasted .in { background: #3a2a05; outline: 2px dotted #facc15; } #mg-bh_sqli .seg.pasted, #mg-bh_sqli .seg.pasted .tok { color: #fef08a; }
+
+/* database: righe restituite, domande, permessi */
+#mg-bh_sqli td.src { color: #cbd5e1; font-size: 13.5px; }
+#mg-bh_sqli tr.leak { background: #4a0d40; color: #fff; } #mg-bh_sqli tr.leak td:first-child { box-shadow: inset 4px 0 #ff7be5; } #mg-bh_sqli tr.leak .src { color: #ffd6f6; font-weight: 700; }
+#mg-bh_sqli .tables { margin-top: auto; padding: 6px 10px; border-radius: 8px; background: #11142a; font-size: 14px; }
+#mg-bh_sqli .tables .used { color: #86efac; }
+#mg-bh_sqli .reply.one, #mg-bh_sqli .reply.yes { color: #86efac; } #mg-bh_sqli .reply.no, #mg-bh_sqli .reply.blocked { color: #e6eaf5; }
+#mg-bh_sqli .reply.found, #mg-bh_sqli .reply.foundTime, #mg-bh_sqli .reply.foundLong { color: #ff9dec; } #mg-bh_sqli .reply.slow { color: #fde68a; }
+#mg-bh_sqli .alarm { padding: 6px 12px; border-radius: 8px; border: 1px solid #facc15; background: #1f1a07; color: #fef08a; font-weight: 600; }
+#mg-bh_sqli .range { position: relative; height: 16px; border-radius: 8px; background: #1b2036; overflow: hidden; }
+#mg-bh_sqli .range i { position: absolute; top: 0; bottom: 0; min-width: 5px; border-radius: 8px; background: #a855f7; transition: left .25s, width .25s; }
+#mg-bh_sqli.reduced .range i { transition: none; }
+#mg-bh_sqli .log { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+#mg-bh_sqli .log li { padding: 3px 10px; border-radius: 6px; border: 1px solid #64748b; } #mg-bh_sqli .log .yes { border-color: #4ade80; color: #bbf7d0; } #mg-bh_sqli .log .no { border-color: #fb7185; color: #fecdd3; }
+#mg-bh_sqli .right { padding: 8px 12px; border-radius: 8px; border: 1px solid #3a4260; background: #11142a; }
+#mg-bh_sqli .result.info { background: #17203f; border-color: #7dd3fc; color: #e0f2fe; } #mg-bh_sqli .info .gi { background: #075985; font-style: italic; }
 
 /* schermi stretti o bassi (smartphone in orizzontale): tre colonne, richiesta ed esito sempre in vista */
 @media (max-width: 900px), (max-height: 520px) {
@@ -217,7 +268,7 @@
   #mg-bh_sqli .sql { font-size: 13px; }
   #mg-bh_sqli .sql .l { min-height: 44px; column-gap: 5px; } #mg-bh_sqli .sql .glue { margin-left: -5px; }
   #mg-bh_sqli .picking .tok { padding: 0 6px; } #mg-bh_sqli .picking .l { column-gap: 4px; } #mg-bh_sqli .picking .glue { margin-left: 0; }
-  #mg-bh_sqli .seg { display: inline-flex; align-items: center; gap: 3px; } #mg-bh_sqli .sql .seg { margin-top: 0; } #mg-bh_sqli .sql .seg.glue { margin-left: -1px; }
+  #mg-bh_sqli .seg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; } #mg-bh_sqli .seg .in { column-gap: 5px; } #mg-bh_sqli .seg .tok { white-space: normal; text-align: left; } #mg-bh_sqli .sql .seg { margin-top: 0; } #mg-bh_sqli .sql .seg.glue { margin-left: -1px; }
   #mg-bh_sqli .seg small { font-size: 12px; } #mg-bh_sqli .seg .in { padding: 0 2px; min-height: 28px; }
   #mg-bh_sqli .explain { min-height: 44px; font-size: 13px; padding: 4px 8px; line-height: 1.3; }
   #mg-bh_sqli .slots { grid-template-columns: auto auto; justify-content: start; gap: 0 12px; } #mg-bh_sqli .slots .cap { grid-column: 1 / -1; font-size: 13px; } #mg-bh_sqli .srow { gap: 5px; min-height: 32px; font-size: 13px; }
@@ -231,4 +282,19 @@
   #mg-bh_sqli .card { padding: 14px; }
   #mg-bh_sqli .report { gap: 6px; padding: 10px 14px; }
   #mg-bh_sqli .two > div { padding: 8px 12px; font-size: 15px; }
+  #mg-bh_sqli .says { gap: 6px; } #mg-bh_sqli .ask .says { font-size: 13px; line-height: 1.3; } #mg-bh_sqli .ask .avatar { width: 22px; height: 22px; font-size: 12px; }
+  #mg-bh_sqli .levels { gap: 8px; margin-top: 10px; } #mg-bh_sqli .levels button { min-height: 50px; }
+  #mg-bh_sqli .send { gap: 4px 8px; }
+  #mg-bh_sqli .free .tile { min-height: 44px; padding: 2px 8px; } #mg-bh_sqli .free .tile code { font-size: 13px; white-space: normal; }
+  #mg-bh_sqli .asker { gap: 4px; margin-top: 0; } #mg-bh_sqli .stepper { grid-template-columns: repeat(4, 1fr); gap: 4px; } #mg-bh_sqli .stepper .tile { min-height: 44px; font-size: 14px; }
+  #mg-bh_sqli output { font-size: 20px; grid-column: 1 / -1; grid-row: 1; }
+  #mg-bh_sqli .opt.check { grid-template-columns: 22px 1fr; column-gap: 8px; } #mg-bh_sqli .check .box { width: 22px; height: 22px; }
+  #mg-bh_sqli .tables { font-size: 12px; padding: 4px 8px; margin-top: 0; } #mg-bh_sqli td.src { font-size: 12px; }
+  #mg-bh_sqli .cap, #mg-bh_sqli .right, #mg-bh_sqli .alarm, #mg-bh_sqli .log, #mg-bh_sqli .db .page > p { font-size: 13px; }
+  #mg-bh_sqli .right, #mg-bh_sqli .alarm { padding: 4px 8px; } #mg-bh_sqli .log li { padding: 1px 6px; }
+  #mg-bh_sqli .free .tile { padding: 2px 4px; }
+  #mg-bh_sqli .page:has(.asker) .row { display: none; }   /* il testo inviato si legge già nella query */
+  #mg-bh_sqli .db tr:not(.leak) .src { font-size: 0; } #mg-bh_sqli .db tr.leak td { white-space: nowrap; }
+  #mg-bh_sqli .work:has(.cards) { grid-template-columns: minmax(0, 28fr) minmax(0, 29fr) minmax(0, 26fr); }
+  #mg-bh_sqli .nth { top: -9px; width: 18px; height: 18px; font-size: 11.5px; }
 }

@@ -1,10 +1,11 @@
 // Finestra dell'attività. Contratto: LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §3.
-// Attività bh_sqli (SQL injection), livello 1. Specifica: docs/blackhat_sqli.md
+// Attività bh_sqli (SQL injection). Specifica: docs/blackhat_sqli.md
 import texts from './texts.js';
 import {
-  newGame, step, isAfter, place, score, choose, login, pick, assign, next, canSolve, requestHint, tiles, isParam, password, query, database,
+  newGame, step, place, score, stagesOf, query, database, site,
+  choose, send, pick, assign, toggleTile, submit, toggleDefence, confirm, setAsk, askCode, next, canSolve, requestHint,
 } from './logic.js';
-import { SITE, USER, ROWS, STAGES, OPTIONS, FIELDS } from './data.js';
+import { OPTIONS, FIELDS, COMPOSE, PAIRS, CODE_MAX } from './data.js';
 
 const ID = new URL('.', import.meta.url).pathname.split('/').at(-2);   // nome della cartella
 
@@ -134,6 +135,9 @@ function start({ root, t, done, nick, finish, signal }) {
     root.focus();
   };
 
+  const avatar = () => el('span', { class: 'avatar', 'aria-hidden': 'true' }, '◉');
+  const says = text => el('p', { class: 'says' }, avatar(), el('span', {}, el('b', {}, 'Iris: '), text));
+
   // ----- tutorial: 3 schede, saltabile se già completata -----
   const tutorial = i => {
     const page = t.tutorial[i];
@@ -141,26 +145,34 @@ function start({ root, t, done, nick, finish, signal }) {
     show(el('div', { class: 'card tut' },
       el('div', { class: 'pic' }, PICTURES[i]()),
       el('div', { class: 'talk' },
-        el('p', { class: 'who' }, el('span', { class: 'avatar', 'aria-hidden': 'true' }, '◉'), t.mentor),
+        el('p', { class: 'who' }, avatar(), t.mentor),
         el('h3', {}, page.title),
         el('p', {}, fill(page.text, { nick })),
         el('div', { class: 'actions' },
           el('span', { class: 'dots', 'aria-hidden': 'true' }, ...t.tutorial.map((_, j) => el('i', { class: j === i ? 'on' : '' }))),
-          button(last ? t.begin : t.next, () => (last ? game() : tutorial(i + 1)), { class: 'primary' }),
-          ...(done && !last ? [button(t.skip, game)] : [])))));
+          button(last ? t.begin : t.next, () => (last ? game(newGame()) : tutorial(i + 1)), { class: 'primary' }),
+          ...(done ? [button(t.skip, pickLevel)] : [])))));
   };
 
-  // ----- mini lezione e livello 1 -----
-  function game() {
-    const g = newGame();
+  // Chi ha già completato l'attività può ripartire da un livello qualsiasi.
+  const pickLevel = () => show(el('div', { class: 'card' },
+    el('h3', {}, t.pickLevel),
+    el('div', { class: 'levels' }, ...t.levels.map((name, i) => button(
+      fill(t.levelNext, { level: i + 1, name }), () => game(newGame({ level: i + 1 })), { 'data-k': `level-${i + 1}` })))));
+
+  // ----- un livello: dalla posizione di g fino all'ultimo passo del livello -----
+  function game(g) {
+    const { level } = step(g);
+    const phases = stagesOf(level);
     let feedback = null;    // esito dell'ultima mossa: { text, tone }, separato dalla richiesta
     let explained = null;   // pezzo di query di cui si legge la spiegazione
 
-    const bar = title => el('div', { class: 'bar' }, el('span', { class: 'ttl' }, title));
+    const bar = (title, ...more) => el('div', { class: 'bar' }, el('span', { class: 'ttl' }, title), ...more);
     const lockIf = no => (no ? { disabled: '' } : {});
     const mark = o => (g.choice !== o.id ? '' : g.done ? 'good' : 'last');
-    const fieldName = f => (f === 'name' ? t.fieldName : t.fieldPassword);
     const lessonLabel = (id, o) => el('code', {}, id === 'select' ? 'SELECT * FROM users' : o.parts.map(p => p.text).join(' '));
+    // Valori da mettere nei testi: codice, ultima domanda, numero a metà.
+    const vars = () => ({ code: g.code, n: g.asks.at(-1)?.n, mid: Math.floor((g.lo + g.hi - 1) / 2) });
 
     const stages = el('ol', { class: 'stages', 'aria-label': t.stagesLabel });
     const ask = el('section', { class: 'ask', 'aria-live': 'polite' });
@@ -174,22 +186,23 @@ function start({ root, t, done, nick, finish, signal }) {
     hintBtn.hidden = false;
     scorePill.hidden = false;
     onHint = () => { requestHint(g); render(); };
-    render();
 
     // Esegue una mossa e ridisegna. I nodi con data-k ritrovano il focus.
-    function act(move, texts) {
-      const s = t.steps[step(g).id];
-      const out = move();
-      if (!out) return;
-      if (g.done) feedback = { text: s.ok, tone: 'ok' };
-      else feedback = { text: out === 'wrong' ? texts : s.half, tone: out === 'wrong' ? 'bad' : 'ok' };
+    function act(move) {
+      const x = t.steps[step(g).id];
+      const r = move();
+      if (!r) return;
+      const text = r.out === 'right' ? x.ok : x.why?.[r.why];
+      const tone = r.out === 'right' || r.why === 'half' ? 'ok' : r.out === 'wrong' ? 'bad' : 'info';
+      feedback = text ? { text: fill(text, vars()), tone } : null;
       render();
       if (g.done) ask.querySelector('[data-k="next"]').focus({ preventScroll: true });
     }
 
     function advance() {
       next(g);
-      if (g.won) { lesson(g); return; }
+      if (g.won) { report(g); return; }
+      if (step(g).level !== level) { recap(g, level); return; }
       feedback = null;
       explained = null;
       body.scrollTop = 0;
@@ -203,71 +216,105 @@ function start({ root, t, done, nick, finish, signal }) {
       scorePill.textContent = fill(t.scoreLabel, { score: score(g) });
       result.className = `result ${feedback?.tone ?? 'none'}`;
       result.replaceChildren(...(feedback
-        ? [el('span', { class: 'gi', 'aria-hidden': 'true' }, feedback.tone === 'ok' ? '✓' : '✗'), feedback.text] : []));
+        ? [el('span', { class: 'gi', 'aria-hidden': 'true' }, { ok: '✓', bad: '✗', info: 'i' }[feedback.tone]), feedback.text] : []));
       if (focus) (root.querySelector(`[data-k="${focus}"]:not(:disabled)`) ?? root).focus({ preventScroll: true });
     }
 
-    // La richiesta resta uguale finché il passo non è completato.
+    // La richiesta resta uguale finché il passo non è completato. Poi, se Iris ha qualcosa da dire, parla al posto della nota.
     function renderAsk() {
       const s = step(g);
       const x = t.steps[s.id];
-      const at = STAGES.indexOf(s.stage);
-      stages.replaceChildren(...STAGES.map((id, i) => el('li', {
+      const at = phases.indexOf(s.stage);
+      const { n, total } = place(g);
+      stages.replaceChildren(...phases.map((id, i) => el('li', {
         class: i < at ? 'done' : i === at ? 'now' : 'later', ...(i === at ? { 'aria-current': 'step' } : {}),
       }, el('span', { class: 'ic', 'aria-hidden': 'true' }, i < at ? '✓' : String(i + 1)), t.stages[id])));
       const hint = g.hint ? [el('div', { class: 'hintline' },
-        el('p', {}, el('span', { 'aria-hidden': 'true' }, '💡 '), x.hints[g.hint - 1]),
+        el('p', {}, el('span', { 'aria-hidden': 'true' }, '💡 '), fill(x.hints[g.hint - 1], vars())),
         ...(g.hint === 2 || g.done ? [] : canSolve(g)
           ? [button(t.hintSolve, () => { requestHint(g); render(); }, { 'data-k': 'solve' })]
           : [el('p', { class: 'muted' }, t.hintLocked)]))] : [];
       ask.classList.toggle('done', g.done);
       ask.replaceChildren(
         el('div', { class: 'what' },
-          el('p', { class: 'kicker' }, fill(t.stepLabel, { stage: t.stages[s.stage], ...place(g) }),
-            ...(s.kind === 'pick' ? [' · ', fill(t.found, { n: g.found.length })] : [])),
+          el('p', { class: 'kicker' }, [
+            fill(t.levelLabel, { level, stage: t.stages[s.stage] }),
+            ...(total > 1 ? [fill(t.stepLabel, { n, total })] : []),
+            ...(s.kind === 'pick' ? [fill(t.found, { n: g.found.length })] : []),
+          ].join(' · ')),
           el('h3', {}, x.ask),
-          el('p', { class: 'note' }, x.note),
-          ...hint),
+          g.done && x.iris ? says(x.iris) : el('p', { class: 'note' }, x.note),
+          ...(g.done ? [] : hint)),
         ...(g.done ? [button(t.next, advance, { class: 'primary go', 'data-k': 'next' })] : []));
       hintBtn.disabled = g.done || g.hint === 2;
     }
 
-    // ----- a sinistra: i comandi della lezione, il sito, le difese -----
+    // ----- a sinistra: i comandi della lezione, le schede da scegliere o il sito -----
     function renderLeft() {
       const s = step(g);
-      const site = s.stage !== 'lesson' && s.id !== 'defend';
-      left.className = `win left ${site ? 'site' : ''}`;
-      if (!site) {
-        const defend = s.id === 'defend';
-        left.replaceChildren(bar(defend ? t.defendTitle : t.choicesTitle), el('div', { class: 'page' },
-          ...OPTIONS[s.id].map(o => button(
-            defend ? [el('b', {}, t.defences[o.id].title), el('span', {}, t.defences[o.id].text)] : lessonLabel(s.id, o),
-            () => act(() => choose(g, o.id), t.steps[s.id].why?.[o.id]),
-            { class: `opt ${mark(o)}`, 'data-k': `o-${o.id}`, ...lockIf(g.done) }))));
-        return;
+      left.className = `win left ${s.left}`;
+      left.replaceChildren(...{ code: codeList, cards: cardList, site: sitePage }[s.left](s));
+    }
+
+    const codeList = s => [bar(t.choicesTitle), el('div', { class: 'page' },
+      ...OPTIONS[s.id].map(o => button(lessonLabel(s.id, o), () => act(() => choose(g, o.id)),
+        { class: `opt ${mark(o)}`, 'data-k': `o-${o.id}`, ...lockIf(g.done) })))];
+
+    function cardList(s) {
+      const cards = t.cards[s.id] ?? t.cards.review;
+      const face = id => [el('b', {}, cards[id].title), el('span', {}, cards[id].text)];
+      const title = bar(t.cardTitles[s.id === 'table' ? 'table' : s.stage === 'review' ? 'review' : 'fix']);
+      if (s.kind === 'choose') {
+        return [title, el('div', { class: 'page' }, ...OPTIONS[s.id].map(o => button(face(o.id), () => act(() => choose(g, o.id)),
+          { class: `opt ${mark(o)}`, 'data-k': `o-${o.id}`, ...lockIf(g.done) })))];
       }
-      const pw = password(g);
-      const d = database(g);
-      const sent = d.status === 'ok' && !['close', 'always', 'ignore'].includes(s.id);
-      const out = s.kind === 'login' && !sent ? null
-        : d.status === 'error' ? el('p', { class: 'out bad' }, t.siteError)
-          : sent && d.rows.includes(true) ? el('p', { class: 'out ok' }, t.welcome)
-            : d.status === 'ok' ? el('p', { class: 'out bad' }, t.denied) : null;
-      const row = (label, value, cls = '') => el('div', { class: 'row' }, el('span', { class: 'lbl' }, label),
-        el('div', { class: `fld ${cls}` }, value));
-      left.replaceChildren(bar(t.siteTitle), el('div', { class: 'page' },
-        el('div', {}, el('p', { class: 'brand' }, t.siteName), el('p', { class: 'url' }, SITE)),
-        row(t.fieldName, USER),
-        row(t.fieldPassword, pw === '' ? el('span', { class: 'ph' }, t.emptyField) : pw ?? HIDDEN_PW, s.kind === 'choose' ? 'active' : ''),
-        ...(s.kind === 'login' ? [button(t.login, () => act(() => login(g)), { class: 'primary', 'data-k': 'login', ...lockIf(g.done) })] : []),
-        ...(out ? [out] : []),
-        ...(s.kind === 'choose' ? [el('div', { class: 'tiles', role: 'group', 'aria-label': t.tilesLabel }, ...OPTIONS[s.id].map(o => button(
-          [el('code', {}, o.text), el('small', {}, t.tiles[s.id][o.id])],
-          () => act(() => choose(g, o.id), t.steps[s.id].why?.[o.id]),
-          { class: `tile ${mark(o)}`, 'data-k': `o-${o.id}`, ...lockIf(g.done) })))] : []),
-        ...(s.kind === 'bind' ? [el('div', { class: 'tiles', role: 'group', 'aria-label': t.fieldsLabel }, ...FIELDS.map(f => button(
-          fieldName(f), () => act(() => assign(g, f), t.steps.bind.wrong),
-          { class: 'tile', 'data-k': `f-${f}`, ...lockIf(g.done || g.slots.includes(f)) })))] : [])));
+      return [title, el('div', { class: 'page' },
+        ...PAIRS[s.id].list.map(id => {
+          const on = g.set.includes(id);
+          return button([el('i', { class: 'box', 'aria-hidden': 'true' }, on ? '✓' : ''), ...face(id)], () => act(() => toggleDefence(g, id)),
+            { class: `opt check ${on ? 'on' : ''}`, 'aria-pressed': String(on), 'data-k': `d-${id}`, ...lockIf(g.done || (!on && g.set.length === 2)) });
+        }),
+        button(t.apply, () => act(() => confirm(g)), { class: 'primary', 'data-k': 'apply', ...lockIf(g.done || g.set.length !== 2) }))];
+    }
+
+    function sitePage(s) {
+      const page = site(g);
+      const field = f => el('div', { class: 'row' }, el('span', { class: 'lbl' }, t.fields[f.label]),
+        el('div', { class: `fld ${f.active ? 'active' : ''}` }, f.value === '' ? el('span', { class: 'ph' }, t.emptyField) : f.value ?? HIDDEN_PW));
+      const out = page.out && el('p', { class: `out ${page.out.ok ? 'ok' : 'bad'}` }, fill(t.outs[page.out.key], page.out));
+      const go = (fn, off) => button(t.buttons[page.button], () => act(fn), { class: 'primary', 'data-k': 'send', ...lockIf(off) });
+      const foot = {
+        send: () => [go(() => send(g), g.done)],
+        compose: () => [go(() => submit(g), g.done || g.sent || !g.tiles.length)],
+      }[s.kind]?.() ?? [];
+      return [bar(t.siteTitle, el('span', { class: 'url' }, page.url)), el('div', { class: 'page' },
+        ...(s.kind === 'compose' ? [] : [el('p', { class: 'brand' }, t.siteName)]),
+        ...page.fields.map(field),
+        ...(foot.length || out ? [el('div', { class: 'send' }, ...foot, ...(out ? [out] : []))] : []),
+        ...({ choose: tileList, compose: freeTiles, bind: fieldList, guess: askBox }[s.kind]?.(s) ?? []))];
+    }
+
+    const group = (label, cls, ...nodes) => [el('div', { class: `tiles ${cls}`, role: 'group', 'aria-label': label }, ...nodes)];
+    const tileList = s => group(t.tilesLabel, '', ...OPTIONS[s.id].map(o => button(
+      [el('code', {}, o.text), el('small', {}, t.tiles[s.id][o.id])], () => act(() => choose(g, o.id)),
+      { class: `tile ${mark(o)}`, 'data-k': `o-${o.id}`, ...lockIf(g.done) })));
+    const fieldList = () => group(t.fieldsLabel, '', ...FIELDS.map(f => button(t.fields[f], () => act(() => assign(g, f)),
+      { class: 'tile', 'data-k': `f-${f}`, ...lockIf(g.done || g.slots.includes(f)) })));
+    function freeTiles(s) {
+      const { tiles, max } = COMPOSE[s.id];
+      return group(t.tilesLabel, 'free', ...tiles.map(o => {
+        const at = g.tiles.indexOf(o.id);
+        return button([el('code', {}, o.text), ...(at < 0 ? [] : [el('i', { class: 'nth' }, String(at + 1))])], () => act(() => toggleTile(g, o.id)),
+          { class: `tile ${at < 0 ? '' : 'on'}`, 'aria-pressed': String(at >= 0), 'data-k': `t-${o.id}`, ...lockIf(g.done || (at < 0 && g.tiles.length === max)) });
+      }));
+    }
+    function askBox() {
+      const move = n => button(`${n > 0 ? '+' : '−'}${Math.abs(n)}`, () => act(() => setAsk(g, n)),
+        { class: 'tile', 'data-k': `n${n}`, ...lockIf(g.done || (n > 0 ? g.ask >= CODE_MAX - 1 : g.ask <= 1)) });
+      return [el('div', { class: 'asker' },
+        el('p', { class: 'lbl' }, t.askLabel),
+        el('div', { class: 'stepper' }, move(-10), move(-1), el('output', {}, String(g.ask)), move(1), move(10)),
+        button(t.askButton, () => act(() => askCode(g)), { class: 'primary', 'data-k': 'ask', ...lockIf(g.done) }))];
     }
 
     // ----- la query: ogni pezzo si può toccare per sapere che cosa fa -----
@@ -279,9 +326,9 @@ function start({ root, t, done, nick, finish, signal }) {
         let box = null;   // pezzi vicini con lo stesso ruolo: una sola etichetta
         for (const p of l) {
           const tagged = p.role !== 'code' && p.role !== 'slot' && (s.kind !== 'pick' || g.found.includes(p.id));
-          const label = [p.text, ...(p.n ? [el('sub', {}, String(p.n))] : [])];
+          const label = [p.insert ? t.inserts[p.insert] : p.text, ...(p.n ? [el('sub', {}, String(p.n))] : [])];
           const node = p.k
-            ? button(label, () => (picking ? act(() => pick(g, p.id), t.steps.pick.wrong) : (explained = p.k, render())),
+            ? button(label, () => (picking ? act(() => pick(g, p.id)) : (explained = p.k, render())),
               { class: `tok ${p.role === 'slot' ? 'slot' : ''} ${p.glue ? 'glue' : ''}`, 'data-k': `q-${p.id}` })
             : el('span', { class: `sym ${p.glue ? 'glue' : ''}` }, ...label);
           if (!tagged) { box = null; row.append(node); continue; }
@@ -293,60 +340,106 @@ function start({ root, t, done, nick, finish, signal }) {
         }
         return row;
       });
+      const values = site(g)?.values ?? [];
       right.replaceChildren(bar(t.queryTitle), el('div', { class: 'page' },
         lines.length ? el('div', { class: `sql ${picking ? 'picking' : ''}` }, ...lines) : el('p', { class: 'muted' }, t.queryEmpty),
-        ...(isParam(g) ? [slots()] : []),
+        ...(values.length ? [slots(values)] : []),
         ...(picking || !lines.length ? [] : [el('p', { class: `explain ${explained ? 'on' : ''}`, role: 'status' }, explained ? t.explain[explained] : t.explainIdle)])));
     }
 
-    function slots() {
-      const shown = isAfter(g, 'bind') || (step(g).id === 'bind' && g.done);
-      const value = f => (f === 'name' ? USER : password(g) ?? HIDDEN_PW);
-      return el('div', { class: 'slots' }, el('p', { class: 'cap' }, t.dataTitle), ...g.slots.map((f, i) => el('div', { class: 'srow' },
-        el('span', { class: 'qm' }, '?', el('sub', {}, String(i + 1))),
-        shown ? el('span', { class: 'seg data' }, el('span', { class: 'in' }, value(f)), el('small', {}, t.roles.data))
-          : el('span', { class: 'ph' }, f ? fieldName(f) : t.slotEmpty))));
-    }
+    // I dati della query parametrizzata: posto vuoto, campo collegato o valore arrivato.
+    const slots = values => el('div', { class: 'slots' }, el('p', { class: 'cap' }, t.dataTitle), ...values.map((v, i) => el('div', { class: 'srow' },
+      el('span', { class: 'qm' }, '?', el('sub', {}, String(i + 1))),
+      v?.value ? el('span', { class: 'seg data' }, el('span', { class: 'in' }, v.value.text ?? HIDDEN_PW), el('small', {}, t.roles.data))
+        : el('span', { class: 'ph' }, v ? t.fields[v.field] : t.slotEmpty))));
 
-    // ----- il database: la tabella, con ogni condizione vera o falsa riga per riga -----
+    // ----- il database -----
     function renderDb() {
       const d = database(g);
-      const n = d.rows.filter(Boolean).length;
-      const live = d.status !== 'idle' && d.status !== 'error';
-      const lesson = step(g).stage === 'lesson';
-      const cols = lesson ? ['name', 'city'] : ['name'];
-      const cell = v => el('td', { class: v ? 'yes' : 'no' }, `${v ? '✓' : '✗'} ${v ? t.isTrue : t.isFalse}`);
+      const n = d.type === 'truth' ? d.rows.filter(Boolean).length : d.rows?.length;
       db.replaceChildren(bar(t.dbTitle), el('div', { class: 'page' },
-        el('p', { class: `reply ${d.status} ${d.status === 'ok' && !n ? 'zero' : ''}` }, fill(t.db[d.status], { n })),
+        el('p', { class: `reply ${d.status} ${d.status === 'ok' && !n ? 'zero' : ''}` }, fill(t.db[d.status], { n, code: g.code })),
         ...(d.error ? [el('code', { class: 'err' }, d.error)] : []),
-        el('table', { 'aria-label': t.tableLabel },
-          el('thead', {}, el('tr', {},
-            ...cols.map(c => el('th', { scope: 'col' }, c)),
-            ...d.conds.map(c => el('th', { scope: 'col', class: 'c' }, ...(c.op ? [el('b', {}, `${c.op} `)] : []), c.text)),
-            ...(live ? [el('th', { scope: 'col' }, t.passHead)] : []))),
-          el('tbody', {}, ...ROWS.map((r, i) => el('tr', { class: live ? (d.rows[i] ? 'hit' : 'miss') : '' },
-            ...cols.map(c => el('td', {}, r[c])),
-            ...d.conds.map(c => cell(c.values[i])),
-            ...(live ? [el('td', { class: 'pass' }, d.rows[i] ? t.yes : t.no)] : [])))))));
+        ...{ truth: truthTable, result: resultTable, asks: askLog, account: rights }[d.type](d)));
     }
+    const table = (heads, rows) => el('table', { 'aria-label': t.tableLabel },
+      el('thead', {}, el('tr', {}, ...heads)), el('tbody', {}, ...rows));
+    const head = (text, attrs = {}) => el('th', { scope: 'col', ...attrs }, ...[text].flat());
+
+    // La tabella, con ogni condizione vera o falsa riga per riga.
+    function truthTable(d) {
+      const live = d.status !== 'idle' && d.status !== 'error';
+      const { stage } = step(g);
+      const cols = stage === 'lesson' || stage === 'solo' ? d.cols : d.cols.slice(0, 1);
+      const cell = v => el('td', { class: v ? 'yes' : 'no' }, `${v ? '✓' : '✗'} ${v ? t.isTrue : t.isFalse}`);
+      return [table(
+        [...cols.map(c => head(c)), ...d.conds.map(c => head([...(c.op ? [el('b', {}, `${c.op} `)] : []), c.text], { class: 'c' })), ...(live ? [head(t.passHead)] : [])],
+        d.data.map((r, i) => el('tr', { class: live ? (d.rows[i] ? 'hit' : 'miss') : '' },
+          ...cols.map(c => el('td', {}, r[c])),
+          ...d.conds.map(c => cell(c.values[i])),
+          ...(live ? [el('td', { class: 'pass' }, d.rows[i] ? t.yes : t.no)] : []))))];
+    }
+
+    // Le righe restituite al sito, con la tabella da cui arrivano.
+    const resultTable = d => [
+      ...(d.rows.length ? [table([head('title'), head('author'), head(t.fromHead)],
+        d.rows.map(r => el('tr', { class: r.from === 'documents' ? '' : 'leak' }, ...r.row.map(c => el('td', {}, c)), el('td', { class: 'src' }, r.from))))] : []),
+      // Con i dipendenti nei risultati l'elenco delle tabelle non serve più: la tabella è scritta in ogni riga.
+      ...(d.rows.some(r => r.from !== 'documents') ? [] : [el('div', { class: 'tables' }, el('p', { class: 'cap' }, t.tablesTitle),
+        ...d.tables.map(x => el('p', { class: x.used ? 'used' : '' }, el('code', {}, el('b', {}, x.name), ` (${x.cols.join(', ')})`))))]),
+    ];
+
+    // Le domande sì o no: numeri ancora possibili e risposte ricevute.
+    function askLog(d) {
+      if (!d.asks.length && step(g).kind !== 'guess') return [];
+      const at = n => `${((n - 1) / CODE_MAX) * 100}%`;
+      return [
+        ...(d.alarm ? [el('p', { class: 'alarm' }, `⚠ ${t.alarm}`)] : []),
+        el('p', {}, d.lo === d.hi ? fill(t.rangeOne, d) : fill(t.range, d)),
+        el('div', { class: 'range', 'aria-hidden': 'true' }, el('i', { style: `left:${at(d.lo)};width:${((d.hi - d.lo + 1) / CODE_MAX) * 100}%` })),
+        el('p', { class: 'cap' }, fill(d.max ? t.askedOf : t.asked, { n: d.asks.length, max: d.max })),
+        el('ol', { class: 'log' }, ...d.asks.map(a => el('li', { class: a.yes ? 'yes' : 'no' }, el('code', {}, `> ${a.n}`), ` ${a.yes ? t.yes : t.no}`))),
+      ];
+    }
+
+    // Che cosa può fare l'account della pagina.
+    const rights = d => [[t.canRead, d.read], [t.canWrite, d.write]].map(([label, list]) => el('div', { class: `right ${list.includes('*') ? 'wide' : ''}` },
+      el('p', { class: 'cap' }, label), el('p', {}, !list.length ? t.noTables : list.includes('*') ? t.allTables : el('code', {}, list.join(', ')))));
+
+    render();
   }
 
-  // ----- fine del livello -----
-  function lesson(g) {
+  // ----- tra un livello e l'altro -----
+  function recap(g, level) {
+    const x = t.recaps[level - 1];
+    hintBtn.hidden = true;
+    show(el('div', { class: 'card report' },
+      el('p', { class: 'kicker' }, fill(t.levelDone, { level })),
+      el('h3', {}, `✓ ${x.title}`),
+      el('div', { class: 'two' },
+        el('div', { class: 'old' }, el('h4', {}, `✗ ${t.before}`), el('p', {}, x.before)),
+        el('div', { class: 'new' }, el('h4', {}, `✓ ${t.after}`), el('p', {}, x.after))),
+      el('p', {}, x.note),
+      says(x.iris),
+      el('div', { class: 'foot' }, button(fill(t.levelNext, { level: level + 1, name: t.levels[level] }), () => game(g), { class: 'primary' }))));
+  }
+
+  // ----- rapporto finale -----
+  function report(g) {
+    const x = t.report;
     hintBtn.hidden = true;
     scorePill.hidden = true;
     show(el('div', { class: 'card report' },
-      el('p', { class: 'kicker' }, t.lessonKicker),
-      el('h3', {}, `✓ ${t.lessonTitle}`),
-      el('div', { class: 'two' },
-        el('div', { class: 'old' }, el('h4', {}, `✗ ${t.lessonBefore}`), el('p', {}, t.lessonBeforeText)),
-        el('div', { class: 'new' }, el('h4', {}, `✓ ${t.lessonAfter}`), el('p', {}, t.lessonAfterText))),
-      el('p', {}, t.lessonNote),
-      el('p', { class: 'draft' }, t.draft),
+      el('p', { class: 'kicker' }, x.kicker),
+      el('h3', {}, `✓ ${x.title}`),
+      el('table', {},
+        el('thead', {}, el('tr', {}, ...x.heads.map(h => el('th', { scope: 'col' }, h)))),
+        el('tbody', {}, ...x.rows.map(r => el('tr', {}, ...r.map(c => el('td', {}, c)))))),
+      says(x.iris),
       el('div', { class: 'foot' },
         el('div', {},
           el('p', { class: 'score' }, fill(t.scoreLabel, { score: score(g) })),
-          el('p', { class: 'muted' }, fill(t.lessonStats, { errors: g.errors, hints: g.hints2 }))),
+          el('p', { class: 'muted' }, fill(t.stats, { errors: g.errors, hints: g.hints2 }))),
         button(t.close, () => finish(true), { class: 'primary' }))));
   }
 

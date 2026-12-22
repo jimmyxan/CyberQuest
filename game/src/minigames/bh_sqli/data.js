@@ -1,30 +1,57 @@
-// Dati dell'attività bh_sqli (mini lezione e livello 1). Tutto è inventato: nessun database vero.
-export const SITE = 'prova.boreale.example/accesso';
+// Dati dell'attività bh_sqli. Tutto è inventato: nessun database vero.
+export const SITES = {
+  login: 'prova.boreale.example/accesso',
+  parcels: 'prova.boreale.example/pacchi',
+  catalogue: 'prova.boreale.example/catalogo',
+  card: 'prova.boreale.example/tessera',
+};
 export const USER = 'iris';
 export const FIRST_PASSWORD = 'pixel';                       // già scritta nel sito nella fase "osserva"
 
 // Tabella users. La password vera non compare mai.
 export const ROWS = [{ name: 'iris', city: 'Bari' }, { name: 'marta', city: 'Roma' }, { name: 'teo', city: 'Bari' }];
 
-// I passi, in ordine. stage = fase mostrata in alto.
+// I passi, in ordine.
+//   stage = fase mostrata in alto; kind = mossa richiesta; left = riquadro di sinistra (code, cards, site)
+//   graded = un errore toglie punti
 export const STEPS = [
-  { id: 'select', stage: 'lesson', kind: 'choose' },
-  { id: 'where', stage: 'lesson', kind: 'choose' },
-  { id: 'quotes', stage: 'lesson', kind: 'choose' },
-  { id: 'logic', stage: 'lesson', kind: 'choose' },
-  { id: 'send', stage: 'observe', kind: 'login' },
-  { id: 'pick', stage: 'observe', kind: 'pick' },
-  { id: 'close', stage: 'attack', kind: 'choose' },
-  { id: 'always', stage: 'attack', kind: 'choose' },
-  { id: 'ignore', stage: 'attack', kind: 'choose' },
-  { id: 'enter', stage: 'attack', kind: 'login' },
-  { id: 'defend', stage: 'fix', kind: 'choose' },
-  { id: 'bind', stage: 'fix', kind: 'bind' },
-  { id: 'block', stage: 'retry', kind: 'login' },
-  { id: 'normal', stage: 'retry', kind: 'login' },
+  { id: 'select', level: 1, stage: 'lesson', kind: 'choose', left: 'code' },
+  { id: 'where', level: 1, stage: 'lesson', kind: 'choose', left: 'code' },
+  { id: 'quotes', level: 1, stage: 'lesson', kind: 'choose', left: 'code' },
+  { id: 'logic', level: 1, stage: 'lesson', kind: 'choose', left: 'code' },
+  { id: 'send', level: 1, stage: 'observe', kind: 'send', left: 'site' },
+  { id: 'pick', level: 1, stage: 'observe', kind: 'pick', left: 'site', graded: true },
+  { id: 'close', level: 1, stage: 'attack', kind: 'choose', left: 'site' },
+  { id: 'always', level: 1, stage: 'attack', kind: 'choose', left: 'site' },
+  { id: 'ignore', level: 1, stage: 'attack', kind: 'choose', left: 'site' },
+  { id: 'enter', level: 1, stage: 'attack', kind: 'send', left: 'site' },
+  { id: 'defend', level: 1, stage: 'fix', kind: 'choose', left: 'cards', graded: true },
+  { id: 'bind', level: 1, stage: 'fix', kind: 'bind', left: 'site', graded: true },
+  { id: 'block', level: 1, stage: 'retry', kind: 'send', left: 'site' },
+  { id: 'normal', level: 1, stage: 'retry', kind: 'send', left: 'site' },
+  { id: 'solo', level: 1, stage: 'solo', kind: 'compose', left: 'site' },
+  { id: 'soloFix', level: 1, stage: 'solo', kind: 'choose', left: 'cards', graded: true },
+
+  { id: 'search', level: 2, stage: 'observe', kind: 'send', left: 'site' },
+  { id: 'table', level: 2, stage: 'observe', kind: 'choose', left: 'cards', graded: true },
+  { id: 'union', level: 2, stage: 'attack', kind: 'compose', left: 'site' },
+  { id: 'defend2', level: 2, stage: 'fix', kind: 'pair', left: 'cards', graded: true },
+  { id: 'block2', level: 2, stage: 'retry', kind: 'send', left: 'site' },
+  { id: 'normal2', level: 2, stage: 'retry', kind: 'send', left: 'site' },
+
+  { id: 'check', level: 3, stage: 'observe', kind: 'send', left: 'site' },
+  { id: 'guess', level: 3, stage: 'attack', kind: 'guess', left: 'site' },
+  { id: 'defend3', level: 3, stage: 'fix', kind: 'pair', left: 'cards', graded: true },
+  { id: 'block3', level: 3, stage: 'retry', kind: 'send', left: 'site' },
+  { id: 'normal3', level: 3, stage: 'retry', kind: 'send', left: 'site' },
+
+  { id: 'recover', level: 4, stage: 'review', kind: 'choose', left: 'cards', graded: true },
+  { id: 'books', level: 4, stage: 'review', kind: 'choose', left: 'cards', graded: true },
+  { id: 'sort', level: 4, stage: 'review', kind: 'choose', left: 'cards', graded: true },
+  { id: 'saved', level: 4, stage: 'review', kind: 'choose', left: 'cards', graded: true },
+  { id: 'counter', level: 4, stage: 'review', kind: 'choose', left: 'cards', graded: true },
 ];
-export const STAGES = [...new Set(STEPS.map(s => s.stage))];
-export const GRADED = ['pick', 'defend', 'bind'];            // solo qui un errore toglie punti
+export const LEVELS = 4;
 
 // Pezzi di query: k = chiave della spiegazione al tocco (texts.js, explain).
 const NAME_IRIS = { k: 'cond', text: 'name = \'iris\'' };
@@ -36,6 +63,7 @@ const C_IRIS = { text: 'name = \'iris\'', test: isIris };
 // Scelte di ogni passo, in ordine di schermo. Una sola è right.
 //   lezione: parts = pezzi aggiunti alla query, conds = condizioni mostrate nella tabella, error = errore del database
 //   attacco: text = quello che finisce nel campo password
+const review = right => ['fine', 'params', 'list', 'least'].map(id => ({ id, right: id === right }));
 export const OPTIONS = {
   select: [{ id: 'all', right: true, parts: [], conds: [] }],
   where: [
@@ -69,9 +97,81 @@ export const OPTIONS = {
     { id: 'quote', text: '\'', k: 'quote' },
   ],
   defend: [{ id: 'hide' }, { id: 'longer' }, { id: 'params', right: true }],
+  soloFix: [{ id: 'double' }, { id: 'params', right: true }, { id: 'short' }],
+  table: [{ id: 'orders' }, { id: 'documents', right: true }, { id: 'staff' }],
+  recover: review('params'),
+  books: review('fine'),
+  sort: review('list'),
+  saved: review('params'),
+  counter: review('least'),
 };
 export const OPEN_QUOTE_ERROR = 'ERROR: unterminated string: \';';
-export const SYNTAX_ERROR = 'ERROR: syntax error near "\'\'"';
+export const SYNTAX_ERROR = 'ERROR: syntax error';
 
 export const FIELDS = ['password', 'name'];                  // campi da collegare ai posti, in ordine sparso
 export const RIGHT_SLOTS = ['name', 'password'];
+
+// ----- prova senza guida (livello 1) -----
+export const PARCELS = [{ code: 'A10', city: 'Bari' }, { code: 'B25', city: 'Roma' }, { code: 'C31', city: 'Lecce' }];
+
+// Tessere da comporre liberamente. max = quante ne entrano nel campo.
+export const COMPOSE = {
+  solo: {
+    max: 3,
+    tiles: [
+      { id: 'word', text: 'A10', k: 'data' },
+      { id: 'and', text: 'AND 1=1', k: 'andTrue', cond: { op: 'AND', text: '1=1', test: () => true } },
+      { id: 'comment', text: '--', k: 'comment' },
+      { id: 'false', text: 'OR 1=2', k: 'orFalse', cond: { op: 'OR', text: '1=2', test: () => false } },
+      { id: 'quote', text: '\'', k: 'quote' },
+      { id: 'or', text: 'OR 1=1', k: 'orTrue', cond: { op: 'OR', text: '1=1', test: () => true } },
+    ],
+    solution: ['quote', 'or', 'comment'],
+  },
+  union: {
+    max: 4,
+    tiles: [
+      { id: 'word', text: 'Mappe', k: 'data' },
+      { id: 'union', text: 'UNION', k: 'union' },
+      { id: 'comment', text: '--', k: 'comment' },
+      { id: 'quote', text: '\'', k: 'quote' },
+      { id: 'orders', text: 'SELECT number FROM orders', k: 'other', table: 'orders', cols: ['number'] },
+      { id: 'staff1', text: 'SELECT name FROM staff', k: 'other', table: 'staff', cols: ['name'] },
+      { id: 'staff2', text: 'SELECT name, email FROM staff', k: 'other', table: 'staff', cols: ['name', 'email'] },
+    ],
+    solution: ['quote', 'union', 'staff2', 'comment'],
+  },
+};
+
+// ----- livello 2: il catalogo -----
+export const TABLES = {
+  documents: { cols: ['title', 'author'], rows: [['Mappe del porto', 'L. Sasso'], ['Mappe del metrò', 'N. Conti'], ['Union Jack', 'P. Reed'], ['L\'isola dei fari', 'A. Riva']] },
+  staff: { cols: ['name', 'email'], rows: [['Iris', 'iris@boreale.example'], ['Marta', 'marta@boreale.example'], ['Teo', 'teo@boreale.example']] },
+  orders: { cols: ['number'], rows: [['1001'], ['1002'], ['1003']] },
+};
+export const FIRST_SEARCH = 'Mappe';
+export const LAST_SEARCH = 'L\'isola';
+
+// Difese da scegliere a coppie.
+export const PAIRS = {
+  defend2: { list: ['filter', 'least', 'params'], right: ['least', 'params'] },
+  defend3: { list: ['same', 'params', 'longer', 'limit'], right: ['params', 'limit'] },
+};
+
+// ----- livello 3: la pagina muta -----
+export const CARD = 'B-100';
+export const CODE_MAX = 100;        // il codice va da 1 a CODE_MAX
+export const MAX_ASKS = 8;          // ne bastano 7 dimezzando ogni volta
+export const FIRST_ASK = 20;
+export const ALARM_AFTER = 5;       // richieste prima dell'allarme
+
+// ----- livello 4: la revisione -----
+// lines: pezzi della query come in levels.js; insert = testo incollato dal sito, con il nome in texts.js (inserts)
+// read e write: tabelle che l'account della pagina può leggere e modificare ('*' = tutte)
+export const REVIEW = {
+  recover: { lines: [[{ k: 'selectSome', text: 'SELECT id' }, { k: 'from', text: 'FROM users' }], [{ k: 'where', text: 'WHERE' }, { k: 'column', text: 'email =' }, { text: '\'' }, { insert: 'user', glue: true }, { text: '\'', glue: true }, { text: ';', glue: true }]], read: ['users'], write: [] },
+  books: { lines: [[{ k: 'selectSome', text: 'SELECT title, author' }, { k: 'from', text: 'FROM documents' }], [{ k: 'where', text: 'WHERE' }, { k: 'like', text: 'title LIKE' }, { k: 'slot', text: '?', slot: true }, { text: ';', glue: true }]], read: ['documents'], write: [] },
+  sort: { lines: [[{ k: 'selectSome', text: 'SELECT title, author' }, { k: 'from', text: 'FROM documents' }], [{ k: 'order', text: 'ORDER BY' }, { insert: 'column' }, { text: ';', glue: true }]], read: ['documents'], write: [] },
+  saved: { lines: [[{ k: 'selectSome', text: 'SELECT title' }, { k: 'from', text: 'FROM documents' }], [{ k: 'where', text: 'WHERE' }, { k: 'column', text: 'author =' }, { text: '\'' }, { insert: 'saved', glue: true }, { text: '\'', glue: true }, { text: ';', glue: true }]], read: ['documents'], write: [] },
+  counter: { lines: [[{ k: 'update', text: 'UPDATE pages' }, { k: 'set', text: 'SET visits = visits + 1' }], [{ k: 'where', text: 'WHERE' }, { k: 'column', text: 'id =' }, { k: 'slot', text: '?', slot: true }, { text: ';', glue: true }]], read: ['*'], write: ['*'] },
+};
