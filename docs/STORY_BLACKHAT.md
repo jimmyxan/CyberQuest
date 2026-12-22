@@ -393,3 +393,17 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - File: `.vercelignore`, `STORY_BLACKHAT.md`.
 - Regole applicate: §5 (il `.vercelignore` esclude documenti e strumenti), §9 (`vercel deploy --dry` non deve elencare documenti).
 - Da fare / aperto: l'atlante nella cartella condivisa (§6.1) resta in sospeso per scelta.
+
+## 2026-12-22 – Attività bh_sqli: specifica e livello 1 giocabile
+- Branch: `claude/project-thread-86mz5r`
+- Cosa:
+  - `docs/blackhat_sqli.md`: specifica dell'attività SQL injection in 4 livelli. I primi tre seguono le fasi osserva, attacca, correggi, riprova; il quarto è una revisione di sola difesa.
+  - `game/src/minigames/bh_sqli/`: livello 1 (accesso) giocabile, in italiano e inglese, con test e manuale. Stesso stile di `bh_ssh`.
+- Perché: richiesta di un minigioco che spieghi la SQL injection con una parte di attacco e una di difesa, dalle query semplici a quelle parametrizzate, usando SQL come linguaggio.
+- File: `docs/blackhat_sqli.md`, `game/src/minigames/bh_sqli/*` (nuovi), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §1–§6; §6.7 (nessuna digitazione), §6.8 (attacchi simulati, colore sempre con etichetta).
+- Controlli: `node --test` → 15 su 15; prove della guida §5 in Chromium a 1280 × 720 e 844 × 390, tutte superate per il livello 1. Mappe non toccate.
+- Da fare / aperto:
+  - livelli 2, 3 e 4; fino ad allora l'attività non va integrata;
+  - il terminale è all'esterno di DATA: proposta di spostarlo nell'interno `house_bh_sqli`, ancora da creare;
+  - nome dell'NPC Iris da confermare; prova su uno smartphone vero.
