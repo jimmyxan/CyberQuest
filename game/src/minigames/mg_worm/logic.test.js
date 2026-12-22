@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   LEVELS, MAX_STARS, newRun, status, linksOf, threatened, checkPatch, checkCut, playTurn, starsFor,
-  isUnlocked, progress, keepBest, isSummaryRight, isQuizRight, shuffledOrder,
+  isUnlocked, progress, keepBest, isRight, shuffledOrder,
+  RECOVERY_STEPS, cablesOf, newRecovery, cutCable, completeStep,
 } from './logic.js';
 import texts from './texts.js';
 
@@ -197,9 +198,9 @@ test('livelli sbloccati con almeno una stella nel precedente, tutti se già comp
   assert.ok(isUnlocked(2, [0, 0, 0], true));
 });
 
-test('verifica finale: almeno 6 stelle e tutti e tre i livelli completati', () => {
+test('recupero dell\'ufficio: si apre con almeno 6 stelle e tutti e tre i livelli completati', () => {
   assert.equal(MAX_STARS, 9);
-  const open = best => progress(best).quizOpen;
+  const open = best => progress(best).recoveryOpen;
   // esempi della specifica
   assert.ok(!open([1, 1, 1]));
   assert.ok(!open([2, 2, 1]));
@@ -207,8 +208,8 @@ test('verifica finale: almeno 6 stelle e tutti e tre i livelli completati', () =
   assert.ok(open([3, 2, 1]));
   // precisazione: 6 stelle non bastano se manca un livello
   assert.ok(!open([3, 3, 0]));
-  assert.deepEqual(progress([3, 3, 0]), { total: 6, missingLevels: [2], missingStars: 0, quizOpen: false });
-  assert.deepEqual(progress([1, 1, 1]), { total: 3, missingLevels: [], missingStars: 3, quizOpen: false });
+  assert.deepEqual(progress([3, 3, 0]), { total: 6, missingLevels: [2], missingStars: 0, recoveryOpen: false });
+  assert.deepEqual(progress([1, 1, 1]), { total: 3, missingLevels: [], missingStars: 3, recoveryOpen: false });
   assert.deepEqual(progress([0, 0, 0]).missingLevels, [0, 1, 2]);
 });
 
@@ -219,19 +220,39 @@ test('rigiocare un livello non fa perdere stelle', () => {
 });
 
 // ---------- domande ----------
-test('risposte giuste delle domande di riepilogo e della verifica finale', () => {
-  const it = texts.it;
-  const right = (lvl, i) => it.levels[lvl].summary.options[i];
-  assert.equal(right(0, [0, 1, 2, 3].find(i => isSummaryRight(0, i))), 'A–B');
-  assert.match(right(1, [0, 1, 2, 3].find(i => isSummaryRight(1, i))), /E/);
-  assert.equal(right(2, [0, 1, 2, 3].find(i => isSummaryRight(2, i))), '3');
-  it.levels.forEach((l, lvl) => assert.equal(l.summary.options.filter((_, i) => isSummaryRight(lvl, i)).length, 1));
-  it.quiz.forEach((q, n) => {
-    assert.equal(q.options.length, 4);
-    assert.equal(q.options.filter((_, i) => isQuizRight(n, i)).length, 1);
-  });
-  assert.match(it.quiz[0].options.find((_, i) => isQuizRight(0, i)), /autonomamente/);
-  assert.match(it.quiz[3].options.find((_, i) => isQuizRight(3, i)), /separare/);
+test('risposte giuste delle domande della fase 4', () => {
+  assert.deepEqual(sorted(Object.keys(texts.it.questions)), ['patch', 'update', 'worm']);
+  for (const lang of ['it', 'en']) {
+    for (const [key, q] of Object.entries(texts[lang].questions)) {
+      assert.equal(q.options.length, 4);
+      assert.equal(q.explain.length, 4);
+      assert.equal(q.options.filter((_, i) => isRight(key, i)).length, 1, key);
+    }
+  }
+  const right = key => texts.it.questions[key].options.find((_, i) => isRight(key, i));
+  assert.match(right('worm'), /autonomamente/);
+  assert.match(right('patch'), /isolare e ripulire/);
+  assert.match(right('update'), /correggere vulnerabilità/);
+});
+
+test('recupero: prima si tagliano i 3 cavi, poi si formatta, poi si aggiorna, con le domande al loro posto', () => {
+  let s = newRecovery(OFFICE.net, 'mine');
+  assert.deepEqual(sorted(s.left), ['davide', 'giulia', 'netbox']);
+  assert.throws(() => completeStep(s, 'cut'), /fuori ordine/, 'i cavi si concludono solo tagliandoli');
+  assert.throws(() => completeStep(s, 'format'), /fuori ordine/, 'non si formatta un computer collegato');
+  s = cutCable(s, 'davide');
+  assert.equal(cutCable(s, 'davide'), s, 'un cavo già tagliato non cambia niente');
+  s = cutCable(s, 'netbox');
+  assert.equal(s.step, 'cut');
+  s = cutCable(s, 'giulia');
+  const order = ['askWorm', 'askPatch', 'format', 'stick', 'patch', 'askUpdate'];
+  assert.deepEqual(RECOVERY_STEPS, ['cut', ...order, 'done']);
+  for (const step of order) {
+    assert.equal(s.step, step);
+    s = completeStep(s, step);
+  }
+  assert.equal(s.step, 'done');
+  assert.throws(() => completeStep(s, 'done'), /fuori ordine/);
 });
 
 test('ordine casuale delle risposte: una permutazione, che cambia con il caso', () => {
@@ -256,5 +277,132 @@ test('ogni nodo e ogni zona dei dati ha un nome nei testi', () => {
       for (const z of l.zones ?? []) assert.ok(texts[lang].zones[z.id], `${lang}: zona ${z.id}`);
     }
     assert.equal(texts[lang].levels.length, LEVELS.length);
+  }
+});
+
+// ---------- storia: ufficio, quartiere, server dati ----------
+import { infectionWaves, makeGrid, isFree, touches, findPath, nearTarget, faceTo } from './logic.js';
+import { OFFICE, COLLEAGUES, seatOf, DISTRICT, DATACENTER, RECOVERY, TUNE } from './data.js';
+
+test('contagio nell\'ufficio: parte dalla tua postazione e raggiunge, ondata dopo ondata, tutto ciò che è collegato', () => {
+  const waves = infectionWaves(OFFICE.net, 'mine');
+  assert.deepEqual(waves[0], ['mine']);
+  const all = waves.flat();
+  assert.equal(new Set(all).size, all.length, 'ogni nodo si infetta una volta sola');
+  assert.deepEqual(sorted(all), sorted([...Object.keys(OFFICE.desks), 'netbox']), 'tutte le postazioni e l\'armadio di rete');
+  assert.ok(waves.length >= 3, 'il worm si vede passare in più ondate');
+  // ogni nodo di un'ondata è collegato da un cavo a un nodo dell'ondata precedente
+  for (let k = 1; k < waves.length; k++) {
+    for (const id of waves[k]) {
+      assert.ok(OFFICE.net.some(([a, b]) => (a === id && waves[k - 1].includes(b)) || (b === id && waves[k - 1].includes(a))), id);
+    }
+  }
+  assert.deepEqual(infectionWaves([['a', 'b']], 'c'), [['c']], 'un nodo senza cavi resta solo');
+});
+
+test('movimento: griglia con bordo di muro, percorsi più brevi, nessun percorso se chiuso', () => {
+  const g = makeGrid(6, 5, [{ x: 2, y: 1, w: 1, h: 2 }]);
+  assert.ok(!isFree(g, 0, 0) && !isFree(g, 5, 2) && !isFree(g, 2, 2) && isFree(g, 1, 1) && !isFree(g, 9, 9));
+  assert.deepEqual(findPath(g, [1, 1], (x, y) => x === 1 && y === 1), []);
+  const p = findPath(g, [1, 1], (x, y) => x === 3 && y === 1);
+  assert.equal(p.length, 6, 'gira intorno al blocco');
+  assert.deepEqual(p.at(-1), [3, 1]);
+  for (let i = 0; i < p.length; i++) {
+    const [ax, ay] = i ? p[i - 1] : [1, 1];
+    assert.equal(Math.abs(p[i][0] - ax) + Math.abs(p[i][1] - ay), 1, 'un passo alla volta');
+    assert.ok(isFree(g, ...p[i]));
+  }
+  const closed = makeGrid(6, 5, [{ x: 2, y: 1, w: 1, h: 3 }]);
+  assert.equal(findPath(closed, [1, 1], (x, y) => x === 4 && y === 1), null);
+});
+
+test('movimento: accanto, davanti e direzione verso un oggetto', () => {
+  const r = { x: 3, y: 3, w: 2, h: 1 };
+  assert.ok(touches(r, 3, 2) && touches(r, 4, 4) && touches(r, 2, 3) && touches(r, 5, 3));
+  assert.ok(!touches(r, 2, 2) && !touches(r, 3, 3) && !touches(r, 6, 3));
+  assert.deepEqual(faceTo(r, 4, 2), [0, 1]);
+  assert.deepEqual(faceTo(r, 3, 4), [0, -1]);
+  assert.deepEqual(faceTo(r, 2, 3), [1, 0]);
+  assert.deepEqual(faceTo(r, 5, 3), [-1, 0]);
+  const a = { id: 'a', x: 1, y: 1 }, b = { id: 'b', x: 3, y: 2 };
+  assert.equal(nearTarget([a, b], 2, 2, [1, 0]).id, 'b', 'prima quello davanti');
+  assert.equal(nearTarget([a, b], 2, 2, [0, 1]).id, 'b', 'poi uno qualsiasi accanto');
+  assert.equal(nearTarget([a, b], 2, 1, [-1, 0]).id, 'a');
+  assert.equal(nearTarget([a, b], 5, 5, [0, 1]), null);
+});
+
+// Ogni oggetto si raggiunge a piedi dalla porta; i blocchi non si sovrappongono a oggetti e partenze.
+const office = {
+  ...OFFICE, blocks: [...OFFICE.blocks, ...COLLEAGUES.map(seatOf)],
+  targets: [...Object.values(OFFICE.desks), OFFICE.netbox, OFFICE.usb],
+};
+const datacenter = { ...DATACENTER, targets: [DATACENTER.tech, DATACENTER.station] };
+const recovery = {
+  ...RECOVERY, targets: [...Object.values(RECOVERY.desks), RECOVERY.netbox, ...Object.values(RECOVERY.cuts), RECOVERY.tech],
+};
+for (const [label, map] of [['ufficio', office], ['server dati', datacenter], ['ufficio in rovina', recovery]]) {
+  test(`mappa ${label}: tutto raggiungibile dalla porta, niente sovrapposizioni`, () => {
+    const g = makeGrid(map.cols, map.rows, [...map.blocks, ...map.targets]);
+    assert.ok(isFree(g, ...map.start));
+    if (map.back) assert.ok(isFree(g, ...map.back) && findPath(g, map.start, (x, y) => x === map.back[0] && y === map.back[1]));
+    for (const r of map.targets) assert.ok(findPath(g, map.start, (x, y) => touches(r, x, y)), JSON.stringify(r));
+    assert.equal(map.door, map.start[0], 'la porta è sotto la partenza');
+    const cells = new Set();
+    for (const r of [...map.blocks, ...map.targets]) {
+      for (let y = r.y; y < r.y + (r.h ?? 1); y++) {
+        for (let x = r.x; x < r.x + (r.w ?? 1); x++) {
+          assert.ok(!cells.has(`${x},${y}`), `casella ${x},${y} usata due volte`);
+          assert.ok(x > 0 && y > 0 && x < map.cols - 1 && y < map.rows - 1, `casella ${x},${y} sul muro`);
+          cells.add(`${x},${y}`);
+        }
+      }
+    }
+  });
+}
+
+test('ufficio: la tua sedia è libera (ci si siede davanti al computer), i colleghi siedono alle loro scrivanie', () => {
+  assert.ok(!COLLEAGUES.includes('mine'));
+  assert.equal(COLLEAGUES.length, Object.keys(OFFICE.desks).length - 1);
+  const g = makeGrid(office.cols, office.rows, [...office.blocks, ...office.targets]);
+  const mine = OFFICE.desks.mine;
+  assert.ok(isFree(g, mine.x, mine.y + 1));
+  for (const id of COLLEAGUES) assert.ok(touches(OFFICE.desks[id], seatOf(id).x, seatOf(id).y), id);
+});
+
+test('ufficio in rovina: un punto di taglio per ogni cavo della tua postazione, sopra il suo cavo', () => {
+  assert.deepEqual(sorted(Object.keys(RECOVERY.cuts)), sorted(cablesOf(OFFICE.net, 'mine')));
+  // il cavo (world in index.js) scende dalla tua scrivania in verticale fino all'altezza dell'altro capo, poi va in orizzontale
+  const plug = r => [r.x + r.w / 2, r.y + r.h];
+  const [mx, my] = plug(OFFICE.desks.mine);
+  for (const [id, c] of Object.entries(RECOVERY.cuts)) {
+    const [ox, oy] = plug(OFFICE.desks[id] ?? OFFICE[id]);
+    if (c.vertical) {
+      assert.equal(c.x + c.w / 2, mx, id);
+      assert.ok(c.y >= Math.min(my, oy) && c.y < Math.max(my, oy), id);
+    } else {
+      assert.equal(c.y, oy, id);
+      assert.ok(c.x + 0.5 > Math.min(mx, ox) && c.x + 0.5 < Math.max(mx, ox), id);
+    }
+    assert.ok(texts.it.rec.cuts[id] && texts.en.rec.cuts[id], id);
+  }
+});
+
+test('quartiere e tempi: tre stabilimenti con le finestre, tempi positivi', () => {
+  assert.deepEqual(Object.keys(DISTRICT).filter(k => k !== 'trees'), ['office', 'offices', 'datacenter']);
+  for (const b of ['office', 'offices']) assert.ok(DISTRICT[b].floors > 0 && DISTRICT[b].w > 0 && DISTRICT[b].d > 0);
+  for (const [k, v] of Object.entries(TUNE)) assert.ok(v > 0, k);
+});
+
+test('storia: ogni postazione, collega e stabilimento ha i suoi testi', () => {
+  for (const lang of ['it', 'en']) {
+    const t = texts[lang];
+    for (const id of [...Object.keys(OFFICE.desks), 'netbox', 'usb']) assert.ok(t.office.names[id], `${lang}: ${id}`);
+    for (const id of COLLEAGUES) assert.equal(t.office.talk[id].length, 2, `${lang}: battute di ${id}`);
+    for (const b of ['office', 'offices', 'datacenter']) assert.ok(t.district.names[b], `${lang}: ${b}`);
+    for (const k of ['desk', 'mine', 'usb', 'netbox', 'tech', 'station', 'cut']) assert.ok(t.verbs[k], `${lang}: verbo ${k}`);
+    assert.equal(t.phases.length, 4);
+    assert.ok(t.tutorial.length + 1 <= 3, 'spiegazione iniziale + tutorial della postazione: al massimo 3 schermate');
+    assert.match(t.office.mail.fromAddr, /\.example$/);
+    assert.match(t.office.mail.toAddr, /\.example$/);
   }
 });
