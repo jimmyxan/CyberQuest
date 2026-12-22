@@ -22,7 +22,7 @@ Nel frattempo il telefono raccoglie tutto. Ma il protagonista scopre che in ques
 
 Il Varco si apre su una foresta silenziosa cresciuta tra le rovine di una città. Qui tutto è sfuggito di mano: i malware nati nell'epoca dei black hat si sono diffusi senza controllo, hanno paralizzato ospedali, reti elettriche e comunicazioni, e gran parte dell'umanità non c'è più. I pochi sopravvissuti vivono nascosti in un villaggio infestato dai programmi maligni.
 
-Il protagonista li aiuta a liberarsi, un malware alla volta: smaschera un trojan travestito da programma innocuo, affronta un ransomware che tiene in ostaggio i dati del villaggio, difende dalle sue tre postazioni la centrale sotto attacco di una botnet e ferma un worm che salta da un computer all'altro. Dai racconti dei sopravvissuti ricostruisce anche la classifica dei malware che hanno fatto più danni.
+Il protagonista li aiuta a liberarsi, un malware alla volta: smaschera un trojan travestito da programma innocuo, sconfigge un adware che sommerge gli schermi di pubblicità, affronta un ransomware che tiene in ostaggio i dati del villaggio, difende dalle sue tre postazioni la centrale sotto attacco di una botnet e ferma un worm che salta da un computer all'altro. Dai racconti dei sopravvissuti ricostruisce anche la classifica dei malware che hanno fatto più danni.
 
 Una volta liberato il villaggio, il protagonista ha capito abbastanza: deve tornare a casa e avvertire il laboratorio. Riavvia il Varco per rientrare nel presente, ma la macchina, danneggiata dal viaggio, si blocca a metà strada.
 
