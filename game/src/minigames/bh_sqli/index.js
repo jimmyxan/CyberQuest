@@ -56,7 +56,7 @@ function el(tag, attrs = {}, ...children) {
 
 // ---------- la tua attività ----------
 const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
-const GUARD = 300;         // ms in cui si ignorano i clic dopo un cambio di schermata
+const GUARD = 300;         // ms in cui si ignorano i clic dopo un cambio di scheda (tutorial, riepilogo)
 const HIDDEN_PW = '••••••';
 
 // Come el, ma per gli elementi SVG (disegni decorativi).
@@ -97,11 +97,13 @@ const PICTURES = [
 
 function start({ root, t, done, nick, finish, signal }) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('reduced');
-  // Ignora i clic che arrivano subito dopo un cambio di schermata (doppio clic, Invio tenuto premuto).
-  let shownAt = 0;
+  // Il doppio clic e l'Invio tenuto premuto valgono una volta sola. Durante il gioco non c'è nessuna attesa:
+  // un clic veloce su un altro pulsante funziona subito.
+  let shownAt = -GUARD;
   const button = (content, fn, attrs = {}) => el('button', {
-    type: 'button', ...attrs, onclick: e => { if (performance.now() - shownAt >= GUARD) fn(e); },
+    type: 'button', ...attrs, onclick: e => { if (e.detail < 2 && performance.now() - shownAt >= GUARD) fn(e); },
   }, ...[content].flat());
+  root.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });
 
   // Il Tab gira dentro la finestra: fuori, i tasti arriverebbero al motore.
   root.addEventListener('keydown', e => {
@@ -168,6 +170,7 @@ function start({ root, t, done, nick, finish, signal }) {
     const result = el('p', { class: 'result', role: 'status' });
     show(el('div', { class: 'game' }, stages, ask, el('div', { class: 'work' }, left, right, db), result));
     body.classList.add('play');
+    shownAt = -GUARD;
     hintBtn.hidden = false;
     scorePill.hidden = false;
     onHint = () => { requestHint(g); render(); };
@@ -178,10 +181,8 @@ function start({ root, t, done, nick, finish, signal }) {
       const s = t.steps[step(g).id];
       const out = move();
       if (!out) return;
-      if (g.done) {
-        feedback = { text: s.ok, tone: 'ok' };
-        shownAt = performance.now();   // il pulsante Avanti non deve prendere un doppio clic
-      } else feedback = { text: out === 'wrong' ? texts : s.half, tone: out === 'wrong' ? 'bad' : 'ok' };
+      if (g.done) feedback = { text: s.ok, tone: 'ok' };
+      else feedback = { text: out === 'wrong' ? texts : s.half, tone: out === 'wrong' ? 'bad' : 'ok' };
       render();
       if (g.done) ask.querySelector('[data-k="next"]').focus({ preventScroll: true });
     }
@@ -191,7 +192,6 @@ function start({ root, t, done, nick, finish, signal }) {
       if (g.won) { lesson(g); return; }
       feedback = null;
       explained = null;
-      shownAt = performance.now();
       body.scrollTop = 0;
       render();
       root.focus();

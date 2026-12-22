@@ -39,7 +39,7 @@ function outcome(g, ok) {
   return 'wrong';
 }
 export function choose(g, id) {
-  if (g.done || step(g).kind !== 'choose' || !option(step(g).id, id)) return null;
+  if (g.done || step(g).kind !== 'choose' || !option(step(g).id, id) || g.choice === id) return null;
   g.choice = id;
   return outcome(g, !!option(step(g).id, id).right);
 }

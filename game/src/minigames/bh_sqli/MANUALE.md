@@ -38,6 +38,7 @@ Lo stato è un solo oggetto (`newGame`). Ogni mossa lo cambia e `render` ridiseg
 | Passi e loro ordine | `data.js`, `STEPS` | 14 | si può accorciare la lezione togliendo una voce |
 | Passi in cui un errore toglie punti | `data.js`, `GRADED` | `pick`, `defend`, `bind` | severità |
 | Errori prima della soluzione | `logic.js`, `HINT2_AFTER` | 2 | quando si sblocca il secondo suggerimento |
+| Attesa contro il doppio clic nel tutorial | `index.js`, `GUARD` | 300 ms | nel gioco non c'è attesa: il doppio clic si riconosce da `event.detail` |
 | Punteggio | `logic.js`, `SCORE` | 100, −10 per soluzione vista, −2 per errore, minimo 40 | severità |
 
 ## 5. Per l'integrazione

@@ -422,3 +422,12 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: guida dei minigiochi §1–§6 (tutorial di 3 schermate, pulsanti di almeno 44 px); §6.7, §6.8.
 - Controlli: `node --test` → 16 su 16; prove della guida §5 in Chromium a 1280 × 720 e 844 × 390, italiano e inglese. Mappe non toccate.
 - Da fare / aperto: livelli 2–4 con guida che diminuisce; prova su uno smartphone vero; i punti della voce precedente.
+
+## 2026-12-22 – Attività bh_sqli: clic più pronti
+- Branch: `claude/project-thread-86mz5r`
+- Cosa: durante il gioco i clic non si ignorano più per 300 ms dopo ogni passo. Il doppio clic e l'Invio tenuto premuto valgono comunque una volta sola; ripetere la stessa scelta sbagliata non conta come nuovo errore.
+- Perché: claudio trovava il gioco lento. Il disegno di ogni passo richiede pochi millisecondi; i clic veloci invece andavano persi.
+- File: `game/src/minigames/bh_sqli/` (`index.js`, `logic.js`, `logic.test.js`, `MANUALE.md`), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §5, prova 9 (clic veloci).
+- Controlli: `node --test` → 16 su 16; prove in Chromium a 1280 × 720 e 844 × 390.
+- Da fare / aperto: come nella voce precedente.

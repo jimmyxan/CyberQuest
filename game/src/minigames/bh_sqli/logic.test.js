@@ -136,7 +136,11 @@ test('suggerimenti: la soluzione si sblocca con gli errori e costa punti', () =>
   const g = at('always');
   requestHint(g); requestHint(g);
   assert.equal(g.hint, 1);
-  for (let i = 0; i < HINT2_AFTER; i++) choose(g, 'and');
+  choose(g, 'and');
+  assert.equal(choose(g, 'and'), null, 'la stessa scelta ripetuta non conta');
+  assert.equal(g.fails, 1);
+  choose(g, 'false');
+  assert.equal(g.fails, HINT2_AFTER);
   assert.ok(canSolve(g));
   requestHint(g);
   assert.equal(g.hint, 2);
