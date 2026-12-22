@@ -1,47 +1,44 @@
 # Manuale: SQL injection (`bh_sqli`)
 
 - **Autore:** modugnoclaudio (scritto con Claude Code)
-- **Stato:** bozza (livello 1 di 4 giocabile dall'inizio alla fine; i livelli 2, 3 e 4 mancano)
+- **Stato:** bozza (mini lezione e livello 1 di 4 giocabili dall'inizio alla fine; i livelli 2, 3 e 4 mancano)
 - **Aggiornato il:** 2026-12-22
 - **Specifica:** `docs/blackhat_sqli.md`
 
 ## 1. In breve
-Il giocatore prova la sicurezza del sito di prova di un'azienda inventata (Boreale Archivi), con un'autorizzazione. Vede la query SQL cambiare mentre compone il testo del campo password, entra senza password, poi corregge la falla con una query parametrizzata e verifica che l'attacco non passi più. Il livello 1 dura circa 3–4 minuti; l'attività completa ne prevede 10–12.
+Il giocatore impara le basi di SQL con una lezione da giocare, poi prova la sicurezza del sito di un'azienda inventata (Boreale Archivi), con un'autorizzazione: entra senza password, corregge la falla con una query parametrizzata e verifica che l'attacco non passi più. Lezione e livello 1 durano circa 5–6 minuti; l'attività completa ne prevede 12–14.
 
 ## 2. Come si gioca
-1. **Tutorial, 3 schede:** cos'è una query, la missione autorizzata, come si gioca. Con "già completata" c'è *Salta il tutorial*.
-2. **Osserva:** *Accedi* con i valori già scritti, poi si toccano le due parti della query scritte dall'utente.
-3. **Attacca:** si compongono fino a 3 tessere nel campo Password e si preme *Accedi*. Si tolgono toccandole di nuovo.
-4. **Correggi:** tre difese. Con quelle sbagliate l'attacco riparte e passa. Con quella giusta si monta la query parametrizzata.
-5. **Riprova:** si rilancia l'attacco, che fallisce, e si controlla l'accesso normale.
-6. **Riepilogo** con prima, ora e punteggio. *Torna al gioco* → `play` restituisce `true`.
+1. **Tutorial, 3 schede.** Con "già completata" c'è *Salta il tutorial*.
+2. **Schermata unica:** richiesta fissa in alto, sito → query → database al centro, esito dell'ultima mossa in fondo. *Avanti* compare nella richiesta quando il passo è completato.
+3. **14 passi in 5 fasi:** Impara SQL (4), Osserva (2), Attacca (4), Correggi (2), Riprova (2).
+4. **Riepilogo** con prima, ora e punteggio. *Torna al gioco* → `play` restituisce `true`.
 
-Ogni errore ha una spiegazione e si può riprovare. Nessun errore blocca.
+Ogni errore ha una spiegazione e si può riprovare. Toccando un pezzo della query si legge che cosa fa.
 
-**Soluzione completa:** Avanti, Avanti, Apri il terminale → Accedi → tocca `iris` e `pixel` → Avanti → `'`, `OR 1=1`, `--` → Accedi → Avanti → Query parametrizzata → campo Nome, campo Password → Applica la correzione → Avanti → Rilancia l'attacco → Accesso normale di Iris → Avanti → Torna al gioco.
+**Soluzione completa** (dopo ogni passo, *Avanti*): `SELECT * FROM users` → `WHERE name = 'iris'` → il filtro con due virgolette → `OR 1=1` → Accedi → tocca `iris` e `pixel` → `'` → `OR 1=1` → `--` → Accedi → Query parametrizzata → Nome, Password → Accedi → Accedi → Torna al gioco.
 
 ## 3. Com'è fatta
 | File | Cosa contiene |
 |---|---|
-| `index.js` | `play` (dal modello, non modificata) e `start`: tutorial, gioco (`renderSite`, `renderQuery`, `renderControls`, `renderPanel`), riepilogo |
-| `logic.js` | regole senza DOM né testi: `evaluate` (risposta del database), `segments` (pezzi della query con il ruolo), le mosse, `next`, suggerimenti, punteggio |
-| `data.js` | tessere, query, righe della tabella, difese |
-| `texts.js` | testi in italiano e inglese |
-| `logic.test.js` | 15 test |
-| `style.css` | aspetto, stesso stile di `bh_ssh` |
+| `index.js` | `play` (dal modello, non modificata) e `start`: tutorial, gioco (`renderAsk`, `renderLeft`, `renderQuery`, `renderDb`), riepilogo |
+| `logic.js` | regole senza DOM né testi: mosse (`choose`, `login`, `pick`, `assign`), `query` (pezzi con il ruolo), `database` (risposta e condizioni riga per riga), suggerimenti, punteggio |
+| `data.js` | passi (`STEPS`), scelte di ogni passo (`OPTIONS`), righe della tabella |
+| `texts.js` | testi in italiano e inglese; ogni passo ha `ask`, `note`, `ok`, `why`, `hints` |
+| `logic.test.js` | 16 test |
+| `style.css` | aspetto, stessi colori di `bh_ssh` |
 
-Lo stato è un solo oggetto (`newGame`). Ogni mossa lo cambia e `render` ridisegna tutto; gli elementi con `data-k` ritrovano il focus. `g.ready` dice che la fase è completata, `next` passa alla successiva.
+Lo stato è un solo oggetto (`newGame`). Ogni mossa lo cambia e `render` ridisegna tutto; gli elementi con `data-k` ritrovano il focus. Per aggiungere un passo: una voce in `STEPS`, le scelte in `OPTIONS`, i testi in `steps`.
 
-`evaluate` non è un interprete SQL: riconosce solo le tessere. I suoi esiti sono stati confrontati con SQLite su tutte le 86 combinazioni possibili, senza differenze.
+`database` non è un interprete SQL: riconosce solo le scelte previste. Gli esiti sono stati confrontati con SQLite per ogni scelta, senza differenze.
 
 ## 4. Cosa si può regolare
 | Cosa | Dove (file, nome) | Valore attuale | Effetto |
 |---|---|---|---|
-| Tessere nel campo | `data.js`, `MAX_TILES` | 3 | con più di 3 la soluzione non è più una sola (c'è un test) |
-| Ordine delle tessere | `data.js`, `TILE_ORDER` | sparso | non deve suggerire la soluzione |
+| Passi e loro ordine | `data.js`, `STEPS` | 14 | si può accorciare la lezione togliendo una voce |
+| Passi in cui un errore toglie punti | `data.js`, `GRADED` | `pick`, `defend`, `bind` | severità |
 | Errori prima della soluzione | `logic.js`, `HINT2_AFTER` | 2 | quando si sblocca il secondo suggerimento |
 | Punteggio | `logic.js`, `SCORE` | 100, −10 per soluzione vista, −2 per errore, minimo 40 | severità |
-| Durata dell'avviso | `index.js`, `TOAST_TIME` | 2600 ms | quanto resta "Fase completata" |
 
 ## 5. Per l'integrazione
 - **Nome:** SQL injection / SQL injection
@@ -60,13 +57,14 @@ Lo stato è un solo oggetto (`newGame`). Ogni mossa lo cambia e `render` ridiseg
 | bassa | Il nome di Iris, NPC nuovo, è da confermare con il gruppo | `texts.js`, `data.js` | — | — |
 
 ## 7. Da completare
-- [ ] Livelli 2 (catalogo), 3 (pagina muta) e 4 (revisione).
+- [ ] Livelli con guida che diminuisce (specifica §4): 2 (catalogo), 3 (pagina muta) e 4 (revisione).
 - [ ] Prova su uno smartphone vero.
 - [ ] Interno `house_bh_sqli` e NPC Iris.
 
 ## 8. Scelte e differenze dalla specifica
 - Query in SQL, uguale nelle due lingue, con una spiegazione in parole sotto ogni tessera (richiesta di claudio).
-- I tentativi a vuoto nella fase *Attacca* non tolgono punti: contano solo per sbloccare il suggerimento.
+- Richiesta sempre visibile, lezione di SQL giocabile e attacco a passi: modifiche chieste da claudio dopo la prima prova.
+- Gli errori nella lezione e nella fase *Attacca* non tolgono punti: contano solo per sbloccare la soluzione.
 - Il Tab resta dentro la finestra: senza, il focus usciva e i tasti arrivavano al motore. `bh_ssh` non ha questo controllo.
 
 ## 9. Verifiche
@@ -74,13 +72,13 @@ Prove fatte con Chromium, in automatico.
 
 | Prova (guida §5) | Esito | Chi e quando | Note |
 |---|---|---|---|
-| Test automatici | ✅ | Claude Code, 2026-12-22 | 15 su 15 |
-| 1. Fino alla fine, italiano | ✅ | Claude Code, 2026-12-22 | solo il livello 1 |
+| Test automatici | ✅ | Claude Code, 2026-12-22 | 16 su 16 |
+| 1. Fino alla fine, italiano | ✅ | Claude Code, 2026-12-22 | lezione e livello 1 |
 | 2. Inglese | ✅ | Claude Code, 2026-12-22 | |
 | 3. Esci e riavvia | ✅ | Claude Code, 2026-12-22 | |
 | 4. Esc | ✅ | Claude Code, 2026-12-22 | |
-| 5. Errori | ✅ | Claude Code, 2026-12-22 | un errore per ogni fase in cui si può sbagliare; gli altri esiti nei test |
+| 5. Errori | ✅ | Claude Code, 2026-12-22 | almeno un errore in ogni passo a scelta multipla; tutti gli esiti nei test |
 | 6. Già completata | ✅ | Claude Code, 2026-12-22 | |
 | 7. Solo tastiera | ✅ | Claude Code, 2026-12-22 | |
-| 8. 844 × 390 | ✅ | Claude Code, 2026-12-22 | emulato, non su un telefono vero |
+| 8. 844 × 390 | ✅ | Claude Code, 2026-12-22 | emulato, non su un telefono vero; in alcuni passi la parte centrale scorre |
 | 9. Clic veloci | ✅ | Claude Code, 2026-12-22 | clic casuali doppi per 12 s, nessun errore |

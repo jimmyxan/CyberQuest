@@ -7,8 +7,8 @@ Autore: claudio (bozza scritta con Claude Code), 2026-12-22. **Stato: approvata 
 
 Il giocatore è al terminale della banca dati DATA. **Boreale Archivi** (`boreale.example`, azienda inventata) lo ha incaricato di un **test di sicurezza autorizzato** sul suo sito di prova. In ogni livello sfrutta una falla, la corregge e rilancia lo stesso attacco per vedere se la correzione regge.
 
-- **Livelli:** 4. I primi tre sono "attacca e difendi", il quarto è una revisione.
-- **Durata prevista:** 10–12 minuti (tutorial 1, livelli 1–3 circa 3 ciascuno, livello 4 circa 2).
+- **Livelli:** una mini lezione di SQL da giocare, poi 4 livelli. I primi tre sono "attacca e difendi", il quarto è una revisione.
+- **Durata prevista:** 12–14 minuti (tutorial e lezione circa 3, livelli 1–3 circa 3 ciascuno, livello 4 circa 2).
 - **Idea centrale:** la falla nasce quando il programma **incolla** il testo dell'utente dentro la query. Il database non sa più quale parte è un **dato** e quale è un **comando**.
 - **Tutto è simulato** dentro la finestra: nessun database, nessuna rete.
 
@@ -24,49 +24,64 @@ Il giocatore è al terminale della banca dati DATA. **Boreale Archivi** (`boreal
 
 ## 3. La schermata
 
-Stessa impostazione di `bh_ssh` (intestazione, pannello Missione, suggerimento), con il terminale sostituito da due riquadri: il **sito** e la **query**.
-
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │ BLACK HAT · BANCA DATI   SQL injection     ★ Punti  💡 Aiuto  ✕ Esci │
-├──────────────────────┬────────────────────────┬──────────────────────┤
-│ IL SITO              │ LA QUERY               │ LIVELLO 1 DI 4       │
-│ Nome                 │ SELECT * FROM users    │ ✓ Osserva            │
-│ [ iris             ] │ WHERE name = 'iris'    │ ➤ Attacca            │
-│ Password             │ AND password = '____'; │ 🔒 Correggi          │
-│ [ ____ ____ ____   ] │                        │ 🔒 Riprova           │
-│ [ Accedi ]           │ Risposta del database  ├──────────────────────┤
-│ ✕ Accesso negato     │ Righe trovate: 0       │ OBIETTIVO            │
-├──────────────────────┴────────────────────────┤ Entra senza sapere   │
-│ ℹ Guida: cosa fare, o perché non ha funzionato│ la password          │
-│ [pixel] [OR 1=1] [--] [123456] [']            │ 💡 SUGGERIMENTO      │
-└───────────────────────────────────────────────┴──────────────────────┘
+│ ✓ Impara SQL   ✓ Osserva   ➤ Attacca   ○ Correggi   ○ Riprova        │
+├──────────────────────────────────────────────────────────────────────┤
+│ Attacca · passo 2 di 4                                               │
+│ AGGIUNGI IL PEZZO CHE RENDE IL FILTRO VERO PER OGNI RIGA.  [ Avanti ]│
+│ Non conosci la password, quindi quella condizione sarà falsa. …      │
+├───────────────────┬──────────────────────────┬───────────────────────┤
+│ 1 · IL SITO       │ 2 · LA QUERY             │ 3 · IL DATABASE       │
+│ campi, tessere,   │ SELECT * FROM users      │ righe trovate         │
+│ [ Accedi ]        │ WHERE name = 'iris' …    │ tabella: vero / falso │
+│                   │ spiegazione al tocco     │ riga per riga         │
+├───────────────────┴──────────────────────────┴───────────────────────┤
+│ ✓ / ✗ Esito dell'ultima mossa, con il perché                         │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Sito:** la pagina dell'azienda, come la vede un utente normale.
-- **Query:** si aggiorna a ogni tessera. Ogni pezzo ha colore **e** etichetta: `DATO` (ciano, bordo tratteggiato) o `COMANDO` (magenta, bordo pieno); ciò che il commento `--` fa saltare è `IGNORATO` (barrato). Quando un pezzo scritto dall'utente passa da DATO a COMANDO, colore ed etichetta cambiano subito.
-- **Tessere:** si toccano per aggiungerle e si ritoccano per toglierle. Non si digita nulla. Con la tastiera: Tab o frecce per spostarsi, Invio per scegliere.
-- **Linguaggio: SQL**, uguale in italiano e in inglese, con nomi di tabelle e colonne in inglese. Ogni tessera ha sotto una spiegazione in parole ("sempre vero", "ignora il resto"), così si gioca anche senza conoscere SQL.
-- **Smartphone (844 × 390):** Sito e Query restano affiancati, più compatti; il pannello Missione va in una tendina, come in `bh_ssh`.
+- **Richiesta:** in alto, in grande. Dice **una sola** azione, con il verbo all'inizio, più una riga che spiega. Non cambia finché il passo non è completato; *Avanti* compare sempre lì.
+- **Esito:** in fondo, separato dalla richiesta. Un errore non copre mai che cosa si deve fare.
+- **Lettura da sinistra a destra:** quello che fai → la query che parte → che cosa risponde il database.
+- **Query:** si aggiorna a ogni mossa. Ogni pezzo ha colore **e** etichetta: `DATO` (ciano, tratteggiato), `COMANDO` (magenta, bordo pieno), `IGNORATO` (barrato). Toccando un pezzo si legge che cosa fa.
+- **Database:** la tabella `users` resta sempre in vista. Per ogni riga si vede se ciascuna condizione è vera o falsa e se la riga passa.
+- **Tessere:** non si digita nulla. Sotto ogni tessera c'è la sua lettura in parole ("oppure 1=1"), che non anticipa la soluzione.
+- **Linguaggio: SQL**, uguale in italiano e in inglese, con nomi di tabelle e colonne in inglese.
+- **Smartphone (844 × 390):** stesse tre colonne, più compatte; richiesta ed esito restano fissi mentre il resto scorre.
 
 ## 4. Il ritmo di ogni livello (livelli 1–3)
 
-Sempre le stesse quattro fasi, così dopo il primo livello il giocatore sa cosa aspettarsi.
+| Fase | Cosa fa il giocatore |
+|---|---|
+| **Osserva** | usa il sito in modo normale e riconosce nella query quello che ha scritto l'utente |
+| **Attacca** | costruisce l'attacco un pezzo alla volta |
+| **Correggi** | sceglie la difesa e la applica |
+| **Riprova** | rilancia l'attacco, che fallisce, e controlla che il sito funzioni ancora |
 
-| Fase | Cosa fa il giocatore | Quando si passa oltre |
-|---|---|---|
-| **1. Osserva** | usa il sito in modo normale e risponde a una domanda sulla query | risposta giusta |
-| **2. Attacca** | compone le tessere e preme il pulsante del sito | l'obiettivo dell'attacco è raggiunto |
-| **3. Correggi** | sceglie la difesa e la applica | la difesa scelta è quella giusta |
-| **4. Riprova** | preme *Rilancia l'attacco* e poi *Uso normale* | l'attacco fallisce e il sito funziona ancora |
+Ogni fase è fatta di passi da una sola azione. **La guida diminuisce:** livello 1 guidato passo per passo, livello 2 con meno passi e meno aiuti, livello 3 con il solo obiettivo della fase, livello 4 senza guida.
 
-**Regola delle difese sbagliate:** si possono applicare. L'attacco riparte da solo, passa di nuovo e una spiegazione dice perché; poi si torna alla fase 3. Non esiste il game over.
+**Regola delle difese sbagliate:** si possono applicare. L'attacco riparte da solo, passa di nuovo e una spiegazione dice perché. Non esiste il game over.
 
-## 5. Tutorial (3 schermate, saltabile se `done`)
+## 5. Tutorial e lezione
+
+### 5.1 Tutorial (3 schermate, saltabile se `done`)
 
 1. **Che cos'è una query.** "Un sito fa domande al suo database. La domanda si chiama query." Disegno: sito → query → database → risposta.
 2. **La missione.** Iris, responsabile dei dati di Boreale, consegna l'autorizzazione: si prova **solo** `prova.boreale.example`, con dati finti. "Senza questo foglio sarebbe un reato."
 3. **Come si gioca.** Le tessere, le etichette DATO e COMANDO, le quattro fasi.
+
+### 5.2 Mini lezione di SQL (4 passi da giocare)
+
+Tabella `users`: iris (Bari), marta (Roma), teo (Bari). Gli errori qui non tolgono punti.
+
+| Passo | Richiesta | Scelte (giusta in grassetto) | Che cosa si impara |
+|---|---|---|---|
+| 1 | Tocca il comando per leggere tutta la tabella | **`SELECT * FROM users`** | che cosa chiede una query |
+| 2 | Scegli il filtro che lascia solo la riga di iris | `name = 'teo'`, **`name = 'iris'`**, `city = 'Bari'` | `WHERE` controlla riga per riga |
+| 3 | Scegli il filtro scritto nel modo giusto | `name = iris`, `name = 'iris`, **`name = 'iris'`** | le virgolette dicono dove comincia e dove finisce un testo |
+| 4 | Scegli il filtro che fa passare tutte le righe | `… AND city = 'Bari'`, `… OR city = 'Bari'`, **`… OR 1=1`** | `AND`, `OR` e una condizione sempre vera |
 
 ---
 
@@ -75,29 +90,19 @@ Sempre le stesse quattro fasi, così dopo il primo livello il giocatore sa cosa 
 **Falla:** la pagina incolla nome e password nella query. **Regola del sito:** se la query trova almeno una riga, si entra.
 
 ### 6.1 Osserva
-Il giocatore preme *Accedi* con i valori già scritti `iris` e `pixel`.
-- Query: `SELECT * FROM users WHERE name = 'iris' AND password = 'pixel';`
-- Risposta: 0 righe → "Accesso negato".
-- **Domanda:** quali parti della query ha scritto l'utente? (si toccano)
-  - Giusto: `iris` e `pixel`.
-  - Sbagliato: "Questa parte l'ha scritta il programmatore: è uguale per tutti."
+1. **"Premi Accedi e guarda la query che parte."** Valori già scritti: `iris` e `pixel`. Query: `SELECT * FROM users WHERE name = 'iris' AND password = 'pixel';` → 0 righe, accesso negato.
+2. **"Tocca nella query le due parole che arrivano dai campi del sito."** Giusto: `iris` e `pixel`. Sbagliato: "Questa parte l'ha scritta il programmatore."
 
 ### 6.2 Attacca
-**Obiettivo:** entrare come `iris` senza sapere la password. Nel campo password vanno al massimo 3 tessere.
 
-Le tessere sono cinque: `pixel` (una parola), `123456` (un numero), `'` (chiude il dato), `OR 1=1` (sempre vero), `--` (ignora il resto).
+| Passo | Richiesta | Tessere (giusta in grassetto) | Se si sbaglia |
+|---|---|---|---|
+| 1 | Scrivi nel campo Password qualcosa che chiuda il testo | `pixel`, **`'`**, `123456` | resta tra le virgolette: è una password sbagliata |
+| 2 | Aggiungi il pezzo che rende il filtro vero per ogni riga | `OR 1=2`, `AND 1=1`, **`OR 1=1`** | `1=2` è sempre falso; con `AND` serve anche la password giusta |
+| 3 | Fai ignorare al database la virgoletta rimasta in fondo | `;`, **`--`**, `'` | la query resta non valida: errore |
+| 4 | Premi Accedi: prova a entrare senza sapere la password | — | — |
 
-| Tessere scelte | Cosa succede | Spiegazione mostrata |
-|---|---|---|
-| `pixel` o `123456` | 0 righe, accesso negato | È rimasto un dato: viene confrontato con la password vera. |
-| `OR 1=1` o `--` senza `'` prima | 0 righe, accesso negato | È ancora tra le virgolette: è testo, non un comando. |
-| `'` | errore del database | Ha chiuso il dato in anticipo e la virgoletta del sito è rimasta spaiata. Ora si può scrivere fuori. |
-| `'` poi una parola o un numero | errore del database | Fuori dalle virgolette serve un comando. |
-| `'` `OR 1=1` | errore del database | Il comando è giusto, ma in fondo resta la virgoletta del sito: va fatta ignorare. |
-| `'` `--` | 0 righe, accesso negato | La query è valida, ma manca una condizione sempre vera. |
-| `'` `OR 1=1` `--` | 3 righe, **accesso riuscito** | La condizione è vera per ogni riga. Il sito fa entrare con la prima: iris. |
-
-Regola generale: ciò che sta **prima** della virgoletta è un dato, ciò che sta **dopo** è un comando, ciò che segue `--` non viene letto. Con 3 tessere la soluzione è una sola. I tentativi a vuoto **non tolgono punti**: provare è il modo di imparare.
+Dopo il passo 1 il database dà errore ed è normale: lo si dice al giocatore. Dopo il passo 2 le tre righe si accendono, ma la query non è ancora valida. Al passo 4 il sito fa entrare con la prima riga: iris. Gli errori in questa fase **non tolgono punti**.
 
 ### 6.3 Correggi
 Tre proposte; il giocatore ne applica una.
@@ -117,11 +122,11 @@ WHERE name = ?1                    ?2 → [ campo Password ]
 AND password = ?2;
 ```
 
-Posti invertiti: "Il modello cerca un nome uguale alla password: ricontrolla i collegamenti."
+**"Tocca il campo che va in ?1, poi quello che va in ?2."** Con due campi collegati il controllo è automatico. Invertiti: "Così il database cercherebbe un nome uguale alla password."
 
 ### 6.4 Riprova
-- **Rilancia l'attacco:** le stesse tessere finiscono nella scatola dei dati, con etichetta DATO → 0 righe, accesso negato.
-- **Uso normale:** Iris entra con la sua password (mostrata come `••••••`) → accesso riuscito.
+- **"Ripeti lo stesso attacco: premi Accedi."** Il testo finisce tra i dati, con etichetta DATO → 0 righe, accesso negato.
+- **"Controlla che il sito funzioni ancora."** Iris entra con la sua password (mostrata come `••••••`) → accesso riuscito.
 - **Lezione:** "Il modello arriva al database già fissato. Quello che scrive l'utente resta un dato, qualunque cosa contenga."
 - **Nota:** "In un sito vero, inoltre, le password non si conservano in chiaro ma come hash."
 
@@ -240,18 +245,18 @@ Schermata **Rapporto del test di sicurezza**, come in `bh_ssh`: falle trovate, c
 
 ## 11. Suggerimenti e punteggio
 
-Come in `bh_ssh`, con gli stessi valori: si parte da 100, −2 per errore, −10 per il suggerimento completo, minimo 40. Nella fase *Attacca* i tentativi a vuoto non tolgono punti. Provare una difesa da sola nei livelli 2 e 3 **non** è un errore: conta solo la conferma.
+Come in `bh_ssh`, con gli stessi valori: si parte da 100, −2 per errore, −10 per la soluzione, minimo 40. Nella lezione e nella fase *Attacca* gli errori non tolgono punti. Provare una difesa da sola nei livelli 2 e 3 **non** è un errore: conta solo la conferma.
 
-Due livelli di suggerimento per fase: il primo orienta ("Guarda le virgolette: dove finisce il dato?"), il secondo dice quale tessera serve. Il secondo si sblocca dopo 2 errori.
+Due livelli di suggerimento per passo, mostrati sotto la richiesta: il primo orienta, il secondo è la soluzione e si sblocca dopo 2 errori.
 
 ## 12. Per chi scrive il codice
 
 Cartella `game/src/minigames/bh_sqli/`, con i file del modello più `data.js`.
 
-- **Stati:** `tutorial` → `L1.osserva` → `L1.attacca` → `L1.correggi` → `L1.riprova` → `L2.*` → `L3.*` → `L4.1…5` → `rapporto`.
+- **Stati:** `tutorial` → `lezione` (4 passi) → `L1.osserva` → `L1.attacca` → `L1.correggi` → `L1.riprova` → `L2.*` → `L3.*` → `L4.1…5` → `rapporto`.
 - **`logic.js`** (senza DOM né testi): valuta la combinazione di tessere, dice quali pezzi sono DATO o COMANDO, valuta le difese, risponde alle domande del livello 3, calcola il punteggio. Gli esiti vengono dalle tabelle di questa specifica: **non** serve un interprete SQL.
 - **`data.js`:** tessere, tabelle finte, difese, schede del livello 4.
-- **Test minimi:** ogni riga delle tabelle 6.2, 6.3, 7.2, 7.3, 8.3 e 9; il codice del livello 3 si trova sempre in 7 domande dimezzando, per tutti i valori da 1 a 100; stesse chiavi in italiano e inglese; soluzione completa fino a `true`.
+- **Test minimi:** ogni riga delle tabelle 5.2, 6.2, 6.3, 7.2, 7.3, 8.3 e 9; il codice del livello 3 si trova sempre in 7 domande dimezzando, per tutti i valori da 1 a 100; stesse chiavi in italiano e inglese; soluzione completa fino a `true`.
 
 ## 13. Note per l'integrazione e punti aperti
 

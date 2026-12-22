@@ -407,3 +407,18 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - livelli 2, 3 e 4; fino ad allora l'attività non va integrata;
   - il terminale è all'esterno di DATA: proposta di spostarlo nell'interno `house_bh_sqli`, ancora da creare;
   - nome dell'NPC Iris da confermare; prova su uno smartphone vero.
+
+## 2026-12-22 – Attività bh_sqli: seconda versione del livello 1
+- Branch: `claude/project-thread-86mz5r`
+- Cosa:
+  - schermata rifatta: richiesta fissa e grande in alto, tre riquadri da sinistra a destra (sito, query, database), esito dell'ultima mossa in una riga separata in fondo;
+  - mini lezione di SQL in 4 passi da giocare, prima del livello 1;
+  - attacco diviso in 4 passi, ognuno con una sola richiesta;
+  - tabella `users` sempre in vista, con ogni condizione vera o falsa riga per riga;
+  - spiegazione al tocco per ogni pezzo della query;
+  - richieste riscritte: una sola azione, verbo all'inizio. Il tutorial non cambia.
+- Perché: nella prova di claudio la domanda spariva al primo clic, i riquadri non convincevano e l'attacco non era intuitivo per chi non conosce SQL.
+- File: `game/src/minigames/bh_sqli/*`, `docs/blackhat_sqli.md` (§3–6, §11, §12), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §1–§6 (tutorial di 3 schermate, pulsanti di almeno 44 px); §6.7, §6.8.
+- Controlli: `node --test` → 16 su 16; prove della guida §5 in Chromium a 1280 × 720 e 844 × 390, italiano e inglese. Mappe non toccate.
+- Da fare / aperto: livelli 2–4 con guida che diminuisce; prova su uno smartphone vero; i punti della voce precedente.
