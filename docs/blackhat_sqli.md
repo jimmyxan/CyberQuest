@@ -78,7 +78,7 @@ Ogni fase è fatta di passi da una sola azione. **La guida diminuisce:** livello
 
 ### 5.2 Mini lezione di SQL (4 passi da giocare)
 
-Tabella `users`: iris (Bari), marta (Roma), teo (Bari). Gli errori qui non tolgono punti.
+Tabella `users`: marta (Roma), iris (Bari), teo (Bari). Marta è la prima: l'attacco fa entrare con il suo account, non con quello scritto nel campo Nome. Gli errori qui non tolgono punti.
 
 | Passo | Richiesta | Scelte (giusta in grassetto) | Che cosa si impara |
 |---|---|---|---|
@@ -106,10 +106,16 @@ Tabella `users`: iris (Bari), marta (Roma), teo (Bari). Gli errori qui non tolgo
 | 3 | Fai ignorare al database la virgoletta rimasta in fondo | `;`, **`--`**, `'` | la query resta non valida: errore |
 | 4 | Premi Accedi: prova a entrare senza sapere la password | — | — |
 
-Dopo il passo 1 il database dà errore ed è normale: lo si dice al giocatore. Dopo il passo 2 le tre righe si accendono, ma la query non è ancora valida. Al passo 4 il sito fa entrare con la prima riga: iris. Gli errori in questa fase **non tolgono punti**.
+Dal passo *Osserva* in poi la tabella `users` mostra anche la colonna `password`, con i valori nascosti.
+
+- **Dopo il passo 1** il testo non è ancora chiuso: due virgolette di fila, dentro un testo, ne valgono una. La virgoletta resta DATO e diventa COMANDO appena si aggiunge altro. L'errore del database è normale, e lo si dice al giocatore.
+- **Dopo il passo 2** la query non è ancora valida e un database vero darebbe solo errore. La tabella è quindi un'**anteprima** ("che cosa passerebbe"), con uno stile diverso e senza righe verdi.
+- **Al passo 4** il sito fa entrare con la prima riga: marta. Il messaggio usa il nome della riga trovata.
+
+ Gli errori in questa fase **non tolgono punti**.
 
 ### 6.3 Correggi
-Tre proposte; il giocatore ne applica una.
+Tre proposte; il giocatore ne applica una. Con una difesa sbagliata il riquadro del database si accende e dice che l'attacco è ripartito ed è passato. Con quella giusta dice "Query pronta, mancano i dati".
 
 | Difesa | Esito | Spiegazione |
 |---|---|---|
@@ -126,7 +132,7 @@ WHERE name = ?1                    ?2 → [ campo Password ]
 AND password = ?2;
 ```
 
-**"Tocca il campo che va in ?1, poi quello che va in ?2."** Con due campi collegati il controllo è automatico. Invertiti: "Così il database cercherebbe un nome uguale alla password."
+**"Tocca il campo che va in ?1, poi quello che va in ?2."** Con due campi collegati il controllo è automatico: se l'ordine è giusto l'attacco riparte da solo e si vede "Accesso negato". Invertiti: "Così il database cercherebbe un nome uguale alla password."
 
 ### 6.4 Riprova
 - **"Ripeti lo stesso attacco: premi Accedi."** Il testo finisce tra i dati, con etichetta DATO → 0 righe, accesso negato.
@@ -134,8 +140,8 @@ AND password = ?2;
 
 ### 6.5 Prova senza guida
 Un'altra pagina del sito, *Pacchi*, con la stessa falla: `SELECT * FROM parcels WHERE code = '…' AND city = 'Bari';`
-1. **"Senza guida: fai comparire tutti i pacchi, di ogni città."** Sei tessere insieme (`A10`, `AND 1=1`, `--`, `OR 1=2`, `'`, `OR 1=1`), al massimo tre nel campo, nessuna spiegazione sotto. Si mettono e si tolgono, poi *Cerca*. Vince solo `' OR 1=1 --`; ogni altra combinazione ha la sua spiegazione. Gli errori non tolgono punti.
-2. **"Scegli la modifica che chiude la falla anche qui."** Codice da scrivere due volte, **query parametrizzata**, campo più corto (15 caratteri: l'attacco ne ha 11).
+1. **"Senza guida: fai comparire tutti i pacchi, di ogni città."** Sei tessere insieme (`A10`, `AND 1=1`, `--`, `OR 1=2`, `'`, `OR 1=1`), al massimo quattro nel campo, nessuna spiegazione sotto. Si mettono e si tolgono, poi *Cerca*. Vince ogni combinazione che in un database vero farebbe passare tutte le righe, per esempio `' OR 1=1 --` e `A10' OR 1=1 --`; le altre hanno la loro spiegazione. Gli errori non tolgono punti.
+2. **"Scegli la modifica che chiude la falla anche qui."** Codice da scrivere due volte, **query parametrizzata**, campo più corto (20 caratteri: ogni attacco possibile con le tessere ci sta). Riparte l'attacco scritto dal giocatore.
 
 - **Riepilogo:** "La query è fissata in partenza. Quello che scrive l'utente resta un dato, qualunque cosa contenga."
 - **Nota:** "In un sito vero, inoltre, le password non si conservano in chiaro ma come hash."
@@ -160,7 +166,7 @@ Ricerca già scritta: `Mappe` → 2 risultati.
 - **Domanda:** quale tabella serve a questa pagina? Giusto: `documents`. Sbagliato: "La ricerca mostra solo titoli e autori: questa tabella non le serve."
 
 ### 7.2 Attacca
-**Richiesta:** "Fai comparire le email dei dipendenti nei risultati della ricerca." Sette tessere insieme (`Mappe`, `UNION`, `--`, `'` e tre `SELECT`), al massimo quattro nel campo.
+**Richiesta:** "Fai comparire le email dei dipendenti nei risultati della ricerca." Sette tessere insieme (`Mappe`, `UNION`, `--`, `'` e tre `SELECT`), al massimo cinque nel campo. Alla fine del passo *Osserva* Iris dice che tabelle e colonne le fornisce lei per il test: un attaccante dovrebbe prima scoprirle.
 
 | Tessere inviate | Cosa succede | Spiegazione |
 |---|---|---|
@@ -169,7 +175,7 @@ Ricerca già scritta: `Mappe` → 2 risultati.
 | `'` e `--`, senza un'altra `SELECT` | tutti i documenti | "Legge solo i documenti. Manca il comando che aggiunge un'altra tabella." |
 | pezzi mancanti o in ordine sbagliato | errore | "Il database non capisce il comando." |
 | con `SELECT number FROM orders` o `SELECT name FROM staff` | errore | "La prima SELECT chiede due colonne, la tua una sola." |
-| `' UNION SELECT name, email FROM staff --` | **sotto i documenti compaiono i dipendenti** | "La pagina mostra una tabella che non dovrebbe nemmeno conoscere." |
+| `' UNION SELECT name, email FROM staff --`, anche con `Mappe` davanti (nessun documento, solo i dipendenti) | **nei risultati compaiono i dipendenti** | "La pagina mostra una tabella che non dovrebbe nemmeno conoscere." |
 
 ### 7.3 Correggi
 Qui si scelgono **due difese su tre**. Ognuna si può provare da sola prima di confermare.
@@ -222,13 +228,16 @@ Si scelgono **due difese su quattro**.
 | Messaggio uguale per tutte le risposte | l'attacco può ancora passare | "Anche il tempo di risposta può dire sì o no." E la pagina non serve più a nulla. |
 | Codice più lungo | l'attacco passa | "Da 1 a 1.000.000 bastano 20 domande invece di 7." |
 | **Query parametrizzata** | l'attacco non passa | "La domanda aggiunta diventa parte del numero di tessera: non è più un comando." |
-| **Limite di richieste con allarme** | l'attacco rallenta e viene notato | "Non chiude la falla, ma avvisa chi difende." |
+| **Limite di richieste con allarme** | l'attacco si ferma alla quinta richiesta, senza trovare il codice | "Iris viene avvisata. Ma la falla resta: chi attacca può riprovare più tardi." |
 
 Giusto: **parametri + limite con allarme**.
 
+Con il solo limite l'attacco riparte da zero, dimezzando ogni volta: dopo 5 domande restano sempre almeno 3 numeri, qualunque sia il codice.
+
 ### 8.4 Riprova
 - **Rilancia l'attacco:** ogni domanda riceve "non valida"; dopo 5 richieste il registro segna "Richieste anomale: accesso sospeso, Iris avvisata".
-- **Uso normale:** la tessera `B-100` risulta valida.
+- La replica mostra sempre 5 richieste: prima quelle del giocatore, poi quelle che mancano.
+- **Uso normale:** la tessera `B-100` risulta valida. Iris nota che la pagina poteva leggere `safe`, che non le serve, e le lascia solo `cards`: permessi minimi, come nel livello 2.
 
 ---
 
@@ -248,13 +257,15 @@ Risposta sbagliata: compare il perché e si sceglie di nuovo sulla stessa scheda
 
 ## 10. Conclusione
 
-Schermata **Rapporto del test di sicurezza**, come in `bh_ssh`: falle trovate, correzione di ognuna, la frase sull'autorizzazione e il punteggio. *Torna al gioco* → `play` restituisce `true`.
+Schermata **Rapporto del test di sicurezza**, come in `bh_ssh`: falla, correzione e punteggio **dei soli livelli giocati**, quanti sono su quattro, la frase sull'autorizzazione. *Torna al gioco* → `play` restituisce `true`.
 
 **Voce dell'Enciclopedia** (massimo 60 parole):
 - **IT – SQL injection.** Succede quando un sito incolla il testo dell'utente dentro una query: un dato può diventare un comando e aprire accessi o tabelle riservate. La difesa principale è la query parametrizzata, che tiene separati comandi e dati. Permessi minimi e controllo delle richieste limitano i danni. Si prova solo con un'autorizzazione.
 - **EN – SQL injection.** It happens when a site pastes user text into a query: data can become a command and open up accounts or private tables. The main defence is the parameterised query, which keeps commands and data apart. Least privilege and request monitoring limit the damage. Only test with permission.
 
 ## 11. Suggerimenti e punteggio
+
+**Ogni livello ha il suo punteggio**, che parte da 100. Non c'è un totale.
 
 Come in `bh_ssh`, con gli stessi valori: si parte da 100, −2 per errore, −10 per la soluzione, minimo 40. Nella lezione e nella fase *Attacca* gli errori non tolgono punti. Provare una difesa da sola nei livelli 2 e 3 **non** è un errore: conta solo la conferma.
 

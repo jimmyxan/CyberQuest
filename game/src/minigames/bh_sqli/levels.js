@@ -1,6 +1,6 @@
 // Che cosa mostrano il sito, la query e il database in ogni passo. Senza DOM e senza testi.
 import {
-  SITES, USER, FIRST_PASSWORD, ROWS, OPTIONS, OPEN_QUOTE_ERROR, SYNTAX_ERROR, COMPOSE, PARCELS, TABLES, FIRST_SEARCH, LAST_SEARCH,
+  SITES, USER, FIRST_PASSWORD, ROWS, OPTIONS, OPEN_QUOTE_ERROR, NOT_CLOSED_ERROR, SYNTAX_ERROR, COMPOSE, PARCELS, TABLES, FIRST_SEARCH, LAST_SEARCH,
   CARD, MAX_ASKS, ALARM_AFTER, CODE_MAX, REVIEW,
 } from './data.js';
 import { step, isAfter } from './state.js';
@@ -20,12 +20,14 @@ const value = (id, text) => ({ id, k: 'data', text, role: 'data', glue: true });
 const join = parts => parts.map((p, i) => (i && !p.glue ? ' ' : '') + p.text).join('');
 
 // Le tessere come le legge il database: dato fino alla virgoletta, poi comando, e dopo -- più nulla.
-function readTiles(list) {
+// glued = subito dopo c'è la virgoletta del sito: due virgolette di fila ne valgono una, quindi se la tua
+// è l'ultima tessera il testo non è ancora chiuso.
+function readTiles(list, glued = false) {
   let role = 'data';
   const parts = list.map((o, i) => {
-    const closes = role === 'data' && o.k === 'quote';
-    if (closes) role = 'command';
-    const part = { id: `t${i}`, k: o.k, text: o.text, role, glue: i === 0 || closes };
+    const first = role === 'data' && o.k === 'quote';
+    if (first && !(glued && i === list.length - 1)) role = 'command';
+    const part = { id: `t${i}`, k: o.k, text: o.text, role, glue: i === 0 || first };
     if (role === 'command' && o.k === 'comment') role = 'ignored';
     return part;
   });
@@ -34,7 +36,7 @@ function readTiles(list) {
 const typed = list => join(readTiles(list).parts);   // il testo scritto nel campo
 // Mette le tessere in fondo a una riga che finisce con una virgoletta; tail = quello che segue nel sito.
 function paste(line, list, tail) {
-  const { parts, cut } = readTiles(list);
+  const { parts, cut } = readTiles(list, tail[0].text === '\'');
   const rest = cut ? tail.map((p, i) => ({ ...p, role: 'ignored', glue: i ? p.glue : false })) : tail;
   return [...line, ...parts, ...rest];
 }
@@ -46,12 +48,16 @@ export function passes(conds, row) {
   for (const c of conds) { if (c.op === 'OR') groups.push([]); groups.at(-1).push(c); }
   return groups.some(list => list.every(c => c.test(row)));
 }
-// status: idle (nessuna query), error, pending (non ancora valida), ready (valida, non inviata), ok
+// status: idle (nessuna query), waiting (query pronta, dati da collegare), error,
+//   pending (non ancora valida: anteprima), ready (valida, non inviata), ok
 const truth = (data, status, conds = [], error = null) => ({
   type: 'truth', status, error, data, cols: Object.keys(data[0]),
   conds: conds.map(c => ({ op: c.op, text: c.text, values: data.map(c.test) })),
-  rows: data.map(r => (status === 'idle' ? false : passes(conds, r))),
+  rows: data.map(r => (status === 'idle' || status === 'waiting' ? false : passes(conds, r))),
 });
+
+// L'attacco ripartito da solo: key = passed o blocked, out = che cosa mostra il sito.
+const again = (d, key, out) => ({ ...d, replay: { key, out } });
 
 // ----- esito delle tessere composte liberamente -----
 // { why, error, rows, conds }: why è la chiave della spiegazione, 'success' se l'obiettivo è raggiunto.
@@ -69,6 +75,7 @@ function evaluateSolo({ closed, text, active, cut }) {
   const inBari = { op: 'AND', text: 'city = \'Bari\'', test: r => r.city === 'Bari' };
   const out = (why, conds) => ({ why, conds, rows: PARCELS.filter(r => passes(conds, r)) });
   if (!closed) return out(!text ? 'empty' : text === 'A10' ? 'normal' : 'inside', [isCode, inBari]);
+  if (!active.length && !cut) return { why: 'escaped', error: SYNTAX_ERROR };
   if (active.some(o => o.k === 'data')) return { why: 'stray', error: SYNTAX_ERROR };
   if (!cut) return { why: 'leftover', error: OPEN_QUOTE_ERROR };
   const r = out('few', [isCode, ...active.map(o => o.cond)]);
@@ -81,8 +88,9 @@ function evaluateUnion({ closed, text, active, cut }) {
   if (!cut) return { why: 'leftover', error: OPEN_QUOTE_ERROR };
   const found = docs(x => x.toLowerCase().endsWith(text.toLowerCase()));
   if (!active.length) return { why: 'noUnion', rows: found };
-  const [verb, other] = active;
-  if (active.length !== 2 || verb.k !== 'union' || other.k !== 'other') return { why: 'order', error: SYNTAX_ERROR };
+  // Una parola dopo il nome della tabella è un soprannome (alias): in SQL è ammessa.
+  const [verb, other, ...rest] = active;
+  if (rest.some(o => o.k !== 'data') || active.length < 2 || verb.k !== 'union' || other.k !== 'other') return { why: 'order', error: SYNTAX_ERROR };
   if (other.cols.length !== TABLES.documents.cols.length) return { why: 'columns', error: 'ERROR: SELECTs do not have the same number of columns' };
   return { why: 'success', rows: [...found, ...TABLES[other.table].rows.map(row => ({ row, from: other.table }))] };
 }
@@ -96,6 +104,7 @@ function tiles1(g) {
   }
   return out;
 }
+const USERS = ROWS.map(({ name }) => ({ name, password: null }));   // null = valore nascosto
 const isParam1 = g => isAfter(g, 'defend') || (step(g).id === 'defend' && g.done);
 // Testo del campo password; null = la password vera, che non si mostra.
 function password(g) {
@@ -104,7 +113,7 @@ function password(g) {
 }
 const composed = (id, ids) => ids.map(x => COMPOSE[id].tiles.find(o => o.id === x));
 const soloFixed = g => step(g).id === 'soloFix' && g.done;
-const attackText = id => typed(composed(id, COMPOSE[id].solution));
+const attackOf = (g, id) => composed(id, g.used[id]);
 
 const level1 = {
   query(g) {
@@ -114,7 +123,7 @@ const level1 = {
       const where = [code('where', 'where', 'WHERE'), code('col', 'column', 'code =')];
       const tail = [code('and', 'and', 'AND'), code('city', 'cond', 'city = \'Bari\''), semi()];
       if (soloFixed(g)) return [base, [...where, slot(1), ...tail]];
-      const list = composed('solo', s.id === 'solo' ? g.tiles : COMPOSE.solo.solution);
+      const list = s.id === 'solo' ? composed('solo', g.tiles) : attackOf(g, 'solo');
       return [base, paste([...where, quote('q1', false)], list, [quote('q2', true), ...tail])];
     }
     const base = [code('select', 'select', 'SELECT *'), code('from', 'from', 'FROM users')];
@@ -139,11 +148,11 @@ const level1 = {
       return !g.sent ? truth(PARCELS, 'idle') : r.error ? truth(PARCELS, 'error', [], r.error) : truth(PARCELS, 'ok', r.conds);
     }
     if (s.id === 'soloFix') {
-      return g.done
-        ? truth(PARCELS, 'ok', [{ text: 'code = ?1', test: () => false }, { op: 'AND', text: 'city = \'Bari\'', test: r => r.city === 'Bari' }])
-        : truth(PARCELS, 'ok', evaluate('solo', COMPOSE.solo.solution).conds);
+      if (g.done) return again(truth(PARCELS, 'ok', [{ text: 'code = ?1', test: () => false }, { op: 'AND', text: 'city = \'Bari\'', test: r => r.city === 'Bari' }]), 'blocked', { key: 'parcels', n: 0 });
+      const d = truth(PARCELS, 'ok', evaluate('solo', g.used.solo).conds);
+      return g.choice ? again(d, 'passed', { key: 'parcels', n: PARCELS.length }) : d;
     }
-    const out = (status, conds, error) => truth(ROWS, status, conds, error);
+    const out = (status, conds, error) => truth(s.stage === 'lesson' ? ROWS : USERS, status, conds, error);
     const idle = out('idle');
     if (s.stage === 'lesson') {
       const o = g.choice && option(s.id, g.choice);
@@ -152,18 +161,19 @@ const level1 = {
     const isUser = { text: 'name = \'iris\'', test: r => r.name === USER };
     const pw = (text, test = () => false) => ({ op: 'AND', text: `password = ${text}`, test });
     if (s.id === 'send' || s.id === 'pick') return s.id === 'send' && !g.done ? idle : out('ok', [isUser, pw(`'${FIRST_PASSWORD}'`)]);
-    if (s.id === 'block' || s.id === 'normal') {
-      return g.done ? out('ok', [{ ...isUser, text: 'name = ?1' }, pw('?2', r => s.id === 'normal' && r.name === USER)]) : idle;
-    }
-    if (isParam1(g)) return idle;
+    const bound = () => out('ok', [{ ...isUser, text: 'name = ?1' }, pw('?2', r => s.id === 'normal' && r.name === USER)]);
+    if (s.id === 'block' || s.id === 'normal') return g.done ? bound() : idle;
+    // Query parametrizzata: senza dati non parte; appena sono collegati l'attacco riparte da solo.
+    if (isParam1(g)) return s.id === 'bind' && g.done ? again(bound(), 'blocked', { key: 'denied' }) : out('waiting');
     // attacco, e difese sbagliate con l'attacco che passa ancora
     const [first, second, third] = tiles1(g);
     if (!first) return idle;
     if (first.k !== 'quote') return out('ok', [isUser, pw(`'${first.text}'`)]);
-    if (!second) return out('error', [], OPEN_QUOTE_ERROR);
+    if (!second) return out('error', [], NOT_CLOSED_ERROR);
     const conds = [isUser, pw('\'\''), second.cond];
     if (!third) return out('pending', conds);
     if (third.k !== 'comment') return out('error', [], third.k === 'quote' ? SYNTAX_ERROR : OPEN_QUOTE_ERROR);
+    if (s.id === 'defend' && g.choice) return again(out('ok', conds), 'passed', { key: 'welcome', name: USERS[0].name });
     return out(s.id === 'ignore' || (s.id === 'enter' && !g.done) ? 'ready' : 'ok', conds);
   },
 
@@ -173,7 +183,7 @@ const level1 = {
     if (s.stage === 'solo') {
       const n = d.rows.filter(Boolean).length;
       return {
-        url: SITES.parcels, button: 'search', values: soloFixed(g) ? [{ field: 'parcel', value: { text: attackText('solo') } }] : [],
+        url: SITES.parcels, button: 'search', values: soloFixed(g) ? [{ field: 'parcel', value: { text: typed(attackOf(g, 'solo')) } }] : [],
         fields: [{ label: 'parcel', value: typed(composed('solo', g.tiles)), active: true }],
         out: d.status === 'error' ? { key: 'error' } : d.status === 'ok' ? { key: 'parcels', n, ok: g.done } : null,
       };
@@ -181,7 +191,7 @@ const level1 = {
     const sent = d.status === 'ok' && s.kind !== 'choose';
     const out = s.kind === 'send' && !sent ? null
       : d.status === 'error' ? { key: 'error' }
-        : sent && d.rows.includes(true) ? { key: 'welcome', ok: true } : d.status === 'ok' ? { key: 'denied' } : null;
+        : sent && d.rows.includes(true) ? { key: 'welcome', ok: true, name: d.data[d.rows.indexOf(true)].name } : d.status === 'ok' ? { key: 'denied' } : null;
     return {
       url: SITES.login, button: 'login', out,
       fields: [{ label: 'name', value: USER }, { label: 'password', value: password(g), active: s.kind === 'choose' }],
@@ -191,7 +201,6 @@ const level1 = {
 };
 
 // ===== livello 2 =====
-const attack2 = COMPOSE.union.solution;
 const has = (g, id) => g.set.includes(id);
 const isParam2 = g => isAfter(g, 'defend2') || (step(g).id === 'defend2' && has(g, 'params'));
 const level2 = {
@@ -204,7 +213,7 @@ const level2 = {
     const tail = [{ ...quote('q2', true), text: '%\'' }, semi()];
     if (s.stage === 'observe') return [base, [...line, value('search', FIRST_SEARCH), ...tail]];
     // Con il filtro l'attacco usa la stessa parola in minuscolo.
-    const list = composed('union', s.id === 'union' ? g.tiles : attack2).map(o => (has(g, 'filter') && o.k === 'union' ? { ...o, text: 'union' } : o));
+    const list = (s.id === 'union' ? composed('union', g.tiles) : attackOf(g, 'union')).map(o => (has(g, 'filter') && o.k === 'union' ? { ...o, text: 'union' } : o));
     return [base, paste(line, list, tail)];
   },
   database(g) {
@@ -222,7 +231,7 @@ const level2 = {
     }
     if (s.id === 'defend2') {
       if (has(g, 'params')) return out('ok');
-      return has(g, 'least') ? out('error', [], 'ERROR: permission denied for table staff') : out('ok', evaluate('union', attack2).rows);
+      return has(g, 'least') ? out('error', [], 'ERROR: permission denied for table staff') : out('ok', evaluate('union', g.used.union).rows);
     }
     return !g.done ? out('idle') : out('ok', s.id === 'normal2' ? like(LAST_SEARCH) : []);
   },
@@ -230,7 +239,7 @@ const level2 = {
     const s = step(g);
     const d = this.database(g);
     const text = s.id === 'union' ? typed(composed('union', g.tiles))
-      : s.stage === 'observe' ? FIRST_SEARCH : s.id === 'normal2' ? LAST_SEARCH : attackText('union');
+      : s.stage === 'observe' ? FIRST_SEARCH : s.id === 'normal2' ? LAST_SEARCH : typed(attackOf(g, 'union'));
     return {
       url: SITES.catalogue, button: 'search', fields: [{ label: 'search', value: text, active: s.id === 'union' }],
       out: d.status === 'error' ? { key: 'error' } : d.status === 'ok' ? { key: 'results', n: d.rows.length, ok: d.rows.length > 0 } : null,
@@ -242,7 +251,30 @@ const level2 = {
 // ===== livello 3 =====
 const isParam3 = g => isAfter(g, 'defend3') || (step(g).id === 'defend3' && has(g, 'params'));
 const question = n => `(SELECT code FROM safe) > ${n}`;
-const shownAsk = g => (step(g).id === 'guess' && !g.done ? g.ask : g.asks.at(-1)?.n ?? g.ask);
+const halves = (lo, hi, test) => {
+  const list = [];
+  while (list.length < ALARM_AFTER) {
+    const n = Math.floor((lo + hi - 1) / 2);
+    const yes = test(n);
+    list.push({ n, yes });
+    if (yes) lo = n + 1; else hi = n;
+  }
+  return { asks: list, lo, hi };
+};
+// L'attacco rilanciato, sempre di ALARM_AFTER richieste.
+//   stopped: la falla è aperta, ma il limite lo ferma. Riparte da zero dimezzando: in 5 domande non trova mai il codice.
+//   silent: con i parametri la risposta è sempre no. Prima le domande del giocatore, poi quelle che mancano.
+const stopped = g => halves(1, CODE_MAX, n => g.code > n);
+function silent(g) {
+  const own = g.asks.slice(0, ALARM_AFTER).map(a => a.n);
+  const more = halves(1, CODE_MAX, () => false).asks.map(a => a.n).filter(n => !own.includes(n));
+  return [...own, ...more].slice(0, ALARM_AFTER).map(n => ({ n, yes: false }));
+}
+const onlyLimit = g => step(g).id === 'defend3' && has(g, 'limit') && !has(g, 'params');
+function shownAsk(g) {
+  if (step(g).id === 'guess') return g.done ? g.asks.at(-1).n : g.ask;
+  return (isParam3(g) ? silent(g) : onlyLimit(g) ? stopped(g).asks : g.asks).at(-1).n;
+}
 const level3 = {
   query(g) {
     const s = step(g);
@@ -258,14 +290,13 @@ const level3 = {
   database(g) {
     const s = step(g);
     const out = (status, more = {}) => ({ type: 'asks', status, asks: [], lo: 1, hi: CODE_MAX, max: null, alarm: false, ...more });
-    const silent = g.asks.slice(0, ALARM_AFTER).map(a => ({ n: a.n, yes: false }));
     if (s.id === 'check' || s.id === 'normal3') return g.done ? out('one') : out('idle');
     if (s.id === 'guess') return out(g.done ? 'found' : g.asks.length ? (g.asks.at(-1).yes ? 'yes' : 'no') : 'idle', { asks: g.asks, lo: g.lo, hi: g.hi, max: MAX_ASKS });
-    if (s.id === 'block3') return g.done ? out('blocked', { asks: silent, alarm: true }) : out('idle');
-    const alarm = has(g, 'limit');
-    if (has(g, 'params')) return out('blocked', { asks: silent, alarm });
-    const found = { asks: g.asks, lo: g.lo, hi: g.hi, alarm };
-    return out(alarm ? 'slow' : has(g, 'longer') ? 'foundLong' : has(g, 'same') ? 'foundTime' : 'found', found);
+    if (s.id === 'block3') return g.done ? out('blocked', { asks: silent(g), alarm: true }) : out('idle');
+    if (has(g, 'params')) return out('blocked', { asks: silent(g), alarm: has(g, 'limit') });
+    if (onlyLimit(g)) return out('slow', { ...stopped(g), alarm: true });
+    const found = { asks: g.asks, lo: g.lo, hi: g.hi };
+    return out(has(g, 'longer') ? 'foundLong' : has(g, 'same') ? 'foundTime' : 'found', found);
   },
   site(g) {
     const s = step(g);

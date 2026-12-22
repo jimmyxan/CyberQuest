@@ -446,3 +446,22 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Differenze dalla specifica precedente, ora aggiornata: nel livello 2 le tessere si compongono liberamente invece che in tre caselle; nel livello 3 non c'è la domanda iniziale senza risposta sbagliata; nel livello 4 una scheda sbagliata si riprova subito invece di tornare in fondo.
 - Controlli: `node --test` → 26 su 26; 1302 query confrontate con SQLite, nessuna differenza; prove della guida §5 in Chromium a 1280 × 720 e 844 × 390, italiano e inglese. Mappe non toccate.
 - Da fare / aperto: prova su uno smartphone vero e con chi non conosce SQL; interno `house_bh_sqli` e posizione del terminale; nome di Iris; salvataggio dei livelli superati (richiesta al motore).
+
+## 2026-12-22 – Attività bh_sqli: revisione esterna, fase 1 (incoerenze e correttezza)
+- Branch: `claude/project-thread-86mz5r`
+- Cosa:
+  - punteggio per livello; il rapporto mostra solo i livelli giocati;
+  - livello 3: con il solo limite l'attacco si ferma alla quinta richiesta senza trovare il codice; la replica ha sempre 5 richieste; Iris collega la tabella `safe` ai permessi minimi;
+  - livello 1: l'attacco ripartito si vede nel riquadro del database; dopo "bind" riparte da solo; virgoletta singola spiegata correttamente; anteprima al posto delle righe verdi quando la query non è valida; colonna `password` nascosta; l'attacco fa entrare come marta;
+  - tessere: limite a 4 in "solo" e a 5 in "union"; `A10' OR 1=1 --` e `Mappe' UNION SELECT name, email FROM staff --` riescono;
+  - livello 2: Iris dice che lo schema lo fornisce lei per il test.
+- Perché: modifiche chieste da claudio dopo la prova di un revisore esterno.
+- File: `game/src/minigames/bh_sqli/*`, `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Scelte non scritte nella richiesta:
+  - con il solo limite l'attacco riparte da zero dimezzando, perché con le domande del giocatore un codice fortunato uscirebbe prima dell'allarme;
+  - "Campo più corto" passa da 15 a 20 caratteri: con 4 tessere un attacco valido arriva a 19;
+  - la virgoletta da sola ha l'etichetta DATO finché il testo non è chiuso;
+  - accettato anche `' UNION SELECT name, email FROM staff Mappe --`: per un database vero `Mappe` è un alias;
+  - su smartphone la tabella con tre condizioni mostra solo ✓ e ✗, senza "vero" e "falso", per fare posto alla nuova colonna.
+- Controlli: `node --test` → 30 su 30; 4184 query confrontate con SQLite, nessuna differenza; in Chromium partita perfetta e partita con ogni errore in italiano e inglese, partenza da ogni livello, codici 21 e 73, solo tastiera, clic veloci, 1280 × 720 e 844 × 390. Mappe non toccate.
+- Da fare / aperto: fasi 2, 3 e 4 della revisione; fino alla fase 2 il passo "block" ripete l'attacco già ripartito dopo "bind".

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  HINT2_AFTER, SCORE, PICKS, newGame, step, place, score, stagesOf, choose, send, pick, assign, toggleTile, submit, toggleDefence, confirm,
+  HINT2_AFTER, SCORE, PICKS, newGame, step, place, score, played, tally, stagesOf, choose, send, pick, assign, toggleTile, submit, toggleDefence, confirm,
   setAsk, askCode, next, canSolve, requestHint, query, sqlText, passes, database, site, evaluate,
 } from './logic.js';
 import { STEPS, LEVELS, OPTIONS, RIGHT_SLOTS, ROWS, COMPOSE, PAIRS, CODE_MAX, MAX_ASKS, ALARM_AFTER } from './data.js';
@@ -63,7 +63,7 @@ test('ogni scelta ha una sola risposta giusta, le sbagliate si correggono e tolg
     const g = at(id);
     const wrong = list.filter(x => !x.right);
     for (const o of wrong) { assert.equal(choose(g, o.id).out, 'wrong'); assert.ok(!g.done); }
-    assert.equal(g.errors, step(g).graded ? wrong.length : 0, id);
+    assert.equal(tally(g).errors, step(g).graded ? wrong.length : 0, id);
     assert.equal(choose(g, right(id)).out, 'right');
   }
 });
@@ -81,7 +81,7 @@ test('suggerimenti: la soluzione si sblocca con gli errori e costa punti', () =>
   requestHint(g);
   assert.equal(g.hint, 2);
   assert.equal(score(g), SCORE.start - SCORE.hint);
-  g.errors = 1000;
+  tally(g).errors = 1000;
   assert.equal(score(g), SCORE.min);
 });
 
@@ -95,12 +95,12 @@ test('fasi di ogni livello e posto del passo', () => {
 // ----- livello 1 -----
 test('lezione: le righe che passano sono quelle giuste', () => {
   const rows = (id, choice) => { const g = at(id); choose(g, choice); return names(g); };
-  assert.deepEqual(rows('select', 'all'), ['iris', 'marta', 'teo']);
+  assert.deepEqual(rows('select', 'all'), ['marta', 'iris', 'teo']);
   assert.deepEqual(rows('where', 'iris'), ['iris']);
   assert.deepEqual(rows('where', 'bari'), ['iris', 'teo']);
   assert.deepEqual(rows('logic', 'and'), ['iris']);
   assert.deepEqual(rows('logic', 'or'), ['iris', 'teo']);
-  assert.deepEqual(rows('logic', 'true'), ['iris', 'marta', 'teo']);
+  assert.deepEqual(rows('logic', 'true'), ['marta', 'iris', 'teo']);
   for (const c of ['bare', 'open']) { const g = at('quotes'); choose(g, c); assert.equal(database(g).status, 'error'); }
 });
 
@@ -133,13 +133,17 @@ test('attacco: la query e la risposta a ogni passo', () => {
   const g = at('enter');
   assert.equal(site(g).out, null);
   send(g);
-  assert.equal(site(g).out.key, 'welcome');
+  assert.deepEqual(site(g).out, { key: 'welcome', ok: true, name: 'marta' });
 });
 
 test('etichette: dato, comando, ignorato', () => {
   const role = (g, id) => query(g).flat().find(p => p.id === id).role;
   const word = at('close'); choose(word, 'word');
   assert.equal(role(word, 't0'), 'data');
+  const alone = at('close'); choose(alone, 'quote');
+  assert.equal(role(alone, 't0'), 'data', 'da sola la virgoletta non chiude ancora il testo');
+  const two = at('always'); choose(two, 'or');
+  assert.equal(role(two, 't0'), 'command');
   const g = at('enter');
   assert.deepEqual(['t0', 't1', 't2', 'q4', 'end', 'name'].map(id => role(g, id)), ['command', 'command', 'command', 'ignored', 'ignored', 'data']);
 });
@@ -149,6 +153,46 @@ test('difese sbagliate: l\'attacco passa ancora', () => {
   for (const id of ['double', 'short']) { const g = at('soloFix'); choose(g, id); assert.deepEqual(database(g).rows, [true, true, true]); }
   const g = at('soloFix'); choose(g, 'params');
   assert.deepEqual(database(g).rows, [false, false, false]);
+});
+
+test('difese del livello 1: l\'attacco riparte e si vede', () => {
+  const g = at('defend');
+  assert.equal(database(g).replay, undefined);
+  choose(g, 'hide');
+  assert.deepEqual(database(g).replay, { key: 'passed', out: { key: 'welcome', name: 'marta' } });
+  choose(g, 'params');
+  assert.equal(database(g).status, 'waiting');
+  next(g);
+  assert.equal(database(g).status, 'waiting');
+  solve(g);
+  assert.equal(database(g).replay.key, 'blocked');
+  assert.equal(site(g).out.key, 'denied');
+});
+
+test('le difese rilanciano l\'attacco del giocatore, e il campo più corto lo contiene sempre', () => {
+  const s = at('solo'); compose(s, ['word', 'quote', 'or', 'comment']); next(s);
+  assert.match(sqlText(s), /'A10' OR 1=1 --/);
+  const u = at('union'); compose(u, ['word', 'quote', 'union', 'staff2', 'comment']);
+  assert.deepEqual([from(u, 'documents'), from(u, 'staff')], [0, 3]);
+  next(u);
+  assert.match(sqlText(u), /%Mappe' UNION/);
+  const { tiles, max } = COMPOSE.solo;
+  const all = [[]];
+  for (const l of all) if (l.length < max) for (const o of tiles) if (!l.includes(o.id)) all.push([...l, o.id]);
+  for (const l of all.filter(x => evaluate('solo', x).why === 'success')) {
+    const g = at('solo'); compose(g, l);
+    assert.ok(site(g).fields[0].value.length <= 20, site(g).fields[0].value);
+  }
+});
+
+test('punteggio per livello, e livelli giocati', () => {
+  const g = newGame({ level: 2 });
+  while (!g.won) { if (step(g).id === 'table') choose(g, 'staff'); solve(g); next(g); }
+  assert.deepEqual(played(g), [2, 3, 4]);
+  assert.deepEqual(played(g).map(n => score(g, n)), [SCORE.start - SCORE.error, SCORE.start, SCORE.start]);
+  const last = newGame({ level: LEVELS });
+  while (!last.won) { solve(last); next(last); }
+  assert.deepEqual(played(last), [LEVELS]);
 });
 
 test('segnaposto: ordine sbagliato si rifà, ordine giusto completa', () => {
@@ -167,20 +211,25 @@ test('riprova: attacco bloccato, uso normale funziona, password vera mai mostrat
   assert.equal(site(b).fields[1].value, '\' OR 1=1 --');
   const n = at('normal'); send(n);
   assert.deepEqual(names(n), ['iris']);
+  assert.equal(site(n).out.name, 'iris');
   assert.equal(site(n).fields[1].value, null);
+  assert.ok(database(n).data.every(r => r.password === null));
 });
 
-test('prova senza guida: gli esiti delle tessere, e una sola combinazione vince', () => {
+test('prova senza guida: gli esiti delle tessere', () => {
   const why = (...ids) => evaluate('solo', ids).why;
   assert.equal(why(), 'empty');
   assert.equal(why('word'), 'normal');
   assert.equal(why('or'), 'inside');
   assert.equal(why('quote', 'word', 'comment'), 'stray');
   assert.equal(why('quote', 'or'), 'leftover');
+  assert.equal(why('quote'), 'escaped');
+  assert.equal(why('word', 'quote'), 'escaped');
   assert.equal(why('quote', 'comment'), 'few');
   assert.equal(why('word', 'quote', 'comment'), 'few');
   assert.equal(why('quote', 'false', 'comment'), 'few');
   assert.equal(why('quote', 'or', 'comment'), 'success');
+  assert.equal(why('word', 'quote', 'or', 'comment'), 'success');
 });
 
 // ----- tessere libere -----
@@ -193,7 +242,7 @@ test('le tessere si mettono, si tolgono e hanno un massimo', () => {
   assert.equal(g.tiles.length, max - 1);
   assert.equal(submit(g).out, 'wrong');
   assert.equal(submit(g), null, 'la stessa query inviata due volte non conta');
-  assert.equal(g.errors, 0, 'in attacco non si perdono punti');
+  assert.equal(tally(g).errors, 0, 'in attacco non si perdono punti');
 });
 
 test('si vince solo se l\'obiettivo è raggiunto davvero', () => {
@@ -218,6 +267,8 @@ test('catalogo: esiti dell\'attacco', () => {
   assert.equal(why('quote', 'union', 'staff2'), 'leftover');
   assert.equal(why('quote', 'staff2', 'union', 'comment'), 'order');
   assert.equal(why('quote', 'comment'), 'noUnion');
+  assert.equal(why('word', 'quote', 'union', 'staff2', 'comment'), 'success');
+  assert.equal(why('quote', 'union', 'staff2', 'word', 'comment'), 'success', 'Mappe è un alias di staff');
   const g = at('union'); solve(g);
   assert.equal(from(g, 'staff'), 3);
 });
@@ -237,7 +288,7 @@ test('catalogo: effetto di ogni difesa e coppia giusta', () => {
   assert.equal(confirm(g).why, 'onlyParams');
   toggleDefence(g, 'filter'); toggleDefence(g, 'least');
   assert.equal(confirm(g).out, 'right');
-  assert.equal(g.errors, 2);
+  assert.equal(tally(g).errors, 2);
   const b = at('block2'); send(b);
   assert.equal(database(b).rows.length, 0);
   const n = at('normal2'); send(n);
@@ -265,7 +316,7 @@ test('domande inutili non si consumano; finite le domande si ricomincia', () => 
     if (i === MAX_ASKS) assert.deepEqual(r, { out: 'wrong', why: 'over' });
     setAsk(g, 1);
   }
-  assert.deepEqual([g.asks.length, g.lo, g.hi, g.fails, g.errors], [0, 1, CODE_MAX, 1, 0]);
+  assert.deepEqual([g.asks.length, g.lo, g.hi, g.fails, tally(g).errors], [0, 1, CODE_MAX, 1, 0]);
 });
 
 test('pagina muta: effetto di ogni difesa', () => {
@@ -278,9 +329,27 @@ test('pagina muta: effetto di ogni difesa', () => {
   assert.deepEqual(state('params', 'limit'), ['blocked', true]);
   const g = at('block3'); send(g);
   const d = database(g);
-  assert.ok(d.alarm && d.asks.length <= ALARM_AFTER && d.asks.every(a => !a.yes));
+  assert.ok(d.alarm && d.asks.length === ALARM_AFTER && d.asks.every(a => !a.yes));
   const n = at('normal3'); send(n);
   assert.equal(site(n).out.key, 'valid');
+});
+
+test('il limite ferma l\'attacco prima del codice, e la replica ha sempre 5 richieste diverse', () => {
+  for (let code = 1; code <= CODE_MAX; code++) {
+    const g = newGame({ level: 3, random: () => (code - 0.5) / CODE_MAX });
+    send(g); next(g);
+    // Fortuna massima: una o due domande bastano.
+    for (const n of [code - 1, code]) if (n > 0 && n < CODE_MAX) { setAsk(g, n - g.ask); askCode(g); }
+    assert.ok(g.done && g.asks.length <= 2);
+    next(g);
+    toggleDefence(g, 'limit');
+    const d = database(g);
+    assert.equal(d.asks.length, ALARM_AFTER);
+    assert.ok(d.lo < d.hi && d.lo <= code && code <= d.hi, String(code));
+    toggleDefence(g, 'params');
+    assert.equal(new Set(database(g).asks.map(a => a.n)).size, ALARM_AFTER);
+    assert.deepEqual(database(g).asks.slice(0, g.asks.length).map(a => a.n), g.asks.map(a => a.n));
+  }
 });
 
 // ----- livello 4 -----
@@ -301,7 +370,9 @@ test('ogni passo, scelta, errore e pezzo di query ha i suoi testi', () => {
     assert.equal(t.recaps.length, LEVELS - 1);
     const check = (g, id) => {
       for (const p of query(g).flat()) { if (p.k) assert.ok(t.explain[p.k], `${id}: ${p.k}`); if (p.role !== 'code' && p.role !== 'slot') assert.ok(t.roles[p.role]); if (p.insert) assert.ok(t.inserts[p.insert]); }
-      assert.ok(t.db[database(g).status], `${id}: ${database(g).status}`);
+      const d = database(g);
+      assert.ok(t.db[d.status], `${id}: ${d.status}`);
+      if (d.replay) assert.ok(t.replay[d.replay.key] && t.outs[d.replay.out.key]);
       const page = site(g);
       if (!page) return;
       assert.ok(t.buttons[page.button] && page.fields.every(f => t.fields[f.label]), id);

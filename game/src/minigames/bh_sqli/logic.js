@@ -1,6 +1,6 @@
 // Mosse dell'attività bh_sqli, senza DOM e senza testi. Specifica: docs/blackhat_sqli.md
 import { STEPS, OPTIONS, FIELDS, RIGHT_SLOTS, COMPOSE, PAIRS, CODE_MAX, MAX_ASKS, FIRST_ASK } from './data.js';
-import { step, drawCode } from './state.js';
+import { step, tally, drawCode } from './state.js';
 import { evaluate } from './levels.js';
 
 export * from './state.js';
@@ -14,7 +14,7 @@ export const PICKS = ['name', 'password'];                           // pezzi de
 function outcome(g, ok, why = null) {
   if (ok) { g.done = true; return { out: 'right', why }; }
   g.fails++;
-  if (step(g).graded) g.errors++;
+  if (step(g).graded) tally(g).errors++;
   return { out: 'wrong', why };
 }
 const can = (g, kind) => !g.done && step(g).kind === kind;
@@ -60,6 +60,7 @@ export function submit(g) {
   if (!can(g, 'compose') || g.sent) return null;
   g.sent = true;
   const { why } = evaluate(step(g).id, g.tiles);
+  if (why === 'success') g.used[step(g).id] = g.tiles;
   return outcome(g, why === 'success', why);
 }
 
@@ -110,5 +111,5 @@ export function next(g) {
 export const canSolve = g => g.fails >= HINT2_AFTER;
 export function requestHint(g) {
   if (!g.hint) g.hint = 1;
-  else if (g.hint === 1 && canSolve(g)) { g.hint = 2; g.hints2++; }
+  else if (g.hint === 1 && canSolve(g)) { g.hint = 2; tally(g).hints++; }
 }

@@ -14,7 +14,7 @@ Il giocatore impara le basi di SQL con una lezione da giocare, poi prova la sicu
 3. **Livello 1, La porta (16 passi):** Impara SQL, Osserva, Attacca, Correggi, Riprova e una prova senza guida.
 4. **Livello 2, Il catalogo (6 passi)** e **livello 3, La pagina muta (5 passi):** Osserva, Attacca, Correggi (due difese insieme), Riprova.
 5. **Livello 4, La revisione (5 passi):** un consiglio per ogni pagina.
-6. **Rapporto finale** con falle, correzioni e punteggio. *Torna al gioco* → `play` restituisce `true`.
+6. **Rapporto finale** con falla, correzione e punteggio dei soli livelli giocati. *Torna al gioco* → `play` restituisce `true`.
 
 Ogni errore ha una spiegazione e si può riprovare. Toccando un pezzo della query si legge che cosa fa. Iris commenta i momenti chiave.
 
@@ -33,12 +33,12 @@ Ogni errore ha una spiegazione e si può riprovare. Toccando un pezzo della quer
 | `levels.js` | per ogni livello, che cosa mostrano sito (`site`), query (`query`) e database (`database`) |
 | `data.js` | passi (`STEPS`), scelte, tessere libere (`COMPOSE`), difese a coppie (`PAIRS`), tabelle finte, schede del livello 4 (`REVIEW`) |
 | `texts.js` | testi in italiano e inglese; ogni passo ha `ask`, `note`, `ok`, `why`, `hints` e, se Iris parla, `iris` |
-| `logic.test.js` | 26 test |
+| `logic.test.js` | 30 test |
 | `style.css` | aspetto, stessi colori di `bh_ssh` |
 
 Lo stato è un solo oggetto. Ogni mossa lo cambia e `render` ridisegna tutto; gli elementi con `data-k` ritrovano il focus. Per aggiungere un passo: una voce in `STEPS`, le scelte in `OPTIONS`, i testi in `steps`.
 
-`database` non è un interprete SQL: riconosce solo le scelte previste. Gli esiti sono stati confrontati con SQLite (1302 query, comprese tutte le combinazioni di tessere libere), senza differenze.
+`database` non è un interprete SQL: riconosce solo le scelte previste. Gli esiti sono stati confrontati con SQLite (4184 query, comprese tutte le combinazioni di tessere libere), senza differenze.
 
 ## 4. Cosa si può regolare
 | Cosa | Dove (file, nome) | Valore attuale | Effetto |
@@ -49,7 +49,7 @@ Lo stato è un solo oggetto. Ogni mossa lo cambia e `render` ridisegna tutto; gl
 | Domande del livello 3 | `data.js`, `MAX_ASKS` | 8 | ne bastano 7 dimezzando |
 | Codice più alto del livello 3 | `data.js`, `CODE_MAX` | 100 | se cambia, vanno aggiornati i testi |
 | Richieste prima dell'allarme | `data.js`, `ALARM_AFTER` | 5 | se cambia, vanno aggiornati i testi |
-| Punteggio | `state.js`, `SCORE` | 100, −10 per soluzione vista, −2 per errore, minimo 40 | severità |
+| Punteggio | `state.js`, `SCORE` | 100, −10 per soluzione vista, −2 per errore, minimo 40, per ogni livello | severità |
 | Attesa contro il doppio clic nelle schede | `index.js`, `GUARD` | 300 ms | nel gioco non c'è attesa: il doppio clic si riconosce da `event.detail` |
 
 ## 5. Per l'integrazione
@@ -79,17 +79,19 @@ Lo stato è un solo oggetto. Ogni mossa lo cambia e `render` ridisegna tutto; gl
 - Gli errori nella lezione, nelle fasi *Attacca* e nella prova con le tessere non tolgono punti: contano solo per sbloccare la soluzione. Nei livelli 2 e 3 provare una difesa non è un errore: conta solo *Applica*.
 - Il Tab resta dentro la finestra: senza, il focus usciva e i tasti arrivavano al motore. `bh_ssh` non ha questo controllo.
 
+- Revisione esterna del 2026-12-22, fase 1: per le scelte vedi `docs/STORY_BLACKHAT.md`. Le difese rilanciano l'attacco scritto dal giocatore (`used` nello stato).
+
 ## 9. Verifiche
 Prove fatte con Chromium, in automatico, il 2026-12-22 da Claude Code.
 
 | Prova (guida §5) | Esito | Note |
 |---|---|---|
-| Test automatici | ✅ | 26 su 26; tutte le righe di `logic.js`, `levels.js` e `state.js` eseguite |
+| Test automatici | ✅ | 30 su 30; tutte le righe di `logic.js`, `levels.js` e `state.js` eseguite |
 | 1. Fino alla fine, italiano | ✅ | tutti e quattro i livelli |
 | 2. Inglese | ✅ | tutti e quattro i livelli |
 | 3. Esci e riavvia | ✅ | |
 | 4. Esc | ✅ | |
-| 5. Errori | ✅ | almeno un errore in quasi tutti i passi con una scelta; tutti gli esiti nei test |
+| 5. Errori | ✅ | partita che sbaglia ogni scelta, in italiano e inglese |
 | 6. Già completata | ✅ | con la scelta del livello |
 | 7. Solo tastiera | ✅ | dall'inizio al rapporto finale |
 | 8. 844 × 390 | ✅ | emulato, non su un telefono vero |

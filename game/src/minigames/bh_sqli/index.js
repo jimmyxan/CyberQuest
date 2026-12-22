@@ -2,10 +2,10 @@
 // Attività bh_sqli (SQL injection). Specifica: docs/blackhat_sqli.md
 import texts from './texts.js';
 import {
-  newGame, step, place, score, stagesOf, query, database, site,
+  newGame, step, place, score, played, stagesOf, query, database, site,
   choose, send, pick, assign, toggleTile, submit, toggleDefence, confirm, setAsk, askCode, next, canSolve, requestHint,
 } from './logic.js';
-import { OPTIONS, FIELDS, COMPOSE, PAIRS, CODE_MAX } from './data.js';
+import { LEVELS, OPTIONS, FIELDS, COMPOSE, PAIRS, CODE_MAX } from './data.js';
 
 const ID = new URL('.', import.meta.url).pathname.split('/').at(-2);   // nome della cartella
 
@@ -196,7 +196,15 @@ function start({ root, t, done, nick, finish, signal }) {
       const tone = r.out === 'right' || r.why === 'half' ? 'ok' : r.out === 'wrong' ? 'bad' : 'info';
       feedback = text ? { text: fill(text, vars()), tone } : null;
       render();
+      if (database(g).replay) pulse();
       if (g.done) ask.querySelector('[data-k="next"]').focus({ preventScroll: true });
+    }
+
+    // Il riquadro del database si accende quando l'attacco riparte da solo.
+    function pulse() {
+      db.classList.remove('ran');
+      void db.offsetWidth;
+      db.classList.add('ran');
     }
 
     function advance() {
@@ -213,7 +221,7 @@ function start({ root, t, done, nick, finish, signal }) {
     function render() {
       const focus = document.activeElement?.dataset?.k;
       renderAsk(); renderLeft(); renderQuery(); renderDb();
-      scorePill.textContent = fill(t.scoreLabel, { score: score(g) });
+      scorePill.textContent = fill(t.scoreLabel, { level, score: score(g) });
       result.className = `result ${feedback?.tone ?? 'none'}`;
       result.replaceChildren(...(feedback
         ? [el('span', { class: 'gi', 'aria-hidden': 'true' }, { ok: '✓', bad: '✗', info: 'i' }[feedback.tone]), feedback.text] : []));
@@ -359,25 +367,25 @@ function start({ root, t, done, nick, finish, signal }) {
       const n = d.type === 'truth' ? d.rows.filter(Boolean).length : d.rows?.length;
       db.replaceChildren(bar(t.dbTitle), el('div', { class: 'page' },
         el('p', { class: `reply ${d.status} ${d.status === 'ok' && !n ? 'zero' : ''}` }, fill(t.db[d.status], { n, code: g.code })),
+        ...(d.replay ? [el('p', { class: `again ${d.replay.key}` }, el('b', {}, `↻ ${t.replay[d.replay.key]} `), fill(t.outs[d.replay.out.key], d.replay.out))] : []),
         ...(d.error ? [el('code', { class: 'err' }, d.error)] : []),
         ...{ truth: truthTable, result: resultTable, asks: askLog, account: rights }[d.type](d)));
     }
-    const table = (heads, rows) => el('table', { 'aria-label': t.tableLabel },
+    const table = (heads, rows, cls = '') => el('table', { 'aria-label': t.tableLabel, class: cls },
       el('thead', {}, el('tr', {}, ...heads)), el('tbody', {}, ...rows));
     const head = (text, attrs = {}) => el('th', { scope: 'col', ...attrs }, ...[text].flat());
 
     // La tabella, con ogni condizione vera o falsa riga per riga.
     function truthTable(d) {
-      const live = d.status !== 'idle' && d.status !== 'error';
-      const { stage } = step(g);
-      const cols = stage === 'lesson' || stage === 'solo' ? d.cols : d.cols.slice(0, 1);
-      const cell = v => el('td', { class: v ? 'yes' : 'no' }, `${v ? '✓' : '✗'} ${v ? t.isTrue : t.isFalse}`);
-      return [table(
-        [...cols.map(c => head(c)), ...d.conds.map(c => head([...(c.op ? [el('b', {}, `${c.op} `)] : []), c.text], { class: 'c' })), ...(live ? [head(t.passHead)] : [])],
-        d.data.map((r, i) => el('tr', { class: live ? (d.rows[i] ? 'hit' : 'miss') : '' },
-          ...cols.map(c => el('td', {}, r[c])),
+      const live = !['idle', 'waiting', 'error'].includes(d.status);
+      const preview = d.status === 'pending';   // un database vero darebbe solo errore
+      const cell = v => el('td', { class: v ? 'yes' : 'no' }, `${v ? '✓' : '✗'} `, el('span', {}, v ? t.isTrue : t.isFalse));
+      return [...(preview ? [el('p', { class: 'cap' }, t.preview)] : []), table(
+        [...d.cols.map(c => head(c)), ...d.conds.map(c => head([...(c.op ? [el('b', {}, `${c.op} `)] : []), c.text.replace('?', '?\u2060')], { class: 'c' })), ...(live ? [head(t.passHead)] : [])],
+        d.data.map((r, i) => el('tr', { class: live && !preview ? (d.rows[i] ? 'hit' : 'miss') : '' },
+          ...d.cols.map(c => el('td', {}, r[c] ?? HIDDEN_PW)),
           ...d.conds.map(c => cell(c.values[i])),
-          ...(live ? [el('td', { class: 'pass' }, d.rows[i] ? t.yes : t.no)] : []))))];
+          ...(live ? [el('td', { class: 'pass' }, d.rows[i] ? t.yes : t.no)] : []))), `${preview ? 'preview' : ''} ${d.conds.length > 2 ? 'many' : ''}`)];
     }
 
     // Le righe restituite al sito, con la tabella da cui arrivano.
@@ -427,19 +435,20 @@ function start({ root, t, done, nick, finish, signal }) {
   // ----- rapporto finale -----
   function report(g) {
     const x = t.report;
+    const levels = played(g);
+    const sum = key => levels.reduce((n, level) => n + g.tally[level][key], 0);
     hintBtn.hidden = true;
     scorePill.hidden = true;
     show(el('div', { class: 'card report' },
-      el('p', { class: 'kicker' }, x.kicker),
+      el('p', { class: 'kicker' }, `${x.kicker} · ${fill(x.played, { n: levels.length, total: LEVELS })}`),
       el('h3', {}, `✓ ${x.title}`),
       el('table', {},
         el('thead', {}, el('tr', {}, ...x.heads.map(h => el('th', { scope: 'col' }, h)))),
-        el('tbody', {}, ...x.rows.map(r => el('tr', {}, ...r.map(c => el('td', {}, c)))))),
+        el('tbody', {}, ...levels.map(level => el('tr', {}, ...x.rows[level - 1].map(c => el('td', {}, c)),
+          el('td', { class: 'score' }, `${score(g, level)}/100`))))),
       says(x.iris),
       el('div', { class: 'foot' },
-        el('div', {},
-          el('p', { class: 'score' }, fill(t.scoreLabel, { score: score(g) })),
-          el('p', { class: 'muted' }, fill(t.stats, { errors: g.errors, hints: g.hints2 }))),
+        el('p', { class: 'muted' }, fill(t.stats, { errors: sum('errors'), hints: sum('hints') })),
         button(t.close, () => finish(true), { class: 'primary' }))));
   }
 

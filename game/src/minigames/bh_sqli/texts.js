@@ -6,7 +6,7 @@ export default {
     place: 'Black Hat · Banca dati DATA',
     exit: '✕ Esci',
     mentor: 'Iris, responsabile dei dati di Boreale Archivi',
-    scoreLabel: '★ Punteggio: {score}/100',
+    scoreLabel: '★ Livello {level}: {score}/100',
     next: 'Avanti',
     begin: 'Apri il terminale',
     skip: 'Salta il tutorial',
@@ -74,7 +74,7 @@ export default {
       close: {
         ask: 'Scrivi nel campo Password qualcosa che chiuda il testo.',
         note: 'Il sito mette la password tra due virgolette. Finché resti lì dentro, tutto quello che scrivi è solo testo.',
-        ok: 'La tua virgoletta ha chiuso il testo: ora quello che scrivi dopo è un comando. L\'errore è normale, sistemiamo un pezzo alla volta.',
+        ok: 'Giusto, ma il testo non è ancora chiuso: due virgolette di fila, dentro un testo, ne valgono una. La tua lo chiuderà appena aggiungi altro. L\'errore per ora è normale.',
         why: {
           word: 'È rimasta tra le virgolette: per il database è una password qualsiasi, ed è sbagliata.',
           number: 'Anche un numero, tra virgolette, è solo testo: è una password sbagliata.',
@@ -83,8 +83,8 @@ export default {
       },
       always: {
         ask: 'Aggiungi il pezzo che rende il filtro vero per ogni riga.',
-        note: 'Non conosci la password, quindi quella condizione sarà falsa. Ti serve qualcosa che faccia passare le righe lo stesso.',
-        ok: 'Con OR basta una condizione vera, e 1=1 lo è sempre: passano tutte le righe. Ma la query non è ancora valida.',
+        note: 'Quello che aggiungi ora chiude il testo e diventa un comando. Non conosci la password, quindi quella condizione sarà falsa: serve altro per far passare le righe.',
+        ok: 'Con OR basta una condizione vera, e 1=1 lo è sempre: passerebbero tutte le righe. Ma la query non è ancora valida: così un database dà solo errore.',
         why: {
           false: '1=2 è sempre falso: non aiuta nessuna riga a passare.',
           and: '1=1 è vero, ma con AND deve essere giusta anche la password, e non lo è.',
@@ -104,14 +104,14 @@ export default {
       enter: {
         ask: 'Premi Accedi: prova a entrare senza sapere la password.',
         note: 'Il sito fa entrare con la prima riga che il database trova.',
-        ok: 'Sei dentro come iris. Il database ha trovato tre righe e il sito ha usato la prima. La password non è servita.',
-        iris: 'Senza password, sul mio account. Se fosse il sito vero, ora vedresti i dati di tutti.',
+        ok: 'Avevi scritto iris, ma sei dentro come marta: il database ha trovato tre righe e il sito ha usato la prima. La password non è servita.',
+        iris: 'Senza password, e sull\'account di Marta. Se fosse il sito vero, ora leggeresti i suoi dati.',
         hints: ['L\'attacco è già scritto nel campo Password.', 'Premi Accedi.'],
       },
       defend: {
         ask: 'Ora difendi il sito: scegli la modifica che blocca l\'attacco.',
-        note: 'A ogni scelta l\'attacco riparte da solo e vedi se passa ancora.',
-        ok: 'Giusto. Al posto dei dati la query ha due segnaposto, i ?. I dati viaggiano a parte.',
+        note: 'Guarda il riquadro del database: se la difesa che scegli non basta, l\'attacco riparte e passa di nuovo.',
+        ok: 'Giusto. Al posto dei dati la query ha due segnaposto, i ?. I dati viaggiano a parte: ora vanno collegati.',
         iris: 'Capito: non serve inseguire l\'attacco, serve togliergli lo spazio per diventare un comando.',
         why: {
           hide: 'L\'attacco è passato di nuovo: il sito nasconde un indizio, ma incolla ancora il testo nella query.',
@@ -122,7 +122,7 @@ export default {
       bind: {
         ask: 'Tocca il campo che va in ?1, poi quello che va in ?2.',
         note: 'I ? sono segnaposto: il dato arriva a parte. Leggi nella query che cosa c\'è scritto prima di ognuno.',
-        ok: 'Collegati. Il database riceve prima la query, già fissata, e poi i dati.',
+        ok: 'Collegati. L\'attacco è ripartito da solo e non è passato: la query era già fissata, e il testo è rimasto un dato.',
         why: { half: 'Questo campo va in ?1. Ora scegli quello per ?2.', wrong: 'Così il database cercherebbe un nome uguale alla password. Prima di ?1 c\'è scritto name, prima di ?2 password.' },
         hints: ['name vuol dire nome.', 'Tocca Nome e poi Password.'],
       },
@@ -149,6 +149,7 @@ export default {
           normal: 'Questa è una ricerca normale: trova il pacco A10 e basta.',
           inside: 'Non hai chiuso il testo: per il database è tutto un codice di pacco, e nessuno si chiama così.',
           stray: 'Dopo la virgoletta il database si aspetta un comando, e A10 non lo è: errore.',
+          escaped: 'Il testo non è ancora chiuso: due virgolette di fila, dentro un testo, ne valgono una. Aggiungi altro dopo la tua.',
           leftover: 'In fondo resta la virgoletta del sito, che apre un testo senza fine: errore.',
           few: 'La query è valida, ma non passano tutte le righe. Serve una condizione vera per ognuna.',
         },
@@ -160,7 +161,7 @@ export default {
         ok: 'Giusto. La pagina è diversa, la causa è la stessa e anche la correzione: il testo dell\'utente resta fuori dalla query.',
         why: {
           double: 'L\'attacco è passato di nuovo: basta scrivere due volte lo stesso testo.',
-          short: 'L\'attacco è passato di nuovo: è lungo 11 caratteri e ci sta comodo.',
+          short: 'L\'attacco è passato di nuovo: è breve, e in 20 caratteri ci sta tutto.',
         },
         hints: ['Quale modifica ha funzionato sulla pagina di accesso?', 'Scegli la query parametrizzata.'],
       },
@@ -175,6 +176,7 @@ export default {
         ask: 'Scegli la tabella che serve davvero a questa pagina.',
         note: 'Nello stesso database ci sono tre tabelle. Guarda quale compare nella query.',
         ok: 'Alla ricerca basta documents. Ma l\'account della pagina può leggere anche le altre due.',
+        iris: 'I nomi di tabelle e colonne te li do io, per il test. Chi attacca davvero dovrebbe prima scoprirli.',
         why: {
           orders: 'La ricerca mostra titoli e autori: i numeri degli ordini non le servono.',
           staff: 'La ricerca mostra titoli e autori: nomi ed email dei dipendenti non le servono.',
@@ -184,7 +186,7 @@ export default {
       union: {
         ask: 'Fai comparire le email dei dipendenti nei risultati della ricerca.',
         note: 'UNION attacca una seconda SELECT sotto la prima. Le due SELECT devono chiedere lo stesso numero di colonne. Componi l\'attacco e premi Cerca.',
-        ok: 'Sotto i documenti sono comparsi i dipendenti. La pagina mostra una tabella che non dovrebbe nemmeno conoscere.',
+        ok: 'Nei risultati sono comparsi i dipendenti. La pagina mostra una tabella che non dovrebbe nemmeno conoscere.',
         iris: 'Quelle sono le email dei miei colleghi. Da una casella di ricerca.',
         why: {
           empty: 'Manca un testo da cercare.',
@@ -253,7 +255,7 @@ export default {
           same: 'Le risposte sono uguali, ma anche il tempo che il sito impiega può dire sì o no. E la pagina non serve più a nessuno.',
           longer: 'Serve solo qualche domanda in più: da 1 a un milione ne bastano 20.',
           params: 'La domanda aggiunta diventa parte del numero di tessera: non è più un comando.',
-          limit: 'Dopo 5 richieste scatta l\'allarme. L\'attacco rallenta e si nota, ma la falla c\'è ancora.',
+          limit: 'Alla quinta richiesta l\'attacco si ferma e Iris viene avvisata. Ma la falla resta: chi attacca può riprovare più tardi.',
           onlyParams: 'I parametri vanno bene. L\'altra difesa scelta però non avvisa nessuno: cambiala.',
           noParams: 'Nessuna delle due chiude la falla: la domanda entra ancora nella query come comando.',
         },
@@ -270,6 +272,7 @@ export default {
         ask: 'Controlla che una tessera vera funzioni ancora: premi Verifica.',
         note: 'Chi usa la pagina in modo normale non deve accorgersi di niente.',
         ok: 'La tessera B-100 è valida, come prima.',
+        iris: 'E questa pagina poteva leggere safe, che non le serve. Le lascio solo cards: permessi minimi, come per il catalogo.',
         hints: ['Il numero è già nel campo.', 'Premi Verifica.'],
       },
 
@@ -346,7 +349,7 @@ export default {
       soloFix: {
         double: { title: 'Codice da scrivere due volte', text: 'Il sito controlla che i due testi siano uguali.' },
         params: { title: 'Query parametrizzata', text: 'La query è fissa e i dati arrivano a parte.' },
-        short: { title: 'Campo più corto', text: 'Si possono scrivere al massimo 15 caratteri.' },
+        short: { title: 'Campo più corto', text: 'Si possono scrivere al massimo 20 caratteri.' },
       },
       table: {
         orders: { title: 'orders', text: 'Una colonna: number.' },
@@ -388,7 +391,7 @@ export default {
     askButton: 'Chiedi',
     outs: {
       denied: '✕ Accesso negato',
-      welcome: '✓ Sei dentro come iris',
+      welcome: '✓ Sei dentro come {name}',
       error: '⚠ Errore del sito',
       parcels: 'Pacchi mostrati: {n}',
       results: 'Risultati mostrati: {n}',
@@ -433,6 +436,8 @@ export default {
 
     tableLabel: 'Righe della tabella',
     passHead: 'Passa?',
+    preview: 'Anteprima: che cosa passerebbe',
+    replay: { passed: 'Attacco ripartito: è passato di nuovo.', blocked: 'Attacco ripartito: bloccato.' },
     yes: 'sì',
     no: 'no',
     isTrue: 'vero',
@@ -442,6 +447,7 @@ export default {
       error: 'Errore: la query non viene eseguita.',
       pending: 'Non ancora valida: c\'è una virgoletta di troppo in fondo.',
       ready: 'Query valida, pronta da inviare.',
+      waiting: 'Query pronta, mancano i dati.',
       ok: 'Righe trovate: {n}',
       one: 'Righe trovate: 1',
       yes: 'Righe trovate: 1, cioè sì',
@@ -449,7 +455,7 @@ export default {
       found: 'Codice scoperto: {code}',
       foundTime: 'Codice scoperto lo stesso, dai tempi di risposta: {code}',
       foundLong: 'Codice scoperto lo stesso, con qualche domanda in più',
-      slow: 'Attacco notato, ma la falla resta aperta',
+      slow: 'Attacco rallentato e notato, ma la falla resta: si può riprovare',
       blocked: 'Righe trovate: 0, a ogni domanda',
       account: 'L\'account usato dalla pagina',
     },
@@ -503,7 +509,8 @@ export default {
     report: {
       kicker: 'Test di sicurezza completato',
       title: 'Rapporto per Boreale Archivi',
-      heads: ['Pagina', 'Falla', 'Correzione'],
+      played: 'Livelli giocati: {n} di {total}',
+      heads: ['Pagina', 'Falla', 'Correzione', 'Punteggio'],
       rows: [
         ['Accesso e pacchi', 'si passava senza password e senza filtri', 'query parametrizzata'],
         ['Catalogo', 'si leggevano altre tabelle', 'parametri e permessi minimi'],
@@ -521,7 +528,7 @@ export default {
     place: 'Black Hat · DATA databank',
     exit: '✕ Exit',
     mentor: 'Iris, head of data at Boreale Archivi',
-    scoreLabel: '★ Score: {score}/100',
+    scoreLabel: '★ Level {level}: {score}/100',
     next: 'Next',
     begin: 'Open the terminal',
     skip: 'Skip the tutorial',
@@ -589,7 +596,7 @@ export default {
       close: {
         ask: 'Write something in the Password field that closes the text.',
         note: 'The site puts the password between two quotes. As long as you stay inside them, whatever you write is only text.',
-        ok: 'Your quote closed the text: what you write after it is now a command. The error is normal, we fix one piece at a time.',
+        ok: 'Right, but the text is not closed yet: inside a text, two quotes in a row count as one. Yours will close it as soon as you add something else. For now the error is normal.',
         why: {
           word: 'It stayed between the quotes: to the database it is just a password, and a wrong one.',
           number: 'Between quotes even a number is only text: it is a wrong password.',
@@ -598,8 +605,8 @@ export default {
       },
       always: {
         ask: 'Add the piece that makes the filter true for every row.',
-        note: 'You do not know the password, so that condition will be false. You need something that lets the rows through anyway.',
-        ok: 'With OR one true condition is enough, and 1=1 always is: every row passes. But the query is not valid yet.',
+        note: 'What you add now closes the text and becomes a command. You do not know the password, so that condition will be false: you need something else to let the rows through.',
+        ok: 'With OR one true condition is enough, and 1=1 always is: every row would pass. But the query is not valid yet: as it is, a database only gives an error.',
         why: {
           false: '1=2 is always false: it does not help any row to pass.',
           and: '1=1 is true, but with AND the password must be right too, and it is not.',
@@ -619,14 +626,14 @@ export default {
       enter: {
         ask: 'Press Log in: try to get in without knowing the password.',
         note: 'The site logs you in with the first row the database finds.',
-        ok: 'You are in as iris. The database found three rows and the site used the first one. No password was needed.',
-        iris: 'No password, and on my account. On the real site you would now see everyone\'s data.',
+        ok: 'You had written iris, but you are in as marta: the database found three rows and the site used the first one. No password was needed.',
+        iris: 'No password, and on Marta\'s account. On the real site you would now be reading her data.',
         hints: ['The attack is already written in the Password field.', 'Press Log in.'],
       },
       defend: {
         ask: 'Now defend the site: choose the change that stops the attack.',
-        note: 'After each choice the attack runs again by itself and you see whether it still works.',
-        ok: 'Right. Instead of the data, the query has two placeholders, the ? signs. The data travels separately.',
+        note: 'Watch the database panel: if the defence you choose is not enough, the attack runs again and gets through.',
+        ok: 'Right. Instead of the data, the query has two placeholders, the ? signs. The data travels separately: now you connect it.',
         iris: 'I see: there is no need to chase the attack, just leave it no room to become a command.',
         why: {
           hide: 'The attack worked again: the site hides a clue, but still pastes the text into the query.',
@@ -637,7 +644,7 @@ export default {
       bind: {
         ask: 'Tap the field that goes into ?1, then the one that goes into ?2.',
         note: 'The ? signs are placeholders: the data arrives separately. Read what the query says before each one.',
-        ok: 'Connected. The database receives the query first, already fixed, and then the data.',
+        ok: 'Connected. The attack ran again by itself and did not get through: the query was already fixed, and the text stayed data.',
         why: { half: 'This field goes into ?1. Now choose the one for ?2.', wrong: 'This way the database would look for a name equal to the password. Before ?1 it says name, before ?2 password.' },
         hints: ['One placeholder follows name, the other follows password.', 'Tap Name and then Password.'],
       },
@@ -664,6 +671,7 @@ export default {
           normal: 'This is a normal search: it finds parcel A10 and nothing else.',
           inside: 'You did not close the text: to the database it is all one parcel code, and none is called that.',
           stray: 'After the quote the database expects a command, and A10 is not one: error.',
+          escaped: 'The text is not closed yet: inside a text, two quotes in a row count as one. Add something after yours.',
           leftover: 'The quote added by the site is still at the end and opens a text that never ends: error.',
           few: 'The query is valid, but not every row passes. You need a condition that is true for each one.',
         },
@@ -675,7 +683,7 @@ export default {
         ok: 'Right. The page is different, the cause is the same and so is the fix: the user\'s text stays out of the query.',
         why: {
           double: 'The attack worked again: you just write the same text twice.',
-          short: 'The attack worked again: it is 11 characters long and fits easily.',
+          short: 'The attack worked again: it is short, and 20 characters are enough for all of it.',
         },
         hints: ['Which change worked on the login page?', 'Choose the parameterised query.'],
       },
@@ -690,6 +698,7 @@ export default {
         ask: 'Choose the table this page really needs.',
         note: 'There are three tables in the same database. Look for the one that appears in the query.',
         ok: 'The search only needs documents. But the account of this page can read the other two as well.',
+        iris: 'I am giving you the table and column names, for the test. A real attacker would have to find them out first.',
         why: {
           orders: 'The search shows titles and authors: it does not need order numbers.',
           staff: 'The search shows titles and authors: it does not need staff names and emails.',
@@ -699,7 +708,7 @@ export default {
       union: {
         ask: 'Make the staff emails appear in the search results.',
         note: 'UNION adds a second SELECT below the first. Both SELECTs must ask for the same number of columns. Build the attack and press Search.',
-        ok: 'The staff appeared below the documents. The page shows a table it should not even know about.',
+        ok: 'The staff appeared in the results. The page shows a table it should not even know about.',
         iris: 'Those are my colleagues\' emails. From a search box.',
         why: {
           empty: 'There is no text to look for.',
@@ -768,7 +777,7 @@ export default {
           same: 'The replies are the same, but the time the site takes can also say yes or no. And the page is no use to anyone any more.',
           longer: 'It only takes a few more questions: 20 are enough from 1 to a million.',
           params: 'The added question becomes part of the card number: it is no longer a command.',
-          limit: 'The alarm goes off after 5 requests. The attack slows down and gets noticed, but the flaw is still there.',
+          limit: 'At the fifth request the attack stops and Iris is warned. But the flaw is still there: the attacker can try again later.',
           onlyParams: 'Parameters are right. The other defence you chose warns nobody, though: change it.',
           noParams: 'Neither of the two closes the flaw: the question still enters the query as a command.',
         },
@@ -785,6 +794,7 @@ export default {
         ask: 'Check that a real card still works: press Check.',
         note: 'People who use the page normally should not notice anything.',
         ok: 'Card B-100 is valid, as before.',
+        iris: 'And this page could read safe, which it does not need. I will leave it only cards: least privilege, as with the catalogue.',
         hints: ['The number is already in the field.', 'Press Check.'],
       },
 
@@ -861,7 +871,7 @@ export default {
       soloFix: {
         double: { title: 'Code typed twice', text: 'The site checks that the two texts match.' },
         params: { title: 'Parameterised query', text: 'The query is fixed and the data arrives separately.' },
-        short: { title: 'Shorter field', text: 'You can type at most 15 characters.' },
+        short: { title: 'Shorter field', text: 'You can type at most 20 characters.' },
       },
       table: {
         orders: { title: 'orders', text: 'One column: number.' },
@@ -903,7 +913,7 @@ export default {
     askButton: 'Ask',
     outs: {
       denied: '✕ Access denied',
-      welcome: '✓ You are in as iris',
+      welcome: '✓ You are in as {name}',
       error: '⚠ Site error',
       parcels: 'Parcels shown: {n}',
       results: 'Results shown: {n}',
@@ -948,6 +958,8 @@ export default {
 
     tableLabel: 'Rows of the table',
     passHead: 'Passes?',
+    preview: 'Preview: what would pass',
+    replay: { passed: 'Attack run again: it got through once more.', blocked: 'Attack run again: blocked.' },
     yes: 'yes',
     no: 'no',
     isTrue: 'true',
@@ -957,6 +969,7 @@ export default {
       error: 'Error: the query is not run.',
       pending: 'Not valid yet: there is an extra quote at the end.',
       ready: 'Valid query, ready to be sent.',
+      waiting: 'Query ready, the data is missing.',
       ok: 'Rows found: {n}',
       one: 'Rows found: 1',
       yes: 'Rows found: 1, so yes',
@@ -964,7 +977,7 @@ export default {
       found: 'Code found: {code}',
       foundTime: 'Code found anyway, from the reply times: {code}',
       foundLong: 'Code found anyway, with a few more questions',
-      slow: 'Attack noticed, but the flaw is still open',
+      slow: 'Attack slowed down and noticed, but the flaw is still there: it can be tried again',
       blocked: 'Rows found: 0, for every question',
       account: 'The account used by the page',
     },
@@ -1018,7 +1031,8 @@ export default {
     report: {
       kicker: 'Security test completed',
       title: 'Report for Boreale Archivi',
-      heads: ['Page', 'Flaw', 'Fix'],
+      played: 'Levels played: {n} of {total}',
+      heads: ['Page', 'Flaw', 'Fix', 'Score'],
       rows: [
         ['Login and parcels', 'people got in with no password and no filters', 'parameterised query'],
         ['Catalogue', 'other tables could be read', 'parameters and least privilege'],

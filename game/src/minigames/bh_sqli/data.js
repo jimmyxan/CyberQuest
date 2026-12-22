@@ -9,7 +9,8 @@ export const USER = 'iris';
 export const FIRST_PASSWORD = 'pixel';                       // già scritta nel sito nella fase "osserva"
 
 // Tabella users. La password vera non compare mai.
-export const ROWS = [{ name: 'iris', city: 'Bari' }, { name: 'marta', city: 'Roma' }, { name: 'teo', city: 'Bari' }];
+// Marta è la prima: l'attacco fa entrare con il suo account, non con quello scritto nel campo Nome.
+export const ROWS = [{ name: 'marta', city: 'Roma' }, { name: 'iris', city: 'Bari' }, { name: 'teo', city: 'Bari' }];
 
 // I passi, in ordine.
 //   stage = fase mostrata in alto; kind = mossa richiesta; left = riquadro di sinistra (code, cards, site)
@@ -106,6 +107,7 @@ export const OPTIONS = {
   counter: review('least'),
 };
 export const OPEN_QUOTE_ERROR = 'ERROR: unterminated string: \';';
+export const NOT_CLOSED_ERROR = 'ERROR: unterminated string: \'\'\';';   // una virgoletta sola, dentro il testo
 export const SYNTAX_ERROR = 'ERROR: syntax error';
 
 export const FIELDS = ['password', 'name'];                  // campi da collegare ai posti, in ordine sparso
@@ -117,7 +119,7 @@ export const PARCELS = [{ code: 'A10', city: 'Bari' }, { code: 'B25', city: 'Rom
 // Tessere da comporre liberamente. max = quante ne entrano nel campo.
 export const COMPOSE = {
   solo: {
-    max: 3,
+    max: 4,
     tiles: [
       { id: 'word', text: 'A10', k: 'data' },
       { id: 'and', text: 'AND 1=1', k: 'andTrue', cond: { op: 'AND', text: '1=1', test: () => true } },
@@ -129,7 +131,7 @@ export const COMPOSE = {
     solution: ['quote', 'or', 'comment'],
   },
   union: {
-    max: 4,
+    max: 5,
     tiles: [
       { id: 'word', text: 'Mappe', k: 'data' },
       { id: 'union', text: 'UNION', k: 'union' },
