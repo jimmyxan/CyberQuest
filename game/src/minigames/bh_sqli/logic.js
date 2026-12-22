@@ -1,6 +1,6 @@
 // Mosse dell'attività bh_sqli, senza DOM e senza testi. Specifica: docs/blackhat_sqli.md
 import { STEPS, OPTIONS, FIELDS, RIGHT_SLOTS, COMPOSE, PAIRS, CODE_MAX, MAX_ASKS, FIRST_ASK } from './data.js';
-import { step, tally, drawCode } from './state.js';
+import { step, tally, scored, drawCode, drawOrder } from './state.js';
 import { evaluate } from './levels.js';
 
 export * from './state.js';
@@ -29,6 +29,13 @@ export function choose(g, id) {
 }
 // Il pulsante del sito.
 export const send = g => (can(g, 'send') ? outcome(g, true) : null);
+// Verifica della correzione: la prima chiamata ripete l'attacco, la seconda prova l'uso normale.
+export function verify(g) {
+  if (!can(g, 'verify')) return null;
+  if (g.replayed) return outcome(g, true);
+  g.replayed = true;
+  return { out: 'info', why: 'attack' };
+}
 // I pezzi della query che arrivano dai campi.
 export function pick(g, id) {
   if (!can(g, 'pick') || g.found.includes(id)) return null;
@@ -61,6 +68,7 @@ export function submit(g) {
   g.sent = true;
   const { why } = evaluate(step(g).id, g.tiles);
   if (why === 'success') g.used[step(g).id] = g.tiles;
+  if (why === 'success' && step(g).id === 'first') record(g, FIRST_ASK);
   return outcome(g, why === 'success', why);
 }
 
@@ -80,20 +88,24 @@ export function confirm(g) {
 }
 
 // Domande sì o no sul codice.
-export function setAsk(g, delta) {
+export function setAsk(g, value) {
   if (!can(g, 'guess')) return null;
-  const n = Math.min(CODE_MAX - 1, Math.max(1, g.ask + delta));
+  const n = Math.min(CODE_MAX - 1, Math.max(1, value));
   if (n === g.ask) return null;
   g.ask = n;
   return { out: 'info', why: null };
+}
+function record(g, n) {
+  const yes = g.code > n;
+  g.asks.push({ n, yes });
+  if (yes) g.lo = n + 1; else g.hi = n;
+  return yes;
 }
 export function askCode(g) {
   if (!can(g, 'guess')) return null;
   // Una domanda di cui si sa già la risposta non si consuma.
   if (g.ask < g.lo || g.ask >= g.hi) return { out: 'info', why: 'useless' };
-  const yes = g.code > g.ask;
-  g.asks.push({ n: g.ask, yes });
-  if (yes) g.lo = g.ask + 1; else g.hi = g.ask;
+  const yes = record(g, g.ask);
   if (g.lo === g.hi) return outcome(g, true);
   if (g.asks.length < MAX_ASKS) return { out: 'info', why: yes ? 'yes' : 'no' };
   Object.assign(g, { code: drawCode(g.random), lo: 1, hi: CODE_MAX, ask: FIRST_ASK, asks: [] });
@@ -104,11 +116,13 @@ export function next(g) {
   if (!g.done || g.won) return;
   if (g.at === STEPS.length - 1) { g.won = true; return; }
   g.at++;
-  Object.assign(g, { done: false, choice: null, fails: 0, hint: 0, tiles: [], sent: false, set: [] });
+  Object.assign(g, { done: false, choice: null, fails: 0, hint: 0, tiles: [], sent: false, replayed: false, set: [], order: drawOrder(step(g), g.random) });
 }
 
 // ----- suggerimenti -----
-export const canSolve = g => g.fails >= HINT2_AFTER;
+// Nella lezione bastano il suggerimento e le spiegazioni: la soluzione non c'è.
+export const hasSolution = g => scored(step(g).level);
+export const canSolve = g => hasSolution(g) && g.fails >= HINT2_AFTER;
 export function requestHint(g) {
   if (!g.hint) g.hint = 1;
   else if (g.hint === 1 && canSolve(g)) { g.hint = 2; tally(g).hints++; }

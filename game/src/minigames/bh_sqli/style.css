@@ -67,6 +67,7 @@
 #mg-bh_sqli .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 #mg-bh_sqli .two > div { padding: 12px 14px; border-radius: 10px; display: grid; gap: 6px; align-content: start; }
 #mg-bh_sqli .two h4 { margin: 0; }
+#mg-bh_sqli .points { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
 #mg-bh_sqli .old { background: #2a0f17; border: 1px solid #fb7185; }
 #mg-bh_sqli .new { background: #052e1a; border: 1px solid #4ade80; }
 #mg-bh_sqli .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
@@ -119,7 +120,7 @@
 #mg-bh_sqli .fld.active { border: 2px solid #6d28d9; }
 #mg-bh_sqli .site .ph { color: #55607a; font: 15px/1.3 system-ui, sans-serif; }
 #mg-bh_sqli .site button { color: #fff; }
-#mg-bh_sqli .site button:focus-visible { outline-color: #1d4ed8; }
+#mg-bh_sqli .site button:focus-visible, #mg-bh_sqli .site input:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 #mg-bh_sqli .site .primary { justify-self: start; align-self: flex-start; min-width: 110px; }
 #mg-bh_sqli .site .primary:disabled { background: #5c6178; border-color: #5c6178; opacity: 1; }
 #mg-bh_sqli .out { font-weight: 700; }
@@ -181,7 +182,7 @@
 
 /* l'attacco ripartito da solo */
 #mg-bh_sqli .again { padding: 6px 12px; border-radius: 8px; border: 1px solid; font-size: 15px; }
-#mg-bh_sqli .again.passed { background: #3a0f1b; border-color: #fb7185; color: #ffe4e6; } #mg-bh_sqli .again.blocked { background: #052e1a; border-color: #4ade80; color: #dcfce7; }
+#mg-bh_sqli .again:is(.passed, .broken) { background: #3a0f1b; border-color: #fb7185; color: #ffe4e6; } #mg-bh_sqli .again:is(.blocked, .works) { background: #052e1a; border-color: #4ade80; color: #dcfce7; }
 #mg-bh_sqli .db.ran { animation: mg-bh_sqli-ran .6s ease-out; }
 #mg-bh_sqli.reduced .db.ran { animation: none; }
 @keyframes mg-bh_sqli-ran { from { box-shadow: 0 0 0 4px #facc15; } to { box-shadow: 0 0 0 4px #facc1500; } }
@@ -215,7 +216,10 @@
 #mg-bh_sqli .nth { position: absolute; top: -7px; right: -5px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
                   font: 700 13px/1 system-ui, sans-serif; background: #fde68a; color: #1d1233; }
 #mg-bh_sqli .asker { display: grid; gap: 8px; margin-top: auto; }
-#mg-bh_sqli .stepper { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1fr 1fr; gap: 6px; align-items: center; }
+#mg-bh_sqli .asker .lbl { display: flex; align-items: center; gap: 10px; }
+#mg-bh_sqli .stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: 10px; align-items: center; }
+#mg-bh_sqli input[type=range] { width: 100%; min-width: 0; height: 48px; margin: 0; accent-color: #a21caf; cursor: pointer; touch-action: pan-y; }
+#mg-bh_sqli input[type=range]:disabled { cursor: default; opacity: .6; }
 #mg-bh_sqli .stepper .tile { min-height: 48px; font-size: 17px; }
 #mg-bh_sqli output { text-align: center; font-size: 26px; font-weight: 800; }
 
@@ -297,8 +301,8 @@
   #mg-bh_sqli .levels { gap: 8px; margin-top: 10px; } #mg-bh_sqli .levels button { min-height: 50px; }
   #mg-bh_sqli .send { gap: 4px 8px; }
   #mg-bh_sqli .free .tile { min-height: 44px; padding: 2px 8px; } #mg-bh_sqli .free .tile code { font-size: 13px; white-space: normal; }
-  #mg-bh_sqli .asker { gap: 4px; margin-top: 0; } #mg-bh_sqli .stepper { grid-template-columns: repeat(4, 1fr); gap: 4px; } #mg-bh_sqli .stepper .tile { min-height: 44px; font-size: 14px; }
-  #mg-bh_sqli output { font-size: 20px; grid-column: 1 / -1; grid-row: 1; }
+  #mg-bh_sqli .asker { gap: 4px; margin-top: 0; } #mg-bh_sqli .stepper { grid-template-columns: 44px 1fr 44px; gap: 4px; } #mg-bh_sqli .stepper .tile { min-height: 44px; font-size: 14px; }
+  #mg-bh_sqli output { font-size: 20px; }
   #mg-bh_sqli .opt.check { grid-template-columns: 22px 1fr; column-gap: 8px; } #mg-bh_sqli .check .box { width: 22px; height: 22px; }
   #mg-bh_sqli .tables { font-size: 12px; padding: 4px 8px; margin-top: 0; } #mg-bh_sqli td.src { font-size: 12px; }
   #mg-bh_sqli .cap, #mg-bh_sqli .right, #mg-bh_sqli .alarm, #mg-bh_sqli .log, #mg-bh_sqli .db .page > p { font-size: 13px; }

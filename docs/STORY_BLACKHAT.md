@@ -465,3 +465,21 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - su smartphone la tabella con tre condizioni mostra solo ✓ e ✗, senza "vero" e "falso", per fare posto alla nuova colonna.
 - Controlli: `node --test` → 30 su 30; 4184 query confrontate con SQLite, nessuna differenza; in Chromium partita perfetta e partita con ogni errore in italiano e inglese, partenza da ogni livello, codici 21 e 73, solo tastiera, clic veloci, 1280 × 720 e 844 × 390. Mappe non toccate.
 - Da fare / aperto: fasi 2, 3 e 4 della revisione; fino alla fase 2 il passo "block" ripete l'attacco già ripartito dopo "bind".
+
+## 2026-12-22 – Attività bh_sqli: revisione esterna, fase 2 (ritmo e gioco)
+- Branch: `claude/project-thread-86mz5r`
+- Cosa:
+  - cinque livelli e 30 passi: la lezione diventa il livello 1, "Impara SQL", con un riepilogo; tolto il passo che ripeteva l'attacco sulla pagina di accesso; nel catalogo e nella pagina muta attacco ripetuto e uso normale sono un solo passo, con due esiti in sequenza;
+  - pagina muta: la prima domanda si compone con le tessere, le altre si scrivono da sole; il numero si sceglie con un cursore da 1 a 99, con −1 e +1;
+  - difese: "Blocca le virgolette" (ferma l'attacco ma esclude D'Angelo) al posto di "Password più lunghe"; "Controllo nella pagina" al posto di "Codice da scrivere due volte"; con il filtro si vede la ricerca "Union Jack" rifiutata;
+  - revisione: ogni consiglio mostra la sua conseguenza nel riquadro del database;
+  - le scelte si mescolano all'inizio di ogni passo.
+- Perché: modifiche chieste da claudio dopo la prova di un revisore esterno; "Controllo nella pagina" approvato da claudio.
+- File: `game/src/minigames/bh_sqli/*`, `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Scelte non scritte nella richiesta:
+  - la lezione non ha punteggio né soluzione a pagamento (anticipa in parte il punto 21): non ha errori che contano, quindi varrebbe sempre 100;
+  - nella revisione le quattro risposte restano nello stesso ordine, perché sono un menu che si ripete per cinque schede; la giusta è già in posti diversi. Si mescolano invece anche le difese a coppie;
+  - la prima domanda composta conta tra le 8; con la strategia migliore ne bastano ancora 7;
+  - la fase "Riprova" si chiama "Verifica".
+- Controlli: `node --test` → 37 su 37; 4700 query confrontate con SQLite, nessuna differenza; in Chromium partita perfetta e partita con ogni errore in italiano e inglese, partenza da ogni livello, codici 21 e 73, solo tastiera, cursore trascinato con il mouse, clic veloci, 1280 × 720 e 844 × 390. Mappe non toccate.
+- Da fare / aperto: fasi 3 e 4 della revisione; a 844 × 390 il passo con la prima domanda si scorre come "union" (fase 4); cursore da provare con il dito su un telefono vero.

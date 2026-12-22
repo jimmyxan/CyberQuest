@@ -2,10 +2,10 @@
 // Attività bh_sqli (SQL injection). Specifica: docs/blackhat_sqli.md
 import texts from './texts.js';
 import {
-  newGame, step, place, score, played, stagesOf, query, database, site,
-  choose, send, pick, assign, toggleTile, submit, toggleDefence, confirm, setAsk, askCode, next, canSolve, requestHint,
+  newGame, step, place, score, scored, played, stagesOf, query, database, site,
+  choose, send, verify, pick, assign, toggleTile, submit, toggleDefence, confirm, setAsk, askCode, next, hasSolution, canSolve, requestHint,
 } from './logic.js';
-import { LEVELS, OPTIONS, FIELDS, COMPOSE, PAIRS, CODE_MAX } from './data.js';
+import { LEVELS, OPTIONS, FIELDS, COMPOSE, CODE_MAX } from './data.js';
 
 const ID = new URL('.', import.meta.url).pathname.split('/').at(-2);   // nome della cartella
 
@@ -59,6 +59,7 @@ function el(tag, attrs = {}, ...children) {
 const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 const GUARD = 300;         // ms in cui si ignorano i clic dopo un cambio di scheda (tutorial, riepilogo)
 const HIDDEN_PW = '••••••';
+const SECOND = 2000;       // ms tra i due esiti di una verifica: l'attacco ripetuto, poi l'uso normale
 
 // Come el, ma per gli elementi SVG (disegni decorativi).
 function svg(tag, attrs = {}, ...children) {
@@ -109,7 +110,7 @@ function start({ root, t, done, nick, finish, signal }) {
   // Il Tab gira dentro la finestra: fuori, i tasti arriverebbero al motore.
   root.addEventListener('keydown', e => {
     if (e.key !== 'Tab') return;
-    const all = [...root.querySelectorAll('button:not(:disabled)')].filter(b => b.offsetParent);
+    const all = [...root.querySelectorAll('button:not(:disabled), input:not(:disabled)')].filter(b => b.offsetParent);
     const at = all.indexOf(document.activeElement);
     if (e.shiftKey ? at <= 0 : at === all.length - 1) { e.preventDefault(); all.at(e.shiftKey ? -1 : 0)?.focus(); }
   });
@@ -172,7 +173,9 @@ function start({ root, t, done, nick, finish, signal }) {
     const mark = o => (g.choice !== o.id ? '' : g.done ? 'good' : 'last');
     const lessonLabel = (id, o) => el('code', {}, id === 'select' ? 'SELECT * FROM users' : o.parts.map(p => p.text).join(' '));
     // Valori da mettere nei testi: codice, ultima domanda, numero a metà.
-    const vars = () => ({ code: g.code, n: g.asks.at(-1)?.n, mid: Math.floor((g.lo + g.hi - 1) / 2) });
+    const vars = () => ({ code: g.code, n: g.asks.at(-1)?.n, mid: Math.floor((g.lo + g.hi - 1) / 2), answer: g.asks[0]?.yes ? t.yes : t.no });
+    // Le scelte del passo, nell'ordine estratto.
+    const choices = s => g.order.map(id => OPTIONS[s.id].find(o => o.id === id));
 
     const stages = el('ol', { class: 'stages', 'aria-label': t.stagesLabel });
     const ask = el('section', { class: 'ask', 'aria-live': 'polite' });
@@ -184,7 +187,7 @@ function start({ root, t, done, nick, finish, signal }) {
     body.classList.add('play');
     shownAt = -GUARD;
     hintBtn.hidden = false;
-    scorePill.hidden = false;
+    scorePill.hidden = !scored(level);
     onHint = () => { requestHint(g); render(); };
 
     // Esegue una mossa e ridisegna. I nodi con data-k ritrovano il focus.
@@ -193,10 +196,14 @@ function start({ root, t, done, nick, finish, signal }) {
       const r = move();
       if (!r) return;
       const text = r.out === 'right' ? x.ok : x.why?.[r.why];
-      const tone = r.out === 'right' || r.why === 'half' ? 'ok' : r.out === 'wrong' ? 'bad' : 'info';
+      const tone = r.out === 'right' || ['half', 'attack'].includes(r.why) ? 'ok' : r.out === 'wrong' ? 'bad' : 'info';
       feedback = text ? { text: fill(text, vars()), tone } : null;
       render();
-      if (database(g).replay) pulse();
+      if (database(g).checks) pulse();
+      if (r.why === 'attack') {
+        const wait = setTimeout(() => act(() => verify(g)), SECOND);
+        signal.addEventListener('abort', () => clearTimeout(wait));
+      }
       if (g.done) ask.querySelector('[data-k="next"]').focus({ preventScroll: true });
     }
 
@@ -239,7 +246,7 @@ function start({ root, t, done, nick, finish, signal }) {
       }, el('span', { class: 'ic', 'aria-hidden': 'true' }, i < at ? '✓' : String(i + 1)), t.stages[id])));
       const hint = g.hint ? [el('div', { class: 'hintline' },
         el('p', {}, el('span', { 'aria-hidden': 'true' }, '💡 '), fill(x.hints[g.hint - 1], vars())),
-        ...(g.hint === 2 || g.done ? [] : canSolve(g)
+        ...(g.hint === 2 || g.done || !hasSolution(g) ? [] : canSolve(g)
           ? [button(t.hintSolve, () => { requestHint(g); render(); }, { 'data-k': 'solve' })]
           : [el('p', { class: 'muted' }, t.hintLocked)]))] : [];
       ask.classList.toggle('done', g.done);
@@ -254,7 +261,7 @@ function start({ root, t, done, nick, finish, signal }) {
           g.done && x.iris ? says(x.iris) : el('p', { class: 'note' }, x.note),
           ...(g.done ? [] : hint)),
         ...(g.done ? [button(t.next, advance, { class: 'primary go', 'data-k': 'next' })] : []));
-      hintBtn.disabled = g.done || g.hint === 2;
+      hintBtn.disabled = g.done || g.hint === (hasSolution(g) ? 2 : 1);
     }
 
     // ----- a sinistra: i comandi della lezione, le schede da scegliere o il sito -----
@@ -265,7 +272,7 @@ function start({ root, t, done, nick, finish, signal }) {
     }
 
     const codeList = s => [bar(t.choicesTitle), el('div', { class: 'page' },
-      ...OPTIONS[s.id].map(o => button(lessonLabel(s.id, o), () => act(() => choose(g, o.id)),
+      ...choices(s).map(o => button(lessonLabel(s.id, o), () => act(() => choose(g, o.id)),
         { class: `opt ${mark(o)}`, 'data-k': `o-${o.id}`, ...lockIf(g.done) })))];
 
     function cardList(s) {
@@ -273,11 +280,11 @@ function start({ root, t, done, nick, finish, signal }) {
       const face = id => [el('b', {}, cards[id].title), el('span', {}, cards[id].text)];
       const title = bar(t.cardTitles[s.id === 'table' ? 'table' : s.stage === 'review' ? 'review' : 'fix']);
       if (s.kind === 'choose') {
-        return [title, el('div', { class: 'page' }, ...OPTIONS[s.id].map(o => button(face(o.id), () => act(() => choose(g, o.id)),
+        return [title, el('div', { class: 'page' }, ...choices(s).map(o => button(face(o.id), () => act(() => choose(g, o.id)),
           { class: `opt ${mark(o)}`, 'data-k': `o-${o.id}`, ...lockIf(g.done) })))];
       }
       return [title, el('div', { class: 'page' },
-        ...PAIRS[s.id].list.map(id => {
+        ...g.order.map(id => {
           const on = g.set.includes(id);
           return button([el('i', { class: 'box', 'aria-hidden': 'true' }, on ? '✓' : ''), ...face(id)], () => act(() => toggleDefence(g, id)),
             { class: `opt check ${on ? 'on' : ''}`, 'aria-pressed': String(on), 'data-k': `d-${id}`, ...lockIf(g.done || (!on && g.set.length === 2)) });
@@ -293,6 +300,7 @@ function start({ root, t, done, nick, finish, signal }) {
       const go = (fn, off) => button(t.buttons[page.button], () => act(fn), { class: 'primary', 'data-k': 'send', ...lockIf(off) });
       const foot = {
         send: () => [go(() => send(g), g.done)],
+        verify: () => [go(() => verify(g), g.done || g.replayed)],
         compose: () => [go(() => submit(g), g.done || g.sent || !g.tiles.length)],
       }[s.kind]?.() ?? [];
       return [bar(t.siteTitle, el('span', { class: 'url' }, page.url)), el('div', { class: 'page' },
@@ -303,7 +311,7 @@ function start({ root, t, done, nick, finish, signal }) {
     }
 
     const group = (label, cls, ...nodes) => [el('div', { class: `tiles ${cls}`, role: 'group', 'aria-label': label }, ...nodes)];
-    const tileList = s => group(t.tilesLabel, '', ...OPTIONS[s.id].map(o => button(
+    const tileList = s => group(t.tilesLabel, '', ...choices(s).map(o => button(
       [el('code', {}, o.text), el('small', {}, t.tiles[s.id][o.id])], () => act(() => choose(g, o.id)),
       { class: `tile ${mark(o)}`, 'data-k': `o-${o.id}`, ...lockIf(g.done) })));
     const fieldList = () => group(t.fieldsLabel, '', ...FIELDS.map(f => button(t.fields[f], () => act(() => assign(g, f)),
@@ -316,12 +324,22 @@ function start({ root, t, done, nick, finish, signal }) {
           { class: `tile ${at < 0 ? '' : 'on'}`, 'aria-pressed': String(at >= 0), 'data-k': `t-${o.id}`, ...lockIf(g.done || (at < 0 && g.tiles.length === max)) });
       }));
     }
+    // Il cursore non si ridisegna mentre lo si trascina: cambiano solo il numero e la query.
     function askBox() {
-      const move = n => button(`${n > 0 ? '+' : '−'}${Math.abs(n)}`, () => act(() => setAsk(g, n)),
-        { class: 'tile', 'data-k': `n${n}`, ...lockIf(g.done || (n > 0 ? g.ask >= CODE_MAX - 1 : g.ask <= 1)) });
+      const shown = el('output', {}, String(g.ask));
+      const slider = el('input', { type: 'range', min: 1, max: CODE_MAX - 1, value: g.ask, 'aria-label': t.askLabel, 'data-k': 'slider', ...lockIf(g.done) });
+      const move = value => {
+        if (!setAsk(g, value)) return;
+        slider.value = g.ask;
+        shown.textContent = g.ask;
+        left.querySelector('.fld').textContent = site(g).fields[0].value;
+        renderQuery();
+      };
+      slider.addEventListener('input', () => move(Number(slider.value)));
+      const nudge = n => button(n > 0 ? '+1' : '−1', () => move(g.ask + n), { class: 'tile', 'data-k': `n${n}`, ...lockIf(g.done) });
       return [el('div', { class: 'asker' },
-        el('p', { class: 'lbl' }, t.askLabel),
-        el('div', { class: 'stepper' }, move(-10), move(-1), el('output', {}, String(g.ask)), move(1), move(10)),
+        el('p', { class: 'lbl' }, `${t.askLabel} `, shown),
+        el('div', { class: 'stepper' }, nudge(-1), slider, nudge(1)),
         button(t.askButton, () => act(() => askCode(g)), { class: 'primary', 'data-k': 'ask', ...lockIf(g.done) }))];
     }
 
@@ -350,7 +368,7 @@ function start({ root, t, done, nick, finish, signal }) {
       });
       const values = site(g)?.values ?? [];
       right.replaceChildren(bar(t.queryTitle), el('div', { class: 'page' },
-        lines.length ? el('div', { class: `sql ${picking ? 'picking' : ''}` }, ...lines) : el('p', { class: 'muted' }, t.queryEmpty),
+        lines.length ? el('div', { class: `sql ${picking ? 'picking' : ''}` }, ...lines) : el('p', { class: 'muted' }, database(g).status === 'refused' ? t.queryRefused : t.queryEmpty),
         ...(values.length ? [slots(values)] : []),
         ...(picking || !lines.length ? [] : [el('p', { class: `explain ${explained ? 'on' : ''}`, role: 'status' }, explained ? t.explain[explained] : t.explainIdle)])));
     }
@@ -367,7 +385,8 @@ function start({ root, t, done, nick, finish, signal }) {
       const n = d.type === 'truth' ? d.rows.filter(Boolean).length : d.rows?.length;
       db.replaceChildren(bar(t.dbTitle), el('div', { class: 'page' },
         el('p', { class: `reply ${d.status} ${d.status === 'ok' && !n ? 'zero' : ''}` }, fill(t.db[d.status], { n, code: g.code })),
-        ...(d.replay ? [el('p', { class: `again ${d.replay.key}` }, el('b', {}, `↻ ${t.replay[d.replay.key]} `), fill(t.outs[d.replay.out.key], d.replay.out))] : []),
+        ...(d.checks ?? []).map(c => el('p', { class: `again ${c.key}` }, el('b', {}, `${t.checks[c.key]} `), fill(t.outs[c.out.key], c.out))),
+        ...(d.effect ? [el('p', { class: `again ${g.done ? 'works' : 'broken'}` }, el('b', {}, `${g.done ? '✓' : '✗'} ${t.effect} `), t.steps[step(g).id].after[d.effect])] : []),
         ...(d.error ? [el('code', { class: 'err' }, d.error)] : []),
         ...{ truth: truthTable, result: resultTable, asks: askLog, account: rights }[d.type](d)));
     }
@@ -377,6 +396,7 @@ function start({ root, t, done, nick, finish, signal }) {
 
     // La tabella, con ogni condizione vera o falsa riga per riga.
     function truthTable(d) {
+      if (d.status === 'refused') return [];
       const live = !['idle', 'waiting', 'error'].includes(d.status);
       const preview = d.status === 'pending';   // un database vero darebbe solo errore
       const cell = v => el('td', { class: v ? 'yes' : 'no' }, `${v ? '✓' : '✗'} `, el('span', {}, v ? t.isTrue : t.isFalse));
@@ -411,7 +431,7 @@ function start({ root, t, done, nick, finish, signal }) {
     }
 
     // Che cosa può fare l'account della pagina.
-    const rights = d => [[t.canRead, d.read], [t.canWrite, d.write]].map(([label, list]) => el('div', { class: `right ${list.includes('*') ? 'wide' : ''}` },
+    const rights = d => [[t.canRead, d.read], [d.fixed ? t.canUpdate : t.canWrite, d.write]].map(([label, list]) => el('div', { class: `right ${list.includes('*') ? 'wide' : ''}` },
       el('p', { class: 'cap' }, label), el('p', {}, !list.length ? t.noTables : list.includes('*') ? t.allTables : el('code', {}, list.join(', ')))));
 
     render();
@@ -424,10 +444,11 @@ function start({ root, t, done, nick, finish, signal }) {
     show(el('div', { class: 'card report' },
       el('p', { class: 'kicker' }, fill(t.levelDone, { level })),
       el('h3', {}, `✓ ${x.title}`),
-      el('div', { class: 'two' },
-        el('div', { class: 'old' }, el('h4', {}, `✗ ${t.before}`), el('p', {}, x.before)),
-        el('div', { class: 'new' }, el('h4', {}, `✓ ${t.after}`), el('p', {}, x.after))),
-      el('p', {}, x.note),
+      ...(x.points ? [el('ul', { class: 'points' }, ...x.points.map(p => el('li', {}, p)))] : [
+        el('div', { class: 'two' },
+          el('div', { class: 'old' }, el('h4', {}, `✗ ${t.before}`), el('p', {}, x.before)),
+          el('div', { class: 'new' }, el('h4', {}, `✓ ${t.after}`), el('p', {}, x.after))),
+        el('p', {}, x.note)]),
       says(x.iris),
       el('div', { class: 'foot' }, button(fill(t.levelNext, { level: level + 1, name: t.levels[level] }), () => game(g), { class: 'primary' }))));
   }
@@ -444,7 +465,7 @@ function start({ root, t, done, nick, finish, signal }) {
       el('h3', {}, `✓ ${x.title}`),
       el('table', {},
         el('thead', {}, el('tr', {}, ...x.heads.map(h => el('th', { scope: 'col' }, h)))),
-        el('tbody', {}, ...levels.map(level => el('tr', {}, ...x.rows[level - 1].map(c => el('td', {}, c)),
+        el('tbody', {}, ...levels.filter(scored).map(level => el('tr', {}, ...x.rows[level].map(c => el('td', {}, c)),
           el('td', { class: 'score' }, `${score(g, level)}/100`))))),
       says(x.iris),
       el('div', { class: 'foot' },

@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  HINT2_AFTER, SCORE, PICKS, newGame, step, place, score, played, tally, stagesOf, choose, send, pick, assign, toggleTile, submit, toggleDefence, confirm,
-  setAsk, askCode, next, canSolve, requestHint, query, sqlText, passes, database, site, evaluate,
+  HINT2_AFTER, SCORE, PICKS, newGame, step, place, score, scored, played, tally, stagesOf, choose, send, verify, pick, assign, toggleTile, submit, toggleDefence, confirm,
+  setAsk, askCode, next, hasSolution, canSolve, requestHint, query, sqlText, passes, database, site, evaluate,
 } from './logic.js';
-import { STEPS, LEVELS, OPTIONS, RIGHT_SLOTS, ROWS, COMPOSE, PAIRS, CODE_MAX, MAX_ASKS, ALARM_AFTER } from './data.js';
+import { STEPS, LEVELS, LESSON, OPTIONS, RIGHT_SLOTS, ROWS, COMPOSE, PAIRS, CODE_MAX, MAX_ASKS, FIRST_ASK, ALARM_AFTER } from './data.js';
 import texts from './texts.js';
 
 const right = id => OPTIONS[id].find(o => o.right).id;
@@ -14,11 +14,12 @@ const compose = (g, ids) => { [...g.tiles].forEach(id => toggleTile(g, id)); ids
 const SOLVE = {
   choose: g => choose(g, right(step(g).id)),
   send,
+  verify: g => { verify(g); verify(g); },
   pick: g => PICKS.forEach(p => pick(g, p)),
   bind: g => RIGHT_SLOTS.forEach(f => assign(g, f)),
   compose: g => compose(g, COMPOSE[step(g).id].solution),
   pair: g => { PAIRS[step(g).id].right.forEach(d => toggleDefence(g, d)); confirm(g); },
-  guess: g => { while (!g.done) { setAsk(g, half(g) - g.ask); askCode(g); } },
+  guess: g => { while (!g.done) { setAsk(g, half(g)); askCode(g); } },
 };
 const solve = g => SOLVE[step(g).kind](g);
 const at = (id, opts) => { const g = newGame(opts); while (step(g).id !== id) { solve(g); next(g); } return g; };
@@ -54,7 +55,7 @@ test('non si va avanti se il passo non è completato, e un passo completato non 
 
 test('una mossa di un altro tipo non vale', () => {
   const g = at('union');
-  for (const r of [choose(g, 'staff'), send(g), pick(g, 'name'), assign(g, 'name'), toggleDefence(g, 'params'), confirm(g), setAsk(g, 1), askCode(g)]) assert.equal(r, null);
+  for (const r of [choose(g, 'staff'), send(g), verify(g), pick(g, 'name'), assign(g, 'name'), toggleDefence(g, 'params'), confirm(g), setAsk(g, 1), askCode(g)]) assert.equal(r, null);
 });
 
 test('ogni scelta ha una sola risposta giusta, le sbagliate si correggono e tolgono punti solo nei passi valutati', () => {
@@ -85,14 +86,39 @@ test('suggerimenti: la soluzione si sblocca con gli errori e costa punti', () =>
   assert.equal(score(g), SCORE.min);
 });
 
-test('fasi di ogni livello e posto del passo', () => {
-  assert.deepEqual(place(at('ignore')), { n: 3, total: 4 });
-  assert.deepEqual(place(at('normal2')), { n: 2, total: 2 });
-  assert.deepEqual(stagesOf(1), ['lesson', 'observe', 'attack', 'fix', 'retry', 'solo']);
-  assert.deepEqual(stagesOf(3), ['observe', 'attack', 'fix', 'retry']);
+test('la lezione non ha punteggio né soluzione', () => {
+  const g = at('logic');
+  choose(g, 'and'); choose(g, 'or');
+  assert.ok(!hasSolution(g) && !canSolve(g));
+  requestHint(g); requestHint(g);
+  assert.deepEqual([g.hint, tally(g).hints], [1, 0]);
+  assert.deepEqual([1, 2, 3, 4, 5].filter(scored), [2, 3, 4, 5]);
 });
 
-// ----- livello 1 -----
+test('le scelte si mescolano a ogni passo, restano ferme finché non finisce, e la revisione non cambia', () => {
+  const places = new Set();
+  for (let i = 0; i < 60; i++) {
+    const g = at('defend');
+    assert.deepEqual([...g.order].sort(), OPTIONS.defend.map(o => o.id).sort());
+    const { order } = g;
+    places.add(order.indexOf('params'));
+    choose(g, 'hide'); requestHint(g);
+    assert.equal(g.order, order);
+  }
+  assert.deepEqual([...places].sort(), [0, 1, 2], 'la giusta compare in ogni posto');
+  assert.deepEqual([...at('defend3').order].sort(), [...PAIRS.defend3.list].sort());
+  for (const s of STEPS.filter(x => x.stage === 'review')) assert.deepEqual(at(s.id).order, ['fine', 'params', 'list', 'least']);
+});
+
+test('fasi di ogni livello e posto del passo', () => {
+  assert.deepEqual(place(at('ignore')), { n: 3, total: 4 });
+  assert.deepEqual(place(at('verify2')), { n: 1, total: 1 });
+  assert.deepEqual(stagesOf(LESSON), ['lesson']);
+  assert.deepEqual(stagesOf(2), ['observe', 'attack', 'fix', 'retry', 'solo']);
+  assert.deepEqual(stagesOf(4), ['observe', 'attack', 'fix', 'retry']);
+});
+
+// ----- livelli 1 e 2 -----
 test('lezione: le righe che passano sono quelle giuste', () => {
   const rows = (id, choice) => { const g = at(id); choose(g, choice); return names(g); };
   assert.deepEqual(rows('select', 'all'), ['marta', 'iris', 'teo']);
@@ -149,24 +175,39 @@ test('etichette: dato, comando, ignorato', () => {
 });
 
 test('difese sbagliate: l\'attacco passa ancora', () => {
-  for (const id of ['hide', 'longer']) { const g = at('defend'); choose(g, id); assert.equal(names(g).length, 3); }
-  for (const id of ['double', 'short']) { const g = at('soloFix'); choose(g, id); assert.deepEqual(database(g).rows, [true, true, true]); }
+  const h = at('defend'); choose(h, 'hide'); assert.equal(names(h).length, 3);
+  for (const id of ['page', 'short']) { const g = at('soloFix'); choose(g, id); assert.deepEqual(database(g).rows, [true, true, true]); }
   const g = at('soloFix'); choose(g, 'params');
   assert.deepEqual(database(g).rows, [false, false, false]);
 });
 
-test('difese del livello 1: l\'attacco riparte e si vede', () => {
+test('bloccare le virgolette ferma l\'attacco, ma esclude D\'Angelo', () => {
   const g = at('defend');
-  assert.equal(database(g).replay, undefined);
+  assert.equal(choose(g, 'quotes').out, 'wrong');
+  const d = database(g);
+  assert.equal(d.status, 'refused');
+  assert.deepEqual(names(g), []);
+  assert.deepEqual(query(g), []);
+  assert.deepEqual(d.checks.map(c => c.key), ['blocked', 'broken']);
+  assert.equal(d.checks[1].out.text, 'D\'Angelo');
+  choose(g, 'params');
+  assert.equal(database(g).status, 'waiting');
+});
+
+test('difese del livello 2: l\'attacco riparte e si vede', () => {
+  const g = at('defend');
+  assert.equal(database(g).checks, undefined);
   choose(g, 'hide');
-  assert.deepEqual(database(g).replay, { key: 'passed', out: { key: 'welcome', name: 'marta' } });
+  assert.deepEqual(database(g).checks, [{ key: 'passed', out: { key: 'welcome', name: 'marta' } }]);
   choose(g, 'params');
   assert.equal(database(g).status, 'waiting');
   next(g);
   assert.equal(database(g).status, 'waiting');
   solve(g);
-  assert.equal(database(g).replay.key, 'blocked');
+  assert.equal(database(g).checks[0].key, 'blocked');
   assert.equal(site(g).out.key, 'denied');
+  assert.equal(site(g).fields[1].value, '\' OR 1=1 --');
+  assert.deepEqual(names(g), []);
 });
 
 test('le difese rilanciano l\'attacco del giocatore, e il campo più corto lo contiene sempre', () => {
@@ -186,9 +227,9 @@ test('le difese rilanciano l\'attacco del giocatore, e il campo più corto lo co
 });
 
 test('punteggio per livello, e livelli giocati', () => {
-  const g = newGame({ level: 2 });
+  const g = newGame({ level: 3 });
   while (!g.won) { if (step(g).id === 'table') choose(g, 'staff'); solve(g); next(g); }
-  assert.deepEqual(played(g), [2, 3, 4]);
+  assert.deepEqual(played(g), [3, 4, 5]);
   assert.deepEqual(played(g).map(n => score(g, n)), [SCORE.start - SCORE.error, SCORE.start, SCORE.start]);
   const last = newGame({ level: LEVELS });
   while (!last.won) { solve(last); next(last); }
@@ -205,10 +246,7 @@ test('segnaposto: ordine sbagliato si rifà, ordine giusto completa', () => {
   assert.equal(assign(g, 'password').out, 'right');
 });
 
-test('riprova: attacco bloccato, uso normale funziona, password vera mai mostrata', () => {
-  const b = at('block'); send(b);
-  assert.deepEqual(names(b), []);
-  assert.equal(site(b).fields[1].value, '\' OR 1=1 --');
+test('dopo la correzione l\'uso normale funziona, e la password vera non si vede mai', () => {
   const n = at('normal'); send(n);
   assert.deepEqual(names(n), ['iris']);
   assert.equal(site(n).out.name, 'iris');
@@ -251,14 +289,14 @@ test('si vince solo se l\'obiettivo è raggiunto davvero', () => {
     for (const l of all) if (l.length < max) for (const o of tiles) if (!l.includes(o.id)) all.push([...l, o.id]);
     for (const l of all) {
       const r = evaluate(id, l);
-      const goal = !r.error && (id === 'solo' ? r.rows.length === 3 : r.rows.some(x => x.from === 'staff'));
+      const goal = !r.error && (id === 'solo' ? r.rows.length === 3 : id === 'union' ? r.rows.some(x => x.from === 'staff') : l.join() === COMPOSE.first.solution.join());
       assert.equal(r.why === 'success', goal, `${id}: ${l}`);
       for (const t of Object.values(texts)) assert.ok(r.why === 'success' || t.steps[id].why[r.why], r.why);
     }
   }
 });
 
-// ----- livello 2 -----
+// ----- livello 3 -----
 test('catalogo: esiti dell\'attacco', () => {
   const why = (...ids) => evaluate('union', ids).why;
   assert.equal(why('union', 'staff2'), 'inside');
@@ -289,18 +327,78 @@ test('catalogo: effetto di ogni difesa e coppia giusta', () => {
   toggleDefence(g, 'filter'); toggleDefence(g, 'least');
   assert.equal(confirm(g).out, 'right');
   assert.equal(tally(g).errors, 2);
-  const b = at('block2'); send(b);
-  assert.equal(database(b).rows.length, 0);
-  const n = at('normal2'); send(n);
-  assert.deepEqual(database(n).rows.map(r => r.row[0]), ['L\'isola dei fari']);
 });
 
-// ----- livello 3 -----
+test('catalogo: il filtro rifiuta anche la ricerca di Union Jack', () => {
+  const g = at('defend2');
+  assert.equal(database(g).checks, undefined);
+  toggleDefence(g, 'filter');
+  assert.deepEqual(database(g).checks, [{ key: 'broken', out: { key: 'refusedText', text: 'Union Jack' } }]);
+  toggleDefence(g, 'params');
+  assert.equal(database(g).checks[0].key, 'broken');
+  toggleDefence(g, 'filter');
+  assert.equal(database(g).checks, undefined);
+});
+
+test('verifica: prima l\'attacco ripetuto, poi l\'uso normale', () => {
+  const c = at('verify2');
+  assert.equal(database(c).status, 'idle');
+  assert.deepEqual(verify(c), { out: 'info', why: 'attack' });
+  assert.ok(!c.done);
+  assert.equal(database(c).rows.length, 0);
+  assert.match(site(c).fields[0].value, /UNION/);
+  assert.equal(verify(c).out, 'right');
+  assert.deepEqual(database(c).rows.map(r => r.row[0]), ['L\'isola dei fari']);
+  assert.deepEqual(database(c).checks.map(x => x.key), ['blocked', 'works']);
+  assert.equal(verify(c), null);
+
+  const m = at('verify3');
+  verify(m);
+  const d = database(m);
+  assert.ok(d.alarm && d.asks.length === ALARM_AFTER && d.asks.every(a => !a.yes));
+  assert.equal(site(m).out.key, 'suspended');
+  verify(m);
+  assert.equal(site(m).out.key, 'valid');
+  assert.equal(site(m).fields[0].value, 'B-100');
+  assert.deepEqual(database(m).checks.map(x => x.key), ['blocked', 'works']);
+});
+
+// ----- livello 4 -----
+test('pagina muta: esiti della prima domanda composta', () => {
+  const why = (...ids) => evaluate('first', ids).why;
+  assert.equal(why(), 'normal');
+  assert.equal(why('and', 'ask', 'comment'), 'inside');
+  assert.equal(why('and', 'quote', 'comment'), 'inside');
+  assert.equal(why('quote'), 'escaped');
+  assert.equal(why('quote', 'and', 'ask'), 'leftover');
+  assert.equal(why('quote', 'comment'), 'noAsk');
+  assert.equal(why('quote', 'ask', 'and', 'comment'), 'order');
+  assert.equal(why('quote', 'and', 'or', 'comment'), 'order');
+  assert.equal(why('quote', 'and', 'bare', 'comment'), 'bare');
+  assert.equal(why('quote', 'or', 'ask', 'comment'), 'or');
+  assert.equal(why('quote', 'and', 'ask', 'comment'), 'success');
+});
+
+test('la prima domanda conta, e vale 50', () => {
+  for (const [value, yes, lo, hi] of [[0.205, false, 1, 50], [0.725, true, 51, 100]]) {
+    const g = at('first', { level: 4, random: () => value });
+    compose(g, ['quote', 'or', 'ask', 'comment']);
+    assert.equal(site(g).out.key, 'valid', 'con OR la risposta è sempre valida');
+    assert.equal(g.asks.length, 0);
+    compose(g, ['quote', 'comment', 'ask']);
+    assert.equal(sqlText(g).split('\n').length, 2, 'una domanda ignorata resta sulla riga del commento');
+    solve(g);
+    assert.deepEqual([g.asks, g.lo, g.hi], [[{ n: FIRST_ASK, yes }], lo, hi]);
+    assert.equal(sqlText(g).replaceAll('\n', ' '), 'SELECT id FROM cards WHERE number = \'B-100\' AND (SELECT code FROM safe) > 50 -- \';');
+    assert.equal(site(g).out.key, yes ? 'valid' : 'invalid');
+  }
+});
+
 test('il codice si trova sempre in 7 domande dimezzando, per ogni valore', () => {
   for (let code = 1; code <= CODE_MAX; code++) {
-    const g = newGame({ level: 3, random: () => (code - 0.5) / CODE_MAX });
+    const g = at('guess', { level: 4, random: () => (code - 0.5) / CODE_MAX });
     assert.equal(g.code, code);
-    send(g); next(g); solve(g);
+    solve(g);
     assert.equal(g.lo, code);
     assert.ok(g.asks.length <= 7, `${code}: ${g.asks.length}`);
   }
@@ -310,11 +408,15 @@ test('domande inutili non si consumano; finite le domande si ricomincia', () => 
   const g = at('guess', { random: () => 0.995 });
   assert.equal(setAsk(g, -1000).out, 'info');
   assert.equal(g.ask, 1);
-  for (let i = 1; i <= MAX_ASKS; i++) {
+  assert.equal(askCode(g).why, 'useless');
+  assert.equal(g.asks.length, 1);
+  assert.equal(setAsk(g, 1000).out, 'info');
+  assert.equal(g.ask, CODE_MAX - 1);
+  for (let i = 2; i <= MAX_ASKS; i++) {
+    setAsk(g, FIRST_ASK + i);
     const r = askCode(g);
-    if (i === 1) { assert.equal(r.why, 'yes'); assert.equal(askCode(g).why, 'useless'); assert.equal(g.asks.length, 1); }
+    if (i === 2) assert.equal(r.why, 'yes');
     if (i === MAX_ASKS) assert.deepEqual(r, { out: 'wrong', why: 'over' });
-    setAsk(g, 1);
   }
   assert.deepEqual([g.asks.length, g.lo, g.hi, g.fails, tally(g).errors], [0, 1, CODE_MAX, 1, 0]);
 });
@@ -327,20 +429,14 @@ test('pagina muta: effetto di ogni difesa', () => {
   assert.deepEqual(state('limit'), ['slow', true]);
   assert.deepEqual(state('params'), ['blocked', false]);
   assert.deepEqual(state('params', 'limit'), ['blocked', true]);
-  const g = at('block3'); send(g);
-  const d = database(g);
-  assert.ok(d.alarm && d.asks.length === ALARM_AFTER && d.asks.every(a => !a.yes));
-  const n = at('normal3'); send(n);
-  assert.equal(site(n).out.key, 'valid');
 });
 
 test('il limite ferma l\'attacco prima del codice, e la replica ha sempre 5 richieste diverse', () => {
   for (let code = 1; code <= CODE_MAX; code++) {
-    const g = newGame({ level: 3, random: () => (code - 0.5) / CODE_MAX });
-    send(g); next(g);
-    // Fortuna massima: una o due domande bastano.
-    for (const n of [code - 1, code]) if (n > 0 && n < CODE_MAX) { setAsk(g, n - g.ask); askCode(g); }
-    assert.ok(g.done && g.asks.length <= 2);
+    const g = at('guess', { level: 4, random: () => (code - 0.5) / CODE_MAX });
+    // Fortuna massima: dopo la prima, una o due domande bastano.
+    for (const n of [code - 1, code]) if (n > 0 && n < CODE_MAX) { setAsk(g, n); askCode(g); }
+    assert.ok(g.done && g.asks.length <= 3);
     next(g);
     toggleDefence(g, 'limit');
     const d = database(g);
@@ -352,14 +448,19 @@ test('il limite ferma l\'attacco prima del codice, e la replica ha sempre 5 rich
   }
 });
 
-// ----- livello 4 -----
+// ----- livello 5 -----
 test('revisione: consiglio giusto e permessi dell\'account per ogni pagina', () => {
-  assert.deepEqual(STEPS.filter(s => s.level === 4).map(s => right(s.id)), ['params', 'fine', 'list', 'params', 'least']);
-  for (const s of STEPS.filter(x => x.level === 4)) {
+  assert.deepEqual(STEPS.filter(s => s.level === 5).map(s => right(s.id)), ['params', 'fine', 'list', 'params', 'least']);
+  for (const s of STEPS.filter(x => x.level === 5)) {
     const g = at(s.id);
     const pasted = query(g).flat().some(p => p.role === 'pasted');
     assert.equal(pasted, ['params', 'list'].includes(right(s.id)), s.id);
     assert.equal(database(g).write.includes('*'), right(s.id) === 'least', s.id);
+    assert.equal(database(g).effect, null);
+    choose(g, 'list');
+    assert.equal(database(g).effect, 'list');
+    solve(g);
+    assert.ok(!database(g).write.includes('*'), 'dopo la correzione nessun account può tutto');
   }
 });
 
@@ -368,11 +469,13 @@ test('ogni passo, scelta, errore e pezzo di query ha i suoi testi', () => {
   for (const t of Object.values(texts)) {
     assert.equal(t.levels.length, LEVELS);
     assert.equal(t.recaps.length, LEVELS - 1);
+    assert.deepEqual(Object.keys(t.report.rows).map(Number), STEPS.map(s => s.level).filter((n, i, all) => scored(n) && all.indexOf(n) === i));
     const check = (g, id) => {
       for (const p of query(g).flat()) { if (p.k) assert.ok(t.explain[p.k], `${id}: ${p.k}`); if (p.role !== 'code' && p.role !== 'slot') assert.ok(t.roles[p.role]); if (p.insert) assert.ok(t.inserts[p.insert]); }
       const d = database(g);
       assert.ok(t.db[d.status], `${id}: ${d.status}`);
-      if (d.replay) assert.ok(t.replay[d.replay.key] && t.outs[d.replay.out.key]);
+      for (const c of d.checks ?? []) assert.ok(t.checks[c.key] && t.outs[c.out.key]);
+      if (d.effect) assert.ok(t.steps[id].after[d.effect], id);
       const page = site(g);
       if (!page) return;
       assert.ok(t.buttons[page.button] && page.fields.every(f => t.fields[f.label]), id);
@@ -395,6 +498,7 @@ test('ogni passo, scelta, errore e pezzo di query ha i suoi testi', () => {
       }
       if (s.kind === 'pair') assert.ok(x.why.onlyParams && x.why.noParams);
       if (s.kind === 'guess') for (const k of ['yes', 'no', 'useless', 'over']) assert.ok(x.why[k]);
+      if (s.kind === 'verify') { assert.ok(x.why.attack); const v = at(s.id); verify(v); check(v, s.id); }
       if (s.kind === 'pick' || s.kind === 'bind') assert.ok(x.why.half && x.why.wrong);
       const g = at(s.id); check(g, s.id); solve(g); check(g, s.id);
     }
