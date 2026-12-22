@@ -22,7 +22,7 @@ Nel frattempo il telefono raccoglie tutto. Ma il protagonista scopre che in ques
 
 Il Varco si apre su una foresta silenziosa cresciuta tra le rovine di una città. Qui tutto è sfuggito di mano: i malware nati nell'epoca dei black hat si sono diffusi senza controllo, hanno paralizzato ospedali, reti elettriche e comunicazioni, e gran parte dell'umanità non c'è più. I pochi sopravvissuti vivono nascosti in un villaggio infestato dai programmi maligni.
 
-Il protagonista li aiuta a liberarsi, un malware alla volta: smaschera un trojan travestito da programma innocuo, affronta un ransomware che tiene in ostaggio i dati del villaggio, spegne le tre postazioni della centrale che comanda una botnet e ferma un worm che salta da un computer all'altro. Dai racconti dei sopravvissuti ricostruisce anche la classifica dei malware che hanno fatto più danni.
+Il protagonista li aiuta a liberarsi, un malware alla volta: smaschera un trojan travestito da programma innocuo, affronta un ransomware che tiene in ostaggio i dati del villaggio, difende dalle sue tre postazioni la centrale sotto attacco di una botnet e ferma un worm che salta da un computer all'altro. Dai racconti dei sopravvissuti ricostruisce anche la classifica dei malware che hanno fatto più danni.
 
 Una volta liberato il villaggio, il protagonista ha capito abbastanza: deve tornare a casa e avvertire il laboratorio. Riavvia il Varco per rientrare nel presente, ma la macchina, danneggiata dal viaggio, si blocca a metà strada.
 
@@ -48,4 +48,4 @@ Alcuni elementi del gioco attraversano tutti i villaggi. Ecco come inserirli nel
 
 - **Il telefono.** È l'oggetto che gli ingegneri consegnano al protagonista prima della partenza, e diventa il filo che lega le epoche. Contiene l'Enciclopedia, che si arricchisce a ogni scoperta, e mostra gli avvisi e le nuove missioni. Nell'epilogo è proprio il telefono a tornare nel passato.
 - **L'assistente.** È l'intelligenza artificiale del laboratorio installata nel telefono, che accompagna il protagonista e lo aiuta con suggerimenti quando si blocca. Corrisponde all'NPC assistente collegato al chatbot.
-- **L'NPC del phishing.** Può diventare un truffatore misterioso, per esempio chiamato il Pescatore, che compare in ogni epoca sotto un travestimento diverso e prova a ingannare il protagonista con mail e messaggi falsi. Le sue esche cambiano con il villaggio: più semplici nel White Hat, più subdole nei futuri successivi. Ogni sfida superata lo smaschera un po' di più.
+- **L'NPC del phishing.** È un truffatore misterioso, chiamato "??????", che compare in ogni epoca sotto un travestimento diverso e prova a ingannare il protagonista con mail e messaggi falsi. Le sue esche cambiano con il villaggio: più semplici nel White Hat, più subdole nei futuri successivi. Ogni sfida superata lo smaschera un po' di più.
