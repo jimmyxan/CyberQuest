@@ -393,3 +393,54 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - File: `.vercelignore`, `STORY_BLACKHAT.md`.
 - Regole applicate: §5 (il `.vercelignore` esclude documenti e strumenti), §9 (`vercel deploy --dry` non deve elencare documenti).
 - Da fare / aperto: l'atlante nella cartella condivisa (§6.1) resta in sospeso per scelta.
+
+## 2026-12-23 – Man in the middle: storia iniziale e livello 1 giocabili
+- Branch: `claude/project-thread-ue4t5x` (branch dedicato assegnato alla sessione di Claude Code)
+- Cosa:
+  - Nuova attività `bh_mitm` in `game/src/minigames/bh_mitm/`, con i file del modello della guida più `data.js` e `scene.js`.
+  - Storia iniziale di Bruno (3 schermate, 11 momenti, animazione SVG di Lena, Marco e l'hacker), ripresa dalla prova approvata da claudio; saltabile se l'attività è già completata.
+  - Livello 1 "La rete gemella": Osserva (rete collegata, scontrino), Attacca (nome, password, posizione della rete finta, Accendi), Correggi (due consigli su quattro, ognuno provabile da solo), Verifica (due esiti a 2 secondi). Telefono di Teo disegnato come un telefono vero (Wi-Fi, dettagli della rete, impostazioni rapide), percorso dei dati sotto i riquadri.
+  - Fine provvisoria: dopo il livello 1 un riepilogo dice che i livelli 2–5 sono in costruzione, e l'attività risulta completata.
+  - Specifica copiata in `docs/blackhat_mitm.md`, con lo stato aggiornato.
+- Perché: richiesta di claudio di costruire il livello 1 dopo aver approvato la specifica e la storia iniziale.
+- File: `game/src/minigames/bh_mitm/` (index.js, logic.js, logic.test.js, data.js, texts.js, scene.js, style.css, prova.html, MANUALE.md), `docs/blackhat_mitm.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (tutto nella cartella dell'attività, `play` e `prova.html` copiati dal modello, nessun file o richiesta esterna, nessun salvataggio, CSS con `#mg-bh_mitm`, testi IT/EN con le stesse chiavi, Esc ed Esci, pulsanti di 44 px, riduci movimento); CLAUDE.md §6.3 (logica senza DOM, con test), §6.4, §6.6, §6.8 (attacco simulato, marchi inventati, domini `.example`).
+- Controlli: `node --test "game/src/minigames/bh_mitm/*.test.js"` → 15 test superati (copertura di `logic.js` 100% righe, 97% rami); prova nel browser con Playwright a 1280 × 720 e 844 × 390, in italiano e inglese, solo tastiera, Esc, Esci e riavvio, "già completata", clic veloci → controlli di `prova.html` tutti ✓. Nessuna mappa toccata: `check_map.py` non serve.
+- Da fare / aperto: livelli 2–5; prova su uno smartphone vero; la voce dell'Enciclopedia parla anche dei livelli non ancora costruiti; "Teo" compare anche in `bh_sqli`; pull request verso `main` solo dopo la conferma di claudio.
+
+## 2026-12-23 – Man in the middle: secondo e ultimo livello, attività completa
+- Branch: `claude/project-thread-ue4t5x`
+- Cosa:
+  - L'attività `bh_mitm` passa da 5 a 2 livelli, per ridurre il tempo di gioco (scelta di claudio). Il livello 1 resta com'era.
+  - Nuovo livello 2 "Cosa vede chi sta in mezzo" (il livello 3 della specifica, accorciato): Osserva (che cosa si sa di una visita in HTTPS), Attacca (tre tentativi falliti contro la banca, pacchetto in chiaro con la password del sito della tessera, conto della ricarica sostituito), Correggi (HTTPS sul sito del bar + non proseguire dopo un avviso), Verifica. Sul telefono: banca, pagina non caricata, avviso del certificato, avviso "sito non sicuro", sito della tessera.
+  - Riepilogo tra i due livelli e riepilogo finale con i punteggi; tolta la scritta "in costruzione".
+  - Nuova voce dell'Enciclopedia (58 parole in italiano, 53 in inglese) nel `MANUALE.md`; specifica aggiornata con la versione giocabile.
+- Perché: richiesta di claudio di tenere un solo altro livello e chiudere l'attività.
+- File: `game/src/minigames/bh_mitm/` (data.js, logic.js, logic.test.js, texts.js, index.js, style.css, MANUALE.md), `docs/blackhat_mitm.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: come nella voce precedente (`LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`, CLAUDE.md §6.3, §6.4, §6.6, §6.8: siti e conti inventati, domini `.example`, password di prova inventata e mai salvata).
+- Controlli: `node --test "game/src/minigames/bh_mitm/*.test.js"` → 21 test superati (copertura di `logic.js` 100% righe, 98% rami); Playwright a 1280 × 720 e 844 × 390, italiano e inglese, solo tastiera, Esc, Esci e riavvio, clic veloci → COMPLETATA, controlli di `prova.html` tutti ✓.
+- Da fare / aperto: prova su uno smartphone vero; chi esce durante il livello 2 riparte dal livello 1 (richiesta al motore nel manuale); pull request verso `main` solo dopo la conferma di claudio.
+
+## 2026-12-23 – Man in the middle: sei miglioramenti dopo la revisione
+- Branch: `claude/project-thread-ue4t5x`
+- Cosa:
+  - Previsioni prima di vedere: «che cosa farà il telefono?» prima di *Accendi*, «che cosa vede Teo?» prima di *Sostituisci*, e una previsione prima di ogni verifica. Gli errori tolgono 2 punti.
+  - Opzioni sbagliate credibili: `DataBar_Guest`, `DataBar_0spiti` (zero al posto della O), la password dell'anno scorso `caffe2025`, «in macchina davanti alla vetrina», «dietro al bancone accanto al router»; ognuna con la sua spiegazione. Note dei passi meno suggeritive.
+  - Fase Correggi: si spuntano due difese e si applicano; il pulsante *Prova −1* mostra una difesa da sola e costa 1 punto (una volta per difesa).
+  - Prova finale di 3 situazioni nuove fuori dal bar (aeroporto, sito in HTTP, avviso del certificato in hotel), con spiegazione per ogni risposta; il resoconto finale riporta le risposte giuste al primo tentativo.
+  - Storia iniziale più corta: da 11 a 8 momenti (tolta la risposta di Marco cambiata).
+  - Riquadro 3 più vivo: nel livello 1 i telefoni collegati al router del bar e alla rete finta; nel livello 2 «Che cosa ottieni» (password della banca, password della tessera, 10 € della ricarica). Nell'Osserva del livello 2 si aggiunge «L'indirizzo del telefono di Teo».
+- Perché: claudio ha chiesto un parere esterno critico e poi di applicare tutte e sei le proposte (imparare prevedendo, scelte meno ovvie, correzione meno a tentativi, verifica finale, meno lettura all'inizio, riquadro 3 più utile).
+- File: `game/src/minigames/bh_mitm/` (data.js, logic.js, logic.test.js, texts.js, index.js, style.css, MANUALE.md), `docs/blackhat_mitm.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (tutto nella cartella dell'attività, testi IT/EN con le stesse chiavi, nessun testo nel codice, CSS con `#mg-bh_mitm`, pulsanti di 44 px, Tab ed Esc); CLAUDE.md §6.3 (nuova logica con test), §6.6, §6.8 (situazioni e siti inventati).
+- Controlli: `node --test "game/src/minigames/bh_mitm/*.test.js"` → 25 test superati (copertura di `logic.js` 100% righe, 98,6% rami); Playwright a 1280 × 720 e 844 × 390, italiano e inglese, solo tastiera (con un *Prova −1*), Esc, Esci e riavvio, clic veloci → COMPLETATA, controlli di `prova.html` tutti ✓, nessun errore in console.
+- Da fare / aperto: provare con qualche compagno se previsioni e prova finale sono chiare; prova su uno smartphone vero; pull request verso `main` solo dopo la conferma di claudio.
+
+## 2026-12-23 – Man in the middle: conto di prova DATABAR-07
+- Branch: `claude/project-thread-ue4t5x`
+- Cosa: il conto di prova su cui finisce la ricarica passa da `TU-666` a `DATABAR-07`, quasi uguale al conto vero del bar (`DATABAR-01`). Aggiornati la spiegazione del passo, il manuale e la specifica. Portate nel branch le novità di `main` (Malware Groove, `bh_phishing`): nessuna tocca `bh_mitm`.
+- Perché: scelta di claudio. Un codice che sembra quello giusto insegna a controllare le cifre, come `DataBar_0spiti`; `TU-666` sembrava subito sospetto.
+- File: `game/src/minigames/bh_mitm/` (data.js, texts.js, MANUALE.md), `docs/blackhat_mitm.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: CLAUDE.md §6.4 (testo IT/EN), §6.8 (conti inventati).
+- Controlli: 25 test superati; Playwright a 1280 × 720 (IT) e 844 × 390 (EN) → COMPLETATA, nessun errore.
+- Da fare / aperto: pull request verso `main` solo dopo la conferma di claudio.
