@@ -76,7 +76,6 @@ Il giocatore usa un terminale simulato per entrare nel server del magazzino di u
 |---|---|---|---|---|
 | media | Su smartphone la tastiera a schermo copre metà della finestra: terminale molto basso | `style.css` | provare su un telefono vero | da verificare sul dispositivo; eventualmente nascondere la barra dell'obiettivo mentre la tastiera è aperta |
 | bassa | Le parole per la wordlist (`pixel1998`) vanno ancora digitate: tra le scoperte non ci sono gli indizi, per non dare la risposta | `logic.js`, `tokens` | 844 × 390, obiettivo 5 | aggiungere pulsanti "pixel" e "1998" che si attaccano senza spazio |
-| bassa | Su PC con molte scoperte la barra dei pulsanti scorre in orizzontale | `style.css`, `.keys` | obiettivo 5 a 1280 × 720 | va bene così; in alternativa due righe |
 | bassa | Se il giocatore indovina `pixel1998` a mano all'obiettivo 4, entra subito e salta hydra | `logic.js`, `password` | `ssh mario@10.0.0.5` e scrivere `pixel1998` | scelta voluta (comportamento onesto del server); si può rendere obbligatorio hydra |
 | bassa | L'output dei comandi (`nmap`, `hydra`) è in inglese anche in italiano, come nei programmi veri | `logic.js`, righe `raw` | partita in italiano | se il gruppo preferisce, spostare queste righe in `texts.js` |
 | bassa | La password digitata è confrontata con la lettera esatta: `Pixel1998` non funziona | `logic.js`, `password`; `hydra` | aggiungere `Pixel1998` alla lista | i messaggi suggeriscono "tutto minuscolo"; si può accettare la maiuscola |

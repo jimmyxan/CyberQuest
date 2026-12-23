@@ -150,6 +150,13 @@
 #mg-bh_ssh.reduced .toast, #mg-bh_ssh.reduced .goals .flash { animation: none; }
 #mg-bh_ssh.reduced .prog i { transition: none; }
 
+/* computer: comandi e scoperte su righe diverse, senza scorrere in orizzontale */
+@media (min-width: 901px) and (min-height: 521px) {
+  #mg-bh_ssh .keys { display: grid; grid-template-columns: auto minmax(0, 1fr); overflow: visible; }
+  #mg-bh_ssh .keys .sep { display: none; }
+  #mg-bh_ssh .grp { flex-wrap: wrap; min-height: 44px; }
+}
+
 /* schermi stretti o bassi (smartphone in orizzontale): pannello in una tendina */
 @media (max-width: 900px), (max-height: 520px) {
   #mg-bh_ssh header { min-height: 44px; padding: 0 10px; gap: 8px; }
