@@ -1160,6 +1160,7 @@ function start({ root, t, done, nick, finish, signal }) {
         ...(guide ? [techSay(guide)] : []),
         el('div', { class: 'detail' }, ...detail),
         ...(log.length ? [logList] : []));
+      logList.scrollTop = logList.scrollHeight;   // si vede sempre l'ultimo turno
     }
 
     screen('observe',
