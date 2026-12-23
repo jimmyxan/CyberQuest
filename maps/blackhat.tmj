@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 9,
- "nextobjectid": 184,
+ "nextobjectid": 185,
  "properties": [
   {
    "name": "title",
@@ -8934,7 +8934,7 @@
     0,
     0,
     1085,
-    0,
+    582,
     0,
     0,
     941,
@@ -10378,8 +10378,8 @@
     0,
     0,
     0,
-    860,
-    861,
+    582,
+    0,
     2186,
     2187,
     2188,
@@ -12763,7 +12763,7 @@
     0,
     0,
     0,
-    0,
+    518,
     0,
     0,
     0,
@@ -14207,8 +14207,8 @@
     0,
     0,
     0,
-    796,
-    797,
+    518,
+    0,
     0,
     0,
     0,
@@ -16022,7 +16022,7 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 48,
+     "width": 96,
      "height": 48,
      "x": 2976,
      "y": 672
@@ -16825,7 +16825,7 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 96,
+     "width": 48,
      "height": 48,
      "x": 3216,
      "y": 1632
@@ -17589,7 +17589,7 @@
      ]
     },
     {
-     "id": 170,
+     "id": 172,
      "name": "coda_club_1",
      "type": "npc",
      "rotation": 0,
@@ -17623,7 +17623,7 @@
      ]
     },
     {
-     "id": 171,
+     "id": 173,
      "name": "coda_club_2",
      "type": "npc",
      "rotation": 0,
@@ -17657,7 +17657,7 @@
      ]
     },
     {
-     "id": 172,
+     "id": 174,
      "name": "coda_club_3",
      "type": "npc",
      "rotation": 0,
@@ -17691,7 +17691,7 @@
      ]
     },
     {
-     "id": 173,
+     "id": 175,
      "name": "coda_club_4",
      "type": "npc",
      "rotation": 0,
@@ -17725,7 +17725,7 @@
      ]
     },
     {
-     "id": 174,
+     "id": 176,
      "name": "coda_club_5",
      "type": "npc",
      "rotation": 0,
@@ -17759,7 +17759,7 @@
      ]
     },
     {
-     "id": 175,
+     "id": 177,
      "name": "phishingNpc",
      "type": "point",
      "rotation": 0,
@@ -17802,31 +17802,60 @@
       {
        "name": "text",
        "type": "string",
-       "value": "Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera le cinque sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm, DoS al New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove."
+       "value": "Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera le cinque sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove."
       }
      ]
     },
     {
-     "id": 176,
-     "name": "terminal",
-     "type": "terminal",
+     "id": 170,
+     "name": "sign_port22",
+     "type": "sign",
      "rotation": 0,
      "visible": true,
      "width": 0,
      "height": 0,
-     "x": 3264,
+     "x": 3048,
+     "y": 720,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "sign_port22"
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Port22 - Server farm"
+      }
+     ]
+    },
+    {
+     "id": 171,
+     "name": "sign_data",
+     "type": "sign",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 3240,
      "y": 1680,
      "point": true,
      "properties": [
       {
        "name": "id",
        "type": "string",
-       "value": "terminal"
+       "value": "sign_data"
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Data - Banca dati"
       }
      ]
     },
     {
-     "id": 177,
+     "id": 178,
      "name": "door_bh_phishing",
      "type": "door",
      "rotation": 0,
@@ -17854,7 +17883,7 @@
      ]
     },
     {
-     "id": 178,
+     "id": 179,
      "name": "door_bh_mitm",
      "type": "door",
      "rotation": 0,
@@ -17882,7 +17911,7 @@
      ]
     },
     {
-     "id": 179,
+     "id": 180,
      "name": "door_bh_ssh",
      "type": "door",
      "rotation": 0,
@@ -17910,7 +17939,7 @@
      ]
     },
     {
-     "id": 180,
+     "id": 181,
      "name": "door_bh_dos",
      "type": "door",
      "rotation": 0,
@@ -17938,7 +17967,7 @@
      ]
     },
     {
-     "id": 181,
+     "id": 182,
      "name": "door_bh_sqli",
      "type": "door",
      "rotation": 0,
@@ -17966,7 +17995,7 @@
      ]
     },
     {
-     "id": 182,
+     "id": 183,
      "name": "portal_whitehat",
      "type": "portal",
      "rotation": 0,
@@ -17994,7 +18023,7 @@
      ]
     },
     {
-     "id": 183,
+     "id": 184,
      "name": "portal_malwaregroove",
      "type": "portal",
      "rotation": 0,
