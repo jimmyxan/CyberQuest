@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SCORE, HINT2_AFTER, newGame, step, score, stagesOf, place, drawOrder, view,
-  tapNet, pickLine, choose, power, toggleDefence, confirm, verify, next, requestHint, hasSolution, canSolve,
+  SCORE, HINT2_AFTER, newGame, step, score, stagesOf, place, view,
+  tapNet, pickLine, choose, power, swap, tryWay, openPacket, toggleDefence, confirm, verify, next, requestHint, hasSolution, canSolve,
 } from './logic.js';
-import { STEPS, BUILT, OPTIONS, PAIRS, RECEIPT, RECEIPT_PICKS, NETWORKS, WIFI, INTRO } from './data.js';
+import { STEPS, BUILT, LEVELS, OPTIONS, PAIRS, MULTI, TRIES, CLEAR, FORM, ACCOUNTS, RECEIPT, RECEIPT_PICKS, NETWORKS, WIFI, INTRO } from './data.js';
 import texts from './texts.js';
 
 const fixed = () => 0.5;   // ordine delle scelte sempre uguale
@@ -16,15 +16,23 @@ function solve(g) {
   if (s.kind === 'net') return tapNet(g, 'databar');
   if (s.kind === 'pick') { pickLine(g, 'wifi'); return pickLine(g, 'password'); }
   if (s.kind === 'choose') return choose(g, OPTIONS[s.id].find(o => o.right).id);
-  if (s.kind === 'action') return power(g);
-  if (s.kind === 'pair') { toggleDefence(g, 'autojoin'); toggleDefence(g, 'mobile'); return confirm(g); }
+  if (s.kind === 'action') return s.id === 'power' ? power(g) : swap(g);
+  if (s.kind === 'pair' || s.kind === 'multi') {
+    for (const id of (PAIRS[s.id] ?? MULTI[s.id]).right) toggleDefence(g, id);
+    return confirm(g);
+  }
+  if (s.kind === 'tries') { let r; for (const id of TRIES) r = tryWay(g, id); return r; }
+  if (s.kind === 'packet') return openPacket(g, FORM);
   verify(g); return verify(g);
 }
 
 test('i passi del livello 1 sono quelli della specifica, nell\'ordine delle quattro fasi', () => {
   assert.deepEqual(STEPS.filter(s => s.level === 1).map(s => s.id), ['connected', 'receipt', 'name', 'password', 'place', 'power', 'defence', 'verify']);
   assert.deepEqual(stagesOf(1), ['observe', 'attack', 'fix', 'verify']);
-  assert.equal(BUILT, 1);
+  assert.equal(BUILT, 2);
+  assert.equal(LEVELS, 2);
+  assert.deepEqual(STEPS.filter(s => s.level === 2).map(s => s.id), ['visit', 'tries', 'packet', 'swap', 'defence2', 'verify2']);
+  assert.deepEqual(stagesOf(2), ['observe', 'attack', 'fix', 'verify']);
   assert.deepEqual(INTRO, [3, 3, 5]);
   const g = game();
   assert.deepEqual(place(g), { n: 1, total: 2 });
@@ -46,7 +54,6 @@ test('osserva 1: solo la rete collegata è giusta, le altre spiegano perché', (
 
 test('osserva 2: servono le due righe del Wi-Fi; le altre righe sono errori', () => {
   const g = goTo(game(), 'receipt');
-  assert.deepEqual(drawOrder(step(g), Math.random), RECEIPT, 'lo scontrino resta nel suo ordine');
   for (const id of RECEIPT.filter(x => !RECEIPT_PICKS.includes(x))) assert.deepEqual(pickLine(g, id), { out: 'wrong', why: id });
   assert.equal(g.tally[1].errors, 4);
   assert.deepEqual(pickLine(g, 'password'), { out: 'info', why: 'half' });
@@ -136,12 +143,17 @@ test('verifica: prima la rete finta riaccesa, poi l\'uso normale con i dati mobi
   assert.equal(verify(g), null);
 });
 
-test('fine del livello 1: la partita è vinta (gli altri livelli non sono ancora giocabili)', () => {
+test('fine del livello 1: riepilogo, poi il livello 2 riparte con lo stato pulito', () => {
   const g = goTo(game(), 'verify');
   solve(g);
   assert.ok(next(g));
-  assert.ok(g.won);
+  assert.equal(g.won, false);
+  assert.equal(g.recap, 1);
+  assert.equal(step(g).id, 'visit');
+  assert.deepEqual(g.set, []);
+  assert.equal(g.replay, 0);
   assert.equal(score(g, 1), 100);
+  assert.equal(score(g), 100, 'il livello 2 ha il suo punteggio');
   assert.equal(next(newGame()), false, 'senza completare il passo non si va avanti');
 });
 
@@ -207,11 +219,117 @@ test('ogni passo ha richiesta, nota, esito e suggerimenti; ogni scelta sbagliata
     for (const id of PAIRS.defence.list.filter(x => !PAIRS.defence.right.includes(x))) assert.ok(t.steps.defence.why[id], id);
     for (const p of ['normal', 'mitm', 'none', 'cell']) assert.ok(t.path[p], p);
     assert.deepEqual(t.intro.beats.map(b => b.length), INTRO);
-    assert.equal(t.levels.length, 5);
+    assert.equal(t.levels.length, LEVELS);
+    assert.equal(t.recap.levels.length, LEVELS);
+    for (const id of MULTI.visit.list) assert.ok(t.steps.visit.items[id], id);
+    for (const id of TRIES) assert.ok(t.steps.tries.ways[id] && t.steps.tries.tried[id], id);
+    for (const id of CLEAR) assert.ok(t.steps.packet.labels[id] && t.steps.packet.contents[id], id);
+    for (const id of CLEAR.filter(x => x !== FORM)) assert.ok(t.steps.packet.why[id], id);
+    for (const id of PAIRS.defence2.list) assert.ok(t.steps.defence2.tried[id] && t.defences[id].title, id);
+    for (const id of PAIRS.defence2.list.filter(x => !PAIRS.defence2.right.includes(x))) assert.ok(t.steps.defence2.why[id], id);
+    for (const s of STEPS.filter(x => x.kind === 'verify')) assert.ok(t.steps[s.id].button && t.steps[s.id].replay, s.id);
   }
 });
 
 test('i testi inglesi non contengono parole italiane rimaste', () => {
   const all = JSON.stringify(texts.en);
   for (const w of [' il ', ' della ', ' che ', ' sono ', ' Livello ', 'Avanti', 'Esci']) assert.ok(!all.includes(w), w);
+});
+
+// ----- livello 2 -----
+test('livello 2, osserva: si vedono nome del sito, ora e quantità di dati; ogni errore indica la voce sbagliata', () => {
+  const g = goTo(game(), 'visit');
+  assert.equal(view(g).packets, 'bank');
+  assert.equal(view(g).screen, 'bank');
+  assert.equal(confirm(g), null, 'senza voci spuntate non si conferma');
+  toggleDefence(g, 'site'); toggleDefence(g, 'password');
+  assert.deepEqual(confirm(g), { out: 'wrong', why: 'password' }, 'la password è dentro la busta');
+  toggleDefence(g, 'password');
+  assert.deepEqual(confirm(g), { out: 'wrong', why: 'time' }, 'manca l\'ora, che si vede');
+  assert.equal(g.tally[2].errors, 2);
+  assert.equal(g.tally[1].errors, 0);
+  toggleDefence(g, 'time'); toggleDefence(g, 'size');
+  assert.deepEqual(confirm(g), { out: 'right', why: null });
+  assert.equal(score(g), 96);
+  const all = goTo(game(), 'visit');
+  for (const id of MULTI.visit.list) toggleDefence(all, id);
+  assert.equal(all.set.length, 6, 'nella scelta multipla non c\'è il limite di due');
+});
+
+test('livello 2, attacca 1: i tre tentativi contro la banca falliscono; il passo finisce con l\'ultimo', () => {
+  const g = goTo(game(), 'tries');
+  assert.equal(hasSolution(g), false);
+  assert.deepEqual(tryWay(g, 'open'), { out: 'info', why: 'open' });
+  assert.equal(view(g).screen, 'bankError');
+  assert.equal(tryWay(g, 'open'), null, 'un tentativo si prova una volta');
+  assert.deepEqual(tryWay(g, 'cert'), { out: 'info', why: 'cert' });
+  assert.equal(view(g).screen, 'cert');
+  assert.equal(view(g).domain, 'banca-levante.example');
+  assert.deepEqual(tryWay(g, 'downgrade'), { out: 'right', why: 'downgrade' });
+  assert.equal(view(g).screen, 'bank', 'il browser apre comunque la banca in HTTPS');
+  assert.equal(score(g), 100);
+});
+
+test('livello 2, attacca 2: solo il modulo d\'accesso contiene la password; i pacchetti aperti restano aperti', () => {
+  for (const id of CLEAR.filter(x => x !== FORM)) {
+    const g = goTo(game(), 'packet');
+    assert.equal(view(g).packets, 'card');
+    assert.equal(view(g).secure, false);
+    assert.deepEqual(openPacket(g, id), { out: 'wrong', why: id });
+    assert.equal(openPacket(g, id), null);
+    assert.deepEqual(view(g).opened, [id]);
+    assert.deepEqual(openPacket(g, FORM), { out: 'right', why: FORM });
+    assert.equal(score(g), 100, 'nella fase Attacca gli errori non tolgono punti');
+  }
+});
+
+test('livello 2, attacca 3: il conto della ricarica diventa il tuo e i 10 € arrivano a te', () => {
+  const g = goTo(game(), 'swap');
+  assert.equal(power(g), null, 'accendere la rete è un\'altra mossa');
+  assert.ok(view(g).canSwap);
+  assert.equal(view(g).recharge, 'bar');
+  assert.deepEqual(swap(g), { out: 'right', why: null });
+  assert.equal(view(g).recharge, 'you');
+  assert.equal(view(g).account, 'you');
+  assert.equal(view(g).canSwap, false);
+  assert.equal(swap(g), null);
+  assert.equal(swap(goTo(game(), 'power')), null);
+});
+
+test('livello 2, correggi: ogni difesa da sola e tutte le sei coppie', () => {
+  const expect = {
+    https: { secure: true, packets: 'card', screen: 'card' },
+    warn: { back: true, packets: 'none', screen: 'httpWarn' },
+    stars: { secure: false, stars: true, packets: 'card' },
+    selfsigned: { secure: false, packets: 'card', screen: 'cert' },
+  };
+  for (const [id, want] of Object.entries(expect)) {
+    const g = goTo(game(), 'defence2');
+    assert.equal(view(g).recharge, 'bar', 'nella fase Correggi la ricarica torna quella vera');
+    toggleDefence(g, id);
+    const v = view(g);
+    for (const [k, val] of Object.entries(want)) assert.equal(v[k], val, `${id}: ${k}`);
+  }
+  const list = PAIRS.defence2.list;
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const g = goTo(game(), 'defence2');
+    toggleDefence(g, list[i]); toggleDefence(g, list[j]);
+    const r = confirm(g);
+    const right = [list[i], list[j]].sort().join() === [...PAIRS.defence2.right].sort().join();
+    assert.equal(r.out, right ? 'right' : 'wrong', `${list[i]} + ${list[j]}`);
+    if (!right) assert.ok(['stars', 'selfsigned'].includes(r.why));
+  }
+});
+
+test('livello 2, verifica e fine: modulo cifrato, poi la ricarica arriva al bar; l\'attività è completata', () => {
+  const g = goTo(game(), 'verify2');
+  assert.equal(view(g).secure, true);
+  assert.equal(view(g).account, null);
+  assert.deepEqual(verify(g), { out: 'info', why: 'replay' });
+  assert.deepEqual(verify(g), { out: 'right', why: null });
+  assert.equal(view(g).account, 'bar');
+  assert.ok(next(g));
+  assert.ok(g.won);
+  assert.equal(g.recap, 2);
+  assert.equal(ACCOUNTS.amount, 10);
 });

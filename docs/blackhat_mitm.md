@@ -1,7 +1,9 @@
 # Minigioco Man in the middle – In mezzo alla rete del Data Bar (bh_mitm)
 
 Specifica dell'attività `bh_mitm` del villaggio Black Hat (id da `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`).
-Autore: claudio (bozza scritta con Claude Code), 2026-12-23. **Stato: storia iniziale (§6) e livello 1 (§7) approvati e costruiti** in `game/src/minigames/bh_mitm/` (vedi `MANUALE.md`); livelli 2–5 in bozza. Rispetto alla bozza 1 gli attacchi sono scelti tra quelli che colpiscono davvero le persone comuni oggi (§2).
+Autore: claudio (bozza scritta con Claude Code), 2026-12-23. **Stato: costruita** in `game/src/minigames/bh_mitm/` (vedi `MANUALE.md`).
+
+> **Versione giocabile, decisa da claudio il 2026-12-23 per ridurre il tempo di gioco:** storia iniziale (§6), **livello 1** = la rete gemella (§7) e **livello 2** = cosa vede chi sta in mezzo (§9), accorciato così: Osserva con il solo passo della visita alla banca; Attacca in tre passi (i tre tentativi contro la banca; il pacchetto con la password, con Teo che ha già ignorato l'avviso; il conto della ricarica cambiato in `TU-666`); Correggi e Verifica come nel §9. I livelli del portale falso (§8), dell'email con l'IBAN (§10) e dei consigli di Bruno (§11) **non sono nel gioco**: restano qui come idee. La voce dell'Enciclopedia è quella del `MANUALE.md`, non quella del §12. Rispetto alla bozza 1 gli attacchi sono scelti tra quelli che colpiscono davvero le persone comuni oggi (§2).
 
 ## 1. In breve
 

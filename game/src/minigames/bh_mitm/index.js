@@ -1,9 +1,9 @@
 // Finestra dell'attività. Contratto: LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §3.
 // Attività bh_mitm (man in the middle). Specifica: docs/blackhat_mitm.md
 import texts from './texts.js';
-import { LEVELS, OPTIONS, PAIRS, RECEIPT, PASSING, WIFI, INTRO } from './data.js';
+import { LEVELS, OPTIONS, MULTI, TRIES, CLEAR, FORM, SITES, TEO, ACCOUNTS, BANK_PACKETS, RECEIPT, PASSING, WIFI, INTRO } from './data.js';
 import {
-  newGame, step, place, score, stagesOf, view, tapNet, pickLine, choose, power, toggleDefence, confirm, verify, next,
+  newGame, step, place, score, stagesOf, view, tapNet, pickLine, choose, power, swap, tryWay, openPacket, toggleDefence, confirm, verify, next,
   requestHint, hasSolution, canSolve,
 } from './logic.js';
 import { scene, vignetteBike, vignetteEmpty } from './scene.js';
@@ -288,14 +288,15 @@ function start({ root, t, done, finish, signal }) {
     render();
   }
 
-  // ===== il livello 1 =====
+  // ===== un livello: richiesta in alto, tre riquadri, percorso dei dati, esito =====
   function game(g) {
-    const phases = stagesOf(1);
+    const level = step(g).level;
+    const phases = stagesOf(level);
     let feedback = null;   // esito dell'ultima mossa: { text, tone }, separato dalla richiesta
 
     const stages = el('ol', { class: 'stages', 'aria-label': t.stagesLabel });
     stagesSlot.replaceChildren(stages);
-    kicker.textContent = fill(t.levelLabel, { level: 1, total: LEVELS, name: t.levels[0] });
+    kicker.textContent = fill(t.levelLabel, { level, total: LEVELS, name: t.levels[level - 1] });
     const ask = el('section', { class: 'ask', 'aria-live': 'polite' });
     const phone = el('section', { class: 'win phonewin', 'aria-label': t.phoneTitle });
     const middle = el('section', { class: 'win mid', 'aria-label': t.middleTitle });
@@ -318,8 +319,13 @@ function start({ root, t, done, finish, signal }) {
       const r = move();
       if (!r) return;
       let text = null, tone = 'info';
-      if (r.out === 'right') { text = x.ok; tone = 'ok'; }
+      if (r.out === 'right') { text = s.kind === 'tries' ? `${x.tried[r.why]} ${x.ok}` : x.ok; tone = 'ok'; }
+      else if (r.out === 'wrong' && s.kind === 'multi') {
+        text = fill(x.why[MULTI[s.id].right.includes(r.why) ? 'outside' : 'inside'], { item: x.items[r.why] });
+        tone = 'bad';
+      }
       else if (r.out === 'wrong') { text = x.why?.[r.why]; tone = 'bad'; }
+      else if (r.why && s.kind === 'tries') { text = x.tried[r.why]; }
       else if (r.why === 'half') { text = x.half; tone = 'ok'; }
       else if (r.why === 'replay') { text = x.replay; tone = 'ok'; }
       else if (r.why && x.tried?.[r.why]) { text = `${t.alone} ${x.tried[r.why]}`; }
@@ -333,7 +339,7 @@ function start({ root, t, done, finish, signal }) {
 
     function advance() {
       next(g);
-      if (g.won) { recap(g); return; }
+      if (g.recap) { recap(g); return; }
       feedback = null;
       body.scrollTop = 0;
       render();
@@ -343,7 +349,10 @@ function start({ root, t, done, finish, signal }) {
     function render() {
       const focus = document.activeElement?.dataset?.k;
       const v = view(g);
-      renderAsk(); renderPhone(v); renderMiddle(v); renderRight(v); renderPath(v);
+      renderAsk();
+      if (level === 1) { renderPhone(v); renderMiddle(v); renderRight(v); }
+      else { renderPhone2(v); renderMiddle2(v); renderRight2(v); }
+      renderPath(v);
       scorePill.textContent = fill(t.scoreLabel, { score: score(g) });
       result.className = `result ${feedback?.tone ?? 'none'}`;
       result.replaceChildren(...(feedback
@@ -390,10 +399,6 @@ function start({ root, t, done, finish, signal }) {
           ? button(kids, () => act(() => tapNet(g, n.id)), { class: `row net ${n.connected ? 'sel' : ''} ${mark(n.id)}`, 'data-k': `n-${n.id}` })
           : row(`net ${n.connected ? 'sel' : ''}`, ...kids);
       };
-      const status = el('div', { class: 'sb' }, el('span', {}, p.time), el('span', { class: 'ic' },
-        svg('svg', { viewBox: '0 0 16 11', class: 'cell' }, ...[0, 1, 2, 3].map(i => svg('rect', { x: i * 4.3, y: 8 - i * 2.6, width: 3, height: 3 + i * 2.6, rx: 0.5 }))),
-        v.mobile ? el('b', { class: 'g4' }, '4G') : svg('svg', { viewBox: '0 0 16 12', class: 'wsb' }, svg('path', { d: 'M8 11.5 0.4 3.6a11 11 0 0 1 15.2 0z' })),
-        el('span', { class: 'bat' }, el('i'))));
       let content;
       if (v.screen === 'quick') {
         const tile = (name, state, on) => el('div', { class: `tile ${on ? 'on' : ''}` }, el('b', {}, name), el('small', {}, state));
@@ -418,9 +423,19 @@ function start({ root, t, done, finish, signal }) {
           el('div', { class: 'grp' }, row('', el('span', { class: 't' }, p.askFirst, el('small', {}, p.askFirstSub)), toggle(!v.autojoin, p.askFirst))),
           ...(v.hidden ? [el('p', { class: 'pnote' }, p.hidden)] : v.connected === 'fake' ? [el('p', { class: 'pnote' }, p.sameName)] : []));
       }
+      telFrame(content, { dark: v.screen === 'quick', mobile: v.mobile });
+    }
+
+    // Cornice del telefono, uguale nei due livelli: barra di stato, contenuto, barra in basso.
+    function telFrame(content, { dark = false, mobile = false } = {}) {
+      const p = t.phone;
+      const status = el('div', { class: 'sb' }, el('span', {}, p.time), el('span', { class: 'ic' },
+        svg('svg', { viewBox: '0 0 16 11', class: 'cell' }, ...[0, 1, 2, 3].map(i => svg('rect', { x: i * 4.3, y: 8 - i * 2.6, width: 3, height: 3 + i * 2.6, rx: 0.5 }))),
+        mobile ? el('b', { class: 'g4' }, '4G') : svg('svg', { viewBox: '0 0 16 12', class: 'wsb' }, svg('path', { d: 'M8 11.5 0.4 3.6a11 11 0 0 1 15.2 0z' })),
+        el('span', { class: 'bat' }, el('i'))));
       phone.replaceChildren(bar(t.phoneTitle), el('div', { class: 'page' },
         el('div', { class: 'tel', role: 'group', 'aria-label': p.label },
-          el('div', { class: `scr ${v.screen === 'quick' ? 'dark' : ''}` }, el('span', { class: 'cam', 'aria-hidden': 'true' }), status, content,
+          el('div', { class: `scr ${dark ? 'dark' : ''}` }, el('span', { class: 'cam', 'aria-hidden': 'true' }), status, content,
             el('div', { class: 'home', 'aria-hidden': 'true' }, el('i'))))));
     }
 
@@ -472,7 +487,7 @@ function start({ root, t, done, finish, signal }) {
       if (s.stage === 'verify') {
         title = t.verifyTitle;
         const x = t.steps.verify;
-        nodes = [button(t.verifyButton, () => act(() => verify(g)), { class: 'primary', 'data-k': 'verify', ...lockIf(g.replay > 0) }),
+        nodes = [button(x.button, () => act(() => verify(g)), { class: 'primary', 'data-k': 'verify', ...lockIf(g.replay > 0) }),
           el('ol', { class: 'log' }, ...[x.replay, x.ok].slice(0, g.replay).map(line => el('li', {}, `✓ ${line}`))),
           ...(g.replay ? passing() : [])];
       }
@@ -499,6 +514,133 @@ function start({ root, t, done, finish, signal }) {
           el('div', { class: 'rh' }, r.head), ...RECEIPT.map(line), el('div', { class: 'rt' }, r.thanks))));
     }
 
+
+    // ===== livello 2: cosa vede chi sta in mezzo =====
+    const lockIcon = () => svg('svg', { class: 'lock', viewBox: '0 0 11 13', 'aria-hidden': 'true' },
+      svg('rect', { x: 1, y: 5.5, width: 9, height: 7, rx: 1.5 }), svg('path', { d: 'M3 5.5V4a2.5 2.5 0 0 1 5 0v1.5' }));
+    // Barra dell'indirizzo del browser: lucchetto e nome, oppure «Non sicuro» con http://
+    const address = (domain, secure) => el('div', { class: `addr ${secure ? '' : 'warn'}` },
+      ...(secure ? [lockIcon()] : [el('b', { class: 'red' }, t.phone.notSecure)]),
+      el('span', { class: 'dom' }, ...(secure ? [] : [el('em', {}, 'http://')]), domain));
+
+    // ----- 1 · il telefono di Teo: banca, avvisi, sito della tessera -----
+    function renderPhone2(v) {
+      const p = t.phone;
+      let content;
+      if (v.screen === 'bank') {
+        content = el('div', { class: 'pbody' }, address(SITES.bank, true),
+          el('div', { class: 'brand' }, el('span', { class: 'lg', 'aria-hidden': 'true' }, 'BL'), p.bankName),
+          el('div', { class: 'bank' }, el('small', {}, p.bankAccount), el('b', {}, p.bankBalance), el('small', {}, 'IT·· ···· 4821')),
+          el('div', { class: 'grp' }, ...p.bankRows.map(r => el('div', { class: 'row' }, el('span', { class: 't' }, r), el('span', { 'aria-hidden': 'true' }, '›')))),
+          ...(g.last === 'downgrade' ? [el('p', { class: 'pnote' }, p.downgrade)] : []));
+      } else if (v.screen === 'bankError') {
+        content = el('div', { class: 'pbody' }, address(SITES.bank, true),
+          el('div', { class: 'err' }, el('span', { class: 'big', 'aria-hidden': 'true' }, '☹'), el('b', {}, p.errorTitle), el('span', {}, p.errorText)));
+      } else if (v.screen === 'cert') {
+        const bank = v.domain === SITES.bank;
+        content = el('div', { class: 'alert' }, el('span', { class: 'big', 'aria-hidden': 'true' }, '!'), el('b', { class: 'h' }, p.certTitle),
+          el('p', {}, fill(p.certText, { domain: v.domain })),
+          ...(bank ? [el('p', {}, p.certNoGo), el('span', { class: 'btn' }, p.back)]
+            : [el('span', { class: 'btn' }, p.back), el('span', { class: 'btn ghost' }, p.goOn), el('p', { class: 'teo' }, p.teoGoOn)]));
+      } else if (v.screen === 'httpWarn') {
+        content = el('div', { class: 'pbody' }, address(SITES.card, false), el('div', { class: 'alert amber' },
+          el('span', { class: 'big', 'aria-hidden': 'true' }, '⚠'), el('b', { class: 'h' }, p.httpTitle),
+          el('p', {}, fill(p.httpText, { domain: SITES.card })),
+          el('span', { class: `btn ${v.back ? 'picked' : ''}` }, p.back), el('span', { class: 'btn ghost' }, p.goOn),
+          el('p', { class: 'teo' }, v.back ? p.teoBack : p.teoGoOn)));
+      } else {
+        const account = ACCOUNTS[v.recharge];
+        content = el('div', { class: 'pbody' }, address(SITES.card, v.secure),
+          el('div', { class: 'brand' }, el('span', { class: 'lg card', 'aria-hidden': 'true' }, 'DB'), p.cardName),
+          el('p', {}, el('b', {}, fill(p.hello, { user: TEO.user })), ` · ${fill(p.points, { points: TEO.points })}`),
+          el('div', { class: 'fld' }, el('small', {}, p.password), el('span', {}, '••••••••')),
+          el('div', { class: `rc ${v.recharge === 'you' ? 'evil' : ''}` }, fill(p.recharge, { amount: ACCOUNTS.amount, account }), el('span', { class: 'btn' }, p.rechargeBtn)),
+          ...(step(g).id === 'packet' ? [el('p', { class: 'pnote' }, p.teoGoOn)] : []));
+      }
+      telFrame(content, { dark: v.screen === 'cert' });
+    }
+
+    // Elenco dei pacchetti che passano dal giocatore.
+    function packetList(v, { tappable = false } = {}) {
+      const x = t.steps.packet;
+      if (v.packets === 'none') return [el('div', { class: 'empty' }, el('span', { class: 'big', 'aria-hidden': 'true' }, '∅'), el('p', {}, t.packetsNone))];
+      if (v.packets === 'bank') {
+        return [el('p', { class: 'cap' }, t.packetsTitle), el('ul', { class: 'pk' }, ...BANK_PACKETS.map(b => el('li', { class: 'pkt enc' },
+          el('span', { class: 'ptag' }, `🔒 ${t.enc}`), el('code', {}, `${SITES.bank} · ${b.time} · ${b.size}`),
+          el('code', { class: 'pc' }, g.tried.includes('open') ? t.noise : t.hiddenContent))))];
+      }
+      const vars = { site: SITES.card, points: TEO.points, user: TEO.user, password: TEO.password };
+      const items = CLEAR.map(id => {
+        const open = !v.secure && v.opened.includes(id);
+        const kids = [el('span', { class: 'ptag' }, v.secure ? `🔒 ${t.enc}` : `⚠ ${t.clear}`), el('b', {}, x.labels[id]),
+          el('code', { class: `pc ${open && id === FORM ? 'secret' : ''}` }, v.secure ? t.hiddenContent : open ? fill(x.contents[id], vars) : t.tapToOpen)];
+        const cls = `pkt ${v.secure ? 'enc' : 'clr'} ${open ? (id === FORM ? 'good' : 'last') : ''}`;
+        return tappable && !open
+          ? el('li', {}, button(kids, () => act(() => openPacket(g, id)), { class: cls, 'data-k': `p-${id}` }))
+          : el('li', { class: cls }, ...kids);
+      });
+      return [el('p', { class: 'cap' }, `${t.packetsTitle} · ${SITES.card}`), el('ul', { class: 'pk' }, ...items)];
+    }
+
+    // ----- 2 · in mezzo: tu -----
+    function renderMiddle2(v) {
+      const s = step(g), x = t.steps[s.id];
+      let title = t.middleTitle, nodes = [];
+      const checks = (list, label, lockAll, max) => list.map(id => {
+        const on = g.set.includes(id);
+        return button([el('i', { class: 'box', 'aria-hidden': 'true' }, on ? '✓' : ''), el('b', {}, label(id).title), ...(label(id).text ? [el('span', {}, label(id).text)] : [])],
+          () => act(() => toggleDefence(g, id)),
+          { class: `opt check ${on ? 'on' : ''}`, 'aria-pressed': String(on), 'data-k': `d-${id}`, ...lockIf(lockAll || (!on && max && g.set.length === max)) });
+      });
+      if (s.id === 'visit') {
+        title = t.visitTitle;
+        nodes = [...packetList(v), el('div', { class: 'grid2' }, ...checks(g.order, id => ({ title: x.items[id] }), g.done)),
+          button(t.confirm, () => act(() => confirm(g)), { class: 'primary', 'data-k': 'confirm', ...lockIf(g.done || !g.set.length) })];
+      }
+      if (s.id === 'tries') {
+        title = t.triesTitle;
+        nodes = [...TRIES.map(id => {
+          const tried = g.tried.includes(id);
+          return button([el('i', { class: 'box', 'aria-hidden': 'true' }, tried ? '✗' : ''), el('b', {}, x.ways[id]), ...(tried ? [el('span', {}, t.failed)] : [])],
+            () => act(() => tryWay(g, id)), { class: `opt check ${tried ? 'tried' : ''}`, 'data-k': `t-${id}`, ...lockIf(tried || g.done) });
+        }), ...packetList(v)];
+      }
+      if (s.id === 'packet') { title = t.packetTitle; nodes = packetList(v, { tappable: !g.done }); }
+      if (s.id === 'swap') {
+        title = t.swapTitle;
+        const account = ACCOUNTS[g.swapped ? 'you' : 'bar'];
+        nodes = [el('div', { class: `swapcard ${g.swapped ? 'done' : ''}` }, el('p', { class: 'cap' }, `⚠ ${t.clear} · ${t.swapCard}`),
+          el('code', {}, fill(t.phone.recharge, { amount: ACCOUNTS.amount, account })),
+          g.swapped ? el('p', { class: 'on-air' }, fill(t.swapped, { account: ACCOUNTS.you }))
+            : button(fill(t.swapButton, { account: ACCOUNTS.you }), () => act(() => swap(g)), { class: 'primary', 'data-k': 'swap' }))];
+      }
+      if (s.stage === 'fix') {
+        title = t.fixTitle;
+        nodes = [...checks(g.order, id => t.defences[id], g.done, 2),
+          button(t.apply, () => act(() => confirm(g)), { class: 'primary', 'data-k': 'apply', ...lockIf(g.done || g.set.length !== 2) }),
+          ...packetList(v)];
+      }
+      if (s.stage === 'verify') {
+        title = t.verifyTitle;
+        nodes = [button(x.button, () => act(() => verify(g)), { class: 'primary', 'data-k': 'verify', ...lockIf(g.replay > 0) }),
+          el('ol', { class: 'log' }, ...[x.replay, x.ok].slice(0, g.replay).map(line => el('li', {}, `✓ ${line}`))),
+          ...(g.replay ? packetList(v) : [])];
+      }
+      middle.replaceChildren(bar(title), el('div', { class: 'page' }, ...nodes));
+    }
+
+    // ----- 3 · la rete e i siti -----
+    function renderRight2(v) {
+      const site = (name, secure) => el('div', { class: `node site ${secure ? '' : 'evil'}` }, el('span', { class: 'dot' }),
+        el('span', { class: 'nm' }, `${secure ? '🔒' : '⚠'} ${name}`), el('small', {}, secure ? t.https : t.http));
+      const acc = (who, label) => el('div', { class: `acc ${v.account === who ? 'got' : ''}` }, el('span', {}, label), el('code', {}, ACCOUNTS[who]),
+        el('b', {}, v.account === who ? fill(t.received, { amount: ACCOUNTS.amount }) : t.nothingYet));
+      const showCard = step(g).id !== 'visit' && step(g).id !== 'tries';
+      right.replaceChildren(bar(t.rightTitle), el('div', { class: 'page' },
+        el('p', { class: 'cap' }, t.sitesTitle), site(SITES.bank, true), ...(showCard ? [site(SITES.card, v.secure)] : []),
+        ...(showCard ? [el('p', { class: 'cap' }, t.accountsTitle), acc('bar', t.accountBar), acc('you', t.accountYou)] : [])));
+    }
+
     // ----- percorso dei dati -----
     function renderPath(v) {
       const p = t.path;
@@ -517,23 +659,28 @@ function start({ root, t, done, finish, signal }) {
     render();
   }
 
-  // ===== fine del livello 1 e, per ora, della prova =====
+  // ===== fine di un livello: riepilogo; dopo l'ultimo, l'attività è completata =====
   function recap(g) {
-    const x = t.recap;
+    const x = t.recap, level = g.recap, last = g.won;
     hintBtn.hidden = true;
     scorePill.hidden = true;
     stagesSlot.replaceChildren();
     kicker.textContent = t.kicker;
-    const { errors, hints } = g.tally[1];
+    const { errors, hints } = g.tally[level];
+    const { points, bruno } = x.levels[level - 1];
+    const scores = Array.from({ length: level }, (_, i) => el('li', {},
+      fill(x.score, { level: i + 1, name: t.levels[i], score: score(g, i + 1) })));
+    const go = last
+      ? button(x.close, () => finish(true), { class: 'primary', 'data-k': 'close' })
+      : button(fill(x.next, { level: level + 1 }), () => { g.recap = 0; game(g); }, { class: 'primary', 'data-k': 'close' });
     show('end', el('div', { class: 'report' },
-      el('p', { class: 'kicker' }, `${x.kicker} · ★ ${score(g, 1)}/100`),
-      el('h3', {}, `✓ ${x.title}`),
-      el('ul', { class: 'points' }, ...x.points.map(p => el('li', {}, p))),
-      says(x.bruno),
-      el('p', { class: 'building' }, x.building),
+      el('p', { class: 'kicker' }, last ? x.last : fill(x.kicker, { level })),
+      el('h3', {}, `✓ ${t.levels[level - 1]}`),
+      el('ul', { class: 'points' }, ...points.map(p => el('li', {}, p))),
+      says(bruno),
+      ...(last ? [el('ul', { class: 'scores' }, ...scores)] : []),
       el('div', { class: 'foot' },
-        el('p', { class: 'muted' }, fill(x.stats, { errors, hints })),
-        button(x.close, () => finish(true), { class: 'primary', 'data-k': 'close' }))));
+        el('p', { class: 'muted' }, `★ ${score(g, level)}/100 · ${fill(x.stats, { errors, hints })}`), go)));
     root.querySelector('[data-k="close"]').focus();
   }
 

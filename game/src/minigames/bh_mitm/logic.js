@@ -1,5 +1,5 @@
 // Regole dell'attività bh_mitm, senza DOM e senza testi. Specifica: docs/blackhat_mitm.md
-import { STEPS, BUILT, OPTIONS, PAIRS, RECEIPT, RECEIPT_PICKS, NETWORKS, CONNECTED, WIFI } from './data.js';
+import { STEPS, BUILT, OPTIONS, PAIRS, MULTI, TRIES, CLEAR, FORM, SITES, RECEIPT, RECEIPT_PICKS, NETWORKS, CONNECTED, WIFI } from './data.js';
 
 export const SCORE = { start: 100, hint: 10, error: 2, min: 40 };
 export const HINT2_AFTER = 2;   // errori nel passo prima che si possa vedere la soluzione
@@ -14,8 +14,8 @@ function shuffle(list, random) {
 }
 // Ordine delle scelte di un passo: si mescola all'inizio del passo e resta fermo.
 export function drawOrder(s, random) {
-  const ids = OPTIONS[s.id]?.map(o => o.id) ?? PAIRS[s.id]?.list ?? (s.kind === 'pick' ? RECEIPT : []);
-  return s.kind === 'pick' ? ids : shuffle(ids, random);   // lo scontrino resta nel suo ordine
+  const ids = OPTIONS[s.id]?.map(o => o.id) ?? PAIRS[s.id]?.list ?? MULTI[s.id]?.list ?? [];
+  return shuffle(ids, random);   // scontrino, tentativi e pacchetti restano nel loro ordine: non passano di qui
 }
 
 // random si può fissare nei test.
@@ -29,14 +29,18 @@ export function newGame({ random = Math.random } = {}) {
     choice: null,      // ultima scelta del passo
     fails: 0,          // errori nel passo
     hint: 0,           // suggerimento mostrato: 0, 1, 2
-    tally: { 1: { errors: 0, hints: 0 } },
+    tally: Object.fromEntries([...new Set(STEPS.map(s => s.level))].map(l => [l, { errors: 0, hints: 0 }])),
     found: [],         // righe dello scontrino trovate
     config: {},        // rete finta: name, password, place
     powered: false,    // la rete finta è accesa
-    set: [],           // difese accese
-    last: null,        // ultima difesa accesa: decide quale schermata mostra il telefono
+    set: [],           // difese accese (o voci spuntate nella scelta multipla)
+    last: null,        // ultima difesa accesa o ultimo tentativo: decide quale schermata mostra il telefono
     fixed: false,      // la coppia di difese giusta è confermata
-    replay: 0,         // verifica: 0 da fare, 1 rete finta riaccesa, 2 uso normale
+    replay: 0,         // verifica: 0 da fare, 1 attacco ripetuto, 2 uso normale
+    tried: [],         // livello 2: tentativi provati contro la banca
+    opened: [],        // livello 2: pacchetti in chiaro aperti
+    swapped: false,    // livello 2: conto della ricarica sostituito
+    recap: 0,          // livello appena finito: si mostra il suo riepilogo prima di continuare
   };
 }
 
@@ -84,24 +88,53 @@ export function choose(g, id) {
   g.config[step(g).id] = id;
   return outcome(g, !!o.right, id);
 }
-// Attacca 4: accendere la rete finta.
+// Attacca, livello 1: accendere la rete finta.
 export function power(g) {
-  if (!can(g, 'action')) return null;
+  if (!can(g, 'action') || step(g).id !== 'power') return null;
   g.powered = true;
   return outcome(g, true);
 }
+// Attacca, livello 2: sostituire il conto nella pagina di ricarica.
+export function swap(g) {
+  if (!can(g, 'action') || step(g).id !== 'swap') return null;
+  g.swapped = true;
+  return outcome(g, true);
+}
+// Attacca, livello 2: i tre tentativi contro la banca. Si provano tutti; il passo finisce con l'ultimo.
+export function tryWay(g, id) {
+  if (!can(g, 'tries') || !TRIES.includes(id) || g.tried.includes(id)) return null;
+  g.tried = [...g.tried, id];
+  g.last = id;
+  return g.tried.length === TRIES.length ? outcome(g, true, id) : { out: 'info', why: id };
+}
+// Attacca, livello 2: aprire un pacchetto in chiaro. Quelli aperti restano aperti.
+export function openPacket(g, id) {
+  if (!can(g, 'packet') || !CLEAR.includes(id) || g.opened.includes(id)) return null;
+  g.opened = [...g.opened, id];
+  return outcome(g, id === FORM, id);
+}
 // Correggi: si accende o si spegne una difesa, al massimo due. Accesa da sola mostra il suo effetto.
+// Vale anche per la scelta multipla dell'Osserva del livello 2, senza limite.
 export function toggleDefence(g, id) {
-  const pair = PAIRS[step(g).id];
-  if (!can(g, 'pair') || !pair.list.includes(id)) return null;
+  const kind = step(g).kind;
+  const group = PAIRS[step(g).id] ?? MULTI[step(g).id];
+  if (g.done || !['pair', 'multi'].includes(kind) || !group.list.includes(id)) return null;
   if (g.set.includes(id)) { g.set = g.set.filter(x => x !== id); g.last = g.set.at(-1) ?? null; return { out: 'info', why: null }; }
-  if (g.set.length === 2) return null;
+  if (kind === 'pair' && g.set.length === 2) return null;
   g.set = [...g.set, id];
   g.last = id;
   return { out: 'info', why: id };
 }
 // Correggi: conferma della coppia. Con una difesa sbagliata si legge la sua spiegazione.
+// Nella scelta multipla l'errore indica la prima voce sbagliata: spuntata ma nascosta, oppure visibile ma non spuntata.
 export function confirm(g) {
+  if (can(g, 'multi')) {
+    const { list, right } = MULTI[step(g).id];
+    const bad = list.find(id => g.set.includes(id) && !right.includes(id)) ?? list.find(id => !g.set.includes(id) && right.includes(id));
+    if (!g.set.length) return null;
+    if (bad) return outcome(g, false, bad);
+    return outcome(g, true);
+  }
   const pair = PAIRS[step(g).id];
   if (!can(g, 'pair') || g.set.length !== 2) return null;
   const bad = g.set.find(id => !pair.right.includes(id));
@@ -118,7 +151,7 @@ export function verify(g) {
 }
 
 // Suggerimenti: il primo orienta, il secondo è la soluzione e arriva dopo HINT2_AFTER errori.
-export const hasSolution = g => !['action', 'verify'].includes(step(g).kind);
+export const hasSolution = g => !['action', 'verify', 'tries'].includes(step(g).kind);
 export const canSolve = g => hasSolution(g) && g.hint === 1 && g.fails >= HINT2_AFTER;
 export function requestHint(g) {
   if (g.done) return false;
@@ -133,8 +166,11 @@ export function requestHint(g) {
 export function next(g) {
   if (!g.done) return false;
   const at = g.at + 1;
-  if (at >= STEPS.length || STEPS[at].level > BUILT) { g.won = true; return true; }
+  const level = step(g).level;
+  if (at >= STEPS.length || STEPS[at].level > BUILT) { g.won = true; g.recap = level; return true; }
   Object.assign(g, { at, order: drawOrder(STEPS[at], g.random), done: false, choice: null, fails: 0, hint: 0 });
+  if (['pair', 'multi'].includes(STEPS[at].kind)) Object.assign(g, { set: [], last: null });
+  if (STEPS[at].level !== level) Object.assign(g, { recap: level, last: null, replay: 0 });
   return true;
 }
 
@@ -142,7 +178,8 @@ export function next(g) {
 // path: 'normal' (telefono → router), 'mitm' (telefono → tu → router), 'none' (telefono non collegato), 'cell' (dati mobili).
 // screen: schermata del telefono: 'wifi', 'details' (dettagli della rete), 'quick' (impostazioni rapide).
 const SCREEN = { daily: 'wifi', hide: 'wifi', autojoin: 'details', mobile: 'quick' };
-export function view(g) {
+export const view = g => (step(g).level === 1 ? view1(g) : view2(g));
+function view1(g) {
   const s = step(g);
   const defs = s.stage === 'verify' ? PAIRS.defence.right : g.set;
   const autojoinOff = defs.includes('autojoin');
@@ -175,5 +212,39 @@ export function view(g) {
     // la password nuova compare sullo scontrino quando si prova a cambiarla ogni giorno
     password: s.stage === 'fix' && g.set.includes('daily') ? WIFI.newPassword : WIFI.password,
     hidden: s.stage === 'fix' && g.set.includes('hide'),
+  };
+}
+
+// Livello 2. screen: 'bank' (banca in HTTPS), 'bankError' (pagina non caricata), 'cert' (avviso del certificato),
+// 'httpWarn' (avviso «sito non sicuro»), 'card' (sito della tessera). packets: 'bank' (cifrati della banca), 'card' (della tessera), 'none'.
+const SCREEN2 = { https: 'card', warn: 'httpWarn', stars: 'card', selfsigned: 'cert' };
+function view2(g) {
+  const s = step(g);
+  const defs = s.stage === 'verify' ? PAIRS.defence2.right : s.stage === 'fix' ? g.set : [];
+  const secure = defs.includes('https');
+  const back = defs.includes('warn') && !secure;                 // Teo torna indietro: non manda niente
+  let screen = 'card', packets = 'card', domain = SITES.card;
+  if (s.stage === 'observe') { screen = 'bank'; packets = 'bank'; domain = SITES.bank; }
+  if (s.id === 'tries') {
+    packets = 'bank'; domain = SITES.bank;
+    screen = { open: 'bankError', cert: 'cert' }[g.last] ?? 'bank';
+  }
+  if (s.stage === 'fix') screen = SCREEN2[g.last] ?? 'card';
+  if (back) packets = 'none';
+  const account = s.id === 'swap' && g.swapped ? 'you' : s.id === 'verify2' && g.replay === 2 ? 'bar' : null;
+  return {
+    path: 'mitm',
+    screen,
+    domain,
+    packets,
+    secure,                                                     // il sito della tessera è in HTTPS
+    back,
+    stars: defs.includes('stars'),
+    // conto scritto nella pagina di ricarica che arriva a Teo
+    recharge: g.swapped && s.stage === 'attack' ? 'you' : 'bar',
+    account,                                                    // chi riceve i 10 € (null = nessuna ricarica)
+    canSwap: s.id === 'swap' && !g.swapped,
+    // pacchetti in chiaro che si leggono: tutti aperti dopo il passo dei pacchetti
+    opened: s.id === 'packet' ? g.opened : CLEAR,
   };
 }
