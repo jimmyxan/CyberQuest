@@ -1,7 +1,7 @@
 # Manuale: SQL injection (`bh_sqli`)
 
 - **Autore:** modugnoclaudio (scritto con Claude Code)
-- **Stato:** completa in ogni sua parte (4 livelli e un extra); revisione esterna in corso, fasi 3 e 4 da fare; da provare su uno smartphone vero e con chi non conosce SQL
+- **Stato:** in rifacimento (specifica, §0): la nuova introduzione c'è, i livelli sono ancora i 4 di prima e l'extra; da provare su uno smartphone vero e con chi non conosce SQL
 - **Aggiornato il:** 2026-12-23
 - **Specifica:** `docs/blackhat_sqli.md`
 
@@ -9,7 +9,7 @@
 Il giocatore impara le basi di SQL con una lezione da giocare, poi prova la sicurezza del sito di un'azienda inventata (Boreale Archivi), con un'autorizzazione. In due livelli sfrutta una falla, la corregge e verifica che l'attacco non passi più; nell'ultimo giudica tre pagine. Chi l'ha già completata può giocare un livello extra. Durata stimata 10–12 minuti, da misurare.
 
 ## 2. Come si gioca
-1. **Tutorial, 3 schede.** Con "già completata" c'è *Salta il tutorial*, che fa scegliere il livello da cui partire, o l'extra **La pagina muta** (5 passi).
+1. **Introduzione animata**, raccontata da Iris: 3 schermate, 8 momenti (2, 3, 3). *Avanti* / *Indietro* oppure frecce destra e sinistra; dopo l'ultimo momento *Inizia*. Con "già completata" c'è *Salta l'introduzione*, che fa scegliere il livello da cui partire, o l'extra **La pagina muta** (5 passi).
 2. **Schermata unica:** richiesta fissa in alto, sito → query → database al centro, esito dell'ultima mossa in fondo. *Avanti* compare nella richiesta quando il passo è completato.
 3. **Livello 1, Impara SQL (3 passi):** lezione da giocare, senza punteggio.
 4. **Livello 2, La porta (9 passi):** Osserva, Attacca, Correggi, Verifica.
@@ -31,7 +31,9 @@ Le scelte cambiano posto a ogni partita (tranne nel livello 4): cercale per nome
 ## 3. Com'è fatta
 | File | Cosa contiene |
 |---|---|
-| `index.js` | `play` (dal modello, non modificata) e `start`: tutorial, scelta del livello, `game` (un livello), `recap`, `report` |
+| `index.js` | `play` (dal modello, non modificata) e `start`: introduzione, scelta del livello, `game` (un livello), `recap`, `report` |
+| `intro.js` | la storia iniziale: cornice, momenti e animazioni. Ogni momento parte da uno stato fisso (`base`), quindi si può andare avanti e indietro in ogni istante |
+| `scene.js` | disegni SVG della storia: le due stanze, la sala server e le due vignette |
 | `logic.js` | mosse (`choose`, `send`, `verify`, `pick`, `assign`, `submit`, `confirm`, `askCode`…) e suggerimenti; riesporta gli altri due file di regole |
 | `state.js` | stato (`newGame`), ordine mescolato delle scelte, posto nella partita, punteggio |
 | `levels.js` | per ogni livello, che cosa mostrano sito (`site`), query (`query`) e database (`database`) |
@@ -47,6 +49,7 @@ Lo stato è un solo oggetto. Ogni mossa lo cambia e `render` ridisegna tutto; gl
 ## 4. Cosa si può regolare
 | Cosa | Dove (file, nome) | Valore attuale | Effetto |
 |---|---|---|---|
+| Momenti di ogni schermata della storia | `data.js`, `INTRO` | 2, 3, 3 | se cambia, vanno aggiornati `beats` nei testi e `scenes` in `intro.js` |
 | Passi e loro ordine | `data.js`, `STEPS` | 20, più 5 dell'extra | un livello con numero più alto di `LEVELS` è fuori dal percorso |
 | Passi in cui un errore toglie punti | `data.js`, `graded` in `STEPS` | 8 passi, più 1 dell'extra | severità |
 | Errori prima della soluzione | `logic.js`, `HINT2_AFTER` | 2 | quando si sblocca il secondo suggerimento |

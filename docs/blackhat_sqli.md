@@ -3,6 +3,20 @@
 Specifica dell'attività `bh_sqli` del villaggio Black Hat (id da `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`).
 Autore: claudio (bozza scritta con Claude Code), 2026-12-22. **Stato: approvata nella struttura, accorciata il 2026-12-23; tutti i livelli sono giocabili.**
 
+## 0. Rifacimento in corso (approvato da claudio il 2026-12-23)
+
+Il percorso descritto dal §1 in poi è quello vecchio: aveva troppi luoghi e scopi diversi, e non si capiva che si stava interrogando un server. Il nuovo ha **una sola pagina** (la ricerca nel catalogo) e **una sola missione**: far uscire i documenti riservati e le email del personale, poi chiudere il buco.
+
+1. **Introduzione animata** (fatta): 3 schermate, 8 momenti, raccontata da Iris.
+   - *Una domanda per l'archivio*: Lena cerca «Mappe»; il sito mette la parola in una domanda già pronta e il database risponde.
+   - *Il testo diventa un comando*: qualcuno aggiunge un pezzo di domanda; il sito lo incolla e il database obbedisce.
+   - *Che cosa ne esce*: le email del personale sulla pagina, la mail finta a Marta, poi l'autorizzazione e la missione. La domanda è scritta in italiano: l'SQL arriva nella parte 1.
+2. **Parte 1, interroga il server** (da fare), 5 passi: cerca «Mappe»; prevedi che cosa fa un apostrofo; `' --` per i documenti riservati; prevedi se può uscire altro; `UNION` per le email. Sotto la query c'è sempre la frase «Il server capisce: …»; nel riquadro del database, «Che cosa ottieni».
+3. **Parte 2, chiudi il buco** (da fare), 3 passi: due difese su quattro con *Prova −1* (giuste: query parametrizzata e permessi minimi); previsione; verifica con l'attacco e con «L'isola».
+4. **Prova finale** (da fare), 3 situazioni nuove: accesso di una palestra, pagina già a posto, lista ordinabile.
+
+Restano i tre riquadri, i colori dato e comando, le spiegazioni degli errori, la ricerca con l'apostrofo, la pagina già a posto e il promemoria sull'autorizzazione. Escono la lezione di SQL, la revisione a parte e la pagina muta. Durata stimata: 6–8 minuti, da misurare.
+
 ## 1. In breve
 
 Il giocatore è al terminale della banca dati DATA. **Boreale Archivi** (`boreale.example`, azienda inventata) lo ha incaricato di un **test di sicurezza autorizzato** sul suo sito di prova. In ogni livello sfrutta una falla, la corregge e rilancia lo stesso attacco per vedere se la correzione regge.
@@ -209,7 +223,7 @@ Risposta sbagliata: compare il perché e si sceglie di nuovo sulla stessa scheda
 
 ## 9. Livello extra – La pagina muta (solo sì o no)
 
-Fuori dal percorso: lo sceglie chi ha già completato l'attività, con *Salta il tutorial*. Il rapporto finale lo ricorda.
+Fuori dal percorso: lo sceglie chi ha già completato l'attività, con *Salta l'introduzione*. Il rapporto finale lo ricorda.
 
 **Falla:** la pagina *Verifica tessera* risponde solo "valida" o "non valida". Non mostra dati né errori, ma incolla comunque il testo nella query.
 

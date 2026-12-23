@@ -5,6 +5,7 @@ import {
   newGame, step, place, score, scored, played, stagesOf, query, database, site,
   choose, send, verify, pick, assign, toggleTile, submit, toggleDefence, confirm, setAsk, askCode, next, hasSolution, canSolve, requestHint,
 } from './logic.js';
+import { intro } from './intro.js';
 import { LEVELS, EXTRA, OPTIONS, FIELDS, COMPOSE, CODE_MAX } from './data.js';
 
 const ID = new URL('.', import.meta.url).pathname.split('/').at(-2);   // nome della cartella
@@ -57,7 +58,7 @@ function el(tag, attrs = {}, ...children) {
 
 // ---------- la tua attività ----------
 const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
-const GUARD = 300;         // ms in cui si ignorano i clic dopo un cambio di scheda (tutorial, riepilogo)
+const GUARD = 300;         // ms in cui si ignorano i clic dopo un cambio di scheda (storia, riepilogo)
 const HIDDEN_PW = '••••••';
 const SECOND = 2000;       // ms tra i due esiti di una verifica: l'attacco ripetuto, poi l'uso normale
 
@@ -68,37 +69,9 @@ function svg(tag, attrs = {}, ...children) {
   e.append(...children);
   return e;
 }
-const cylinder = (x, y, w, h) => svg('g', {},
-  svg('path', { d: `M${x} ${y} v${h} a${w / 2} 9 0 0 0 ${w} 0 v${-h}`, class: 'p-box' }),
-  svg('ellipse', { cx: x + w / 2, cy: y, rx: w / 2, ry: 9, class: 'p-top' }),
-  ...[1, 2].map(i => svg('path', { d: `M${x} ${y + (h * i) / 3} a${w / 2} 9 0 0 0 ${w} 0`, class: 'p-ring' })));
-
-// Disegni del tutorial: sito e database, autorizzazione, tessere.
-const PICTURES = [
-  () => svg('svg', { viewBox: '0 0 220 110', 'aria-hidden': 'true' },
-    svg('rect', { x: 8, y: 20, width: 74, height: 66, rx: 6, class: 'p-box' }),
-    svg('path', { d: 'M8 34 H82', class: 'p-ring' }),
-    svg('rect', { x: 18, y: 44, width: 54, height: 10, rx: 2, class: 'p-field' }),
-    svg('rect', { x: 18, y: 62, width: 30, height: 12, rx: 3, class: 'p-btn' }),
-    svg('path', { d: 'M90 44 H138 l-7 -5 m7 5 l-7 5', class: 'p-go' }),
-    svg('path', { d: 'M138 68 H90 l7 -5 m-7 5 l7 5', class: 'p-back' }),
-    cylinder(148, 28, 62, 54)),
-  () => svg('svg', { viewBox: '0 0 220 110', 'aria-hidden': 'true' },
-    svg('rect', { x: 66, y: 6, width: 88, height: 98, rx: 5, class: 'p-box' }),
-    ...[24, 36, 48].map((y, i) => svg('path', { d: `M78 ${y} H${[142, 130, 138][i]}`, class: 'p-ring' })),
-    svg('circle', { cx: 132, cy: 80, r: 14, class: 'p-seal' }),
-    svg('path', { d: 'M125 80 l5 6 l9 -11', class: 'p-tick' }),
-    svg('path', { d: 'M78 86 q8 -12 14 0 t16 -4', class: 'p-go' })),
-  () => svg('svg', { viewBox: '0 0 220 110', 'aria-hidden': 'true' },
-    svg('rect', { x: 20, y: 14, width: 180, height: 34, rx: 6, class: 'p-field' }),
-    svg('rect', { x: 28, y: 20, width: 46, height: 22, rx: 4, class: 'p-data' }),
-    svg('rect', { x: 80, y: 20, width: 70, height: 22, rx: 4, class: 'p-cmd' }),
-    ...[24, 84, 144].map((x, i) => svg('rect', { x, y: 66, width: 52, height: 28, rx: 6, class: i === 1 ? 'p-cmd' : 'p-data' })),
-    svg('path', { d: 'M110 62 V50 l-5 6 m5 -6 l5 6', class: 'p-go' })),
-];
-
 function start({ root, t, done, nick, finish, signal }) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('reduced');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) root.classList.add('reduced');
   // Il doppio clic e l'Invio tenuto premuto valgono una volta sola. Durante il gioco non c'è nessuna attesa:
   // un clic veloce su un altro pulsante funziona subito.
   let shownAt = -GUARD;
@@ -130,30 +103,20 @@ function start({ root, t, done, nick, finish, signal }) {
 
   const show = (...nodes) => {
     body.replaceChildren(...nodes);
-    body.classList.remove('play');
+    body.className = 'body';
     body.scrollTop = 0;
     shownAt = performance.now();
     root.focus();
   };
 
-  const avatar = () => el('span', { class: 'avatar', 'aria-hidden': 'true' }, '◉');
+  // Il ritratto di Iris.
+  const avatar = () => el('span', { class: 'avatar', 'aria-hidden': 'true' },
+    svg('svg', { viewBox: '0 0 60 60' },
+      svg('rect', { width: 60, height: 60, class: 'av-bg' }), svg('path', { d: 'M13 44V24q0-16 17-16t17 16v20z', class: 'av-hair' }),
+      svg('path', { d: 'M8 60q22-24 44 0z', class: 'av-shirt' }), svg('circle', { cx: 30, cy: 28, r: 13, class: 'av-skin' }),
+      svg('path', { d: 'M16 26q1-15 14-15t14 15q-9 0-14-7-5 7-14 7z', class: 'av-hair' }),
+      svg('path', { d: 'M20 28h8v6h-8zM32 28h8v6h-8zM28 30h4', class: 'av-specs' }), svg('path', { d: 'M25 37q5 3 10 0', class: 'av-mou' })));
   const says = text => el('p', { class: 'says' }, avatar(), el('span', {}, el('b', {}, 'Iris: '), text));
-
-  // ----- tutorial: 3 schede, saltabile se già completata -----
-  const tutorial = i => {
-    const page = t.tutorial[i];
-    const last = i === t.tutorial.length - 1;
-    show(el('div', { class: 'card tut' },
-      el('div', { class: 'pic' }, PICTURES[i]()),
-      el('div', { class: 'talk' },
-        el('p', { class: 'who' }, avatar(), t.mentor),
-        el('h3', {}, page.title),
-        el('p', {}, fill(page.text, { nick })),
-        el('div', { class: 'actions' },
-          el('span', { class: 'dots', 'aria-hidden': 'true' }, ...t.tutorial.map((_, j) => el('i', { class: j === i ? 'on' : '' }))),
-          button(last ? t.begin : t.next, () => (last ? game(newGame()) : tutorial(i + 1)), { class: 'primary' }),
-          ...(done ? [button(t.skip, pickLevel)] : [])))));
-  };
 
   const levelName = level => (level === EXTRA ? t.extra : fill(t.levelName, { level }));
   // Chi ha già completato l'attività può ripartire da un livello qualsiasi, o provare l'extra.
@@ -476,5 +439,8 @@ function start({ root, t, done, nick, finish, signal }) {
         button(t.close, () => finish(true), { class: 'primary' }))));
   }
 
-  tutorial(0);
+  intro({
+    root, t, nick, signal, reduced, ui: { el, button, show, fill, avatar },
+    onEnd: () => game(newGame()), onSkip: done ? pickLevel : null,
+  });
 }

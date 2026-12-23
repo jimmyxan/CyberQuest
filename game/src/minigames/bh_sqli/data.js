@@ -1,4 +1,7 @@
 // Dati dell'attività bh_sqli. Tutto è inventato: nessun database vero.
+// Storia iniziale: quanti momenti ha ogni schermata.
+export const INTRO = [2, 3, 3];
+
 export const SITES = {
   login: 'prova.boreale.example/accesso',
   catalogue: 'prova.boreale.example/catalogo',

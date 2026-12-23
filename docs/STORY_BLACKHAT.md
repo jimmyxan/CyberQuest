@@ -715,6 +715,7 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Durata: le parole da leggere nel percorso passano da circa 2540 a circa 1760 (−31%); stima 10–12 minuti, da misurare.
 - Controlli: `node --test` → 36 su 36; 4178 query confrontate con SQLite, nessuna differenza; in Chromium percorso ed extra in italiano e inglese, partita perfetta e con ogni errore, partenza da ogni livello, codici 21 e 73, solo tastiera, clic veloci, 1280 × 720 e 844 × 390. Mappe non modificate.
 - Da fare / aperto: fasi 3 e 4 della revisione esterna; prova su uno smartphone vero; durata misurata con chi non conosce SQL.
+
 ## 2026-12-23 – Interno del New Club (`house_bh_dos`) e cartello esterno
 - Branch: `claude/project-thread-qvewfy` (branch dedicato assegnato alla sessione di Claude Code, da `main` dopo la #29)
 - Cosa:
@@ -747,3 +748,15 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - traduzione inglese in `maptext.en.js`: titolo "New Club", battute di Nadia, cartello `sign_newclub` (§6.4);
   - `house_bh_dos` in `MAPS` e `house_bh_dos_props` in `TILED_TILESETS` di `assets.config.js`;
   - prova nel gioco, quando il motore ci sarà: movimento, collisioni, tornelli, avvio di `bh_dos` dalla console, uscita.
+
+## 2026-12-23 – Attività bh_sqli: rifacimento, passo 1, introduzione animata
+- Branch: `claude/project-thread-86mz5r`, con `main` unito (tenute tutte le voci di questo file).
+- Cosa:
+  - piano di rifacimento approvato: una sola pagina e una sola missione, 8 passi in 2 parti al posto di 20 in 4 livelli, prova finale (specifica, §0);
+  - introduzione animata al posto delle 3 schede del tutorial: Lena cerca «Mappe», qualcuno scrive un pezzo di domanda nella stessa casella, escono le email del personale; poi autorizzazione e missione;
+  - ritratto di Iris disegnato, al posto del simbolo.
+- Perché: claudio trova il minigioco dispersivo e poco chiaro; l'introduzione segue la strada di `bh_mitm`.
+- File: `game/src/minigames/bh_sqli/` (nuovi `intro.js` e `scene.js`; `index.js`, `data.js`, `texts.js`, `style.css`, `MANUALE.md`), `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Conseguenza: finché non c'è la parte 1, dopo l'introduzione si passano i livelli vecchi, che non corrispondono alla missione annunciata.
+- Controlli: `node --test` → 36 su 36; in Chromium gli 8 momenti in italiano e inglese a 1280 × 720 e 844 × 390 (anche 1280 × 620, 740 × 360, 932 × 430 e 1920 × 1080 in italiano), solo tastiera, frecce veloci avanti e indietro, doppio clic, Esc, Esci, salto e riduci movimento. Mappe non modificate.
+- Da fare / aperto: ok di claudio sull'introduzione, poi parte 1; prova su uno smartphone vero.
