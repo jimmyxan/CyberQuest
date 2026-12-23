@@ -73,7 +73,7 @@ export const FORM = 'form';
 export const SITES = { bank: 'banca-levante.example', card: 'tessera.databar.example' };
 // Dati inventati di Teo e dei conti di prova (non sono testi da tradurre).
 export const TEO = { user: 'teo', password: 'gatto123', points: 120 };
-export const ACCOUNTS = { bar: 'DATABAR-01', you: 'TU-666', amount: 10 };
+export const ACCOUNTS = { bar: 'DATABAR-01', you: 'DATABAR-07', amount: 10 };
 
 // Siti che passano dalla rete finta quando il giocatore è in mezzo (tutti in HTTPS: si vede solo il nome).
 export const PASSING = ['banca-levante.example', 'snapmatic.example', 'meteo.example'];

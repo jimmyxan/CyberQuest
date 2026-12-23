@@ -435,3 +435,12 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (tutto nella cartella dell'attività, testi IT/EN con le stesse chiavi, nessun testo nel codice, CSS con `#mg-bh_mitm`, pulsanti di 44 px, Tab ed Esc); CLAUDE.md §6.3 (nuova logica con test), §6.6, §6.8 (situazioni e siti inventati).
 - Controlli: `node --test "game/src/minigames/bh_mitm/*.test.js"` → 25 test superati (copertura di `logic.js` 100% righe, 98,6% rami); Playwright a 1280 × 720 e 844 × 390, italiano e inglese, solo tastiera (con un *Prova −1*), Esc, Esci e riavvio, clic veloci → COMPLETATA, controlli di `prova.html` tutti ✓, nessun errore in console.
 - Da fare / aperto: provare con qualche compagno se previsioni e prova finale sono chiare; prova su uno smartphone vero; pull request verso `main` solo dopo la conferma di claudio.
+
+## 2026-12-23 – Man in the middle: conto di prova DATABAR-07
+- Branch: `claude/project-thread-ue4t5x`
+- Cosa: il conto di prova su cui finisce la ricarica passa da `TU-666` a `DATABAR-07`, quasi uguale al conto vero del bar (`DATABAR-01`). Aggiornati la spiegazione del passo, il manuale e la specifica. Portate nel branch le novità di `main` (Malware Groove, `bh_phishing`): nessuna tocca `bh_mitm`.
+- Perché: scelta di claudio. Un codice che sembra quello giusto insegna a controllare le cifre, come `DataBar_0spiti`; `TU-666` sembrava subito sospetto.
+- File: `game/src/minigames/bh_mitm/` (data.js, texts.js, MANUALE.md), `docs/blackhat_mitm.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: CLAUDE.md §6.4 (testo IT/EN), §6.8 (conti inventati).
+- Controlli: 25 test superati; Playwright a 1280 × 720 (IT) e 844 × 390 (EN) → COMPLETATA, nessun errore.
+- Da fare / aperto: pull request verso `main` solo dopo la conferma di claudio.

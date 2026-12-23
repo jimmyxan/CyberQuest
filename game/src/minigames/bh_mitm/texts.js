@@ -333,7 +333,7 @@ export default {
       swap: {
         ask: 'Cambia il conto su cui Teo ricarica la tessera',
         note: 'La pagina di ricarica sta passando da te.',
-        ok: 'Teo vede la stessa pagina, ma con il tuo conto, e ricarica: i 10 € arrivano a TU-666.',
+        ok: 'Teo vede la stessa pagina con il tuo conto, DATABAR-07: sembra quello del bar, e ricarica. I 10 € arrivano a te.',
         bruno: 'In mezzo non leggi soltanto: riscrivi.',
         hints: ['Premi il pulsante sotto la pagina di ricarica.'],
       },
@@ -772,7 +772,7 @@ export default {
       swap: {
         ask: 'Change the account Teo tops up his card to',
         note: 'The top-up page is passing through you.',
-        ok: 'Teo sees the same page, but with your account, and tops up: the €10 goes to TU-666.',
+        ok: 'Teo sees the same page with your account, DATABAR-07: it looks like the bar’s, and he tops up. The €10 goes to you.',
         bruno: 'In the middle you don’t just read: you rewrite.',
         hints: ['Press the button under the top-up page.'],
       },

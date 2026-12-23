@@ -3,7 +3,7 @@
 Specifica dell'attività `bh_mitm` del villaggio Black Hat (id da `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`).
 Autore: claudio (bozza scritta con Claude Code), 2026-12-23. **Stato: costruita** in `game/src/minigames/bh_mitm/` (vedi `MANUALE.md`).
 
-> **Versione giocabile, decisa da claudio il 2026-12-23 per ridurre il tempo di gioco:** storia iniziale (§6), **livello 1** = la rete gemella (§7) e **livello 2** = cosa vede chi sta in mezzo (§9), accorciato così: Osserva con il solo passo della visita alla banca; Attacca in tre passi (i tre tentativi contro la banca; il pacchetto con la password, con Teo che ha già ignorato l'avviso; il conto della ricarica cambiato in `TU-666`); Correggi e Verifica come nel §9. I livelli del portale falso (§8), dell'email con l'IBAN (§10) e dei consigli di Bruno (§11) **non sono nel gioco**: restano qui come idee. La voce dell'Enciclopedia è quella del `MANUALE.md`, non quella del §12. Rispetto alla bozza 1 gli attacchi sono scelti tra quelli che colpiscono davvero le persone comuni oggi (§2).
+> **Versione giocabile, decisa da claudio il 2026-12-23 per ridurre il tempo di gioco:** storia iniziale (§6), **livello 1** = la rete gemella (§7) e **livello 2** = cosa vede chi sta in mezzo (§9), accorciato così: Osserva con il solo passo della visita alla banca; Attacca in tre passi (i tre tentativi contro la banca; il pacchetto con la password, con Teo che ha già ignorato l'avviso; il conto della ricarica cambiato in `DATABAR-07`); Correggi e Verifica come nel §9. I livelli del portale falso (§8), dell'email con l'IBAN (§10) e dei consigli di Bruno (§11) **non sono nel gioco**: restano qui come idee. La voce dell'Enciclopedia è quella del `MANUALE.md`, non quella del §12. Rispetto alla bozza 1 gli attacchi sono scelti tra quelli che colpiscono davvero le persone comuni oggi (§2).
 >
 > **Revisione dello stesso giorno (richiesta di claudio dopo un parere esterno):** storia da 11 a 8 momenti; opzioni sbagliate credibili (`DataBar_Guest`, `DataBar_0spiti`, la password dell'anno scorso `caffe2025`, in macchina fuori, dietro al bancone); una **previsione** prima di *Accendi* e della verifica nel livello 1, prima di *Sostituisci* e della verifica nel livello 2; nella fase Correggi spuntare è gratis, provare una difesa da sola costa 1 punto; nel riquadro 3 i telefoni collegati (livello 1) e «che cosa ottieni» (livello 2); nell'Osserva del livello 2 si aggiunge l'indirizzo del telefono; alla fine una **prova di 3 situazioni nuove** (aeroporto, sito in HTTP, avviso del certificato in hotel) prende il posto del ripasso del §12. I dettagli e la soluzione sono nel `MANUALE.md`.
 
@@ -285,7 +285,7 @@ Bruno: "Con HTTPS vedi la busta, non la lettera."
 
 **Passo 3. "Tocca il pacchetto con la password di Teo."** Giusto: **invio del modulo** → `utente=teo password=gatto123`. Sbagliato: "Questo contiene solo il logo / il saldo punti."
 
-**Passo 4. "Cambia nella pagina il conto su cui Teo ricarica la tessera."** La pagina in arrivo dice "Ricarica 10 € sul conto `DATABAR-01`". Il giocatore tocca il pacchetto e sceglie *Sostituisci con `TU-666`* (conto di prova del test). Sul telefono Teo vede la stessa pagina con il conto cambiato e ricarica; nel riquadro 3 i 10 € arrivano a `TU-666`. Bruno: "In mezzo non leggi soltanto: riscrivi."
+**Passo 4. "Cambia nella pagina il conto su cui Teo ricarica la tessera."** La pagina in arrivo dice "Ricarica 10 € sul conto `DATABAR-01`". Il giocatore tocca il pacchetto e sceglie *Sostituisci con `DATABAR-07`* (conto di prova del test). Sul telefono Teo vede la stessa pagina con il conto cambiato e ricarica; nel riquadro 3 i 10 € arrivano a `DATABAR-07`. Bruno: "In mezzo non leggi soltanto: riscrivi."
 
 ### 9.3 Correggi
 
@@ -311,7 +311,7 @@ Giusto: **le prime due**. "Il bar protegge il suo sito; Teo si protegge su tutti
 
 **Falla:** Bruno paga ogni mese il fornitore del caffè, **Caffè Levante Forniture** (inventato), con un bonifico all'IBAN scritto nelle email. Bruno usa la stessa password per la posta e per Snapmatic, e quella password è uscita (nel test la consegna Bruno stesso: "Facciamo finta che tu l'abbia presa con il portale falso").
 
-Il riquadro 1 diventa *La posta di Bruno*; il riquadro 2 mostra la casella letta di nascosto; il riquadro 3 il fornitore e la banca di Bruno. Il percorso diventa: Bruno → **tu** → fornitore. Obiettivo: **far arrivare il pagamento di dicembre sul conto di prova `TU-666`**. Gli errori non tolgono punti.
+Il riquadro 1 diventa *La posta di Bruno*; il riquadro 2 mostra la casella letta di nascosto; il riquadro 3 il fornitore e la banca di Bruno. Il percorso diventa: Bruno → **tu** → fornitore. Obiettivo: **far arrivare il pagamento di dicembre sul conto di prova `DATABAR-07`**. Gli errori non tolgono punti.
 
 ### 10.1 Osserva
 
@@ -333,7 +333,7 @@ Il riquadro 2 mostra la scheda *La tua email*, da comporre con pezzi già scritt
 | 3 | Scegli il testo | **"Abbiamo cambiato banca: da questo mese usate il nuovo IBAN, per favore entro oggi così non blocchiamo la consegna."**, "Mandaci subito 480 € o niente più caffè.", "Hai vinto una fornitura gratis: conferma l'IBAN." | minaccia: "Troppo aggressivo: Bruno chiamerebbe subito."; premio: "Non c'entra con la fattura: è sospetto." |
 | 4 | Premi Invia e guarda la posta di Bruno | — | — |
 
-**Al passo 4** nella posta di Bruno la tua email compare in fondo alla stessa conversazione, con la firma e il logo copiati dalle email vere. Il nuovo IBAN è quello del conto di prova `TU-666`. Bruno prepara il bonifico; nel riquadro 3 la banca lo esegue. Il registro nel riquadro 2 aggiunge: "Hai nascosto a Bruno le prossime email del vero fornitore." Bruno: "Ci sarei cascato. E un bonifico partito non si annulla con un clic."
+**Al passo 4** nella posta di Bruno la tua email compare in fondo alla stessa conversazione, con la firma e il logo copiati dalle email vere. Il nuovo IBAN è quello del conto di prova `DATABAR-07`. Bruno prepara il bonifico; nel riquadro 3 la banca lo esegue. Il registro nel riquadro 2 aggiunge: "Hai nascosto a Bruno le prossime email del vero fornitore." Bruno: "Ci sarei cascato. E un bonifico partito non si annulla con un clic."
 
 ### 10.3 Correggi
 

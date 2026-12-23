@@ -36,7 +36,7 @@ Il giocatore scopre che cos'è un man in the middle e come ci si difende. Prima 
 2. *Attacca 1*: prova i tre tentativi (pacchetto cifrato, certificato falso, HTTP). Falliscono tutti; il passo finisce con il terzo.
 3. *Attacca 2*: tocca il pacchetto *Modulo d'accesso* (`utente=teo password=gatto123`).
 4. *Attacca 3 – previsione*: *La stessa pagina, ma con il tuo conto*.
-5. *Attacca 4*: *Sostituisci con TU-666*. I 10 € della ricarica arrivano al conto di prova.
+5. *Attacca 4*: *Sostituisci con DATABAR-07*: il conto di prova ha un codice quasi uguale a quello del bar (`DATABAR-01`), come fanno i truffatori. I 10 € della ricarica arrivano lì.
 6. *Correggi*: spunta *Il bar porta il sito della tessera su HTTPS* e *Teo non prosegue quando il browser avvisa*, poi *Applica* (anche qui *Prova −1*).
 7. *Verifica 1 – previsione*: *Né leggere la password né cambiare la pagina*.
 8. *Verifica 2*: *Riprova l'attacco*; dopo 2 secondi la ricarica arriva a `DATABAR-01`.
@@ -77,7 +77,7 @@ Ogni mossa restituisce `{ out: 'right' | 'wrong' | 'info', why }` e `index.js` s
 | Telefoni collegati al router del bar | `data.js`, `PHONES` | 4 | riquadro 3 del livello 1 |
 | Domande della prova finale | `data.js`, `QUIZ`; testi in `texts.js`, `quiz` | 3 | ordine delle risposte mescolato |
 | Reti nell'elenco del telefono | `data.js`, `NETWORKS` | 3 reti | |
-| Password di Teo, punti, conti e importo della ricarica | `data.js`, `TEO`, `ACCOUNTS` | `gatto123`, 120, `DATABAR-01`, `TU-666`, 10 € | dati inventati |
+| Password di Teo, punti, conti e importo della ricarica | `data.js`, `TEO`, `ACCOUNTS` | `gatto123`, 120, `DATABAR-01`, `DATABAR-07`, 10 € | dati inventati |
 | Durata delle buste nella storia | `index.js`, `travel(..., ms)` | 900–1600 ms | |
 
 ## 5. Per l'integrazione
