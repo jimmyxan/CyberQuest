@@ -394,6 +394,98 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: §5 (il `.vercelignore` esclude documenti e strumenti), §9 (`vercel deploy --dry` non deve elencare documenti).
 - Da fare / aperto: l'atlante nella cartella condivisa (§6.1) resta in sospeso per scelta.
 
+## 2026-12-16 – Interno della server farm (`house_bh_ssh`)
+- Branch: `blackhat/interno-ssh` (da `main`)
+- Cosa:
+  - Nuovo generatore `tools/gen_blackhat_interiors.py` per gli interni del Black Hat, uno alla volta (`python3 tools/gen_blackhat_interiors.py ssh`). Riusa le funzioni di `gen_blackhat_map.py` (pack, autotile A2 e A4, ricolorazione) senza modificarlo. Ogni interno ha il suo atlante, così aggiungerne o rifinirne uno non sposta le tile degli altri.
+  - Mappa `house_bh_ssh`, 14 × 11 tile:
+    - proprietà `title` "Server farm", `village` blackhat, `charScale` 32, `viewHeight` 540;
+    - livelli `floor`, `walls`, `furniture`, `above` e i quattro livelli di oggetti;
+    - soffitto e parete alta 2 tile (pannelli tecnici con la fascia gialla e nera, `Auto-tile-A4-walls-3` blocco 2,1), con telecamere, tubi, un quadro e un neon ambra, il colore di SSH sulla mappa esterna;
+    - pavimento in lamiera (`Tile_A2-3` blocco 3,1), corridoio freddo di griglie (blocco 2,0) e circuito davanti alla postazione (blocco 3,0);
+    - fila di rack contro la parete con lo schermo della rete al centro; isola con rack e postazione con monitor e sedia; casse, torri PC, drone e cestino. I serbatoi di raffreddamento della prima versione sono stati tolti su richiesta di claudio ("nella stanza dei server non hanno senso") e sostituiti da due rack;
+    - nei pezzi liberi la riga alta è nel livello `above` e blocca solo la base, così ci si passa dietro.
+  - Oggetti:
+    - `activity` `bh_ssh` alla base della postazione;
+    - NPC **Sally** (nome scelto da claudio), responsabile della server farm: `story = true`, `gender f`, `sprite = npc_segnaposto` (provvisorio), quattro battute in italiano;
+    - spawn `default` appena dentro l'ingresso;
+    - `exit` `exit_bh_ssh` nel varco del muro sud → `blackhat`, spawn `from_house_bh_ssh` (già davanti alla porta `door_bh_ssh`).
+  - Atlante `assets/tilesets/house_bh_ssh_props.png` (768 × 288, 89 tile), in Git con la mappa (§6.1). 11 rettangoli di collisione.
+- Perché: primo interno del villaggio, per ospitare il minigioco `bh_ssh` (branch `blackhat/bh_ssh`, non toccato).
+- File: `tools/gen_blackhat_interiors.py` (nuovo), `maps/house_bh_ssh.tmx`, `maps/house_bh_ssh.tmj`, `maps/tilesets/house_bh_ssh_props.tsx`, `assets/tilesets/house_bh_ssh_props.png` (generati), `STORY_BLACKHAT.md`.
+- Regole applicate:
+  - §7.3: solo pezzi di Cyberpunk City, nessun ingrandimento o riduzione (non serve l'approvazione del gruppo); pavimento e pareti ricolorati leggermente;
+  - §7.4: atlante entro 4096 px;
+  - §8.1: nome `house_` + luogo, mappa e atlante generati insieme, lo script non sovrascrive il `.tmx` senza `--force` (copia `.bak`); rigenerando, atlante e `.tmj` restano identici (stesso SHA-1);
+  - §8.2, §8.3: livelli e tipi di oggetti ammessi, punti ai piedi per NPC e spawn;
+  - §8.4: interno di 14 × 11 tile, di cui 12 × 7 calpestabili (il CLAUDE.md indica circa 12 × 9), `activity` su una postazione accanto all'NPC, `exit` che riporta davanti alla porta.
+- Controlli: `python3 tools/check_map.py` → `house_bh_ssh.tmj: OK`; `blackhat.tmj` passa da 5 a 4 errori, tutti attesi (porte verso `house_bh_mitm`, `house_bh_dos`, `house_bh_sqli`, `house_bh_phishing`, che non esistono ancora). Controllo 3 saltato: `assets.config.js` non esiste ancora. Resa statica della stanza con un personaggio 32 × 64 di Modern Exteriors per le proporzioni: rack alti 2 tile, personaggio circa 1 tile.
+- Da fare / aperto:
+  - sprite definitivo di Sally (ora `npc_segnaposto`);
+  - traduzione inglese del titolo e delle battute in `maptext.en.js`;
+  - `house_bh_ssh` in `MAPS` e `house_bh_ssh_props` in `TILED_TILESETS` di `assets.config.js`;
+  - la stanza (672 × 528 px) è più piccola della visuale a 540 (960 × 540): il motore deve centrarla, come per tutti gli interni di circa 12 × 9 tile;
+  - prova nel gioco, quando il motore ci sarà: movimento, collisioni, avvio di `bh_ssh`, uscita;
+  - il branch `blackhat/bh_ssh` aggiunge anche lui una voce in fondo a questo file: all'unione il conflitto si risolve tenendo entrambe le voci.
+
+## 2026-12-16 – La server farm si chiama Port22
+- Branch: `blackhat/interno-ssh`
+- Cosa:
+  - **Cartello davanti all'edificio:** nella mappa `blackhat`, a destra della porta della server farm, c'è un cartello del pack (`info_tall2`, in (63, 13)). Il suo oggetto `sign` si chiama `sign_port22`, ha il punto alla base del cartello e il testo "Port22 - Server farm".
+  - **Cartello del villaggio:** ora dice "SSH alla server farm Port22".
+  - **Interno `house_bh_ssh`:** il `title` diventa "Port22 - Server farm". La prima battuta di Sally ora è "Ciao, sono Sally e mi occupo di Port22, la server farm del quartiere."
+  - **Generatore della mappa esterna:** scrive anche la proprietà `viewHeight` = 540. Era stata aggiunta a mano nel `.tmj` (PR #11) e senza questa riga una rigenerazione l'avrebbe persa. A parte questa proprietà, la mappa rigenerata era identica a quella su `main`, quindi non era stata rifinita in Tiled e si poteva rigenerare (§8.1).
+  - L'atlante `blackhat_props.png` non cambia: le tile del cartello esistevano già.
+- Perché: claudio ha scelto il nome Port22 per la server farm. Ha chiesto anche un cartello con il nome davanti all'edificio e ha stabilito che Sally è l'NPC che avvia il minigioco. Nel minigioco Sally prende il posto di Byte: lo cambia il branch `blackhat/bh_ssh`, non questo.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `tools/gen_blackhat_interiors.py`, `maps/house_bh_ssh.tmx`, `maps/house_bh_ssh.tmj`, `STORY_BLACKHAT.md`.
+- Regole applicate:
+  - §8.3: `sign` come punto alla base del cartello, con `id` e `text` in italiano;
+  - §8.1: mappa e atlante rigenerati insieme, con `--force` (copia `.bak` non tenuta).
+- Controlli: `python3 tools/check_map.py` → `house_bh_ssh.tmj: OK`; `blackhat.tmj` ha 4 errori, gli stessi di prima (gli interni che mancano). Il cartello blocca solo la sua base e non chiude nessun passaggio.
+- Da fare / aperto: la traduzione inglese in `maptext.en.js` dovrà avere come chiavi i testi nuovi, cioè il cartello di Port22, il cartello del villaggio cambiato e la battuta di Sally (§6.4).
+
+## 2026-12-23 – Interno del Data Bar (`house_bh_mitm`)
+- Branch: `claude/project-thread-mwmhh6` (da `blackhat/interno-ssh` unito a `main`: il generatore degli interni non è ancora su `main`)
+- Cosa:
+  - Nuovo interno nel generatore `tools/gen_blackhat_interiors.py` (`python3 tools/gen_blackhat_interiors.py mitm`), con il suo atlante. La funzione `shell` accetta il foglio A4 delle pareti (`wall_sheet`, predefinito come prima): Port22 rigenerata resta identica.
+  - Mappa `house_bh_mitm`, 14 × 11 tile, come Port22:
+    - proprietà `title` "Data Bar", `village` blackhat, `charScale` 32, `viewHeight` 540;
+    - parete alta 2 tile a circuito azzurro (`Auto-tile-A4-walls-2` blocco 2,2), il colore del MITM sulla mappa esterna, con neon azzurro, insegne al neon e due telecamere;
+    - pavimento in legno scuro (`Tile_A2-3` blocco 4,2), lamiera scura dietro il bancone (blocco 0,1) e circuito attorno al tavolino dell'attività (blocco 3,0);
+    - bancone con sgabelli e mensole delle bottiglie, chiuso dal frigo delle bibite; sopra il frigo il **router del locale**, sul muro;
+    - divanetti con il tavolo di vetro (un cliente al portatile), due tavolini dei clienti con le sedie, una pianta, un cestino.
+  - Oggetti:
+    - `activity` `bh_mitm` alla base del tavolino con lo schermo olografico e il **telefono di prova** del bar, accanto al bancone;
+    - NPC **Bruno**, gestore del Data Bar, in piedi al bancone: `story = true`, `gender m`, `sprite = npc_segnaposto` (provvisorio), quattro battute in italiano (l'ultima, concordata con il thread del minigioco, ricorda che si prova solo con il telefono di prova e con il collega Teo, mai con i clienti veri). Nome proposto dalla specifica del minigioco (`blackhat_mitm.md` §13), in attesa della conferma di claudio;
+    - spawn `default` appena dentro l'ingresso;
+    - `exit` `exit_bh_mitm` nel varco del muro sud → `blackhat`, spawn `from_house_bh_mitm` (già davanti alla porta `door_bh_mitm`).
+  - Atlante `assets/tilesets/house_bh_mitm_props.png` (768 × 288, 91 tile), in Git con la mappa (§6.1). 13 rettangoli di collisione.
+  - La mappa esterna non cambia: porta e spawn di ritorno c'erano già.
+- Perché: interno per il minigioco `bh_mitm` (thread "Creare il minigioco man in the middle"): il Data Bar è il bar col Wi-Fi gratis della piazza, e l'attività parte dal telefono di prova sul tavolino.
+- File: `tools/gen_blackhat_interiors.py`, `maps/house_bh_mitm.tmx`, `maps/house_bh_mitm.tmj`, `maps/tilesets/house_bh_mitm_props.tsx`, `assets/tilesets/house_bh_mitm_props.png` (generati), `docs/STORY_BLACKHAT.md`.
+- Regole applicate:
+  - §7.3: solo pezzi di Cyberpunk City, nessun ingrandimento o riduzione; pavimento e pareti ricolorati leggermente come in Port22;
+  - §7.4: atlante entro 4096 px;
+  - §8.1: nome `house_` + luogo, mappa e atlante generati insieme, il `.tmx` non si sovrascrive senza `--force`;
+  - §8.2, §8.3: livelli e tipi di oggetti ammessi, punti ai piedi per NPC e spawn;
+  - §8.4: `activity` su un tavolino accanto all'NPC, `exit` che riporta davanti alla porta.
+- Controlli: `python3 tools/check_map.py` → `house_bh_mitm.tmj: OK`, `house_bh_ssh.tmj: OK`; `blackhat.tmj` passa da 4 a 3 errori, tutti attesi (`house_bh_phishing`, `house_bh_dos`, `house_bh_sqli` non esistono ancora). Controllo 3 saltato: `assets.config.js` non esiste ancora. `npm test` non eseguibile: `game/` non ha ancora il motore né `package.json`. Resa statica della stanza con un robot del pack al posto del personaggio, per le proporzioni.
+- Da fare / aperto:
+  - conferma del nome di Bruno e delle sue battute, da allineare con il minigioco; sprite definitivo (ora `npc_segnaposto`);
+  - traduzione inglese del titolo e delle battute in `maptext.en.js`;
+  - `house_bh_mitm` in `MAPS` e `house_bh_mitm_props` in `TILED_TILESETS` di `assets.config.js`;
+  - prova nel gioco, quando il motore ci sarà;
+  - il thread dell'interno SQL injection lavora sullo stesso generatore e sulla mappa esterna: chi unisce per secondo rigenera `blackhat` con il generatore unito invece di risolvere i conflitti a mano (§8.1).
+
+## 2026-12-23 – Cartello del Data Bar
+- Branch: `claude/project-thread-mwmhh6`
+- Cosa: nella mappa `blackhat`, a destra della porta del Data Bar, un cartello del pack (`info_tall2`, in (26, 13)), come quello di Port22. Il suo oggetto `sign` si chiama `sign_databar`, ha il punto alla base del cartello e il testo "Data Bar - Wi-Fi gratis".
+- Perché: stesso trattamento di Port22 per l'edificio del man in the middle; scelta da confermare con claudio, si toglie con due righe del generatore.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `docs/STORY_BLACKHAT.md`. L'atlante `blackhat_props.png` non cambia (stesso MD5): le tile del cartello esistevano già.
+- Regole applicate: §8.3 (`sign` come punto alla base del cartello, `id` e `text` in italiano); §8.1 (mappa rigenerata con `--force`, atlante invariato).
+- Controlli: `python3 tools/check_map.py` → `blackhat.tmj` con gli stessi 3 errori attesi (interni mancanti). Il cartello blocca solo la sua base, in mezzo al piazzale davanti al bar.
+- Da fare / aperto: traduzione inglese del testo in `maptext.en.js` (§6.4). Il thread dell'interno SQL injection cambia anch'esso il generatore della mappa esterna: chi unisce per secondo rigenera `blackhat` (§8.1).
+
 ## 2026-12-23 – Man in the middle: storia iniziale e livello 1 giocabili
 - Branch: `claude/project-thread-ue4t5x` (branch dedicato assegnato alla sessione di Claude Code)
 - Cosa:
@@ -444,3 +536,77 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: CLAUDE.md §6.4 (testo IT/EN), §6.8 (conti inventati).
 - Controlli: 25 test superati; Playwright a 1280 × 720 (IT) e 844 × 390 (EN) → COMPLETATA, nessun errore.
 - Da fare / aperto: pull request verso `main` solo dopo la conferma di claudio.
+
+## 2026-12-23 – PR del Data Bar allineata alla PR del minigioco
+- Branch: `claude/project-thread-mwmhh6`
+- Cosa: unito nel branch dell'interno il branch del minigioco `bh_mitm` (`claude/project-thread-ue4t5x`, PR #27). Il solo conflitto era in questo file: tenute tutte le voci, prima quelle degli interni, poi quelle del minigioco.
+- Perché: richiesta di claudio di allineare le due PR invece di aspettare l'unione della #27.
+- File: `docs/STORY_BLACKHAT.md` (e i file della #27, che arrivano con l'unione).
+- Regole applicate: §4 (unione invece di riscrivere la storia del branch).
+- Controlli: `python3 tools/check_map.py` → come prima; `node --test` sui test di `bh_mitm` → superati.
+
+## 2026-12-23 – Interno della banca dati Data (`house_bh_sqli`)
+- Branch: `claude/project-thread-f6gw8n` (da `blackhat/interno-ssh` unito a `main`, perché il generatore degli interni non è ancora su `main`)
+- Cosa:
+  - **Generatore degli interni** `tools/gen_blackhat_interiors.py`: nuova funzione `interior_sqli` (`python3 tools/gen_blackhat_interiors.py sqli`), con i suoi pezzi in `PIECES` e la voce `sqli` in `INTERIORS`, ora scritto una voce per riga. `shell()` e `paint_floor()` accettano anche il foglio delle pareti e la ricolorazione; con i valori predefiniti l'interno SSH rigenerato resta identico (stesso SHA-1). La stanza può scrivere anche oggetti `terminal`.
+  - **Mappa `house_bh_sqli`**, 14 × 11 tile, come Port22:
+    - proprietà `title` "Data - Banca dati", `village` blackhat, `charScale` 32, `viewHeight` 540;
+    - parete a circuiti (`Auto-tile-A4-walls-2` blocco 2,2) ricolorata verso il viola, il colore di SQLi sulla mappa esterna, con due neon viola e le telecamere;
+    - pavimento a pannelli chiari (`Tile_A2-3` blocco 7,0), corridoio in lamiera davanti all'archivio (blocco 3,1) e circuito viola davanti al terminale (blocco 3,0, con la stessa ricolorazione dello spiazzo esterno);
+    - archivio contro la parete: armadi con i cassetti e armadi con schermo, due piante e uno schermo grande con le tabelle al centro;
+    - al centro la scrivania con gli ologrammi viola, che è il terminale di `bh_sqli`; a sinistra una scrivania con i grafici e una sedia; a destra un leggio con schermo, l'ologramma di un blocco di dati e l'ologramma del logo (inventato) di Boreale Archivi; stampante, cestino e una pianta vicino all'uscita. Niente rack e niente serbatoi: la stanza è un archivio, non una seconda server farm.
+  - **Oggetti dell'interno:**
+    - `terminal` (`id = terminal`) alla base della scrivania: `bh_sqli` parte da qui (guida dei minigiochi, §8 punto 4);
+    - NPC **Iris**, responsabile dei dati di Boreale Archivi (nome dalla specifica, da confermare): `story = true`, `gender f`, `sprite = npc_segnaposto` (provvisorio), quattro battute in italiano che riprendono il tutorial della specifica (autorizzazione, solo `prova.boreale.example`, dati finti, tutto simulato);
+    - spawn `default` appena dentro l'ingresso;
+    - `exit` `exit_bh_sqli` nel varco del muro sud → `blackhat`, spawn `from_house_bh_sqli` (già davanti alla porta `door_bh_sqli`).
+  - **Mappa esterna** (`tools/gen_blackhat_map.py`, rigenerata):
+    - il terminale accanto alla porta di Data e il suo oggetto `terminal` sono tolti: il terminale ora è nell'interno, come propone la specifica `blackhat_sqli.md` (§13, punto 1);
+    - al suo posto c'è un cartello col nome dell'edificio, come per Port22: pezzo `info_tall2` in (67, 33), oggetto `sign` `sign_data` con il testo "Data - Banca dati";
+    - il cartello del villaggio non cambia ("SQL injection al terminale di Data" resta vero).
+    - Cambiano solo 4 celle (decor e above in (67–68, 33–34)) e le tile corrispondenti dell'atlante `blackhat_props.png`, che resta 3072 × 1824 con 2130 tile: le altre posizioni non si spostano.
+  - Atlante `assets/tilesets/house_bh_sqli_props.png` (768 × 240, 74 tile), in Git con la mappa (§6.1). 10 rettangoli di collisione.
+- Perché: claudio ha chiesto l'interno dell'edificio della SQL injection; ambientazione e personaggio vengono dalla specifica del minigioco.
+- File: `tools/gen_blackhat_interiors.py`, `tools/gen_blackhat_map.py`, `maps/house_bh_sqli.tmx`, `maps/house_bh_sqli.tmj`, `maps/tilesets/house_bh_sqli_props.tsx`, `assets/tilesets/house_bh_sqli_props.png`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `assets/tilesets/blackhat_props.png` (generati), `docs/STORY_BLACKHAT.md`.
+- Regole applicate:
+  - §7.3: solo pezzi di Cyberpunk City, nessun ingrandimento o riduzione (non serve l'approvazione del gruppo); pareti e pavimenti ricolorati (regola 4);
+  - §7.4: atlante entro 4096 px;
+  - §8.1: mappa e atlante generati insieme; rigenerando, atlante e `.tmj` restano identici (stesso SHA-1); la mappa esterna non era rifinita in Tiled, quindi si rigenera con `--force` (copia `.bak` non tenuta);
+  - §8.2, §8.3: livelli e tipi di oggetti ammessi (`terminal` nel livello `interactive`, `sign` come punto alla base del cartello);
+  - §8.4: `terminal` su una scrivania accanto all'NPC, `exit` che riporta davanti alla porta.
+- Controlli: `python3 tools/check_map.py` → `house_bh_sqli.tmj: OK`, `house_bh_ssh.tmj: OK`; `blackhat.tmj` passa da 4 a 3 errori, tutti attesi (porte verso `house_bh_phishing`, `house_bh_mitm`, `house_bh_dos`, che non esistono ancora). Controllo 3 saltato: `assets.config.js` non esiste ancora. `npm test` non eseguibile: su `main` `game/` contiene solo `src/minigames/`, senza `package.json`. Resa statica della stanza per le proporzioni (anteprima nella cartella del progetto).
+- Da fare / aperto:
+  - nome di Iris da confermare (specifica, §13 punto 2) e sprite definitivo (ora `npc_segnaposto`);
+  - traduzione inglese in `maptext.en.js`: titolo "Data - Banca dati", battute di Iris, cartello `sign_data` (§6.4);
+  - `house_bh_sqli` in `MAPS` e `house_bh_sqli_props` in `TILED_TILESETS` di `assets.config.js`;
+  - il §1 del CLAUDE.md dice "SQL injection (oggetto `terminal`)" senza dire dove: non serve cambiarlo, ma il gruppo deve sapere che il terminale non è più sulla mappa esterna;
+  - il thread dell'interno MITM modifica lo stesso generatore e forse la mappa esterna: chi unisce per secondo risolve i conflitti del generatore (voci separate in `PIECES`, `INTERIORS` e in questo file) e rigenera `blackhat` con il generatore unito, invece di unire a mano le mappe (§8.1);
+  - prova nel gioco, quando il motore ci sarà: movimento, collisioni, avvio di `bh_sqli` dal terminale, uscita.
+
+## 2026-12-23 – Data, versione 2: interno rifatto da capo
+- Branch: `claude/project-thread-f6gw8n`
+- Cosa: `interior_sqli` riscritta. Restano solo gli oggetti (`terminal`, Iris con le stesse battute, `default`, `exit_bh_sqli`), il titolo e il cartello esterno della voce precedente.
+  - **Stanza 18 × 12 tile** (prima 14 × 11), con l'uscita nell'angolo in basso a sinistra (x 2–3) invece che al centro.
+  - **Stile opposto a Port22:** chiaro e ordinato come l'atrio di una banca. Pareti bianche imbottite (`Auto-tile-A4-walls-3` blocco 5,0) con una leggera tinta lavanda, pavimento a scacchi (`Tile_A2-3` blocco 6,3) ricolorato in lavanda e viola, insegna DATA sulla parete (la parte alta della vetrina esterna, `tile-B-02` col 4, riga 4), due neon viola e le telecamere.
+  - **Caveau dell'archivio:** lungo la parete, a sinistra e a destra, armadi con cassetti e con schermo, su un pavimento di lamiera scura, dietro due parapetti di vetro (`tile-B-06`) con una pianta ciascuno.
+  - **Al centro, contro la parete:** la piattaforma con l'ologramma di una scheda utente (`tile-B-04`, 4 × 4), il cuore della banca dati. Richiama la tabella `users` del minigioco.
+  - **Atrio:** corridoio di lastre davanti al caveau; vicino all'ingresso, su un circuito viola, il leggio con schermo, la scrivania con gli ologrammi viola (il terminale di `bh_sqli`), Iris e una colonnina luminosa; al centro il bancone di vetro dell'accoglienza; a destra il salottino d'attesa con divanetti e tavolino di vetro.
+  - `Room.put()` ha il parametro `base_h`: quante righe in basso del pezzo bloccano (predefinito 1, come prima). Lo usano l'ologramma e il salottino, che bloccano 3 righe. L'interno SSH rigenerato resta identico.
+  - Atlante `house_bh_sqli_props.png` 768 × 384 (117 tile), 14 rettangoli di collisione.
+- Perché: claudio ha trovato la prima versione troppo simile all'interno SSH e ha chiesto di stravolgerla.
+- File: `tools/gen_blackhat_interiors.py`, `maps/house_bh_sqli.tmx`, `maps/house_bh_sqli.tmj`, `maps/tilesets/house_bh_sqli_props.tsx`, `assets/tilesets/house_bh_sqli_props.png`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: come nella voce precedente (§7.3 solo Cyberpunk City senza ingrandimenti, ricolorazioni con la regola 4; §7.4; §8.1 mappa e atlante insieme, rigenerazione identica; §8.2–8.4).
+- Controlli: `python3 tools/check_map.py` → `house_bh_sqli.tmj: OK`, `house_bh_ssh.tmj: OK`, `blackhat.tmj` con i 3 errori attesi. La stanza (864 × 576 px) è un po' più alta della visuale a 540: la camera scorre di mezza tile in verticale.
+- Da fare / aperto: come nella voce precedente.
+
+## 2026-12-23 – PR del Data Bar allineata a `main` dopo l'interno di Data
+- Branch: `claude/project-thread-mwmhh6`
+- Cosa: unito `main`, che nel frattempo ha ricevuto la #27 (minigioco `bh_mitm`) e la #28 (interno di Data, `house_bh_sqli`, con Port22).
+  - `tools/gen_blackhat_interiors.py`: tenute la `shell()` di `main`, con `wall_sheet` e i toni, e `put()` con `base_h`; aggiunti `interior_mitm`, i suoi pezzi (tolto il doppione di `plant_blue`, uguale) e la sua voce in `INTERIORS`, una per riga.
+  - `tools/gen_blackhat_map.py`: tenuti tutti e due i cartelli, `sign_databar` e `sign_data`.
+  - `maps/blackhat.tmx` e `.tmj` rigenerati con il generatore unito, invece di risolvere a mano i conflitti della mappa (§8.1).
+- Perché: la #28 è stata unita prima di questa PR.
+- File: `tools/gen_blackhat_interiors.py`, `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: §4 (unione, nessuna riscrittura della storia del branch), §8.1 (mappa rigenerata, atlante invariato).
+- Controlli: rigenerati tutti gli interni e la mappa esterna. `house_bh_ssh`, `house_bh_sqli` e i loro atlanti sono identici a `main`, come `blackhat_props.png`; `house_bh_mitm` è identico a prima. `blackhat.tmj` differisce da `main` solo per il cartello del Data Bar. `python3 tools/check_map.py` → interni OK; `blackhat.tmj` con 2 errori attesi (`house_bh_phishing`, `house_bh_dos`). 25 test di `bh_mitm` superati.
+- Registro: in `main` mancavano le voci di Port22 e dell'interno di Data, perse nell'unione della #28. Qui restano quelle di Port22 e del Data Bar, e quelle di Data sono riprese così com'erano nel suo branch (commit `de5152c`).

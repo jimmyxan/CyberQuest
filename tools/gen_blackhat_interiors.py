@@ -11,7 +11,8 @@ Ogni interno ha il suo atlante, cosi' aggiungere o rifinire un interno non spost
   maps/house_bh_<nome>.tmx                    (sorgente da modificare in Tiled)
   maps/house_bh_<nome>.tmj                    (JSON con il tileset incorporato, per Phaser)
 
-Interni disponibili: ssh (Port22, la server farm), sqli (Data, la banca dati). Gli altri si aggiungono come funzioni in INTERIORS.
+Interni disponibili: ssh (Port22, la server farm), mitm (Data Bar, il bar col Wi-Fi gratis), sqli (Data, la banca dati).
+Gli altri si aggiungono come funzioni in INTERIORS.
 
 Dopo la prima generazione la fonte e' il .tmx: lo script non lo sovrascrive senza --force
 (e con --force ne salva prima una copia .bak). La mappa e il suo atlante vanno insieme (CLAUDE.md §8.1).
@@ -63,6 +64,29 @@ PIECES = {
     'wall_box': (B(2), 15, 6, 1, 1),
     'pipes_wall': (B(2), 12, 9, 4, 1),
     'neon_amber': (B(4), 0, 8, 4, 1),       # tubo al neon ambra: il colore di SSH sulla mappa esterna
+    # Data Bar (man in the middle)
+    'bar_shelf_bottles': (B(9), 0, 4, 2, 1),    # mensole con le bottiglie, dietro il bancone
+    'bar_shelf_screen': (B(9), 0, 0, 2, 1),     # mensole con le bottiglie e uno schermo
+    'bar_menu': (B(9), 2, 0, 2, 1),             # schermo del menu
+    'counter_a': (B(9), 0, 5, 2, 1),            # bancone con le bottiglie e tre sgabelli
+    'counter_b': (B(9), 0, 1, 2, 1),
+    'counter_c': (B(9), 2, 1, 2, 1),            # bancone con due sgabelli
+    'router_wall': (B(1), 7, 13, 1, 1),         # router del locale, sul muro sopra il frigo
+    'vending_drinks': (B(7), 8, 2, 1, 2),       # frigo delle bibite: chiude il bancone
+    'booth_glass': (B(4), 8, 1, 4, 3),          # divanetti con il tavolo di vetro
+    'neon_tube_cyan': (B(4), 8, 4, 4, 1),       # tubo al neon azzurro: il colore del MITM sulla mappa esterna
+    'neon_panel': (B(9), 14, 0, 2, 1),
+    'neon_kanji': (B(9), 12, 0, 1, 2),
+    'table_holo': (B(9), 8, 8, 2, 2),           # tavolino con lo schermo olografico: qui parte bh_mitm
+    'table_food': (B(9), 10, 8, 2, 2),          # tavolini dei clienti
+    'table_green': (B(9), 0, 10, 2, 2),
+    'chair_green': (B(9), 9, 2, 1, 1),
+    'chair_pink': (B(9), 10, 2, 1, 1),
+    'chair_orange': (B(9), 11, 2, 1, 1),
+    'phone_test': (B(1), 14, 14, 1, 1),         # telefono di prova del bar, sul tavolino di bh_mitm
+    'laptop': (B(1), 4, 15, 1, 1),              # portatili di un cliente
+    'plant_tall': (B(4), 5, 13, 1, 2),
+    'bin_trash': (B(9), 12, 15, 1, 1),
     # banca dati Data (SQL injection)
     'archive_a': (B(9), 10, 12, 1, 2),      # armadi dell'archivio, con i cassetti
     'archive_b': (B(9), 11, 12, 1, 2),
@@ -391,6 +415,77 @@ def interior_ssh():
     return r
 
 
+def interior_mitm():
+    """Data Bar, il bar col Wi-Fi gratis (bh_mitm). 14 x 11 tile: parete in alto (righe 1-2), pavimento righe 3-9,
+    uscita a sud. Pareti a circuito azzurre, il colore del MITM sulla mappa esterna.
+
+        0 1 2 3 4 5 6 7 8 9 10 11 12 13
+     0  soffitto
+     1  # cam [neon azzurro--] .  .  .  kanji [neon] . cam #      pareti: telecamere, neon
+     2  # [mensole][mensole][menu ] . router kanji .  .  .  #      mensole delle bottiglie, router del locale
+     3  # dietro il bancone ...... Bruno frigo [divanetti--] #
+     4  # [bancone][bancone][bancone] .  frigo [ portatile ] #
+     5  # .  .  .  .  .  .  .  .  [di vetro    ] #
+     6  # sedie .  [tav.] .  .  .  sedie .  .  #                    tavolino col telefono di prova (bh_mitm)
+     7  # [tav.] . [bh_mitm] . .  [tav.] . pianta #
+     8  # [    ] .  .  .  .  .  [    ] . [    ] #
+     9  # cestino .  .  .  spawn .  .  .  pianta #
+    10  soffitto ...... [uscita] ...... soffitto
+    """
+    r = Room('house_bh_mitm', 14, 11, 'Data Bar')
+    W, H = r.W, r.H
+    shell(r, floor_kind=(4, 2), wall_block=(2, 2), exit_x=6, exit_w=2, wall_sheet=A4B)
+
+    # pavimenti: lamiera dietro il bancone, circuito attorno al tavolino di bh_mitm
+    paint_floor(r, region(W, H, [(x, 3) for x in range(1, 8)]), (0, 1))
+    paint_floor(r, region(W, H, [(x, y) for x in range(3, 7) for y in range(6, 9)]), (3, 0))
+
+    # pareti
+    r.put('cam_wall_l', 1, 1, wall=True)
+    r.put('neon_tube_cyan', 2, 1, wall=True)
+    r.put('bar_shelf_bottles', 1, 2, wall=True)
+    r.put('bar_shelf_screen', 3, 2, wall=True)
+    r.put('bar_menu', 5, 2, wall=True)
+    r.put('router_wall', 8, 2, wall=True)
+    r.put('neon_kanji', 9, 1, wall=True)
+    r.put('neon_panel', 10, 1, wall=True)
+    r.put('cam_wall_r', 12, 1, wall=True)
+
+    # bancone (riga 4) con il frigo delle bibite che lo chiude; dietro, Bruno
+    for name, x in (('counter_a', 1), ('counter_b', 3), ('counter_c', 5)):
+        r.put(name, x, 4)
+    r.put('vending_drinks', 8, 3, top_above=False)
+    r.put('booth_glass', 9, 3, top_above=False)
+
+    # tavolini: quello di bh_mitm accanto al bancone, due dei clienti
+    r.put('table_holo', 4, 6, top_above=False)
+    r.paint('furniture', 5, 6, piece('phone_test')[0])
+    r.put('chair_green', 1, 6, block=True)
+    r.put('chair_orange', 2, 6, block=True)
+    r.put('table_green', 1, 7, top_above=False)
+    r.put('chair_pink', 9, 6, block=True)
+    r.put('chair_office', 10, 6, block=True)
+    r.put('table_food', 9, 7, top_above=False)
+    r.paint('furniture', 10, 4, piece('laptop')[0])           # un cliente lavora sui divanetti
+    r.put('plant_tall', 12, 7)
+    r.put('bin_trash', 1, 9)
+
+    # oggetti
+    r.activities.append(('bh_mitm', 5 * T, 8 * T))              # alla base del tavolino (punto)
+    r.npcs.append(('Bruno', 7 * T + T // 2, 3 * T + T // 2, dict(
+        sprite='npc_segnaposto', gender='m', story=True,
+        lines='Benvenuto al Data Bar! Sono Bruno, il gestore.'
+              '|Il Wi-Fi qui e\' gratis, ed e\' proprio questo che mi preoccupa: chiunque puo\' creare una rete con lo '
+              'stesso nome della mia.'
+              '|Ti autorizzo a provare un attacco man in the middle sulla rete di prova. Il telefono di prova e\' sul '
+              'tavolino accanto al bancone.'
+              '|E\' tutto simulato: si prova solo con il telefono di prova e con il mio collega Teo, mai con i '
+              'clienti veri.')))
+    r.spawns.append(('default', 7 * T, 9 * T + T // 2))         # appena dentro, davanti all'uscita
+    r.exits.append(('exit_bh_mitm', 6, 10, 2, 1, 'blackhat', 'from_house_bh_mitm'))
+    return r
+
+
 def interior_sqli():
     """Data, la banca dati di Boreale Archivi (bh_sqli). 18 x 12 tile, chiara e ordinata come l'atrio di una banca:
     pareti bianche imbottite, pavimento a scacchi, il caveau dell'archivio dietro i parapetti di vetro, l'ologramma
@@ -463,6 +558,7 @@ def interior_sqli():
 
 INTERIORS = {
     'ssh': interior_ssh,
+    'mitm': interior_mitm,
     'sqli': interior_sqli,
 }
 

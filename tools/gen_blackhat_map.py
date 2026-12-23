@@ -22,7 +22,7 @@ tile a est di ogni edificio; nel colore del tratteggio del pack: strisce pedonal
 parcheggio. Nessun arredo casuale: ogni pezzo della mappa e' messo a mano qui sotto.
 
 Oggetti scritti: collisioni, spawn dei giocatori, NPC fermi della coda al New Club (sprite provvisorio
-`npc_segnaposto`), point `phishingNpc`, cartello del villaggio e cartelli di Port22 (server farm) e Data (banca dati), `door` degli edifici
+`npc_segnaposto`), point `phishingNpc`, cartello del villaggio e cartelli di Port22 (server farm), Data Bar e Data (banca dati), `door` degli edifici
 delle attivita' e `portal` verso White Hat e Malware Groove.
 
 Dopo la prima generazione la fonte e' il .tmx: lo script non lo sovrascrive senza --force
@@ -818,6 +818,8 @@ def main():
     for x in (27, 28, 30):                                 # dehors davanti al bar
         place('stool_c' if x % 2 else 'stool_p', x, 12)
     place('board_scan', 20, 13)                            # "Wi-Fi gratis": l'hotspot sospetto
+    place('info_tall2', 26, 13)                            # cartello col nome dell'edificio, a destra della porta
+    signs.append(('sign_databar', 26, 15, 'Data Bar - Wi-Fi gratis'))
     place('statue', 24, 16)
     place('pillar_blue', 20, 16); place('pillar_violet', 31, 15); place('pillar_pink', 30, 21)
     place('bench_glass', 21, 22); place('info_holo', 32, 18)
