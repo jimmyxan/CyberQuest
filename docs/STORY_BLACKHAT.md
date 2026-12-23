@@ -394,6 +394,46 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: §5 (il `.vercelignore` esclude documenti e strumenti), §9 (`vercel deploy --dry` non deve elencare documenti).
 - Da fare / aperto: l'atlante nella cartella condivisa (§6.1) resta in sospeso per scelta.
 
+## 2026-12-15 – Minigioco SSH (`bh_ssh`), prima bozza giocabile
+- Branch: `blackhat/bh_ssh` (LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §2)
+- Cosa:
+  - Nuova attività `bh_ssh` in `game/src/minigames/bh_ssh/`, costruita dal modello della guida: terminale simulato con 8 obiettivi (`nmap` per trovare il server, banner SSH con l'utente, tentativo a mano, wordlist con gli indizi, `hydra`, accesso e lettura di `segreto.txt`), `help` che cambia con l'obiettivo, Suggerimento a due livelli, punteggio, comandi rapidi per il touch, esito con le difese.
+  - Specifica di claudio copiata in `docs/blackhat_ssh.md` (dal file `spec-bh-ssh.md`).
+- Perché: primo minigioco del villaggio Black Hat, scelto da claudio.
+- File: `game/src/minigames/bh_ssh/` (`index.js`, `logic.js`, `logic.test.js`, `data.js`, `texts.js`, `style.css`, `prova.html` non modificata, `MANUALE.md`), `docs/blackhat_ssh.md`, `STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §1 (tutto nella cartella dell'attività, niente rete, niente salvataggi, CSS con `#mg-bh_ssh`), §3 (contratto `play`), §6 (manuale); CLAUDE.md §6.4 (testi IT/EN), §6.7 (pulsanti ≥ 44 px, touch), §6.8 (attacchi simulati, nomi inventati, password mai salvate né mostrate), RNF-7.2 (copertura).
+- Differenze dalla specifica (dettagli nel §8 del manuale): logica e finestra nella cartella dell'attività invece di `src/logic/` e `index.html`, come vuole la guida; salvataggio ed Enciclopedia al motore.
+- Controlli: `node --test "game/src/minigames/bh_ssh/*.test.js"` → 24/24, copertura di `logic.js` righe 100%, rami 97%; prove 1–9 della guida con Playwright (Chromium), tutti i controlli di `prova.html` ✓; `python3 tools/check_map.py` → invariato (mancano gli interni `house_bh_*`, già noto).
+- Da fare / aperto:
+  - Prova su uno smartphone vero e rifiniture dei contenuti.
+  - Interno `house_bh_ssh` con l'oggetto `activity`.
+  - La guida (§7) vuole nella PR solo i file della cartella: qui ci sono anche la specifica in `docs/` e questo registro, da decidere con il gruppo se separarli.
+  - Pull request verso `main` solo dopo l'ok di claudio.
+
+## 2026-12-16 – Minigioco SSH (`bh_ssh`): nuova interfaccia
+- Branch: `blackhat/bh_ssh`
+- Cosa: rifatto il contorno del terminale, che resta uguale, sulle immagini di prova approvate da claudio:
+  - postazione nella server farm: monitor con il terminale, rack con le spie ai lati, neon del villaggio;
+  - pannello Missione: obiettivi con stato e barra di avanzamento, taccuino del bersaglio (rete, server, servizio, utente, password), suggerimento a due livelli;
+  - barra dei pulsanti con i comandi e le scoperte, da inserire con un tocco;
+  - intestazione con punteggio in tempo reale; avviso "Obiettivo completato";
+  - su smartphone: barra dell'obiettivo e tendina *Missione*;
+  - tutorial con disegni e l'istruttrice Byte; esito come "Rapporto del test di sicurezza".
+  - Logica: nuove funzioni `notes` e `tokens` (con test: le scoperte non anticipano mai la risposta).
+- Perché: claudio ha chiesto di rivedere tutta l'interfaccia intorno al terminale.
+- File: `game/src/minigames/bh_ssh/` (`index.js`, `logic.js`, `logic.test.js`, `texts.js`, `style.css`, `MANUALE.md`), `STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §1 (solo CSS e SVG, niente immagini dei pack, regole CSS con `#mg-bh_ssh`); CLAUDE.md §6.7 (pulsanti ≥ 44 px, touch), §6.8 (contrasto, nessun lampeggio, colore mai unico segnale: icone ✓ e 🔒).
+- Controlli: test 26/26 (copertura di `logic.js` righe 100%); prove 1–9 di `prova.html` con Playwright a 1280 × 720 e 844 × 390, tutti i controlli ✓.
+- Da fare / aperto: prova su uno smartphone vero; PR verso `main` solo dopo l'ok di claudio.
+
+## 2026-12-16 – Minigioco SSH (`bh_ssh`): Port22 e Sally
+- Branch: `blackhat/bh_ssh`
+- Cosa: la server farm si chiama **Port22** (intestazione del minigioco: "Black Hat · Port22, server farm"); l'istruttrice del tutorial non è più Byte ma **Sally**, l'NPC che nel gioco avvia l'attività. Manuale aggiornato: per l'integrazione, `sign` "Port22 - Server farm" davanti all'edificio e NPC Sally (`story = true`, `gender = f`) accanto alla postazione.
+- Perché: decisione di claudio, condivisa con il lavoro sugli interni degli edifici.
+- File: `game/src/minigames/bh_ssh/texts.js`, `game/src/minigames/bh_ssh/MANUALE.md`, `STORY_BLACKHAT.md`.
+- Regole applicate: CLAUDE.md §6.4 (testi in italiano e inglese), §8.3 (NPC della storia con `story` e `gender`; `sign` con `text`).
+- Controlli: test 26/26.
+- Da fare / aperto: il cartello e Sally nella mappa li aggiunge chi lavora agli interni (`house_bh_ssh`).
 ## 2026-12-16 – Interno della server farm (`house_bh_ssh`)
 - Branch: `blackhat/interno-ssh` (da `main`)
 - Cosa:
@@ -643,6 +683,14 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - traduzione inglese in `maptext.en.js`: titolo "New Club", battute di Nadia, cartello `sign_newclub` (§6.4);
   - `house_bh_dos` in `MAPS` e `house_bh_dos_props` in `TILED_TILESETS` di `assets.config.js`;
   - prova nel gioco, quando il motore ci sarà: movimento, collisioni, tornelli, avvio di `bh_dos` dalla console, uscita.
+
+## 2026-12-23 – Minigioco SSH (`bh_ssh`): branch allineato a `main` e pull request
+- Branch: `blackhat/bh_ssh`
+- Cosa: unito `main` nel branch. Su `main` questo registro è stato spostato in `docs/STORY_BLACKHAT.md` (PR #17): le tre voci di `bh_ssh` (2026-12-15 e 2026-12-16) sono state portate qui, prima delle voci degli interni, senza toccare le altre. Aperta la pull request verso `main`, su richiesta di claudio.
+- Perché: CLAUDE.md §4 (portare dentro le novità di `main` prima dell'unione) e §10.
+- File: `docs/STORY_BLACKHAT.md`.
+- Controlli: `node --test "game/src/minigames/bh_ssh/*.test.js"` → 26/26; `python3 tools/check_map.py` → vedi la pull request; il diff verso `main` tocca solo `game/src/minigames/bh_ssh/`, `docs/blackhat_ssh.md` e questo registro.
+- Da fare / aperto: prova su uno smartphone vero; integrazione nel motore (manuale, §5).
 
 ## 2026-12-23 – Denial of Service: dimostrazione animata al posto del minigioco
 - Branch: `claude/project-thread-lckwzy` (branch dedicato assegnato alla sessione di Claude Code)
