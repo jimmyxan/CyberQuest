@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 9,
- "nextobjectid": 184,
+ "nextobjectid": 187,
  "properties": [
   {
    "name": "title",
@@ -8897,7 +8897,7 @@
     0,
     0,
     0,
-    0,
+    582,
     0,
     0,
     0,
@@ -8934,7 +8934,7 @@
     0,
     0,
     1085,
-    0,
+    582,
     0,
     0,
     941,
@@ -10378,8 +10378,8 @@
     0,
     0,
     0,
-    860,
-    861,
+    582,
+    0,
     2186,
     2187,
     2188,
@@ -12726,7 +12726,7 @@
     0,
     0,
     0,
-    0,
+    518,
     0,
     0,
     0,
@@ -12763,7 +12763,7 @@
     0,
     0,
     0,
-    0,
+    518,
     0,
     0,
     0,
@@ -14207,8 +14207,8 @@
     0,
     0,
     0,
-    796,
-    797,
+    518,
+    0,
     0,
     0,
     0,
@@ -15969,7 +15969,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1680,
+     "x": 1248,
      "y": 672
     },
     {
@@ -15980,7 +15980,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1920,
+     "x": 1680,
      "y": 672
     },
     {
@@ -15989,9 +15989,9 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 144,
+     "width": 48,
      "height": 48,
-     "x": 2448,
+     "x": 1920,
      "y": 672
     },
     {
@@ -16000,9 +16000,9 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 48,
+     "width": 144,
      "height": 48,
-     "x": 2640,
+     "x": 2448,
      "y": 672
     },
     {
@@ -16013,7 +16013,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2784,
+     "x": 2640,
      "y": 672
     },
     {
@@ -16024,11 +16024,22 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2976,
+     "x": 2784,
      "y": 672
     },
     {
      "id": 34,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 96,
+     "height": 48,
+     "x": 2976,
+     "y": 672
+    },
+    {
+     "id": 35,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16039,7 +16050,7 @@
      "y": 672
     },
     {
-     "id": 35,
+     "id": 36,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16047,17 +16058,6 @@
      "width": 96,
      "height": 48,
      "x": 288,
-     "y": 720
-    },
-    {
-     "id": 36,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 432,
      "y": 720
     },
     {
@@ -16068,7 +16068,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 528,
+     "x": 432,
      "y": 720
     },
     {
@@ -16079,7 +16079,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1776,
+     "x": 528,
      "y": 720
     },
     {
@@ -16090,7 +16090,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2448,
+     "x": 1776,
      "y": 720
     },
     {
@@ -16101,11 +16101,22 @@
      "visible": true,
      "width": 48,
      "height": 48,
+     "x": 2448,
+     "y": 720
+    },
+    {
+     "id": 41,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 48,
      "x": 1488,
      "y": 768
     },
     {
-     "id": 41,
+     "id": 42,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16116,7 +16127,7 @@
      "y": 768
     },
     {
-     "id": 42,
+     "id": 43,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16127,7 +16138,7 @@
      "y": 816
     },
     {
-     "id": 43,
+     "id": 44,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16138,7 +16149,7 @@
      "y": 816
     },
     {
-     "id": 44,
+     "id": 45,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16149,7 +16160,7 @@
      "y": 816
     },
     {
-     "id": 45,
+     "id": 46,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16160,7 +16171,7 @@
      "y": 864
     },
     {
-     "id": 46,
+     "id": 47,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16171,7 +16182,7 @@
      "y": 864
     },
     {
-     "id": 47,
+     "id": 48,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16182,7 +16193,7 @@
      "y": 864
     },
     {
-     "id": 48,
+     "id": 49,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16193,7 +16204,7 @@
      "y": 864
     },
     {
-     "id": 49,
+     "id": 50,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16204,7 +16215,7 @@
      "y": 912
     },
     {
-     "id": 50,
+     "id": 51,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16215,17 +16226,6 @@
      "y": 912
     },
     {
-     "id": 51,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 1536,
-     "y": 912
-    },
-    {
      "id": 52,
      "name": "",
      "type": "",
@@ -16233,7 +16233,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1920,
+     "x": 1536,
      "y": 912
     },
     {
@@ -16244,7 +16244,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2112,
+     "x": 1920,
      "y": 912
     },
     {
@@ -16255,7 +16255,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2304,
+     "x": 2112,
      "y": 912
     },
     {
@@ -16266,7 +16266,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2496,
+     "x": 2304,
      "y": 912
     },
     {
@@ -16277,7 +16277,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2688,
+     "x": 2496,
      "y": 912
     },
     {
@@ -16288,7 +16288,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2880,
+     "x": 2688,
      "y": 912
     },
     {
@@ -16299,7 +16299,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 3072,
+     "x": 2880,
      "y": 912
     },
     {
@@ -16310,11 +16310,22 @@
      "visible": true,
      "width": 48,
      "height": 48,
+     "x": 3072,
+     "y": 912
+    },
+    {
+     "id": 60,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 48,
      "x": 816,
      "y": 960
     },
     {
-     "id": 60,
+     "id": 61,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16325,7 +16336,7 @@
      "y": 960
     },
     {
-     "id": 61,
+     "id": 62,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16336,7 +16347,7 @@
      "y": 1008
     },
     {
-     "id": 62,
+     "id": 63,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16347,7 +16358,7 @@
      "y": 1008
     },
     {
-     "id": 63,
+     "id": 64,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16358,7 +16369,7 @@
      "y": 1056
     },
     {
-     "id": 64,
+     "id": 65,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16369,7 +16380,7 @@
      "y": 1056
     },
     {
-     "id": 65,
+     "id": 66,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16380,7 +16391,7 @@
      "y": 1056
     },
     {
-     "id": 66,
+     "id": 67,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16391,7 +16402,7 @@
      "y": 1056
     },
     {
-     "id": 67,
+     "id": 68,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16402,17 +16413,6 @@
      "y": 1104
     },
     {
-     "id": 68,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 2016,
-     "y": 1152
-    },
-    {
      "id": 69,
      "name": "",
      "type": "",
@@ -16420,7 +16420,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2208,
+     "x": 2016,
      "y": 1152
     },
     {
@@ -16431,7 +16431,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2400,
+     "x": 2208,
      "y": 1152
     },
     {
@@ -16442,7 +16442,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2592,
+     "x": 2400,
      "y": 1152
     },
     {
@@ -16453,7 +16453,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2976,
+     "x": 2592,
      "y": 1152
     },
     {
@@ -16464,11 +16464,22 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 3168,
+     "x": 2976,
      "y": 1152
     },
     {
      "id": 74,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 48,
+     "x": 3168,
+     "y": 1152
+    },
+    {
+     "id": 75,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16479,7 +16490,7 @@
      "y": 1152
     },
     {
-     "id": 75,
+     "id": 76,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16490,7 +16501,7 @@
      "y": 1200
     },
     {
-     "id": 76,
+     "id": 77,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16501,7 +16512,7 @@
      "y": 1200
     },
     {
-     "id": 77,
+     "id": 78,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16512,7 +16523,7 @@
      "y": 1200
     },
     {
-     "id": 78,
+     "id": 79,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16523,7 +16534,7 @@
      "y": 1248
     },
     {
-     "id": 79,
+     "id": 80,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16534,7 +16545,7 @@
      "y": 1248
     },
     {
-     "id": 80,
+     "id": 81,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16545,7 +16556,7 @@
      "y": 1248
     },
     {
-     "id": 81,
+     "id": 82,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16556,7 +16567,7 @@
      "y": 1248
     },
     {
-     "id": 82,
+     "id": 83,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16567,7 +16578,7 @@
      "y": 1248
     },
     {
-     "id": 83,
+     "id": 84,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16578,17 +16589,6 @@
      "y": 1248
     },
     {
-     "id": 84,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 528,
-     "y": 1296
-    },
-    {
      "id": 85,
      "name": "",
      "type": "",
@@ -16596,7 +16596,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1152,
+     "x": 528,
      "y": 1296
     },
     {
@@ -16607,7 +16607,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1248,
+     "x": 1152,
      "y": 1296
     },
     {
@@ -16616,9 +16616,9 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 96,
+     "width": 48,
      "height": 48,
-     "x": 1392,
+     "x": 1248,
      "y": 1296
     },
     {
@@ -16627,9 +16627,9 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 48,
+     "width": 96,
      "height": 48,
-     "x": 2640,
+     "x": 1392,
      "y": 1296
     },
     {
@@ -16640,7 +16640,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2736,
+     "x": 2640,
      "y": 1296
     },
     {
@@ -16651,8 +16651,8 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2688,
-     "y": 1344
+     "x": 2736,
+     "y": 1296
     },
     {
      "id": 91,
@@ -16660,10 +16660,10 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 96,
+     "width": 48,
      "height": 48,
-     "x": 144,
-     "y": 1392
+     "x": 2688,
+     "y": 1344
     },
     {
      "id": 92,
@@ -16671,9 +16671,9 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 48,
+     "width": 96,
      "height": 48,
-     "x": 432,
+     "x": 144,
      "y": 1392
     },
     {
@@ -16684,7 +16684,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1632,
+     "x": 432,
      "y": 1392
     },
     {
@@ -16695,8 +16695,8 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 240,
-     "y": 1440
+     "x": 1632,
+     "y": 1392
     },
     {
      "id": 95,
@@ -16704,9 +16704,9 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 96,
+     "width": 48,
      "height": 48,
-     "x": 480,
+     "x": 240,
      "y": 1440
     },
     {
@@ -16715,9 +16715,9 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 48,
+     "width": 96,
      "height": 48,
-     "x": 1248,
+     "x": 480,
      "y": 1440
     },
     {
@@ -16728,7 +16728,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1440,
+     "x": 1248,
      "y": 1440
     },
     {
@@ -16739,11 +16739,22 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1584,
+     "x": 1440,
      "y": 1440
     },
     {
      "id": 99,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 48,
+     "x": 1584,
+     "y": 1440
+    },
+    {
+     "id": 100,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16754,7 +16765,7 @@
      "y": 1488
     },
     {
-     "id": 100,
+     "id": 101,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16765,7 +16776,7 @@
      "y": 1488
     },
     {
-     "id": 101,
+     "id": 102,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16773,17 +16784,6 @@
      "width": 96,
      "height": 48,
      "x": 1296,
-     "y": 1584
-    },
-    {
-     "id": 102,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 2736,
      "y": 1584
     },
     {
@@ -16794,7 +16794,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 3024,
+     "x": 2736,
      "y": 1584
     },
     {
@@ -16805,11 +16805,22 @@
      "visible": true,
      "width": 48,
      "height": 48,
+     "x": 3024,
+     "y": 1584
+    },
+    {
+     "id": 105,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 48,
      "x": 1968,
      "y": 1632
     },
     {
-     "id": 105,
+     "id": 106,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16820,18 +16831,18 @@
      "y": 1632
     },
     {
-     "id": 106,
+     "id": 107,
      "name": "",
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 96,
+     "width": 48,
      "height": 48,
      "x": 3216,
      "y": 1632
     },
     {
-     "id": 107,
+     "id": 108,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16842,17 +16853,6 @@
      "y": 1680
     },
     {
-     "id": 108,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 384,
-     "y": 1680
-    },
-    {
      "id": 109,
      "name": "",
      "type": "",
@@ -16860,7 +16860,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 576,
+     "x": 384,
      "y": 1680
     },
     {
@@ -16871,7 +16871,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 768,
+     "x": 576,
      "y": 1680
     },
     {
@@ -16882,7 +16882,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 960,
+     "x": 768,
      "y": 1680
     },
     {
@@ -16893,7 +16893,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1344,
+     "x": 960,
      "y": 1680
     },
     {
@@ -16904,7 +16904,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1536,
+     "x": 1344,
      "y": 1680
     },
     {
@@ -16913,9 +16913,9 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 192,
+     "width": 48,
      "height": 48,
-     "x": 2064,
+     "x": 1536,
      "y": 1680
     },
     {
@@ -16926,11 +16926,22 @@
      "visible": true,
      "width": 192,
      "height": 48,
-     "x": 2400,
+     "x": 2064,
      "y": 1680
     },
     {
      "id": 116,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 192,
+     "height": 48,
+     "x": 2400,
+     "y": 1680
+    },
+    {
+     "id": 117,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16941,7 +16952,7 @@
      "y": 1728
     },
     {
-     "id": 117,
+     "id": 118,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16952,7 +16963,7 @@
      "y": 1776
     },
     {
-     "id": 118,
+     "id": 119,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16963,7 +16974,7 @@
      "y": 1776
     },
     {
-     "id": 119,
+     "id": 120,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16974,7 +16985,7 @@
      "y": 1776
     },
     {
-     "id": 120,
+     "id": 121,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16985,7 +16996,7 @@
      "y": 1776
     },
     {
-     "id": 121,
+     "id": 122,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16996,17 +17007,6 @@
      "y": 1776
     },
     {
-     "id": 122,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 2976,
-     "y": 1776
-    },
-    {
      "id": 123,
      "name": "",
      "type": "",
@@ -17014,7 +17014,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 3216,
+     "x": 2976,
      "y": 1776
     },
     {
@@ -17025,11 +17025,22 @@
      "visible": true,
      "width": 48,
      "height": 48,
+     "x": 3216,
+     "y": 1776
+    },
+    {
+     "id": 125,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 48,
      "x": 2736,
      "y": 1872
     },
     {
-     "id": 125,
+     "id": 126,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17040,17 +17051,6 @@
      "y": 1920
     },
     {
-     "id": 126,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 2016,
-     "y": 1920
-    },
-    {
      "id": 127,
      "name": "",
      "type": "",
@@ -17058,7 +17058,7 @@
      "visible": true,
      "width": 96,
      "height": 48,
-     "x": 2160,
+     "x": 2016,
      "y": 1920
     },
     {
@@ -17069,7 +17069,7 @@
      "visible": true,
      "width": 96,
      "height": 48,
-     "x": 2448,
+     "x": 2160,
      "y": 1920
     },
     {
@@ -17080,11 +17080,22 @@
      "visible": true,
      "width": 96,
      "height": 48,
-     "x": 2592,
+     "x": 2448,
      "y": 1920
     },
     {
      "id": 130,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 96,
+     "height": 48,
+     "x": 2592,
+     "y": 1920
+    },
+    {
+     "id": 131,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17095,7 +17106,7 @@
      "y": 1920
     },
     {
-     "id": 131,
+     "id": 132,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17106,7 +17117,7 @@
      "y": 2016
     },
     {
-     "id": 132,
+     "id": 133,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17117,7 +17128,7 @@
      "y": 2016
     },
     {
-     "id": 133,
+     "id": 134,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17128,7 +17139,7 @@
      "y": 2016
     },
     {
-     "id": 134,
+     "id": 135,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17139,7 +17150,7 @@
      "y": 2016
     },
     {
-     "id": 135,
+     "id": 136,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17150,7 +17161,7 @@
      "y": 2016
     },
     {
-     "id": 136,
+     "id": 137,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17161,7 +17172,7 @@
      "y": 2016
     },
     {
-     "id": 137,
+     "id": 138,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17172,7 +17183,7 @@
      "y": 2064
     },
     {
-     "id": 138,
+     "id": 139,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17183,7 +17194,7 @@
      "y": 2064
     },
     {
-     "id": 139,
+     "id": 140,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17194,7 +17205,7 @@
      "y": 2064
     },
     {
-     "id": 140,
+     "id": 141,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17205,17 +17216,6 @@
      "y": 2064
     },
     {
-     "id": 141,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 528,
-     "y": 2112
-    },
-    {
      "id": 142,
      "name": "",
      "type": "",
@@ -17223,7 +17223,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 768,
+     "x": 528,
      "y": 2112
     },
     {
@@ -17234,7 +17234,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1248,
+     "x": 768,
      "y": 2112
     },
     {
@@ -17245,7 +17245,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1392,
+     "x": 1248,
      "y": 2112
     },
     {
@@ -17256,7 +17256,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1584,
+     "x": 1392,
      "y": 2112
     },
     {
@@ -17267,7 +17267,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1680,
+     "x": 1584,
      "y": 2112
     },
     {
@@ -17278,7 +17278,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2688,
+     "x": 1680,
      "y": 2112
     },
     {
@@ -17289,11 +17289,22 @@
      "visible": true,
      "width": 48,
      "height": 48,
+     "x": 2688,
+     "y": 2112
+    },
+    {
+     "id": 149,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 48,
      "x": 144,
      "y": 2160
     },
     {
-     "id": 149,
+     "id": 150,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17304,7 +17315,7 @@
      "y": 2160
     },
     {
-     "id": 150,
+     "id": 151,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17315,7 +17326,7 @@
      "y": 2160
     },
     {
-     "id": 151,
+     "id": 152,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17326,7 +17337,7 @@
      "y": 2160
     },
     {
-     "id": 152,
+     "id": 153,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17337,7 +17348,7 @@
      "y": 2208
     },
     {
-     "id": 153,
+     "id": 154,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17348,7 +17359,7 @@
      "y": 2208
     },
     {
-     "id": 154,
+     "id": 155,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17359,7 +17370,7 @@
      "y": 2208
     },
     {
-     "id": 155,
+     "id": 156,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17370,7 +17381,7 @@
      "y": 2208
     },
     {
-     "id": 156,
+     "id": 157,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17381,7 +17392,7 @@
      "y": 2256
     },
     {
-     "id": 157,
+     "id": 158,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17392,7 +17403,7 @@
      "y": 2256
     },
     {
-     "id": 158,
+     "id": 159,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17403,7 +17414,7 @@
      "y": 2256
     },
     {
-     "id": 159,
+     "id": 160,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17414,7 +17425,7 @@
      "y": 2304
     },
     {
-     "id": 160,
+     "id": 161,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17437,7 +17448,7 @@
    "visible": true,
    "objects": [
     {
-     "id": 161,
+     "id": 162,
      "name": "from_house_bh_phishing",
      "type": "player",
      "rotation": 0,
@@ -17456,7 +17467,7 @@
      ]
     },
     {
-     "id": 162,
+     "id": 163,
      "name": "from_house_bh_mitm",
      "type": "player",
      "rotation": 0,
@@ -17475,7 +17486,7 @@
      ]
     },
     {
-     "id": 163,
+     "id": 164,
      "name": "from_house_bh_ssh",
      "type": "player",
      "rotation": 0,
@@ -17494,7 +17505,7 @@
      ]
     },
     {
-     "id": 164,
+     "id": 165,
      "name": "from_house_bh_dos",
      "type": "player",
      "rotation": 0,
@@ -17513,7 +17524,7 @@
      ]
     },
     {
-     "id": 165,
+     "id": 166,
      "name": "from_house_bh_sqli",
      "type": "player",
      "rotation": 0,
@@ -17532,7 +17543,7 @@
      ]
     },
     {
-     "id": 166,
+     "id": 167,
      "name": "default",
      "type": "player",
      "rotation": 0,
@@ -17551,7 +17562,7 @@
      ]
     },
     {
-     "id": 167,
+     "id": 168,
      "name": "entrance",
      "type": "player",
      "rotation": 0,
@@ -17570,7 +17581,7 @@
      ]
     },
     {
-     "id": 168,
+     "id": 169,
      "name": "from_malwaregroove",
      "type": "player",
      "rotation": 0,
@@ -17589,7 +17600,7 @@
      ]
     },
     {
-     "id": 170,
+     "id": 174,
      "name": "coda_club_1",
      "type": "npc",
      "rotation": 0,
@@ -17623,7 +17634,7 @@
      ]
     },
     {
-     "id": 171,
+     "id": 175,
      "name": "coda_club_2",
      "type": "npc",
      "rotation": 0,
@@ -17657,7 +17668,7 @@
      ]
     },
     {
-     "id": 172,
+     "id": 176,
      "name": "coda_club_3",
      "type": "npc",
      "rotation": 0,
@@ -17691,7 +17702,7 @@
      ]
     },
     {
-     "id": 173,
+     "id": 177,
      "name": "coda_club_4",
      "type": "npc",
      "rotation": 0,
@@ -17725,7 +17736,7 @@
      ]
     },
     {
-     "id": 174,
+     "id": 178,
      "name": "coda_club_5",
      "type": "npc",
      "rotation": 0,
@@ -17759,7 +17770,7 @@
      ]
     },
     {
-     "id": 175,
+     "id": 179,
      "name": "phishingNpc",
      "type": "point",
      "rotation": 0,
@@ -17783,7 +17794,7 @@
    "visible": true,
    "objects": [
     {
-     "id": 169,
+     "id": 170,
      "name": "blackhat_village_sign",
      "type": "sign",
      "rotation": 0,
@@ -17802,31 +17813,84 @@
       {
        "name": "text",
        "type": "string",
-       "value": "Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera le cinque sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm, DoS al New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove."
+       "value": "Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera le cinque sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove."
       }
      ]
     },
     {
-     "id": 176,
-     "name": "terminal",
-     "type": "terminal",
+     "id": 171,
+     "name": "sign_databar",
+     "type": "sign",
      "rotation": 0,
      "visible": true,
      "width": 0,
      "height": 0,
-     "x": 3264,
+     "x": 1272,
+     "y": 720,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "sign_databar"
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Data Bar - Wi-Fi gratis"
+      }
+     ]
+    },
+    {
+     "id": 172,
+     "name": "sign_port22",
+     "type": "sign",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 3048,
+     "y": 720,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "sign_port22"
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Port22 - Server farm"
+      }
+     ]
+    },
+    {
+     "id": 173,
+     "name": "sign_data",
+     "type": "sign",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 3240,
      "y": 1680,
      "point": true,
      "properties": [
       {
        "name": "id",
        "type": "string",
-       "value": "terminal"
+       "value": "sign_data"
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Data - Banca dati"
       }
      ]
     },
     {
-     "id": 177,
+     "id": 180,
      "name": "door_bh_phishing",
      "type": "door",
      "rotation": 0,
@@ -17854,7 +17918,7 @@
      ]
     },
     {
-     "id": 178,
+     "id": 181,
      "name": "door_bh_mitm",
      "type": "door",
      "rotation": 0,
@@ -17882,7 +17946,7 @@
      ]
     },
     {
-     "id": 179,
+     "id": 182,
      "name": "door_bh_ssh",
      "type": "door",
      "rotation": 0,
@@ -17910,7 +17974,7 @@
      ]
     },
     {
-     "id": 180,
+     "id": 183,
      "name": "door_bh_dos",
      "type": "door",
      "rotation": 0,
@@ -17938,7 +18002,7 @@
      ]
     },
     {
-     "id": 181,
+     "id": 184,
      "name": "door_bh_sqli",
      "type": "door",
      "rotation": 0,
@@ -17966,7 +18030,7 @@
      ]
     },
     {
-     "id": 182,
+     "id": 185,
      "name": "portal_whitehat",
      "type": "portal",
      "rotation": 0,
@@ -17994,7 +18058,7 @@
      ]
     },
     {
-     "id": 183,
+     "id": 186,
      "name": "portal_malwaregroove",
      "type": "portal",
      "rotation": 0,
