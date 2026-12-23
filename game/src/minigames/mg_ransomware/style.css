@@ -228,7 +228,7 @@
 #mg-mg_ransomware .ransom h4 { font-size: 1.6em; color: #ff8a7a; }
 #mg-mg_ransomware .timer { font: 700 2.2em/1 var(--mono); color: #fde047; }
 #mg-mg_ransomware .nodes { padding: 0; list-style: none; grid-template-columns: 1fr 1fr; gap: 6px; }
-#mg-mg_ransomware .nodes li { display: grid; justify-items: center; padding: 6px 4px; text-align: center; line-height: 1.2; color: #14532d; background: #dcf5e3; border: 1px solid #15803d; border-radius: 3px; }
+#mg-mg_ransomware .nodes li { display: grid; justify-items: center; padding: 2px 4px; text-align: center; line-height: 1.2; color: #14532d; background: #dcf5e3; border: 1px solid #15803d; border-radius: 3px; }
 #mg-mg_ransomware .nodes li.x { color: #fff; background: #a61212; border-color: #5c0d0d; }
 #mg-mg_ransomware .nodes b { font-size: .88em; }
 #mg-mg_ransomware .laptop .tb, #mg-mg_ransomware .win.laptop.front .tb { background: #166534; }

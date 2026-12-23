@@ -11,7 +11,8 @@ Ogni interno ha il suo atlante, cosi' aggiungere o rifinire un interno non spost
   maps/house_bh_<nome>.tmx                    (sorgente da modificare in Tiled)
   maps/house_bh_<nome>.tmj                    (JSON con il tileset incorporato, per Phaser)
 
-Interni disponibili: ssh (Port22, la server farm), mitm (Data Bar, il bar col Wi-Fi gratis), sqli (Data, la banca dati).
+Interni disponibili: ssh (Port22, la server farm), mitm (Data Bar, il bar col Wi-Fi gratis), sqli (Data, la banca dati),
+dos (New Club, la discoteca).
 Gli altri si aggiungono come funzioni in INTERIORS.
 
 Dopo la prima generazione la fonte e' il .tmx: lo script non lo sovrascrive senza --force
@@ -104,6 +105,32 @@ PIECES = {
     'pillar_violet': (B(10), 3, 14, 1, 2),  # colonnina luminosa viola
     'bin_violet': (B(4), 15, 14, 1, 1),
     'neon_violet': (B(4), 8, 5, 4, 1),      # tubo al neon viola: il colore di SQLi sulla mappa esterna
+    # New Club (DoS)
+    'rack_club': (B(2), 6, 6, 2, 2),        # server dei biglietti, nella cabina tecnica
+    'ups_club': (B(5), 15, 4, 1, 1),        # quadro elettrico della cabina
+    'console_dos': (B(2), 14, 10, 2, 2),    # console del server dei biglietti: qui parte bh_dos
+    'traffic_wall': (B(9), 10, 6, 2, 2),    # schermo con i grafici del traffico, sul muro della cabina
+    'fence_chain': (B(10), 0, 8, 2, 2),     # rete metallica della cabina tecnica
+    'pa_speaker': (B(2), 12, 0, 2, 2),      # casse dell'impianto audio, ai lati del palco
+    'dj_deck': (B(6), 0, 10, 2, 2),         # pedana del DJ con la consolle
+    'drone_lights': (B(7), 12, 4, 2, 2),    # droni delle luci sopra la pista
+    'light_col_b': (B(10), 0, 14, 1, 2),    # colonne luminose attorno alla pista
+    'light_col_p': (B(10), 1, 14, 1, 2),
+    'light_col_g': (B(10), 2, 14, 1, 2),
+    'light_col_v': (B(10), 3, 14, 1, 2),
+    'sign_newclub_wall': (B(2), 4, 0, 2, 1),    # insegna NEW CLUB (la parte alta della vetrina dell'esterno)
+    'neon_club_tubes': (B(9), 0, 14, 2, 1),
+    'neon_club_lines': (B(9), 2, 14, 2, 1),
+    'neon_club_swirl': (B(9), 12, 4, 2, 1),
+    'neon_welcome': (B(6), 0, 1, 2, 1),
+    'turnstile_club': (B(5), 6, 9, 2, 1),   # tornelli che leggono i biglietti all'ingresso
+    'ticket_scanner': (B(5), 12, 9, 1, 1),  # lettore dei biglietti accanto ai tornelli
+    'armchair_pink': (B(9), 10, 10, 1, 1),  # poltroncine del salottino
+    'armchair_blue': (B(9), 8, 10, 1, 1),
+    'bench_neon_pink': (B(9), 12, 10, 2, 1),    # panche di vetro al neon
+    'bench_neon_cyan': (B(9), 12, 11, 2, 1),
+    'poster_concert': (B(7), 9, 4, 1, 2),  # locandina olografica del concerto di stasera
+    'vending_club': (B(7), 8, 0, 1, 2),    # distributore delle bibite
 }
 
 _pieces = {}
@@ -556,10 +583,112 @@ def interior_sqli():
     return r
 
 
+def dance_floor(room, cells, colors):
+    """Pista da ballo: le piastrelle bianche di Tile_A2-2 (blocco 3,0), ognuna ricolorata con uno dei colori a turno
+    in diagonale, come le luci di una pista (CLAUDE.md §7.3 regola 4: solo ricolorazione, grana invariata)."""
+    W, H = room.W, room.H
+    g = region(W, H, cells)
+    src = ext.a2_block(3, 0, f=ext.A2B)
+    def s(x, y): return 1 if not (0 <= x < W and 0 <= y < H) else int(g[y][x])
+    for x, y in cells:
+        m = (s(x, y - 1), s(x + 1, y), s(x, y + 1), s(x - 1, y),
+             s(x + 1, y - 1), s(x + 1, y + 1), s(x - 1, y + 1), s(x - 1, y - 1))
+        room.paint('floor', x, y, ext.graded(ext.autotile_floor(src, m), colors[(x + y) % len(colors)]))
+
+
+def interior_dos():
+    """New Club, la discoteca del quartiere (bh_dos). 20 x 11 tile, larga e bassa: pareti di mattoni scuri tinti di
+    magenta (il colore del DoS sulla mappa esterna), pista da ballo luminosa al centro, palco del DJ con le casse e i
+    droni delle luci contro la parete, tornelli dei biglietti all'ingresso. A sinistra, dietro la rete metallica, la
+    cabina tecnica con il server dei biglietti: bh_dos parte dalla sua console, con Nadia accanto, dentro la cabina.
+
+        0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19
+     0  soffitto
+     1  # cam [grafici] . . neon [NEW CLUB] neon neon . welcome cam #     mattoni scuri, insegne al neon
+     2  # .  [traffico] . .  .  .  .  .  .  .  .  .  .  .  .  .  .  #
+     3  # [server][console] . ups [cassa][DJ ][cassa][droni] locandina . . bibite #
+     4  # [      ][bh_dos ] Nadia . [     ][    ][     ][     ] [       ] . . [    ] #
+     5  # [rete ] varco [rete]  col [pista da ballo     ] col poltr.[panca]poltr. #
+     6  # [     ] .  .  [     ]  [ ] [  luminosa        ] [ ] . [     ] #
+     7  # . . . . . . . . [                  ] . . .  .  . #
+     8  # [panca] poltr. . .  [                  ] . [tornelli] lettore #
+     9  # . . . . . . . . . . . . . . . spawn . . #
+    10  soffitto ...................... [uscita] .. soffitto
+    """
+    r = Room('house_bh_dos', 20, 11, 'New Club')
+    W, H = r.W, r.H
+    shell(r, floor_kind=(6, 0), wall_block=(5, 1), exit_x=15, exit_w=2, wall_sheet=A4B,
+          wall_tone=(0.55, 0.50, (235, 150, 235)), floor_tone=(0.70, 0.55, (235, 160, 230)))
+
+    # pavimenti: grigliato della cabina tecnica, pista da ballo luminosa, lastre davanti ai tornelli
+    paint_floor(r, region(W, H, [(x, y) for x in range(1, 7) for y in range(3, 7)]), (2, 0),
+                (0.6, 0.75, (200, 200, 255)))
+    dance_floor(r, [(x, y) for x in range(8, 14) for y in range(5, 9)],
+                [(0.0, 0.85, ext.ACT['dos']), (0.0, 0.80, (90, 210, 255)), (0.0, 0.80, (170, 110, 255))])
+    paint_floor(r, region(W, H, [(x, y) for x in range(15, 17) for y in range(7, 10)]), (3, 1),
+                (0.5, 0.8, (220, 200, 255)))
+
+    # pareti
+    r.put('cam_wall_l', 1, 1, wall=True)
+    r.put('traffic_wall', 3, 1, wall=True)
+    r.put('neon_club_tubes', 7, 1, wall=True)
+    r.put('sign_newclub_wall', 9, 1, wall=True)
+    r.put('neon_club_swirl', 11, 1, wall=True)
+    r.put('neon_club_lines', 13, 1, wall=True)
+    r.put('neon_welcome', 16, 1, wall=True)
+    r.put('cam_wall_r', 18, 1, wall=True)
+
+    # cabina tecnica (x 1-6): server e console contro la parete, rete metallica davanti con un varco
+    r.put('rack_club', 1, 3, top_above=False)
+    r.put('console_dos', 3, 3, top_above=False)
+    r.put('ups_club', 6, 3)
+    r.put('fence_chain', 1, 5)
+    r.put('fence_chain', 5, 5)
+
+    # palco: casse, consolle del DJ, droni delle luci
+    r.put('pa_speaker', 7, 3, top_above=False)
+    r.put('dj_deck', 9, 3, top_above=False)
+    r.put('pa_speaker', 11, 3, top_above=False)
+    r.put('drone_lights', 13, 3, top_above=False)
+
+    # attorno alla pista: colonne luminose
+    r.put('light_col_p', 7, 5)
+    r.put('light_col_b', 14, 5)
+    r.put('light_col_v', 7, 7)
+    r.put('light_col_g', 14, 7)
+
+    # a destra: locandina del concerto di stasera e salottino attorno a una panca di vetro
+    r.put('poster_concert', 15, 3)
+    r.put('vending_club', 18, 3)
+    r.put('armchair_pink', 15, 5)
+    r.put('bench_neon_pink', 16, 5)
+    r.put('armchair_blue', 18, 5)
+    r.put('bench_neon_cyan', 1, 8)
+    r.put('armchair_pink', 3, 8)
+
+    # ingresso: tornelli (si attraversano) e lettore dei biglietti
+    r.put('turnstile_club', 15, 8, block=False)
+    r.put('ticket_scanner', 17, 8)
+
+    # oggetti
+    r.activities.append(('bh_dos', 4 * T, 5 * T))              # alla base della console (punto)
+    r.npcs.append(('Nadia', 5 * T + T // 2, 4 * T + T // 2, dict(     # nella cabina, accanto al server
+        sprite='npc_segnaposto', gender='f', story=True,
+        lines='Benvenuto al New Club! Sono Nadia, la gestrice.'
+              '|Stasera apro la vendita dei biglietti per il concerto, e l\'ultima volta il sito e\' crollato dopo due minuti.'
+              '|Ti autorizzo a un test di carico sul server di prova, qui in cabina. Solo sul mio server, mai su quello '
+              'di altri: e\' un reato.'
+              '|E\' tutto simulato: nessuna richiesta esce da questa cabina.')))
+    r.spawns.append(('default', 16 * T, 9 * T + T // 2))        # appena dentro, davanti all'uscita
+    r.exits.append(('exit_bh_dos', 15, 10, 2, 1, 'blackhat', 'from_house_bh_dos'))
+    return r
+
+
 INTERIORS = {
     'ssh': interior_ssh,
     'mitm': interior_mitm,
     'sqli': interior_sqli,
+    'dos': interior_dos,
 }
 
 

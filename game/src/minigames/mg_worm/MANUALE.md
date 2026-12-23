@@ -2,7 +2,7 @@
 
 - **Autore:** AndreaGio2243
 - **Stato:** pronta (manca la prova su smartphone vero, vedi §9)
-- **Aggiornato il:** 2026-12-22
+- **Aggiornato il:** 2026-12-23
 - **Specifica:** `docs/malwaregroove_worm.md` (pull request #15), aggiornata il 2026-12-22 con la storia in quattro fasi e il recupero dell'ufficio.
 
 ## 1. In breve
@@ -174,4 +174,5 @@ Le lettere delle risposte cambiano a ogni partita: per questo la soluzione indic
 | 6. Già completata | ✅ | 2026-12-22 | *Salta la simulazione* e *Salta il tutorial*, poi fino alla fine |
 | 7. Solo tastiera | ✅ | 2026-12-22 | partita intera con Tab e Invio, in italiano e in inglese |
 | 8. 844 × 390 | ✅ | 2026-12-22 | COMPLETATA in italiano e in inglese con soli clic; vedi §6 per i pannelli da scorrere. Smartphone vero: non provato |
+| Scorrimento su computer | ✅ | Claude Code con Playwright, 2026-12-23 | simulazione e risultato senza scorrere in ogni stato dei tre livelli a 1280 × 720 (IT, EN), 1366 × 768, 1440 × 900, 1920 × 1080; scorre solo il registro dei turni, che mostra sempre l'ultimo |
 | 9. Clic veloci | ✅ | 2026-12-22 | 4 clic veloci su ogni pulsante del recupero, anche con *riduci movimento*: un passo solo ciascuno |

@@ -715,3 +715,35 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Durata: le parole da leggere nel percorso passano da circa 2540 a circa 1760 (−31%); stima 10–12 minuti, da misurare.
 - Controlli: `node --test` → 36 su 36; 4178 query confrontate con SQLite, nessuna differenza; in Chromium percorso ed extra in italiano e inglese, partita perfetta e con ogni errore, partenza da ogni livello, codici 21 e 73, solo tastiera, clic veloci, 1280 × 720 e 844 × 390. Mappe non modificate.
 - Da fare / aperto: fasi 3 e 4 della revisione esterna; prova su uno smartphone vero; durata misurata con chi non conosce SQL.
+## 2026-12-23 – Interno del New Club (`house_bh_dos`) e cartello esterno
+- Branch: `claude/project-thread-qvewfy` (branch dedicato assegnato alla sessione di Claude Code, da `main` dopo la #29)
+- Cosa:
+  - **Generatore degli interni** `tools/gen_blackhat_interiors.py`: nuova funzione `interior_dos` (`python3 tools/gen_blackhat_interiors.py dos`), con i suoi pezzi in `PIECES`, la voce `dos` in `INTERIORS` e la funzione `dance_floor()` per la pista. Port22, Data Bar e Data rigenerati restano identici (stesso SHA-1).
+  - **Mappa `house_bh_dos`**, 20 × 11 tile, larga e bassa: con la visuale a 540 si vede tutta.
+    - proprietà `title` "New Club", `village` blackhat, `charScale` 32, `viewHeight` 540;
+    - stile diverso dagli altri tre interni: pareti di mattoni (`Auto-tile-A4-walls-2` blocco 5,1) scurite e tinte di magenta, il colore del DoS sulla mappa esterna; pavimento a pannelli scuri (`Tile_A2-3` blocco 6,0) tinto di rosa come il piazzale del club;
+    - al centro la **pista da ballo** 6 × 4: le piastrelle bianche di `Tile_A2-2` (blocco 3,0) ricolorate una per una in magenta, azzurro e viola, in diagonale; quattro colonne luminose agli angoli;
+    - contro la parete il **palco**: pedana del DJ con la consolle, due casse dell'impianto audio, i droni delle luci; sulla parete l'insegna NEW CLUB (la parte alta della vetrina esterna), neon e la scritta WELCOME;
+    - a sinistra la **cabina tecnica**, su un grigliato, dietro una rete metallica con un varco: server dei biglietti, console del server, quadro elettrico e, sul muro, lo schermo con i grafici del traffico;
+    - a destra la locandina olografica del concerto, il distributore delle bibite, un salottino; all'ingresso i tornelli dei biglietti (si attraversano) e il lettore dei biglietti; a sinistra una panca e una poltroncina.
+  - **Oggetti dell'interno:**
+    - `activity` `bh_dos` alla base della console, nella cabina tecnica;
+    - NPC **Nadia**, gestrice del New Club, nella cabina accanto al server: `story = true`, `gender f`, `sprite = npc_segnaposto` (provvisorio). Le prime tre battute sono quelle proposte dal thread del minigioco (`blackhat_dos.md`), la quarta ricorda che è tutto simulato, come per Sally e Iris;
+    - spawn `default` appena dentro l'ingresso;
+    - `exit` `exit_bh_dos` nel varco del muro sud (x 15–16) → `blackhat`, spawn `from_house_bh_dos` (già davanti alla porta `door_bh_dos`).
+  - Atlante `assets/tilesets/house_bh_dos_props.png` (768 × 336, 110 tile), in Git con la mappa (§6.1). 17 rettangoli di collisione.
+  - **Mappa esterna** (`tools/gen_blackhat_map.py`, rigenerata): cartello del pack (`info_tall2`) in (46, 33), a **sinistra** della porta del New Club perché a destra c'è la coda; oggetto `sign` `sign_newclub` con il testo "New Club - Discoteca". Cambiano solo 2 celle (`decor` e `above` in (46, 33–34)); l'atlante `blackhat_props.png` resta identico (le tile esistevano già).
+- Perché: claudio ha chiesto l'interno dell'edificio del DoS, ben diverso dagli altri interni; personaggio e punto di partenza concordati con il thread del minigioco "Creare il minigioco sul DoS".
+- File: `tools/gen_blackhat_interiors.py`, `tools/gen_blackhat_map.py`, `maps/house_bh_dos.tmx`, `maps/house_bh_dos.tmj`, `maps/tilesets/house_bh_dos_props.tsx`, `assets/tilesets/house_bh_dos_props.png`, `maps/blackhat.tmx`, `maps/blackhat.tmj` (generati), `docs/STORY_BLACKHAT.md`.
+- Regole applicate:
+  - §7.3: solo pezzi di Cyberpunk City, nessun ingrandimento o riduzione (non serve l'approvazione del gruppo); pareti, pavimenti e piastrelle della pista solo ricolorati (regola 4);
+  - §7.4: atlante entro 4096 px;
+  - §8.1: nome `house_` + luogo, mappa e atlante generati insieme; la mappa esterna non è rifinita in Tiled e si rigenera con `--force` (copia `.bak` non tenuta);
+  - §8.2, §8.3: livelli e tipi di oggetti ammessi, punti ai piedi per NPC e spawn, `sign` come punto alla base del cartello;
+  - §8.4: `activity` su una console accanto all'NPC, `exit` che riporta davanti alla porta.
+- Controlli: `python3 tools/check_map.py` → `house_bh_dos.tmj: OK`, gli altri interni OK; `blackhat.tmj` passa da 2 a 1 errore atteso (`house_bh_phishing` non esiste ancora). Controllo 3 saltato: `assets.config.js` non esiste ancora. `npm test` non eseguibile: `game/` non ha ancora `package.json`. Resa statica della stanza con un robot del pack al posto del personaggio, per le proporzioni (anteprima nella cartella del progetto).
+- Da fare / aperto:
+  - conferma di claudio su Nadia e sulle sue battute (in attesa anche nella specifica `blackhat_dos.md`); sprite definitivo (ora `npc_segnaposto`);
+  - traduzione inglese in `maptext.en.js`: titolo "New Club", battute di Nadia, cartello `sign_newclub` (§6.4);
+  - `house_bh_dos` in `MAPS` e `house_bh_dos_props` in `TILED_TILESETS` di `assets.config.js`;
+  - prova nel gioco, quando il motore ci sarà: movimento, collisioni, tornelli, avvio di `bh_dos` dalla console, uscita.
