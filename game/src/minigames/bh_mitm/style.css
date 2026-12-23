@@ -21,6 +21,7 @@
   background: #161d33; color: #f1f5f9; font: inherit; font-weight: 600; cursor: pointer; }
 #mg-bh_mitm button:hover:not(:disabled) { background: #1f2946; }
 #mg-bh_mitm button:disabled { cursor: default; opacity: .5; }
+#mg-bh_mitm button.opt.good:disabled { opacity: 1; }
 #mg-bh_mitm button:focus-visible { outline: 3px solid var(--cyan-soft); outline-offset: 2px; }
 #mg-bh_mitm button.primary { background: #0e7490; border-color: #67e8f9; color: #fff; }
 #mg-bh_mitm button.primary:hover:not(:disabled) { background: #0f86a6; }
@@ -369,6 +370,27 @@
 }
 
 /* ================= schermi bassi (smartphone in orizzontale, 844 × 390) ================= */
+
+/* Domanda di previsione, difese con «Prova», bottino, prova finale */
+#mg-bh_mitm .predict { display: grid; gap: 6px; padding: 8px 10px; border-radius: 10px; border: 1px dashed #a78bfa; background: #17112b; }
+#mg-bh_mitm .predict .cap { color: #ddd6fe; }
+#mg-bh_mitm .drow { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: stretch; }
+#mg-bh_mitm .tryone { min-width: 76px; padding: 0 8px; font-size: 13px; border-color: #a16207; background: #1f1a07; color: #fef9c3; }
+#mg-bh_mitm .tryone.on { border-color: #facc15; background: #3a2e05; }
+#mg-bh_mitm .loot { list-style: none; display: grid; gap: 4px; }
+#mg-bh_mitm .loot .lt { display: flex; justify-content: space-between; gap: 8px; padding: 4px 10px; border-radius: 8px; border: 1px solid #334155; background: #0f1729; font-size: 14px; }
+#mg-bh_mitm .loot .lt b { color: var(--muted); font-weight: 600; }
+#mg-bh_mitm .loot .lt.yes { border-color: var(--pink); background: #2a0f22; }
+#mg-bh_mitm .loot .lt.yes b { color: #fbcfe8; }
+#mg-bh_mitm .loot .lt.no { border-color: #4ade80; background: #052e1a; }
+#mg-bh_mitm .loot .lt.no b { color: #bbf7d0; }
+#mg-bh_mitm .report.quiz { border-color: #a78bfa; }
+#mg-bh_mitm .report.quiz .kicker { color: #ddd6fe; }
+#mg-bh_mitm .report.quiz h3 { font-size: 19px; line-height: 1.35; }
+#mg-bh_mitm .qopts { display: grid; gap: 6px; }
+#mg-bh_mitm .report .result { min-height: 0; }
+#mg-bh_mitm .report .result.none { display: none; }
+
 @media (max-height: 440px) {
   #mg-bh_mitm header { min-height: 44px; padding: 2px 10px; gap: 8px; }
   #mg-bh_mitm .logo { width: 30px; height: 30px; }
@@ -418,4 +440,7 @@
   #mg-bh_mitm .result { padding: 4px 10px; font-size: 13px; }
   #mg-bh_mitm .report { padding: 12px 14px; gap: 8px; font-size: 14px; }
   #mg-bh_mitm .report h3 { font-size: 18px; }
+  #mg-bh_mitm .report.quiz h3 { font-size: 15px; }
+  #mg-bh_mitm .tryone { min-width: 64px; font-size: 12px; }
+  #mg-bh_mitm .loot .lt { padding: 2px 8px; font-size: 13px; }
 }

@@ -32,11 +32,9 @@ export default {
       marcoHello: 'Sì, sono qui!',
       oldApp: 'vecchia app: non cifrata',
       from: 'Da Lena a Marco',
-      fromMarco: 'Da Marco a Lena',
       bike: 'Ti presto la bici!',
       lock: 'Lucchetto {code}',
       time: 'Passa alle {time}',
-      reply: 'Ok, alle {time} sono lì!',
       inset: 'Lo schermo di Lena: uguale a prima. Per lei non cambia nulla.',
       clock1: '20:00',
       clock2: '22:00',
@@ -44,15 +42,12 @@ export default {
       v2: 'Marco arriva alle 10.',
       where: 'La bici?',
       beats: [
-        ['Questa è Lena, nel mio bar. Usa il Wi-Fi del locale, DataBar_Ospiti.',
-          'Scrive a Marco, che è a casa. Usa una vecchia app di chat, che non cifra i messaggi.',
+        ['Questa è Lena, nel mio bar, sul Wi-Fi del locale. Scrive a Marco, che è a casa, con una vecchia app di chat che non cifra i messaggi.',
           'Il messaggio passa dal mio router, poi attraversa la città fino a Marco. E la risposta fa la strada al contrario.'],
-        ['Ora qualcuno si siede tra Lena e il mio router.',
-          'Accende una rete con lo stesso nome della mia, ma con il segnale più forte.',
+        ['Ora qualcuno si siede tra Lena e il mio router e accende una rete con lo stesso nome della mia, ma con il segnale più forte.',
           'Il computer di Lena ci passa da solo. Da adesso tutto quello che scrive arriva prima a lui. E Lena non nota niente.'],
         ['Lena scrive di nuovo a Marco. Il messaggio si ferma da lui: lo apre, lo legge e si segna il codice del lucchetto.',
           'Poi cambia l’orario e lo rimanda. Marco legge un messaggio che Lena non ha mai scritto.',
-          'Anche la risposta viene ritoccata. Per tutti e due la conversazione è normale.',
           'Alle 8 alla bici arriva lui. Marco arriva alle 10. Questo è un man in the middle: legge, cambia e inventa, e nessuno se ne accorge.',
           'Ora tocca a te scoprire come si fa e come ci si difende. Ti autorizzo a provarlo sul Wi-Fi del mio bar: solo con il telefono di prova e con il mio collega Teo, mai con i clienti veri.'],
       ],
@@ -72,6 +67,12 @@ export default {
     passingNote: 'Sono siti in HTTPS: per ora vedi solo il loro nome.',
     routerName: 'Router del Data Bar',
     routerSignal: 'segnale: buono',
+    phones: '{n} telefoni collegati',
+    phonesOne: '1 telefono collegato',
+    predictTitle: 'Prima di vederlo: che cosa succederà?',
+    lootTitle: 'Che cosa ottieni',
+    loot: { bank: 'Password della banca', card: 'Password della tessera', money: '10 € della ricarica' },
+    yes: '✓ sì', no: '✗ no', notYet: 'non ancora',
     fakeRouter: 'Il tuo router',
     fakeSignal: 'segnale: ottimo',
     receiptTitle: 'Scontrino di Teo',
@@ -91,7 +92,7 @@ export default {
       place: 'Posizione',
       empty: 'da scegliere',
       noPassword: 'nessuna password',
-      places: { outside: 'fuori dal locale', back: 'in fondo al locale', tables: 'vicino ai tavoli' },
+      places: { outside: 'fuori, in macchina davanti alla vetrina', counter: 'dietro al bancone, accanto al router del bar', tables: 'vicino ai tavoli' },
       power: 'Accendi la rete finta',
       powered: '● Accesa',
     },
@@ -133,6 +134,8 @@ export default {
     nothingYet: 'nessuna ricarica',
     apply: 'Applica i due consigli',
     alone: 'Da sola:',
+    tryOne: 'Prova −1',
+    trying: 'In prova',
 
     // ----- percorso dei dati -----
     path: {
@@ -220,24 +223,32 @@ export default {
       },
       name: {
         ask: 'Scegli il nome della tua rete finta',
-        note: 'Il telefono di Teo si collega da solo alle reti che conosce già.',
+        note: 'Teo ha già usato il Wi-Fi del bar altre volte.',
         ok: 'Giusto: lo stesso nome della rete del bar. Il telefono di Teo la conosce già.',
-        why: { test: 'Il telefono di Teo non conosce questa rete: non ci va da solo.', free: 'Il telefono di Teo non conosce questa rete: non ci va da solo. E un nome così insospettisce.' },
-        hints: ['Il telefono riconosce le reti dal nome.', 'Scegli DataBar_Ospiti, lo stesso nome della rete del bar.'],
+        why: { guest: 'Il telefono cerca esattamente DataBar_Ospiti: un nome diverso, anche di poco, per lui è un’altra rete e non ci va da solo.', zero: 'Con lo zero al posto della O è un altro nome. Una persona distratta potrebbe sceglierla a mano, ma il telefono non ci va da solo.' },
+        hints: ['Il telefono riconosce le reti dal nome, lettera per lettera.', 'Scegli DataBar_Ospiti, lo stesso nome della rete del bar.'],
       },
       password: {
         ask: 'Scegli la password della tua rete finta',
-        note: 'Il telefono ricorda il nome della rete e anche come è protetta.',
+        note: 'Pensa a che cosa ricorda il telefono di Teo di questa rete.',
         ok: 'Giusto: la stessa password dello scontrino. Per il telefono è la stessa rete.',
-        why: { none: 'Il telefono ricorda nome e protezione: una rete senza password, per lui, è un’altra rete.', weak: 'Con un’altra password il telefono non riesce a collegarsi: per lui è un’altra rete.' },
-        hints: ['Ti serve la stessa protezione della rete vera.', 'Scegli caffe2026, la password stampata sullo scontrino.'],
+        why: { none: 'Il telefono ricorda nome e protezione: una rete senza password, per lui, è un’altra rete.', old: 'È la password dell’anno scorso: il telefono di Teo ha salvato quella nuova e con questa non riesce a collegarsi.' },
+        hints: ['Ti serve la stessa protezione della rete vera, con la password di oggi.', 'Scegli caffe2026, la password stampata sullo scontrino.'],
       },
       place: {
         ask: 'Scegli dove mettere il tuo router',
-        note: 'Tra due reti con lo stesso nome il telefono sceglie quella con il segnale più forte.',
+        note: 'Il router del bar è sul muro dietro al bancone. Teo si siede ai tavoli.',
         ok: 'Giusto: vicino ai tavoli il tuo segnale è più forte di quello del bar.',
-        why: { outside: 'Fuori dal locale il segnale arriva debole: il telefono resta sul router del bar.', back: 'In fondo al locale il segnale è più debole di quello del bar: il telefono resta sul router vero.' },
-        hints: ['Il telefono preferisce il segnale più forte.', 'Scegli «vicino ai tavoli», dove siede Teo.'],
+        why: { outside: 'Dalla macchina il segnale arriva debole attraverso la vetrina: il telefono resta sul router del bar.', counter: 'Accanto al router vero i due segnali arrivano ai tavoli uguali: il telefono non ha motivo di cambiare.' },
+        hints: ['Tra due reti con lo stesso nome il telefono sceglie il segnale più forte.', 'Scegli «vicino ai tavoli», dove siede Teo.'],
+      },
+      guessPower: {
+        ask: 'Prima di accendere: che cosa farà il telefono di Teo?',
+        note: 'Teo sta per entrare nel bar. Ci saranno due reti DataBar_Ospiti: la tua ha il segnale più forte.',
+        options: { alone: 'Passa da solo alla tua rete, senza chiedere niente', ask: 'Chiede a Teo quale delle due reti usare', stay: 'Resta sul router del bar, che conosce da più tempo' },
+        why: { ask: 'Il telefono non vede due reti: per lui è una sola, e non c’è niente da chiedere.', stay: 'Il telefono non sa quale delle due ha conosciuto prima: sceglie il segnale più forte.' },
+        ok: 'Giusto: per il telefono è la stessa rete, con il segnale migliore. Ora accendila e guarda.',
+        hints: ['Per il telefono le due reti hanno lo stesso nome e la stessa password.', 'Scegli «Passa da solo alla tua rete».'],
       },
       power: {
         ask: 'Accendi la rete finta e guarda il telefono di Teo',
@@ -248,7 +259,7 @@ export default {
       },
       defence: {
         ask: 'Scegli i due consigli da scrivere sul cartello del Wi-Fi',
-        note: 'Puoi provare ogni consiglio da solo prima di applicare la coppia.',
+        note: 'Spunta due consigli e premi Applica. Con «Prova» vedi un consiglio da solo, ma costa 1 punto.',
         ok: 'Giusto: Teo non si collega più da solo, e la banca la apre con i dati mobili.',
         tried: {
           daily: 'L’attacco passa: la nuova password è di nuovo sullo scontrino, e la leggi anche tu.',
@@ -263,6 +274,14 @@ export default {
         bruno: 'Bene. Il cartello lo appendo subito.',
         hints: ['Prova ogni consiglio da solo e guarda il percorso dei dati.', 'Scegli «Disattivare la connessione automatica» e «Per le cose importanti, dati mobili o VPN».'],
       },
+      guessVerify: {
+        ask: 'Teo ha seguito il cartello. Se riaccendi la rete finta, che cosa succede?',
+        note: 'Ha spento la connessione automatica e apre la banca con i dati mobili.',
+        options: { noJoin: 'Il telefono non si collega da solo, e la banca non passa da te', joins: 'Il telefono si collega lo stesso alla tua rete', warns: 'Il telefono avvisa Teo che la rete è falsa' },
+        why: { joins: 'Con la connessione automatica spenta il telefono aspetta che sia Teo a scegliere.', warns: 'Il telefono non sa riconoscere la copia: nessun avviso. Per questo servono i consigli del cartello.' },
+        ok: 'Giusto. Ora prova davvero.',
+        hints: ['Ripensa a che cosa fa ognuno dei due consigli.', 'Scegli «Il telefono non si collega da solo».'],
+      },
       verify: {
         button: 'Riaccendi la rete finta',
         ask: 'Riaccendi la rete finta e guarda che cosa succede',
@@ -275,11 +294,11 @@ export default {
       visit: {
         ask: 'Scegli tutto quello che sai della visita di Teo alla banca, poi premi Conferma',
         note: 'Teo è ancora sulla tua rete e apre la sua banca. I pacchetti passano da te, ma sono cifrati.',
-        items: { site: 'Il nome del sito', time: 'L’ora', size: 'Quanti dati passano', password: 'La password', balance: 'Il saldo del conto', pages: 'Le pagine che apre' },
+        items: { site: 'Il nome del sito', time: 'L’ora', size: 'Quanti dati passano', ip: 'L’indirizzo del telefono di Teo', password: 'La password', pages: 'Le pagine che apre' },
         why: { inside: '«{item}»: è dentro la busta chiusa, non lo vedi.', outside: '«{item}»: è scritto fuori dalla busta, lo vedi anche tu.' },
-        ok: 'Giusto: vedi il nome del sito, l’ora e quanti dati passano. Quello che c’è dentro no.',
+        ok: 'Giusto: vedi il nome del sito, l’ora, quanti dati passano e da quale telefono. Quello che c’è dentro no.',
         bruno: 'Con HTTPS vedi la busta, non la lettera.',
-        hints: ['Guarda che cosa è scritto fuori da ogni pacchetto.', 'Scegli il nome del sito, l’ora e quanti dati passano.'],
+        hints: ['Guarda che cosa è scritto fuori da ogni pacchetto.', 'Scegli il nome del sito, l’ora, quanti dati passano e l’indirizzo del telefono.'],
       },
       tries: {
         ask: 'Prova i tre modi per leggere la password della banca',
@@ -303,6 +322,14 @@ export default {
         ok: 'Trovata: la password di Teo passa in chiaro e la leggi così com’è.',
         hints: ['La password parte quando Teo accede.', 'Tocca il pacchetto «Modulo d’accesso».'],
       },
+      guessSwap: {
+        ask: 'Se cambi il conto nella pagina di ricarica, che cosa vede Teo?',
+        note: 'La pagina viaggia in chiaro, in HTTP, e passa da te.',
+        options: { same: 'La stessa pagina, ma con il tuo conto', warning: 'Un avviso: la pagina è stata modificata', broken: 'Una pagina che non si carica' },
+        why: { warning: 'Su HTTP il browser non può controllare niente: non c’è nessun avviso.', broken: 'Questo succede con HTTPS, quando cambi un pacchetto cifrato. Su HTTP la pagina arriva come la mandi tu.' },
+        ok: 'Giusto: senza cifratura nessuno si accorge della modifica. Ora cambialo.',
+        hints: ['Ripensa a che cosa è successo quando hai cambiato il pacchetto della banca, e a che cosa c’è di diverso qui.', 'Scegli «La stessa pagina, ma con il tuo conto».'],
+      },
       swap: {
         ask: 'Cambia il conto su cui Teo ricarica la tessera',
         note: 'La pagina di ricarica sta passando da te.',
@@ -312,7 +339,7 @@ export default {
       },
       defence2: {
         ask: 'Scegli le due difese: una per il sito del bar, una per Teo',
-        note: 'Puoi provare ogni difesa da sola prima di applicare la coppia.',
+        note: 'Spunta due difese e premi Applica. Con «Prova» vedi una difesa da sola, ma costa 1 punto.',
         ok: 'Giusto: il bar protegge il suo sito, e Teo si protegge su tutti gli altri.',
         tried: {
           https: 'I pacchetti del sito diventano cifrati: non leggi e non cambi più nulla. Il sito del bar è a posto, ma ce ne sono altri in HTTP.',
@@ -327,6 +354,14 @@ export default {
         bruno: 'Oggi stesso chiamo chi ha fatto il sito della tessera.',
         hints: ['Una difesa tocca al bar, l’altra a Teo.', 'Scegli «Il bar porta il sito della tessera su HTTPS» e «Teo non prosegue quando il browser avvisa».'],
       },
+      guessVerify2: {
+        ask: 'Il sito ora è in HTTPS e Teo non ignora gli avvisi. Che cosa riesci a fare?',
+        note: 'Riprovi lo stesso attacco.',
+        options: { nothing: 'Né leggere la password né cambiare la pagina', readOnly: 'Leggere la password, ma non cambiare la pagina', changeOnly: 'Cambiare la pagina, ma non leggere la password' },
+        why: { readOnly: 'Con HTTPS il contenuto è cifrato: non leggi nemmeno la password.', changeOnly: 'Un pacchetto cifrato cambiato non torna: il browser se ne accorge e scarta la pagina.' },
+        ok: 'Giusto. Ora riprova davvero.',
+        hints: ['Ripensa a che cosa è successo con la banca.', 'Scegli «Né leggere la password né cambiare la pagina».'],
+      },
       verify2: {
         button: 'Riprova l’attacco',
         ask: 'Riprova l’attacco e guarda che cosa succede',
@@ -338,10 +373,52 @@ export default {
       },
     },
 
-    // ----- fine di un livello e dell'attività -----
+    // ----- prova finale e fine dell'attività -----
+    quiz: {
+      title: 'Prova finale',
+      intro: 'Tre situazioni nuove, fuori dal Data Bar. Scegli che cosa faresti.',
+      count: 'Domanda {n} di {total}',
+      next: 'Avanti ▸',
+      result: 'Vedi il risultato ▸',
+      questions: {
+        airport: {
+          text: 'All’aeroporto il telefono si collega da solo ad «Aeroporto_WiFi», una rete che hai usato mesi fa. Devi controllare il conto in banca.',
+          options: { data: 'Uso i dati mobili', known: 'Va bene: il telefono la conosce già', signal: 'Va bene, se il segnale è pieno' },
+          why: {
+            data: 'Giusto: una copia con lo stesso nome non si distingue da quella vera, e i dati mobili non passano da quel Wi-Fi.',
+            known: 'Il telefono riconosce le reti solo da nome e password: una copia, per lui, è la stessa rete.',
+            signal: 'Il segnale pieno può essere proprio quello della copia, se chi la accende è vicino a te.',
+          },
+        },
+        http: {
+          text: 'Il sito della tua palestra è in HTTP e il browser scrive «Non sicuro». Ti chiede la password per prenotare.',
+          options: { goOn: 'Continuo: è un sito che uso sempre', back: 'Torno indietro e avviso la palestra', later: 'Scrivo la password e la cambio dopo' },
+          why: {
+            back: 'Giusto: su HTTP la password passa in chiaro. Chi gestisce il sito deve passare a HTTPS.',
+            goOn: 'Proprio come Teo: chi sta in mezzo legge la password così com’è.',
+            later: 'Chi sta in mezzo la legge subito e può usarla prima che tu la cambi.',
+          },
+        },
+        cert: {
+          text: 'Sul Wi-Fi dell’hotel la tua posta mostra «La connessione non è privata».',
+          options: { reload: 'Ricarico finché l’avviso sparisce', trust: 'Proseguo: l’hotel è un posto affidabile', leave: 'Chiudo e uso i dati mobili' },
+          why: {
+            leave: 'Giusto: l’avviso dice che qualcuno potrebbe essere in mezzo. Con i dati mobili esci da quella rete.',
+            reload: 'Se l’avviso sparisce non vuol dire che chi sta in mezzo se n’è andato: non fidarti di quella rete.',
+            trust: 'Non sai chi altro c’è sulla rete dell’hotel: l’avviso vale ovunque.',
+          },
+        },
+      },
+    },
+    final: {
+      kicker: 'Attività completata',
+      quiz: 'Prova finale: {first} risposte giuste su {total} al primo tentativo',
+      bruno: 'Adesso sai che cosa succede quando qualcuno si mette in mezzo, e come fermarlo. Grazie per l’aiuto!',
+    },
+
+    // ----- fine di un livello -----
     recap: {
       kicker: 'Livello {level} completato',
-      last: 'Attività completata',
       levels: [
         {
           points: [
@@ -357,11 +434,12 @@ export default {
             'Su un sito in HTTP legge la password e cambia la pagina, ma solo se la persona ignora l’avviso del browser.',
             'Contro questo attacco: siti in HTTPS con un certificato valido e mai proseguire dopo un avviso.',
           ],
-          bruno: 'Adesso sai che cosa succede quando qualcuno si mette in mezzo, e come fermarlo. Grazie per l’aiuto!',
+          bruno: 'Ultima cosa: vediamo se riconosci questi attacchi anche fuori dal mio bar.',
         },
       ],
       score: 'Livello {level} · {name}: ★ {score}/100',
-      stats: 'Errori: {errors} · Soluzioni viste: {hints}',
+      stats: 'Errori: {errors} · Difese provate: {tries} · Soluzioni viste: {hints}',
+      quiz: 'Prova finale ▸',
       next: 'Inizia il livello {level} ▸',
       close: 'Torna al gioco',
     },
@@ -398,11 +476,9 @@ export default {
       marcoHello: 'Yes, I’m here!',
       oldApp: 'old app: not encrypted',
       from: 'From Lena to Marco',
-      fromMarco: 'From Marco to Lena',
       bike: 'You can borrow my bike!',
       lock: 'Lock {code}',
       time: 'Pick it up at {time}',
-      reply: 'OK, I’ll be there at {time}!',
       inset: 'Lena’s screen: same as before. Nothing changes for her.',
       clock1: '8:00 pm',
       clock2: '10:00 pm',
@@ -410,15 +486,12 @@ export default {
       v2: 'Marco arrives at 10.',
       where: 'My bike?',
       beats: [
-        ['This is Lena, in my bar. She is using the bar’s Wi-Fi, DataBar_Ospiti.',
-          'She writes to Marco, who is at home. She uses an old chat app that does not encrypt messages.',
+        ['This is Lena, in my bar, on the bar’s Wi-Fi. She writes to Marco, who is at home, with an old chat app that does not encrypt messages.',
           'The message goes through my router, then across the city to Marco. And the reply takes the same road back.'],
-        ['Now someone sits down between Lena and my router.',
-          'He turns on a network with the same name as mine, but with a stronger signal.',
+        ['Now someone sits down between Lena and my router and turns on a network with the same name as mine, but with a stronger signal.',
           'Lena’s computer switches to it by itself. From now on, everything she writes reaches him first. And Lena notices nothing.'],
         ['Lena writes to Marco again. The message stops at him: he opens it, reads it and writes down the lock code.',
           'Then he changes the time and sends it on. Marco reads a message Lena never wrote.',
-          'The reply gets edited too. For both of them, the conversation looks normal.',
           'At 8, he is the one who shows up at the bike. Marco arrives at 10. This is a man in the middle: he reads, changes and invents, and nobody notices.',
           'Now it’s your turn to find out how it is done and how to defend against it. I authorise you to try it on my bar’s Wi-Fi: only with the test phone and my colleague Teo, never with real customers.'],
       ],
@@ -437,6 +510,12 @@ export default {
     passingNote: 'These sites use HTTPS: for now you only see their names.',
     routerName: 'Data Bar router',
     routerSignal: 'signal: good',
+    phones: '{n} phones connected',
+    phonesOne: '1 phone connected',
+    predictTitle: 'Before you see it: what will happen?',
+    lootTitle: 'What you get',
+    loot: { bank: 'Bank password', card: 'Loyalty card password', money: '€10 top-up' },
+    yes: '✓ yes', no: '✗ no', notYet: 'not yet',
     fakeRouter: 'Your router',
     fakeSignal: 'signal: excellent',
     receiptTitle: 'Teo’s receipt',
@@ -456,7 +535,7 @@ export default {
       place: 'Position',
       empty: 'to choose',
       noPassword: 'no password',
-      places: { outside: 'outside the bar', back: 'at the back of the bar', tables: 'near the tables' },
+      places: { outside: 'outside, in a car in front of the window', counter: 'behind the counter, next to the bar’s router', tables: 'near the tables' },
       power: 'Turn on the fake network',
       powered: '● On',
     },
@@ -497,6 +576,8 @@ export default {
     nothingYet: 'no top-up',
     apply: 'Apply the two tips',
     alone: 'On its own:',
+    tryOne: 'Try −1',
+    trying: 'Trying',
 
     path: {
       phone: 'Teo’s phone',
@@ -581,24 +662,32 @@ export default {
       },
       name: {
         ask: 'Choose the name of your fake network',
-        note: 'Teo’s phone joins networks it already knows by itself.',
+        note: 'Teo has used the bar’s Wi-Fi before.',
         ok: 'Right: the same name as the bar’s network. Teo’s phone already knows it.',
-        why: { test: 'Teo’s phone does not know this network: it will not join by itself.', free: 'Teo’s phone does not know this network: it will not join by itself. And a name like that is suspicious.' },
-        hints: ['The phone recognises networks by their name.', 'Choose DataBar_Ospiti, the same name as the bar’s network.'],
+        why: { guest: 'The phone looks for exactly DataBar_Ospiti: a different name, even slightly, is another network and it won’t join by itself.', zero: 'With a zero instead of the O it is another name. A distracted person might pick it by hand, but the phone won’t join by itself.' },
+        hints: ['The phone recognises networks by their name, letter by letter.', 'Choose DataBar_Ospiti, the same name as the bar’s network.'],
       },
       password: {
         ask: 'Choose the password of your fake network',
-        note: 'The phone remembers the network’s name and also how it is protected.',
+        note: 'Think about what Teo’s phone remembers about this network.',
         ok: 'Right: the same password as on the receipt. For the phone, it is the same network.',
-        why: { none: 'The phone remembers name and protection: a network without a password is, for the phone, a different network.', weak: 'With a different password the phone cannot connect: for the phone it is a different network.' },
-        hints: ['You need the same protection as the real network.', 'Choose caffe2026, the password printed on the receipt.'],
+        why: { none: 'The phone remembers name and protection: a network without a password is, for the phone, a different network.', old: 'That is last year’s password: Teo’s phone saved the new one and cannot connect with this.' },
+        hints: ['You need the same protection as the real network, with today’s password.', 'Choose caffe2026, the password printed on the receipt.'],
       },
       place: {
         ask: 'Choose where to put your router',
-        note: 'Between two networks with the same name, the phone picks the one with the stronger signal.',
+        note: 'The bar’s router is on the wall behind the counter. Teo sits at the tables.',
         ok: 'Right: near the tables your signal is stronger than the bar’s.',
-        why: { outside: 'Outside the bar the signal is weak: the phone stays on the bar’s router.', back: 'At the back of the bar the signal is weaker than the bar’s: the phone stays on the real router.' },
-        hints: ['The phone prefers the stronger signal.', 'Choose “near the tables”, where Teo sits.'],
+        why: { outside: 'From the car the signal is weak through the window: the phone stays on the bar’s router.', counter: 'Next to the real router both signals reach the tables equally: the phone has no reason to switch.' },
+        hints: ['Between two networks with the same name, the phone picks the stronger signal.', 'Choose “near the tables”, where Teo sits.'],
+      },
+      guessPower: {
+        ask: 'Before you turn it on: what will Teo’s phone do?',
+        note: 'Teo is about to walk in. There will be two DataBar_Ospiti networks: yours has the stronger signal.',
+        options: { alone: 'Switch to your network by itself, without asking', ask: 'Ask Teo which of the two networks to use', stay: 'Stay on the bar’s router, which it has known longer' },
+        why: { ask: 'The phone does not see two networks: for it there is only one, and nothing to ask.', stay: 'The phone does not know which one it met first: it picks the stronger signal.' },
+        ok: 'Right: for the phone it is the same network, with a better signal. Now turn it on and watch.',
+        hints: ['For the phone the two networks have the same name and password.', 'Choose “Switch to your network by itself”.'],
       },
       power: {
         ask: 'Turn on the fake network and watch Teo’s phone',
@@ -609,7 +698,7 @@ export default {
       },
       defence: {
         ask: 'Choose the two tips to write on the Wi-Fi sign',
-        note: 'You can try each tip on its own before applying the pair.',
+        note: 'Tick two tips and press Apply. “Try” shows one tip on its own, but costs 1 point.',
         ok: 'Right: Teo no longer joins by himself, and he opens his bank with mobile data.',
         tried: {
           daily: 'The attack works: the new password is on the receipt again, and you can read it too.',
@@ -624,6 +713,14 @@ export default {
         bruno: 'Good. I’ll put the sign up right away.',
         hints: ['Try each tip on its own and watch the data’s path.', 'Choose “Turn off auto-connect” and “For important things, mobile data or VPN”.'],
       },
+      guessVerify: {
+        ask: 'Teo followed the sign. If you turn the fake network back on, what happens?',
+        note: 'He turned off auto-connect and opens his bank with mobile data.',
+        options: { noJoin: 'The phone does not join by itself, and the bank does not pass through you', joins: 'The phone joins your network anyway', warns: 'The phone warns Teo that the network is fake' },
+        why: { joins: 'With auto-connect off the phone waits for Teo to choose.', warns: 'The phone can’t recognise the copy: no warning. That is why the tips on the sign are needed.' },
+        ok: 'Right. Now try it for real.',
+        hints: ['Think about what each of the two tips does.', 'Choose “The phone does not join by itself”.'],
+      },
       verify: {
         button: 'Turn the fake network back on',
         ask: 'Turn the fake network back on and watch what happens',
@@ -636,11 +733,11 @@ export default {
       visit: {
         ask: 'Choose everything you know about Teo’s visit to his bank, then press Confirm',
         note: 'Teo is still on your network and opens his bank. The packets pass through you, but they are encrypted.',
-        items: { site: 'The site name', time: 'The time', size: 'How much data passes', password: 'The password', balance: 'The account balance', pages: 'The pages he opens' },
+        items: { site: 'The site name', time: 'The time', size: 'How much data passes', ip: 'Teo’s phone address', password: 'The password', pages: 'The pages he opens' },
         why: { inside: '“{item}”: it is inside the sealed envelope, you can’t see it.', outside: '“{item}”: it is written outside the envelope, you can see it too.' },
-        ok: 'Right: you see the site name, the time and how much data passes. Not what is inside.',
+        ok: 'Right: you see the site name, the time, how much data passes and from which phone. Not what is inside.',
         bruno: 'With HTTPS you see the envelope, not the letter.',
-        hints: ['Look at what is written outside each packet.', 'Choose the site name, the time and how much data passes.'],
+        hints: ['Look at what is written outside each packet.', 'Choose the site name, the time, how much data passes and the phone address.'],
       },
       tries: {
         ask: 'Try the three ways to read the bank password',
@@ -664,6 +761,14 @@ export default {
         ok: 'Found: Teo’s password travels in plain text and you read it as it is.',
         hints: ['The password is sent when Teo logs in.', 'Tap the “Login form” packet.'],
       },
+      guessSwap: {
+        ask: 'If you change the account on the top-up page, what does Teo see?',
+        note: 'The page travels in plain text, on HTTP, and passes through you.',
+        options: { same: 'The same page, but with your account', warning: 'A warning: the page has been modified', broken: 'A page that does not load' },
+        why: { warning: 'On HTTP the browser can’t check anything: there is no warning.', broken: 'That happens with HTTPS, when you change an encrypted packet. On HTTP the page arrives as you send it.' },
+        ok: 'Right: without encryption nobody notices the change. Now change it.',
+        hints: ['Think about what happened when you changed the bank’s packet, and what is different here.', 'Choose “The same page, but with your account”.'],
+      },
       swap: {
         ask: 'Change the account Teo tops up his card to',
         note: 'The top-up page is passing through you.',
@@ -673,7 +778,7 @@ export default {
       },
       defence2: {
         ask: 'Choose the two defences: one for the bar’s site, one for Teo',
-        note: 'You can try each defence on its own before applying the pair.',
+        note: 'Tick two defences and press Apply. “Try” shows one defence on its own, but costs 1 point.',
         ok: 'Right: the bar protects its site, and Teo protects himself on all the others.',
         tried: {
           https: 'The site’s packets become encrypted: you can no longer read or change anything. The bar’s site is fixed, but there are others on HTTP.',
@@ -688,6 +793,14 @@ export default {
         bruno: 'I’ll call whoever built the loyalty card site today.',
         hints: ['One defence is up to the bar, the other to Teo.', 'Choose “The bar moves the loyalty card site to HTTPS” and “Teo does not go on when the browser warns him”.'],
       },
+      guessVerify2: {
+        ask: 'The site is now on HTTPS and Teo does not ignore warnings. What can you do?',
+        note: 'You try the same attack again.',
+        options: { nothing: 'Neither read the password nor change the page', readOnly: 'Read the password, but not change the page', changeOnly: 'Change the page, but not read the password' },
+        why: { readOnly: 'With HTTPS the content is encrypted: you can’t even read the password.', changeOnly: 'A changed encrypted packet does not add up: the browser notices and drops the page.' },
+        ok: 'Right. Now try it for real.',
+        hints: ['Think about what happened with the bank.', 'Choose “Neither read the password nor change the page”.'],
+      },
       verify2: {
         button: 'Try the attack again',
         ask: 'Try the attack again and watch what happens',
@@ -699,9 +812,50 @@ export default {
       },
     },
 
+    quiz: {
+      title: 'Final test',
+      intro: 'Three new situations, outside the Data Bar. Choose what you would do.',
+      count: 'Question {n} of {total}',
+      next: 'Next ▸',
+      result: 'See the result ▸',
+      questions: {
+        airport: {
+          text: 'At the airport your phone joins “Aeroporto_WiFi” by itself, a network you used months ago. You need to check your bank account.',
+          options: { data: 'I use mobile data', known: 'Fine: the phone already knows it', signal: 'Fine, if the signal is full' },
+          why: {
+            data: 'Right: a copy with the same name can’t be told apart from the real one, and mobile data does not go over that Wi-Fi.',
+            known: 'The phone recognises networks only by name and password: a copy is, for it, the same network.',
+            signal: 'The full signal may be exactly the copy’s, if whoever runs it is close to you.',
+          },
+        },
+        http: {
+          text: 'Your gym’s website is on HTTP and the browser says “Not secure”. It asks for your password to book a class.',
+          options: { goOn: 'I continue: I always use this site', back: 'I go back and tell the gym', later: 'I type the password and change it later' },
+          why: {
+            back: 'Right: on HTTP the password travels in plain text. Whoever runs the site must move to HTTPS.',
+            goOn: 'Just like Teo: the man in the middle reads the password as it is.',
+            later: 'The man in the middle reads it at once and can use it before you change it.',
+          },
+        },
+        cert: {
+          text: 'On the hotel Wi-Fi your email shows “Your connection is not private”.',
+          options: { reload: 'I reload until the warning goes away', trust: 'I go on: the hotel is a trustworthy place', leave: 'I close it and use mobile data' },
+          why: {
+            leave: 'Right: the warning says someone may be in the middle. With mobile data you leave that network.',
+            reload: 'If the warning goes away it does not mean the man in the middle has left: don’t trust that network.',
+            trust: 'You don’t know who else is on the hotel network: the warning counts everywhere.',
+          },
+        },
+      },
+    },
+    final: {
+      kicker: 'Activity completed',
+      quiz: 'Final test: {first} right answers out of {total} at the first try',
+      bruno: 'Now you know what happens when someone gets in the middle, and how to stop them. Thanks for your help!',
+    },
+
     recap: {
       kicker: 'Level {level} completed',
-      last: 'Activity completed',
       levels: [
         {
           points: [
@@ -717,11 +871,12 @@ export default {
             'On an HTTP site he reads the password and changes the page, but only if the person ignores the browser’s warning.',
             'Against this attack: HTTPS sites with a valid certificate, and never going on after a warning.',
           ],
-          bruno: 'Now you know what happens when someone gets in the middle, and how to stop them. Thanks for your help!',
+          bruno: 'One last thing: let’s see if you can spot these attacks outside my bar too.',
         },
       ],
       score: 'Level {level} · {name}: ★ {score}/100',
-      stats: 'Mistakes: {errors} · Solutions shown: {hints}',
+      stats: 'Mistakes: {errors} · Defences tried: {tries} · Solutions shown: {hints}',
+      quiz: 'Final test ▸',
       next: 'Start level {level} ▸',
       close: 'Back to the game',
     },

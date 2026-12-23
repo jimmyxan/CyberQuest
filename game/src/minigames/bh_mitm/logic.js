@@ -1,7 +1,7 @@
 // Regole dell'attività bh_mitm, senza DOM e senza testi. Specifica: docs/blackhat_mitm.md
-import { STEPS, BUILT, OPTIONS, PAIRS, MULTI, TRIES, CLEAR, FORM, SITES, RECEIPT, RECEIPT_PICKS, NETWORKS, CONNECTED, WIFI } from './data.js';
+import { STEPS, BUILT, OPTIONS, PAIRS, MULTI, TRIES, CLEAR, FORM, SITES, RECEIPT, RECEIPT_PICKS, NETWORKS, CONNECTED, WIFI, PHONES, QUIZ } from './data.js';
 
-export const SCORE = { start: 100, hint: 10, error: 2, min: 40 };
+export const SCORE = { start: 100, hint: 10, error: 2, tryAlone: 1, min: 40 };
 export const HINT2_AFTER = 2;   // errori nel passo prima che si possa vedere la soluzione
 
 function shuffle(list, random) {
@@ -29,7 +29,7 @@ export function newGame({ random = Math.random } = {}) {
     choice: null,      // ultima scelta del passo
     fails: 0,          // errori nel passo
     hint: 0,           // suggerimento mostrato: 0, 1, 2
-    tally: Object.fromEntries([...new Set(STEPS.map(s => s.level))].map(l => [l, { errors: 0, hints: 0 }])),
+    tally: Object.fromEntries([...new Set(STEPS.map(s => s.level))].map(l => [l, { errors: 0, hints: 0, tries: 0 }])),
     found: [],         // righe dello scontrino trovate
     config: {},        // rete finta: name, password, place
     powered: false,    // la rete finta è accesa
@@ -41,14 +41,18 @@ export function newGame({ random = Math.random } = {}) {
     opened: [],        // livello 2: pacchetti in chiaro aperti
     swapped: false,    // livello 2: conto della ricarica sostituito
     recap: 0,          // livello appena finito: si mostra il suo riepilogo prima di continuare
+    alone: [],         // difese provate da sole nel passo (ognuna costa SCORE.tryAlone una volta)
+    preview: null,     // difesa provata da sola che si sta guardando
+    applied: null,     // coppia applicata con Applica
+    quiz: null,        // prova finale: { at, order, choice, done, fails, first }
   };
 }
 
 export const step = g => STEPS[g.at];
 export const tally = g => g.tally[step(g).level];
 export function score(g, level = step(g).level) {
-  const { errors, hints } = g.tally[level];
-  return Math.max(SCORE.min, SCORE.start - hints * SCORE.hint - errors * SCORE.error);
+  const { errors, hints, tries } = g.tally[level];
+  return Math.max(SCORE.min, SCORE.start - hints * SCORE.hint - errors * SCORE.error - tries * SCORE.tryAlone);
 }
 export const stagesOf = level => [...new Set(STEPS.filter(s => s.level === level).map(s => s.stage))];
 export function place(g) {
@@ -113,16 +117,24 @@ export function openPacket(g, id) {
   g.opened = [...g.opened, id];
   return outcome(g, id === FORM, id);
 }
-// Correggi: si accende o si spegne una difesa, al massimo due. Accesa da sola mostra il suo effetto.
+// Correggi: si spunta o si toglie una difesa, al massimo due. Spuntare non mostra niente: l'effetto si vede
+// con Applica (la coppia) o con Prova (una difesa da sola, che costa un punto).
 // Vale anche per la scelta multipla dell'Osserva del livello 2, senza limite.
 export function toggleDefence(g, id) {
   const kind = step(g).kind;
   const group = PAIRS[step(g).id] ?? MULTI[step(g).id];
   if (g.done || !['pair', 'multi'].includes(kind) || !group.list.includes(id)) return null;
-  if (g.set.includes(id)) { g.set = g.set.filter(x => x !== id); g.last = g.set.at(-1) ?? null; return { out: 'info', why: null }; }
-  if (kind === 'pair' && g.set.length === 2) return null;
-  g.set = [...g.set, id];
-  g.last = id;
+  if (g.set.includes(id)) g.set = g.set.filter(x => x !== id);
+  else if (kind === 'pair' && g.set.length === 2) return null;
+  else g.set = [...g.set, id];
+  if (kind === 'pair') Object.assign(g, { preview: null, applied: null });
+  return { out: 'info', why: null };
+}
+// Correggi: prova una difesa da sola e guarda il suo effetto. La prima prova di ogni difesa costa SCORE.tryAlone.
+export function tryDefence(g, id) {
+  if (!can(g, 'pair') || !PAIRS[step(g).id].list.includes(id) || g.preview === id) return null;
+  if (!g.alone.includes(id)) { g.alone = [...g.alone, id]; tally(g).tries++; }
+  Object.assign(g, { preview: id, applied: null });
   return { out: 'info', why: id };
 }
 // Correggi: conferma della coppia. Con una difesa sbagliata si legge la sua spiegazione.
@@ -138,6 +150,7 @@ export function confirm(g) {
   const pair = PAIRS[step(g).id];
   if (!can(g, 'pair') || g.set.length !== 2) return null;
   const bad = g.set.find(id => !pair.right.includes(id));
+  Object.assign(g, { preview: null, applied: [...g.set] });   // la coppia applicata si vede sul telefono e nei riquadri
   if (bad) return outcome(g, false, bad);
   g.fixed = true;
   return outcome(g, true);
@@ -169,8 +182,34 @@ export function next(g) {
   const level = step(g).level;
   if (at >= STEPS.length || STEPS[at].level > BUILT) { g.won = true; g.recap = level; return true; }
   Object.assign(g, { at, order: drawOrder(STEPS[at], g.random), done: false, choice: null, fails: 0, hint: 0 });
-  if (['pair', 'multi'].includes(STEPS[at].kind)) Object.assign(g, { set: [], last: null });
+  if (['pair', 'multi'].includes(STEPS[at].kind)) Object.assign(g, { set: [], last: null, alone: [], preview: null, applied: null });
   if (STEPS[at].level !== level) Object.assign(g, { recap: level, last: null, replay: 0 });
+  return true;
+}
+
+// ----- prova finale: tre situazioni nuove, dopo l'ultimo livello -----
+export function startQuiz(g) {
+  if (!g.won || g.quiz) return false;
+  g.quiz = { at: 0, order: shuffle(QUIZ[0].options, g.random), choice: null, done: false, fails: 0, first: 0 };
+  return true;
+}
+export const question = g => QUIZ[g.quiz.at];
+// Risposta: giusta → { out: 'right' }; sbagliata → { out: 'wrong', why: id }. Conta le risposte giuste al primo tentativo.
+export function answer(g, id) {
+  const q = g.quiz;
+  if (!q || q.done || q.choice === id || !question(g).options.includes(id)) return null;
+  q.choice = id;
+  if (id === question(g).right) { q.done = true; if (!q.fails) q.first++; return { out: 'right', why: id }; }
+  q.fails++;
+  return { out: 'wrong', why: id };
+}
+// Domanda successiva; false dopo l'ultima.
+export function nextQuestion(g) {
+  const q = g.quiz;
+  if (!q?.done) return false;
+  if (q.at === QUIZ.length - 1) { q.over = true; return false; }
+  Object.assign(q, { at: q.at + 1, choice: null, done: false, fails: 0 });
+  q.order = shuffle(question(g).options, g.random);
   return true;
 }
 
@@ -178,10 +217,12 @@ export function next(g) {
 // path: 'normal' (telefono → router), 'mitm' (telefono → tu → router), 'none' (telefono non collegato), 'cell' (dati mobili).
 // screen: schermata del telefono: 'wifi', 'details' (dettagli della rete), 'quick' (impostazioni rapide).
 const SCREEN = { daily: 'wifi', hide: 'wifi', autojoin: 'details', mobile: 'quick' };
+// Difese che hanno effetto nella fase Correggi: quella provata da sola, oppure la coppia applicata.
+const active = g => (g.preview ? [g.preview] : g.applied ?? []);
 export const view = g => (step(g).level === 1 ? view1(g) : view2(g));
 function view1(g) {
   const s = step(g);
-  const defs = s.stage === 'verify' ? PAIRS.defence.right : g.set;
+  const defs = s.stage === 'verify' ? PAIRS.defence.right : active(g);
   const autojoinOff = defs.includes('autojoin');
   const mobile = defs.includes('mobile');
   let path = g.powered ? 'mitm' : 'normal';
@@ -189,7 +230,7 @@ function view1(g) {
   if (s.stage === 'fix') {
     if (autojoinOff) path = 'none';
     if (mobile) path = 'cell';
-    screen = SCREEN[g.last] ?? 'wifi';
+    screen = SCREEN[active(g).at(-1)] ?? 'wifi';
   }
   if (s.stage === 'verify') {
     path = g.replay === 2 ? 'cell' : 'none';
@@ -206,12 +247,14 @@ function view1(g) {
     screen,
     networks,
     connected,
+    // telefoni collegati al router del bar e al tuo (riquadro 3)
+    phones: { bar: PHONES - (path === 'normal' ? 0 : 1), fake: path === 'mitm' ? 1 : 0 },
     autojoin: !autojoinOff,
     mobile: path === 'cell',
     passing: path === 'mitm',
     // la password nuova compare sullo scontrino quando si prova a cambiarla ogni giorno
-    password: s.stage === 'fix' && g.set.includes('daily') ? WIFI.newPassword : WIFI.password,
-    hidden: s.stage === 'fix' && g.set.includes('hide'),
+    password: s.stage === 'fix' && defs.includes('daily') ? WIFI.newPassword : WIFI.password,
+    hidden: s.stage === 'fix' && defs.includes('hide'),
   };
 }
 
@@ -220,7 +263,7 @@ function view1(g) {
 const SCREEN2 = { https: 'card', warn: 'httpWarn', stars: 'card', selfsigned: 'cert' };
 function view2(g) {
   const s = step(g);
-  const defs = s.stage === 'verify' ? PAIRS.defence2.right : s.stage === 'fix' ? g.set : [];
+  const defs = s.stage === 'verify' ? PAIRS.defence2.right : s.stage === 'fix' ? active(g) : [];
   const secure = defs.includes('https');
   const back = defs.includes('warn') && !secure;                 // Teo torna indietro: non manda niente
   let screen = 'card', packets = 'card', domain = SITES.card;
@@ -229,9 +272,20 @@ function view2(g) {
     packets = 'bank'; domain = SITES.bank;
     screen = { open: 'bankError', cert: 'cert' }[g.last] ?? 'bank';
   }
-  if (s.stage === 'fix') screen = SCREEN2[g.last] ?? 'card';
+  if (s.stage === 'fix') screen = SCREEN2[active(g).at(-1)] ?? 'card';
   if (back) packets = 'none';
   const account = s.id === 'swap' && g.swapped ? 'you' : s.id === 'verify2' && g.replay === 2 ? 'bar' : null;
+  // Che cosa ottiene chi sta in mezzo: true sì, false no, null non ancora provato.
+  const after = id => STEPS.indexOf(s) > STEPS.findIndex(x => x.id === id);
+  let loot = { bank: after('visit') ? false : null, card: null, money: null };
+  if (s.stage === 'attack') {
+    loot.card = g.opened.includes(FORM) || after('packet') ? true : null;
+    loot.money = g.swapped || after('swap') ? true : null;
+  }
+  if (s.stage === 'fix' || s.stage === 'verify') {
+    const open = !secure && !back;
+    loot = { bank: false, card: open, money: open };
+  }
   return {
     path: 'mitm',
     screen,
@@ -244,6 +298,7 @@ function view2(g) {
     recharge: g.swapped && s.stage === 'attack' ? 'you' : 'bar',
     account,                                                    // chi riceve i 10 € (null = nessuna ricarica)
     canSwap: s.id === 'swap' && !g.swapped,
+    loot,
     // pacchetti in chiaro che si leggono: tutti aperti dopo il passo dei pacchetti
     opened: s.id === 'packet' ? g.opened : CLEAR,
   };

@@ -1,9 +1,10 @@
 // Finestra dell'attività. Contratto: LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §3.
 // Attività bh_mitm (man in the middle). Specifica: docs/blackhat_mitm.md
 import texts from './texts.js';
-import { LEVELS, OPTIONS, MULTI, TRIES, CLEAR, FORM, SITES, TEO, ACCOUNTS, BANK_PACKETS, RECEIPT, PASSING, WIFI, INTRO } from './data.js';
+import { LEVELS, OPTIONS, MULTI, TRIES, CLEAR, FORM, SITES, TEO, ACCOUNTS, BANK_PACKETS, RECEIPT, PASSING, WIFI, INTRO, QUIZ } from './data.js';
 import {
-  newGame, step, place, score, stagesOf, view, tapNet, pickLine, choose, power, swap, tryWay, openPacket, toggleDefence, confirm, verify, next,
+  newGame, step, place, score, stagesOf, view, tapNet, pickLine, choose, power, swap, tryWay, openPacket, toggleDefence, tryDefence, confirm, verify, next,
+  startQuiz, question, answer, nextQuestion,
   requestHint, hasSolution, canSolve,
 } from './logic.js';
 import { scene, vignetteBike, vignetteEmpty } from './scene.js';
@@ -93,6 +94,7 @@ function start({ root, t, done, finish, signal }) {
   const button = (content, fn, attrs = {}) => el('button', {
     type: 'button', ...attrs, onclick: e => { if (e.detail < 2 && performance.now() - shownAt >= GUARD) fn(e); },
   }, ...[content].flat());
+  const lockIf = no => (no ? { disabled: '' } : {});
   root.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });
   // Il Tab gira dentro la finestra: fuori, i tasti arriverebbero al motore.
   root.addEventListener('keydown', e => {
@@ -211,10 +213,6 @@ function start({ root, t, done, finish, signal }) {
     const marked = text => el('mark', {}, text);
     const lockLine = hi => (hi ? el('span', {}, fill(x.lock, { code: '' }), marked('4071')) : fill(x.lock, { code: '4071' }));
     const timeLine = (from, to) => (to ? el('span', {}, fill(x.time, { time: '' }), changed(from, to)) : fill(x.time, { time: from }));
-    const replyLine = (from, to) => {
-      const [a, b] = x.reply.split('{time}');
-      return to ? el('span', {}, a, changed(from, to), b) : fill(x.reply, { time: from });
-    };
 
     function base() {
       [tWifi, tWifi2, bLena, bMarco, tNote, inset, card, vign].forEach(n => on(n, false));
@@ -229,8 +227,8 @@ function start({ root, t, done, finish, signal }) {
       base();
       if (s === 0) {
         on(tWifi);
-        if (b >= 1) bubble(bLena, [x.lenaHello], x.oldApp);
-        if (b === 2) {
+        bubble(bLena, [x.lenaHello], x.oldApp);
+        if (b === 1) {
           await travel('p-blue'); if (!alive()) return;
           bubble(bMarco, [x.marcoHello]);
           await wait(400); if (!alive()) return;
@@ -240,8 +238,8 @@ function start({ root, t, done, finish, signal }) {
       }
       vis('hacker');
       if (s === 1) {
-        on(b === 0 ? tWifi : tWifi2);
-        if (b === 2) {
+        on(tWifi2);
+        if (b === 1) {
           q('p-blue').style.opacity = 0.25; vis('cut'); vis('p-red'); on(inset);
           await travel('p-to-hacker', 900); if (!alive()) return;
           await travel('p-hacker-out', 1500);
@@ -249,7 +247,7 @@ function start({ root, t, done, finish, signal }) {
         return;
       }
       q('p-blue').style.opacity = 0.25; vis('cut'); vis('p-red');
-      if (b >= 3) { on(vign); return; }
+      if (b >= 2) { on(vign); return; }
       on(tNote, b > 0);
       if (b === 0) {
         await travel('p-to-hacker', 1000); if (!alive()) return;
@@ -263,15 +261,6 @@ function start({ root, t, done, finish, signal }) {
         on(card, false);
         await travel('p-hacker-out', 1500); if (!alive()) return;
         bubble(bMarco, [x.bike, lockLine(false), timeLine('10')]);
-      }
-      if (b === 2) {
-        bubble(bMarco, [replyLine('10')]);
-        await travel('p-back-to-hacker', 1400); if (!alive()) return;
-        msgCard(x.fromMarco, [replyLine('10', '8')]);
-        await wait(1300); if (!alive()) return;
-        on(card, false);
-        await travel('p-hacker-lena', 900); if (!alive()) return;
-        bubble(bLena, [replyLine('8')]);
       }
     }
 
@@ -311,8 +300,23 @@ function start({ root, t, done, finish, signal }) {
     onHint = () => { requestHint(g); render(); };
 
     const bar = title => el('div', { class: 'bar' }, el('span', { class: 'ttl' }, title));
-    const lockIf = no => (no ? { disabled: '' } : {});
     const mark = id => (g.choice !== id ? '' : g.done ? 'good' : 'last');
+    // Domanda di previsione: che cosa succederà, prima di vederlo.
+    const predictCard = () => {
+      const s = step(g), x = t.steps[s.id];
+      return el('div', { class: 'predict', role: 'group', 'aria-label': x.ask }, el('p', { class: 'cap' }, `🔮 ${t.predictTitle}`),
+        ...g.order.map(id => button(x.options[id], () => act(() => choose(g, id)), { class: `opt ${mark(id)}`, 'data-k': `o-${id}`, ...lockIf(g.done) })));
+    };
+    // Difese della fase Correggi: si spuntano (gratis) o si provano da sole (−1 punto).
+    const defenceRows = () => g.order.map(id => {
+      const on = g.set.includes(id), d = t.defences[id], trying = g.preview === id;
+      return el('div', { class: 'drow' },
+        button([el('i', { class: 'box', 'aria-hidden': 'true' }, on ? '✓' : ''), el('b', {}, d.title), el('span', {}, d.text)],
+          () => act(() => toggleDefence(g, id)),
+          { class: `opt check ${on ? 'on' : ''}`, 'aria-pressed': String(on), 'data-k': `d-${id}`, ...lockIf(g.done || (!on && g.set.length === 2)) }),
+        button(trying ? t.trying : t.tryOne, () => act(() => tryDefence(g, id)),
+          { class: `tryone ${trying ? 'on' : ''}`, 'aria-pressed': String(trying), 'aria-label': `${t.tryOne}: ${d.title}`, 'data-k': `y-${id}`, ...lockIf(g.done) }));
+    });
 
     function act(move) {
       const s = step(g), x = t.steps[s.id];
@@ -468,6 +472,7 @@ function start({ root, t, done, finish, signal }) {
               () => act(() => choose(g, oid)), { class: `opt ${mark(oid)}`, 'data-k': `o-${oid}` })))] : []));
         });
         nodes = [...rows,
+          ...(s.predict ? [predictCard()] : []),
           g.powered ? el('p', { class: 'on-air' }, c.powered)
             : button(c.power, () => act(() => power(g)), { class: 'primary', 'data-k': 'power', ...lockIf(s.kind !== 'action' || g.done) }),
           ...(g.powered ? passing() : [])];
@@ -475,19 +480,15 @@ function start({ root, t, done, finish, signal }) {
       if (s.stage === 'fix') {
         title = t.signTitle;
         nodes = [
-          ...g.order.map(id => {
-            const on = g.set.includes(id), d = t.defences[id];
-            return button([el('i', { class: 'box', 'aria-hidden': 'true' }, on ? '✓' : ''), el('b', {}, d.title), el('span', {}, d.text)],
-              () => act(() => toggleDefence(g, id)),
-              { class: `opt check ${on ? 'on' : ''}`, 'aria-pressed': String(on), 'data-k': `d-${id}`, ...lockIf(g.done || (!on && g.set.length === 2)) });
-          }),
+          ...defenceRows(),
           button(t.apply, () => act(() => confirm(g)), { class: 'primary', 'data-k': 'apply', ...lockIf(g.done || g.set.length !== 2) }),
           ...passing()];
       }
       if (s.stage === 'verify') {
         title = t.verifyTitle;
         const x = t.steps.verify;
-        nodes = [button(x.button, () => act(() => verify(g)), { class: 'primary', 'data-k': 'verify', ...lockIf(g.replay > 0) }),
+        nodes = [...(s.predict ? [predictCard()] : []),
+          button(x.button, () => act(() => verify(g)), { class: 'primary', 'data-k': 'verify', ...lockIf(g.replay > 0 || s.kind !== 'verify') }),
           el('ol', { class: 'log' }, ...[x.replay, x.ok].slice(0, g.replay).map(line => el('li', {}, `✓ ${line}`))),
           ...(g.replay ? passing() : [])];
       }
@@ -495,6 +496,7 @@ function start({ root, t, done, finish, signal }) {
     }
 
     // ----- 3 · la rete e i siti -----
+    const phonesText = n => (n === 1 ? t.phonesOne : fill(t.phones, { n }));
     function renderRight(v) {
       const r = t.receipt;
       const picking = step(g).kind === 'pick' && !g.done;
@@ -508,8 +510,10 @@ function start({ root, t, done, finish, signal }) {
       };
       const fake = g.powered && v.path === 'mitm';
       right.replaceChildren(bar(t.rightTitle), el('div', { class: 'page' },
-        el('div', { class: 'node' }, el('span', { class: 'dot' }), el('span', {}, t.routerName), el('small', {}, t.routerSignal)),
-        ...(g.powered ? [el('div', { class: `node evil ${fake ? '' : 'off'}` }, el('span', { class: 'dot' }), el('span', {}, t.fakeRouter), el('small', {}, t.fakeSignal))] : []),
+        el('div', { class: 'node site' }, el('span', { class: 'dot' }), el('span', { class: 'nm' }, t.routerName),
+          el('small', {}, `${t.routerSignal} · ${phonesText(v.phones.bar)}`)),
+        ...(g.powered ? [el('div', { class: `node site evil ${fake ? '' : 'off'}` }, el('span', { class: 'dot' }), el('span', { class: 'nm' }, t.fakeRouter),
+          el('small', {}, `${t.fakeSignal} · ${phonesText(v.phones.fake)}`))] : []),
         el('div', { class: `receipt ${picking ? 'picking' : ''}`, role: 'group', 'aria-label': t.receiptTitle },
           el('div', { class: 'rh' }, r.head), ...RECEIPT.map(line), el('div', { class: 'rt' }, r.thanks))));
     }
@@ -606,24 +610,27 @@ function start({ root, t, done, finish, signal }) {
         }), ...packetList(v)];
       }
       if (s.id === 'packet') { title = t.packetTitle; nodes = packetList(v, { tappable: !g.done }); }
-      if (s.id === 'swap') {
+      if (s.id === 'swap' || s.id === 'guessSwap') {
         title = t.swapTitle;
         const account = ACCOUNTS[g.swapped ? 'you' : 'bar'];
-        nodes = [el('div', { class: `swapcard ${g.swapped ? 'done' : ''}` }, el('p', { class: 'cap' }, `⚠ ${t.clear} · ${t.swapCard}`),
-          el('code', {}, fill(t.phone.recharge, { amount: ACCOUNTS.amount, account })),
-          g.swapped ? el('p', { class: 'on-air' }, fill(t.swapped, { account: ACCOUNTS.you }))
-            : button(fill(t.swapButton, { account: ACCOUNTS.you }), () => act(() => swap(g)), { class: 'primary', 'data-k': 'swap' }))];
+        nodes = [...(s.predict ? [predictCard()] : []),
+          el('div', { class: `swapcard ${g.swapped ? 'done' : ''}` }, el('p', { class: 'cap' }, `⚠ ${t.clear} · ${t.swapCard}`),
+            el('code', {}, fill(t.phone.recharge, { amount: ACCOUNTS.amount, account })),
+            g.swapped ? el('p', { class: 'on-air' }, fill(t.swapped, { account: ACCOUNTS.you }))
+              : button(fill(t.swapButton, { account: ACCOUNTS.you }), () => act(() => swap(g)), { class: 'primary', 'data-k': 'swap', ...lockIf(s.id !== 'swap') }))];
       }
       if (s.stage === 'fix') {
         title = t.fixTitle;
-        nodes = [...checks(g.order, id => t.defences[id], g.done, 2),
+        nodes = [...defenceRows(),
           button(t.apply, () => act(() => confirm(g)), { class: 'primary', 'data-k': 'apply', ...lockIf(g.done || g.set.length !== 2) }),
           ...packetList(v)];
       }
       if (s.stage === 'verify') {
         title = t.verifyTitle;
-        nodes = [button(x.button, () => act(() => verify(g)), { class: 'primary', 'data-k': 'verify', ...lockIf(g.replay > 0) }),
-          el('ol', { class: 'log' }, ...[x.replay, x.ok].slice(0, g.replay).map(line => el('li', {}, `✓ ${line}`))),
+        const xv = t.steps.verify2;
+        nodes = [...(s.predict ? [predictCard()] : []),
+          button(xv.button, () => act(() => verify(g)), { class: 'primary', 'data-k': 'verify', ...lockIf(g.replay > 0 || s.kind !== 'verify') }),
+          el('ol', { class: 'log' }, ...[xv.replay, xv.ok].slice(0, g.replay).map(line => el('li', {}, `✓ ${line}`))),
           ...(g.replay ? packetList(v) : [])];
       }
       middle.replaceChildren(bar(title), el('div', { class: 'page' }, ...nodes));
@@ -636,7 +643,10 @@ function start({ root, t, done, finish, signal }) {
       const acc = (who, label) => el('div', { class: `acc ${v.account === who ? 'got' : ''}` }, el('span', {}, label), el('code', {}, ACCOUNTS[who]),
         el('b', {}, v.account === who ? fill(t.received, { amount: ACCOUNTS.amount }) : t.nothingYet));
       const showCard = step(g).id !== 'visit' && step(g).id !== 'tries';
+      const lootRow = id => el('li', { class: `lt ${v.loot[id] === true ? 'yes' : v.loot[id] === false ? 'no' : ''}` },
+        el('span', {}, t.loot[id]), el('b', {}, v.loot[id] === true ? t.yes : v.loot[id] === false ? t.no : t.notYet));
       right.replaceChildren(bar(t.rightTitle), el('div', { class: 'page' },
+        el('p', { class: 'cap' }, t.lootTitle), el('ul', { class: 'loot' }, ...['bank', 'card', 'money'].map(lootRow)),
         el('p', { class: 'cap' }, t.sitesTitle), site(SITES.bank, true), ...(showCard ? [site(SITES.card, v.secure)] : []),
         ...(showCard ? [el('p', { class: 'cap' }, t.accountsTitle), acc('bar', t.accountBar), acc('you', t.accountYou)] : [])));
     }
@@ -659,28 +669,69 @@ function start({ root, t, done, finish, signal }) {
     render();
   }
 
-  // ===== fine di un livello: riepilogo; dopo l'ultimo, l'attività è completata =====
+  // ===== fine di un livello: riepilogo. Dopo l'ultimo si passa alla prova finale =====
   function recap(g) {
     const x = t.recap, level = g.recap, last = g.won;
     hintBtn.hidden = true;
     scorePill.hidden = true;
     stagesSlot.replaceChildren();
     kicker.textContent = t.kicker;
-    const { errors, hints } = g.tally[level];
+    const { errors, hints, tries } = g.tally[level];
     const { points, bruno } = x.levels[level - 1];
-    const scores = Array.from({ length: level }, (_, i) => el('li', {},
-      fill(x.score, { level: i + 1, name: t.levels[i], score: score(g, i + 1) })));
     const go = last
-      ? button(x.close, () => finish(true), { class: 'primary', 'data-k': 'close' })
+      ? button(x.quiz, () => { startQuiz(g); quiz(g); }, { class: 'primary', 'data-k': 'close' })
       : button(fill(x.next, { level: level + 1 }), () => { g.recap = 0; game(g); }, { class: 'primary', 'data-k': 'close' });
     show('end', el('div', { class: 'report' },
-      el('p', { class: 'kicker' }, last ? x.last : fill(x.kicker, { level })),
+      el('p', { class: 'kicker' }, fill(x.kicker, { level })),
       el('h3', {}, `✓ ${t.levels[level - 1]}`),
       el('ul', { class: 'points' }, ...points.map(p => el('li', {}, p))),
       says(bruno),
-      ...(last ? [el('ul', { class: 'scores' }, ...scores)] : []),
       el('div', { class: 'foot' },
-        el('p', { class: 'muted' }, `★ ${score(g, level)}/100 · ${fill(x.stats, { errors, hints })}`), go)));
+        el('p', { class: 'muted' }, `★ ${score(g, level)}/100 · ${fill(x.stats, { errors, hints, tries })}`), go)));
+    root.querySelector('[data-k="close"]').focus();
+  }
+
+  // ===== prova finale: tre situazioni nuove, una alla volta =====
+  function quiz(g) {
+    const x = t.quiz;
+    kicker.textContent = x.title;
+    let feedback = null;
+    const card = el('div', { class: 'report quiz' });
+    show('end', card);
+    function render() {
+      const focus = document.activeElement?.dataset?.k;
+      const q = question(g), qx = x.questions[q.id], qz = g.quiz;
+      const lastQ = qz.at === QUIZ.length - 1;
+      card.replaceChildren(
+        el('p', { class: 'kicker' }, `${x.title} · ${fill(x.count, { n: qz.at + 1, total: QUIZ.length })}`),
+        ...(qz.at === 0 ? [el('p', { class: 'muted' }, x.intro)] : []),
+        el('h3', {}, qx.text),
+        el('div', { class: 'qopts', role: 'group', 'aria-label': qx.text }, ...qz.order.map(id => button(qx.options[id],
+          () => { const r = answer(g, id); if (!r) return; feedback = { text: qx.why[id], tone: r.out === 'right' ? 'ok' : 'bad' }; render(); },
+          { class: `opt ${qz.choice === id ? (qz.done ? 'good' : 'last') : ''}`, 'data-k': `q-${id}`, ...lockIf(qz.done) }))),
+        el('p', { class: `result ${feedback?.tone ?? 'none'}`, role: 'status' },
+          ...(feedback ? [el('span', { class: 'gi', 'aria-hidden': 'true' }, feedback.tone === 'ok' ? '✓' : '✗'), feedback.text] : [])),
+        el('div', { class: 'foot' }, el('span'), button(lastQ ? x.result : x.next, () => {
+          if (nextQuestion(g)) { feedback = null; shownAt = performance.now(); render(); root.focus(); } else final(g);
+        }, { class: 'primary', 'data-k': 'qnext', ...lockIf(!qz.done) })));
+      const target = qz.done ? '[data-k="qnext"]' : focus ? `[data-k="${focus}"]:not(:disabled)` : null;
+      if (target) (root.querySelector(target) ?? root).focus({ preventScroll: true });
+    }
+    render();
+  }
+
+  // ===== fine dell'attività =====
+  function final(g) {
+    const x = t.final;
+    kicker.textContent = t.kicker;
+    const scores = Array.from({ length: LEVELS }, (_, i) => el('li', {},
+      fill(t.recap.score, { level: i + 1, name: t.levels[i], score: score(g, i + 1) })));
+    show('end', el('div', { class: 'report' },
+      el('p', { class: 'kicker' }, x.kicker),
+      el('h3', {}, `✓ ${t.title}`),
+      el('ul', { class: 'scores' }, ...scores, el('li', {}, fill(x.quiz, { first: g.quiz.first, total: QUIZ.length }))),
+      says(x.bruno),
+      el('div', { class: 'foot' }, el('span'), button(t.recap.close, () => finish(true), { class: 'primary', 'data-k': 'close' }))));
     root.querySelector('[data-k="close"]').focus();
   }
 

@@ -4,26 +4,33 @@
 export const LEVELS = 2;   // livelli dell'attività
 export const BUILT = 2;    // livelli già giocabili: dopo l'ultimo l'attività è completata
 
-// Un solo elenco di passi. kind = tipo di mossa; graded = gli errori tolgono punti (nella fase Attacca no).
+// Un solo elenco di passi. kind = tipo di mossa; graded = gli errori tolgono punti (nella fase Attacca no, tranne le previsioni);
+// predict = domanda di previsione: il giocatore dice che cosa succederà prima di vederlo.
 export const STEPS = [
   { id: 'connected', level: 1, stage: 'observe', kind: 'net', graded: true },
   { id: 'receipt', level: 1, stage: 'observe', kind: 'pick', graded: true },
   { id: 'name', level: 1, stage: 'attack', kind: 'choose' },
   { id: 'password', level: 1, stage: 'attack', kind: 'choose' },
   { id: 'place', level: 1, stage: 'attack', kind: 'choose' },
+  { id: 'guessPower', level: 1, stage: 'attack', kind: 'choose', predict: true, graded: true },
   { id: 'power', level: 1, stage: 'attack', kind: 'action' },
   { id: 'defence', level: 1, stage: 'fix', kind: 'pair', graded: true },
+  { id: 'guessVerify', level: 1, stage: 'verify', kind: 'choose', predict: true, graded: true },
   { id: 'verify', level: 1, stage: 'verify', kind: 'verify' },
   { id: 'visit', level: 2, stage: 'observe', kind: 'multi', graded: true },
   { id: 'tries', level: 2, stage: 'attack', kind: 'tries' },
   { id: 'packet', level: 2, stage: 'attack', kind: 'packet' },
+  { id: 'guessSwap', level: 2, stage: 'attack', kind: 'choose', predict: true, graded: true },
   { id: 'swap', level: 2, stage: 'attack', kind: 'action' },
   { id: 'defence2', level: 2, stage: 'fix', kind: 'pair', graded: true },
+  { id: 'guessVerify2', level: 2, stage: 'verify', kind: 'choose', predict: true, graded: true },
   { id: 'verify2', level: 2, stage: 'verify', kind: 'verify' },
 ];
 
 // Nomi e password delle reti: sono dati, uguali in tutte le lingue.
-export const WIFI = { name: 'DataBar_Ospiti', password: 'caffe2026', newPassword: 'luna5812' };
+export const WIFI = { name: 'DataBar_Ospiti', password: 'caffe2026', oldPassword: 'caffe2025', newPassword: 'luna5812' };
+// Telefoni collegati al router del bar, Teo compreso (riquadro 3 del livello 1).
+export const PHONES = 4;
 export const NETWORKS = [
   { id: 'databar', name: WIFI.name, lock: true, signal: 2 },
   { id: 'levante', name: 'Levante_Free', lock: false, signal: 1 },
@@ -37,9 +44,14 @@ export const RECEIPT_PICKS = ['wifi', 'password'];
 
 // Scelte della rete finta. value = quello che compare nella scheda (dato, non testo da tradurre).
 export const OPTIONS = {
-  name: [{ id: 'test', value: 'Rete_di_prova' }, { id: 'same', value: WIFI.name, right: true }, { id: 'free', value: 'WiFi_Gratis' }],
-  password: [{ id: 'none', value: '' }, { id: 'weak', value: 'password123' }, { id: 'receipt', value: WIFI.password, right: true }],
-  place: [{ id: 'outside' }, { id: 'back' }, { id: 'tables', right: true }],
+  name: [{ id: 'guest', value: 'DataBar_Guest' }, { id: 'same', value: WIFI.name, right: true }, { id: 'zero', value: 'DataBar_0spiti' }],
+  password: [{ id: 'none', value: '' }, { id: 'old', value: WIFI.oldPassword }, { id: 'receipt', value: WIFI.password, right: true }],
+  place: [{ id: 'outside' }, { id: 'counter' }, { id: 'tables', right: true }],
+  // previsioni: che cosa succederà
+  guessPower: [{ id: 'alone', right: true }, { id: 'ask' }, { id: 'stay' }],
+  guessVerify: [{ id: 'noJoin', right: true }, { id: 'joins' }, { id: 'warns' }],
+  guessSwap: [{ id: 'same', right: true }, { id: 'warning' }, { id: 'broken' }],
+  guessVerify2: [{ id: 'nothing', right: true }, { id: 'readOnly' }, { id: 'changeOnly' }],
 };
 
 // Difese del livello 1: se ne scelgono due su quattro.
@@ -51,7 +63,7 @@ export const PAIRS = {
 // ----- livello 2: cosa vede chi sta in mezzo -----
 // Osserva: che cosa si sa della visita alla banca (scelta multipla con Conferma).
 export const MULTI = {
-  visit: { list: ['site', 'time', 'size', 'password', 'balance', 'pages'], right: ['site', 'time', 'size'] },
+  visit: { list: ['site', 'time', 'size', 'ip', 'password', 'pages'], right: ['site', 'time', 'size', 'ip'] },
 };
 // Attacca 1: i tre modi per leggere la password della banca. Si provano tutti; falliscono tutti.
 export const TRIES = ['open', 'cert', 'downgrade'];
@@ -69,5 +81,12 @@ export const PASSING = ['banca-levante.example', 'snapmatic.example', 'meteo.exa
 // Pacchetti della banca che passano da te, cifrati: si vede solo quello che è scritto fuori.
 export const BANK_PACKETS = [{ time: '10:42:05', size: '1,2 kB' }, { time: '10:42:05', size: '18 kB' }, { time: '10:42:09', size: '0,8 kB' }];
 
-// Momenti della storia iniziale: 3 schermate, con 3, 3 e 5 momenti.
-export const INTRO = [3, 3, 5];
+// Momenti della storia iniziale: 3 schermate, con 2, 2 e 4 momenti.
+export const INTRO = [2, 2, 4];
+
+// Prova finale: tre situazioni nuove, una scelta giusta ciascuna.
+export const QUIZ = [
+  { id: 'airport', options: ['data', 'known', 'signal'], right: 'data' },
+  { id: 'http', options: ['goOn', 'back', 'later'], right: 'back' },
+  { id: 'cert', options: ['reload', 'trust', 'leave'], right: 'leave' },
+];

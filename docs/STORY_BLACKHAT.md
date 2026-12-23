@@ -420,3 +420,18 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: come nella voce precedente (`LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`, CLAUDE.md §6.3, §6.4, §6.6, §6.8: siti e conti inventati, domini `.example`, password di prova inventata e mai salvata).
 - Controlli: `node --test "game/src/minigames/bh_mitm/*.test.js"` → 21 test superati (copertura di `logic.js` 100% righe, 98% rami); Playwright a 1280 × 720 e 844 × 390, italiano e inglese, solo tastiera, Esc, Esci e riavvio, clic veloci → COMPLETATA, controlli di `prova.html` tutti ✓.
 - Da fare / aperto: prova su uno smartphone vero; chi esce durante il livello 2 riparte dal livello 1 (richiesta al motore nel manuale); pull request verso `main` solo dopo la conferma di claudio.
+
+## 2026-12-23 – Man in the middle: sei miglioramenti dopo la revisione
+- Branch: `claude/project-thread-ue4t5x`
+- Cosa:
+  - Previsioni prima di vedere: «che cosa farà il telefono?» prima di *Accendi*, «che cosa vede Teo?» prima di *Sostituisci*, e una previsione prima di ogni verifica. Gli errori tolgono 2 punti.
+  - Opzioni sbagliate credibili: `DataBar_Guest`, `DataBar_0spiti` (zero al posto della O), la password dell'anno scorso `caffe2025`, «in macchina davanti alla vetrina», «dietro al bancone accanto al router»; ognuna con la sua spiegazione. Note dei passi meno suggeritive.
+  - Fase Correggi: si spuntano due difese e si applicano; il pulsante *Prova −1* mostra una difesa da sola e costa 1 punto (una volta per difesa).
+  - Prova finale di 3 situazioni nuove fuori dal bar (aeroporto, sito in HTTP, avviso del certificato in hotel), con spiegazione per ogni risposta; il resoconto finale riporta le risposte giuste al primo tentativo.
+  - Storia iniziale più corta: da 11 a 8 momenti (tolta la risposta di Marco cambiata).
+  - Riquadro 3 più vivo: nel livello 1 i telefoni collegati al router del bar e alla rete finta; nel livello 2 «Che cosa ottieni» (password della banca, password della tessera, 10 € della ricarica). Nell'Osserva del livello 2 si aggiunge «L'indirizzo del telefono di Teo».
+- Perché: claudio ha chiesto un parere esterno critico e poi di applicare tutte e sei le proposte (imparare prevedendo, scelte meno ovvie, correzione meno a tentativi, verifica finale, meno lettura all'inizio, riquadro 3 più utile).
+- File: `game/src/minigames/bh_mitm/` (data.js, logic.js, logic.test.js, texts.js, index.js, style.css, MANUALE.md), `docs/blackhat_mitm.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (tutto nella cartella dell'attività, testi IT/EN con le stesse chiavi, nessun testo nel codice, CSS con `#mg-bh_mitm`, pulsanti di 44 px, Tab ed Esc); CLAUDE.md §6.3 (nuova logica con test), §6.6, §6.8 (situazioni e siti inventati).
+- Controlli: `node --test "game/src/minigames/bh_mitm/*.test.js"` → 25 test superati (copertura di `logic.js` 100% righe, 98,6% rami); Playwright a 1280 × 720 e 844 × 390, italiano e inglese, solo tastiera (con un *Prova −1*), Esc, Esci e riavvio, clic veloci → COMPLETATA, controlli di `prova.html` tutti ✓, nessun errore in console.
+- Da fare / aperto: provare con qualche compagno se previsioni e prova finale sono chiare; prova su uno smartphone vero; pull request verso `main` solo dopo la conferma di claudio.
