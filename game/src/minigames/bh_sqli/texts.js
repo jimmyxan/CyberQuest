@@ -6,7 +6,7 @@ export default {
     place: 'Black Hat · Banca dati DATA',
     exit: '✕ Esci',
     mentor: 'Iris, responsabile dei dati di Boreale Archivi',
-    scoreLabel: '★ Livello {level}: {score}/100',
+    scoreLabel: '★ {level}: {score}/100',
     next: 'Avanti',
     begin: 'Apri il terminale',
     skip: 'Salta il tutorial',
@@ -16,21 +16,17 @@ export default {
       { title: 'Come si gioca', text: 'Osservi il sito, lo attacchi, correggi la falla e riprovi l\'attacco. Non devi scrivere: componi le tessere. Le etichette ti dicono se il database legge un pezzo come DATO o come COMANDO.' },
     ],
     stagesLabel: 'Fasi',
-    stages: { lesson: 'Le basi', observe: 'Osserva', attack: 'Attacca', fix: 'Correggi', retry: 'Verifica', solo: 'Prova senza guida', review: 'Revisione' },
-    levelLabel: 'Livello {level} · {stage}',
+    stages: { lesson: 'Le basi', observe: 'Osserva', attack: 'Attacca', fix: 'Correggi', retry: 'Verifica', review: 'Revisione' },
+    levelName: 'Livello {level}',
+    extra: 'Extra',
+    levelLabel: '{level} · {stage}',
     stepLabel: 'passo {n} di {total}',
     found: 'Trovate: {n} di 2',
 
     steps: {
-      select: {
-        ask: 'Tocca il comando per leggere tutta la tabella.',
-        note: 'Un database tiene i dati in tabelle, fatte di righe. Questa si chiama users: una riga per ogni utente del sito.',
-        ok: 'SELECT * vuol dire "mostrami tutte le colonne", FROM users "dalla tabella users". Senza filtri arrivano tutte le righe.',
-        hints: ['C\'è un solo pulsante, a sinistra.', 'Tocca SELECT * FROM users.'],
-      },
       where: {
         ask: 'Scegli il filtro che lascia solo la riga di iris.',
-        note: 'WHERE aggiunge una condizione. Il database la controlla riga per riga e tiene solo quelle in cui è vera.',
+        note: 'Il database tiene i dati in tabelle: questa è users, una riga per ogni utente del sito. SELECT * FROM users le legge tutte. WHERE aggiunge una condizione e tiene solo le righe in cui è vera.',
         ok: 'La condizione è vera solo per iris, quindi resta una riga.',
         why: {
           teo: 'Questo filtro tiene la riga di teo, non quella di iris.',
@@ -133,32 +129,6 @@ export default {
         iris: 'E io non mi accorgo di niente: è così che deve essere una correzione.',
         hints: ['I campi sono già compilati.', 'Premi Accedi.'],
       },
-      solo: {
-        ask: 'Senza guida: fai comparire tutti i pacchi, di ogni città.',
-        note: 'Questa pagina cerca un pacco con il suo codice, ma mostra solo quelli di Bari. Tocca le tessere nell\'ordine giusto e premi Cerca. Se tocchi una tessera già usata, la togli.',
-        ok: 'Tre pacchi su tre. Hai chiuso il testo, aggiunto una condizione sempre vera e fatto ignorare il resto, anche il filtro su Bari.',
-        iris: 'Questa pagina l\'avevamo dimenticata. Stessa falla, stesso attacco.',
-        why: {
-          empty: 'Manca un testo da cercare.',
-          normal: 'Questa è una ricerca normale: trova il pacco A10 e basta.',
-          inside: 'Non hai chiuso il testo: per il database è tutto un codice di pacco, e nessuno si chiama così.',
-          stray: 'Dopo la virgoletta il database si aspetta un comando, e A10 non lo è: errore.',
-          escaped: 'Il testo non è ancora chiuso: due virgolette di fila, dentro un testo, ne valgono una. Aggiungi altro dopo la tua.',
-          leftover: 'In fondo resta la virgoletta del sito, che apre un testo senza fine: errore.',
-          few: 'La query è valida, ma non passano tutte le righe. Serve una condizione vera per ognuna.',
-        },
-        hints: ['Sono gli stessi tre pezzi dell\'attacco di prima, nello stesso ordine.', 'Tocca la virgoletta, poi OR 1=1, poi il doppio trattino, e premi Cerca.'],
-      },
-      soloFix: {
-        ask: 'Scegli la modifica che chiude la falla anche qui.',
-        note: 'A ogni scelta l\'attacco riparte da solo e vedi se passa ancora.',
-        ok: 'Giusto. La pagina è diversa, la causa è la stessa e anche la correzione: il testo dell\'utente resta fuori dalla query.',
-        why: {
-          page: 'L\'attacco è passato di nuovo: il controllo gira nel browser, e chi attacca può mandare la richiesta direttamente al sito.',
-          short: 'L\'attacco è passato di nuovo: è breve, e in 20 caratteri ci sta tutto.',
-        },
-        hints: ['Quale modifica ha funzionato sulla pagina di accesso?', 'Scegli la query parametrizzata.'],
-      },
 
       search: {
         ask: 'Premi Cerca e guarda che cosa risponde il catalogo.',
@@ -179,7 +149,7 @@ export default {
       },
       union: {
         ask: 'Fai comparire le email dei dipendenti nei risultati della ricerca.',
-        note: 'UNION attacca una seconda SELECT sotto la prima. Le due SELECT devono chiedere lo stesso numero di colonne. Componi l\'attacco e premi Cerca.',
+        note: 'UNION aggiunge una seconda SELECT sotto la prima: devono chiedere lo stesso numero di colonne. Tocca le tessere in ordine e premi Cerca. Se ritocchi una tessera, la togli.',
         ok: 'Nei risultati sono comparsi i dipendenti. La pagina mostra una tabella che non dovrebbe nemmeno conoscere.',
         iris: 'Quelle sono le email dei miei colleghi. Da una casella di ricerca.',
         why: {
@@ -214,6 +184,59 @@ export default {
         iris: 'Ecco perché i lettori si lamentavano di quel libro!',
         why: { attack: 'Attacco ripetuto: zero risultati. Il database ha cercato un titolo che contiene proprio quel testo. Ora la ricerca normale…' },
         hints: ['Il testo dell\'attacco è già nel campo.', 'Premi Cerca.'],
+      },
+
+      books: {
+        ask: 'Ricerca libri: che cosa consigli per questa pagina?',
+        note: 'Chi visita il sito scrive un titolo. L\'account della pagina può leggere solo documents.',
+        ok: 'Query fissa, dato a parte, permessi al minimo: è già a posto. In una revisione conta anche dirlo.',
+        why: {
+          params: 'Li usa già: il ? è il segnaposto, e il titolo arriva a parte.',
+          list: 'I titoli da cercare non si possono elencare tutti, e il dato è già separato.',
+          least: 'L\'account può solo leggere documents: meno di così la pagina non funziona.',
+        },
+        after: {
+          fine: 'Proviamo un attacco: 0 righe. Una ricerca normale trova il suo libro.',
+          params: 'Non cambia niente: il titolo arrivava già a parte.',
+          list: 'Cerchiamo un libro arrivato oggi: rifiutato, non è nella lista.',
+          least: 'Togliamo documents: la ricerca non funziona più.',
+        },
+        hints: ['Cerca un testo incollato o un permesso di troppo. Ce n\'è?', 'Scegli Va bene così.'],
+      },
+      sort: {
+        ask: 'Elenco ordinabile: che cosa consigli per questa pagina?',
+        note: 'Chi visita il sito sceglie se ordinare per titolo o per autore. Il sito incolla il nome della colonna dopo ORDER BY.',
+        ok: 'Un parametro sostituisce un valore, non il nome di una colonna. Qui si accettano solo title e author, e si rifiuta il resto.',
+        why: {
+          fine: 'Il nome della colonna arriva dal browser, e chi attacca può cambiarlo. È incollato nella query.',
+          params: 'Con un parametro il database ordinerebbe per un testo fisso, non per una colonna: l\'ordine non cambierebbe.',
+          least: 'L\'account può già solo leggere documents. Il problema è il testo incollato.',
+        },
+        after: {
+          fine: 'Cambiamo la colonna nel browser: il testo entra nella query come comando.',
+          params: 'Ordiniamo per autore: l\'elenco resta com\'era.',
+          list: 'Ordiniamo per autore: funziona. Qualsiasi altro testo: rifiutato.',
+          least: 'Cambiamo la colonna nel browser: il testo entra ancora nella query come comando.',
+        },
+        hints: ['Quante sono le colonne per cui ha senso ordinare?', 'Scegli Usa una lista di valori ammessi.'],
+      },
+      counter: {
+        ask: 'Contatore visite: che cosa consigli per questa pagina?',
+        note: 'A ogni visita il sito aggiunge 1 al contatore della pagina. Guarda anche che cosa può fare l\'account.',
+        ok: 'La query è corretta, ma l\'account può cancellare tutto. Gli basta poter aggiornare pages.',
+        iris: 'Un contatore che può cancellare l\'archivio. Lo sistemo oggi stesso.',
+        why: {
+          fine: 'La query è a posto, ma guarda i permessi: per aggiungere 1 a un contatore sono troppi.',
+          params: 'Li usa già: il ? è il segnaposto.',
+          list: 'Il dato è già separato con un parametro. Il problema è altrove.',
+        },
+        after: {
+          fine: 'Basta una falla in un\'altra pagina con questo account, e la tabella users si può cancellare.',
+          params: 'Non cambia niente: con questo account si può ancora cancellare la tabella users.',
+          list: 'Non cambia niente: con questo account si può ancora cancellare la tabella users.',
+          least: 'Proviamo a cancellare users: permesso negato. Il contatore va avanti.',
+        },
+        hints: ['Leggi il riquadro a destra.', 'Scegli Riduci i permessi.'],
       },
 
       check: {
@@ -275,93 +298,6 @@ export default {
         why: { attack: 'Attacco ripetuto: ogni domanda riceve "non valida", e alla quinta il sito sospende l\'accesso e avvisa Iris. Ora una tessera vera…' },
         hints: ['Il testo dell\'attacco è già nel campo.', 'Premi Verifica.'],
       },
-
-      recover: {
-        ask: 'Recupero account: che cosa consigli per questa pagina?',
-        note: 'Chi ha dimenticato la password scrive la sua email. Il sito la mette nella query per trovare l\'account.',
-        ok: 'È la stessa falla della pagina di accesso: un testo dell\'utente incollato tra due virgolette.',
-        why: {
-          fine: 'Guarda la query: l\'email è incollata tra due virgolette. Chi scrive una virgoletta esce dal testo.',
-          list: 'Una lista di valori ammessi funziona se le scelte sono poche. Le email possibili sono infinite.',
-          least: 'L\'account può già solo leggere users. Il problema è come è scritta la query.',
-        },
-        after: {
-          fine: 'Proviamo un attacco: passa, la query restituisce tutti gli utenti.',
-          params: 'Proviamo un attacco: 0 righe. L\'email resta un dato.',
-          list: 'Una persona appena iscritta chiede aiuto: email rifiutata, non è nella lista.',
-          least: 'Proviamo un attacco: passa ancora. L\'account deve poter leggere users.',
-        },
-        hints: ['Il testo dell\'utente è dentro o fuori dalla query?', 'Scegli Usa i parametri.'],
-      },
-      books: {
-        ask: 'Ricerca libri: che cosa consigli per questa pagina?',
-        note: 'Chi visita il sito scrive un titolo. L\'account della pagina può leggere solo documents.',
-        ok: 'Query fissa, dato a parte, permessi al minimo: è già a posto. In una revisione conta anche dirlo.',
-        why: {
-          params: 'Li usa già: il ? è il segnaposto, e il titolo arriva a parte.',
-          list: 'I titoli da cercare non si possono elencare tutti, e il dato è già separato.',
-          least: 'L\'account può solo leggere documents: meno di così la pagina non funziona.',
-        },
-        after: {
-          fine: 'Proviamo un attacco: 0 righe. Una ricerca normale trova il suo libro.',
-          params: 'Non cambia niente: il titolo arrivava già a parte.',
-          list: 'Cerchiamo un libro arrivato oggi: rifiutato, non è nella lista.',
-          least: 'Togliamo documents: la ricerca non funziona più.',
-        },
-        hints: ['Cerca un testo incollato o un permesso di troppo. Ce n\'è?', 'Scegli Va bene così.'],
-      },
-      sort: {
-        ask: 'Elenco ordinabile: che cosa consigli per questa pagina?',
-        note: 'Chi visita il sito sceglie se ordinare per titolo o per autore. Il sito incolla il nome della colonna dopo ORDER BY.',
-        ok: 'Un parametro sostituisce un valore, non il nome di una colonna. Qui si accettano solo title e author, e si rifiuta il resto.',
-        why: {
-          fine: 'Il nome della colonna arriva dal browser, e chi attacca può cambiarlo. È incollato nella query.',
-          params: 'Con un parametro il database ordinerebbe per un testo fisso, non per una colonna: l\'ordine non cambierebbe.',
-          least: 'L\'account può già solo leggere documents. Il problema è il testo incollato.',
-        },
-        after: {
-          fine: 'Cambiamo la colonna nel browser: il testo entra nella query come comando.',
-          params: 'Ordiniamo per autore: l\'elenco resta com\'era.',
-          list: 'Ordiniamo per autore: funziona. Qualsiasi altro testo: rifiutato.',
-          least: 'Cambiamo la colonna nel browser: il testo entra ancora nella query come comando.',
-        },
-        hints: ['Quante sono le colonne per cui ha senso ordinare?', 'Scegli Usa una lista di valori ammessi.'],
-      },
-      saved: {
-        ask: 'Rapporto mensile: che cosa consigli per questa pagina?',
-        note: 'Ogni mese un programma legge dal database il nome di un autore, già salvato, e lo mette in un\'altra query.',
-        ok: 'Anche un dato salvato può averlo scritto un utente, magari mesi fa. Va trattato come ogni altro dato.',
-        why: {
-          fine: 'Il nome viene dal database, ma chi ce l\'ha messo? Forse un utente, registrandosi.',
-          list: 'Gli autori aumentano ogni mese: una lista fissa sarebbe sempre vecchia.',
-          least: 'L\'account può già solo leggere documents. Il problema è come è scritta la query.',
-        },
-        after: {
-          fine: 'Un autore si è registrato come D\'Angelo: il rapporto si ferma con un errore.',
-          params: 'D\'Angelo: il rapporto esce. Il nome resta un dato.',
-          list: 'Arriva un autore nuovo: il rapporto lo salta.',
-          least: 'D\'Angelo: il rapporto si ferma ancora con un errore.',
-        },
-        hints: ['Un dato salvato è per forza sicuro?', 'Scegli Usa i parametri.'],
-      },
-      counter: {
-        ask: 'Contatore visite: che cosa consigli per questa pagina?',
-        note: 'A ogni visita il sito aggiunge 1 al contatore della pagina. Guarda anche che cosa può fare l\'account.',
-        ok: 'La query è corretta, ma l\'account può cancellare tutto. Gli basta poter aggiornare pages.',
-        iris: 'Un contatore che può cancellare l\'archivio. Lo sistemo oggi stesso.',
-        why: {
-          fine: 'La query è a posto, ma guarda i permessi: per aggiungere 1 a un contatore sono troppi.',
-          params: 'Li usa già: il ? è il segnaposto.',
-          list: 'Il dato è già separato con un parametro. Il problema è altrove.',
-        },
-        after: {
-          fine: 'Basta una falla in un\'altra pagina con questo account, e la tabella users si può cancellare.',
-          params: 'Non cambia niente: con questo account si può ancora cancellare la tabella users.',
-          list: 'Non cambia niente: con questo account si può ancora cancellare la tabella users.',
-          least: 'Proviamo a cancellare users: permesso negato. Il contatore va avanti.',
-        },
-        hints: ['Leggi il riquadro a destra.', 'Scegli Riduci i permessi.'],
-      },
     },
     // Che cosa c'è scritto sotto le tessere del campo password.
     tiles: {
@@ -375,11 +311,6 @@ export default {
         hide: { title: 'Nascondi gli errori', text: 'Il sito non mostra più i messaggi del database.' },
         quotes: { title: 'Blocca le virgolette', text: 'Il sito rifiuta i testi che ne contengono una.' },
         params: { title: 'Query parametrizzata', text: 'La query è fissa e i dati arrivano a parte.' },
-      },
-      soloFix: {
-        page: { title: 'Controllo nella pagina', text: 'Il campo accetta solo lettere e numeri.' },
-        params: { title: 'Query parametrizzata', text: 'La query è fissa e i dati arrivano a parte.' },
-        short: { title: 'Campo più corto', text: 'Si possono scrivere al massimo 20 caratteri.' },
       },
       table: {
         orders: { title: 'orders', text: 'Una colonna: number.' },
@@ -411,7 +342,7 @@ export default {
     queryTitle: '2 · La query',
     dbTitle: '3 · Il database',
     siteName: 'Boreale Archivi',
-    fields: { name: 'Nome', password: 'Password', parcel: 'Codice del pacco', search: 'Cerca un titolo', card: 'Numero di tessera' },
+    fields: { name: 'Nome', password: 'Password', search: 'Cerca un titolo', card: 'Numero di tessera' },
     emptyField: 'scegli una tessera',
     tilesLabel: 'Tessere per il campo',
     fieldsLabel: 'Campi del sito',
@@ -423,7 +354,6 @@ export default {
       denied: '✕ Accesso negato',
       welcome: '✓ Sei dentro come {name}',
       error: '⚠ Errore del sito',
-      parcels: 'Pacchi mostrati: {n}',
       results: 'Risultati mostrati: {n}',
       valid: '✓ Tessera valida',
       invalid: '✕ Tessera non valida',
@@ -463,7 +393,7 @@ export default {
       set: 'SET dice che cosa cambiare: qui aggiunge 1 alle visite.',
       insert: 'Questo testo arriva da fuori e il sito lo incolla nella query.',
     },
-    inserts: { user: 'email dell\'utente', column: 'colonna scelta', saved: 'nome salvato' },
+    inserts: { column: 'colonna scelta' },
     roles: { data: 'dato', command: 'comando', ignored: 'ignorato', pasted: 'incollato' },
     dataTitle: 'Dati, inviati a parte',
     slotEmpty: 'vuoto',
@@ -513,9 +443,9 @@ export default {
     hintLocked: 'Dopo 2 errori in questo passo puoi vedere la soluzione.',
 
     // Tra un livello e l'altro
-    levels: ['Impara SQL', 'La porta', 'Il catalogo', 'La pagina muta', 'La revisione'],
-    levelDone: 'Livello {level} completato',
-    levelNext: 'Livello {level}: {name}',
+    levels: ['Impara SQL', 'La porta', 'Il catalogo', 'La revisione', 'La pagina muta'],
+    levelDone: '{level} completato',
+    levelNext: '{level}: {name}',
     before: 'Prima',
     after: 'Ora',
     recaps: [
@@ -541,14 +471,7 @@ export default {
         before: 'Dalla casella di ricerca si leggevano le email dei dipendenti.',
         after: 'I parametri chiudono la falla, i permessi minimi tengono staff fuori portata.',
         note: 'Un filtro di parole vietate si aggira e blocca anche chi non fa nulla di male.',
-        iris: 'Resta una pagina che dice solo valida o non valida. Quella dovrebbe essere tranquilla. Dico bene?',
-      },
-      {
-        title: 'La pagina muta non parla più',
-        before: 'Bastavano pochi sì e no per far uscire un segreto.',
-        after: 'La domanda non entra più nella query, e chi insiste fa scattare l\'allarme.',
-        note: 'Non mostrare dati ed errori è una buona abitudine, ma non chiude la falla.',
-        iris: 'Ora tocca a te giudicare. Ti passo cinque pagine del sito: dimmi per ognuna che cosa cambieresti.',
+        iris: 'Ora tocca a te giudicare. Ti passo tre pagine del sito: dimmi per ognuna che cosa cambieresti.',
       },
     ],
     pickLevel: 'Da quale livello vuoi ripartire?',
@@ -559,12 +482,13 @@ export default {
       played: 'Livelli giocati: {n} di {total}',
       heads: ['Pagina', 'Falla', 'Correzione', 'Punteggio'],
       rows: {   // per numero di livello; la lezione non c'è
-        2: ['Accesso e pacchi', 'si passava senza password e senza filtri', 'query parametrizzata'],
+        2: ['Accesso', 'si entrava senza password', 'query parametrizzata'],
         3: ['Catalogo', 'si leggevano altre tabelle', 'parametri e permessi minimi'],
-        4: ['Tessere', 'usciva un segreto, un sì o un no alla volta', 'parametri e limite con allarme'],
-        5: ['Cinque pagine riviste', 'una era già a posto', 'un consiglio diverso per ogni causa'],
+        4: ['Tre pagine riviste', 'una era già a posto', 'un consiglio diverso per ogni causa'],
+        5: ['Tessere', 'usciva un segreto, un sì o un no alla volta', 'parametri e limite con allarme'],
       },
       iris: 'Grazie. Ora so che cosa chiedere a chi scrive il nostro sito. E ricorda: hai potuto farlo perché ti avevo autorizzato per iscritto.',
+      more: 'C\'è un livello extra, La pagina muta: rigioca l\'attività e premi Salta il tutorial.',
     },
     stats: 'Errori: {errors} · Soluzioni viste: {hints}',
     close: 'Torna al gioco',
@@ -575,7 +499,7 @@ export default {
     place: 'Black Hat · DATA databank',
     exit: '✕ Exit',
     mentor: 'Iris, head of data at Boreale Archivi',
-    scoreLabel: '★ Level {level}: {score}/100',
+    scoreLabel: '★ {level}: {score}/100',
     next: 'Next',
     begin: 'Open the terminal',
     skip: 'Skip the tutorial',
@@ -585,21 +509,17 @@ export default {
       { title: 'How to play', text: 'You observe the site, attack it, fix the flaw and try the attack again. There is no typing: you combine tiles. Labels tell you whether the database reads a piece as DATA or as a COMMAND.' },
     ],
     stagesLabel: 'Phases',
-    stages: { lesson: 'The basics', observe: 'Observe', attack: 'Attack', fix: 'Fix', retry: 'Check', solo: 'On your own', review: 'Review' },
-    levelLabel: 'Level {level} · {stage}',
+    stages: { lesson: 'The basics', observe: 'Observe', attack: 'Attack', fix: 'Fix', retry: 'Check', review: 'Review' },
+    levelName: 'Level {level}',
+    extra: 'Extra',
+    levelLabel: '{level} · {stage}',
     stepLabel: 'step {n} of {total}',
     found: 'Found: {n} of 2',
 
     steps: {
-      select: {
-        ask: 'Tap the command to read the whole table.',
-        note: 'A database keeps data in tables, made of rows. This one is called users: one row for each user of the site.',
-        ok: 'SELECT * means "show me every column", FROM users "from the users table". With no filter, every row comes back.',
-        hints: ['There is only one button, on the left.', 'Tap SELECT * FROM users.'],
-      },
       where: {
         ask: 'Choose the filter that leaves only the iris row.',
-        note: 'WHERE adds a condition. The database checks it row by row and keeps only the rows where it is true.',
+        note: 'A database keeps its data in tables: this one is users, one row for each user of the site. SELECT * FROM users reads them all. WHERE adds a condition and keeps only the rows where it is true.',
         ok: 'The condition is true only for iris, so one row is left.',
         why: {
           teo: 'This filter keeps the teo row, not the iris one.',
@@ -702,32 +622,6 @@ export default {
         iris: 'And I do not notice a thing: that is how a fix should be.',
         hints: ['The fields are already filled in.', 'Press Log in.'],
       },
-      solo: {
-        ask: 'No guidance: make every parcel appear, from any city.',
-        note: 'This page looks up a parcel by its code, but shows only the ones in Bari. Tap the tiles in the right order and press Search. Tap a used tile to remove it.',
-        ok: 'Three parcels out of three. You closed the text, added a condition that is always true and had the rest ignored, even the filter on Bari.',
-        iris: 'We had forgotten about this page. Same flaw, same attack.',
-        why: {
-          empty: 'There is no text to look for.',
-          normal: 'This is a normal search: it finds parcel A10 and nothing else.',
-          inside: 'You did not close the text: to the database it is all one parcel code, and none is called that.',
-          stray: 'After the quote the database expects a command, and A10 is not one: error.',
-          escaped: 'The text is not closed yet: inside a text, two quotes in a row count as one. Add something after yours.',
-          leftover: 'The quote added by the site is still at the end and opens a text that never ends: error.',
-          few: 'The query is valid, but not every row passes. You need a condition that is true for each one.',
-        },
-        hints: ['They are the same three pieces as in the first attack, in the same order.', 'Tap the quote, then OR 1=1, then the double dash, and press Search.'],
-      },
-      soloFix: {
-        ask: 'Choose the change that closes the flaw here too.',
-        note: 'After each choice the attack runs again by itself and you see whether it still works.',
-        ok: 'Right. The page is different, the cause is the same and so is the fix: the user\'s text stays out of the query.',
-        why: {
-          page: 'The attack worked again: the check runs in the browser, and an attacker can send the request straight to the site.',
-          short: 'The attack worked again: it is short, and 20 characters are enough for all of it.',
-        },
-        hints: ['Which change worked on the login page?', 'Choose the parameterised query.'],
-      },
 
       search: {
         ask: 'Press Search and see what the catalogue replies.',
@@ -748,7 +642,7 @@ export default {
       },
       union: {
         ask: 'Make the staff emails appear in the search results.',
-        note: 'UNION adds a second SELECT below the first. Both SELECTs must ask for the same number of columns. Build the attack and press Search.',
+        note: 'UNION adds a second SELECT below the first: both must ask for the same number of columns. Tap the tiles in order and press Search. Tap a tile again to remove it.',
         ok: 'The staff appeared in the results. The page shows a table it should not even know about.',
         iris: 'Those are my colleagues\' emails. From a search box.',
         why: {
@@ -783,6 +677,59 @@ export default {
         iris: 'So that is why readers kept complaining about that book!',
         why: { attack: 'Attack repeated: no results. The database looked for a title that contains exactly that text. Now the normal search…' },
         hints: ['The attack text is already in the field.', 'Press Search.'],
+      },
+
+      books: {
+        ask: 'Book search: what do you recommend for this page?',
+        note: 'Visitors type a title. The account of this page can read only documents.',
+        ok: 'Fixed query, separate data, least privilege: it is already fine. Saying so is part of a review too.',
+        why: {
+          params: 'It already uses them: the ? is the placeholder, and the title arrives separately.',
+          list: 'You cannot list every title people may look for, and the data is already separate.',
+          least: 'The account can only read documents: with any less the page would not work.',
+        },
+        after: {
+          fine: 'We try an attack: 0 rows. A normal search finds its book.',
+          params: 'Nothing changes: the title was already arriving separately.',
+          list: 'We look for a book that arrived today: refused, it is not on the list.',
+          least: 'We take documents away: the search no longer works.',
+        },
+        hints: ['Look for pasted text or a permission too many. Is there one?', 'Choose Fine as it is.'],
+      },
+      sort: {
+        ask: 'Sortable list: what do you recommend for this page?',
+        note: 'Visitors choose whether to sort by title or by author. The site pastes the column name after ORDER BY.',
+        ok: 'A parameter replaces a value, not the name of a column. Here you accept only title and author, and refuse the rest.',
+        why: {
+          fine: 'The column name comes from the browser, and an attacker can change it. It is pasted into the query.',
+          params: 'With a parameter the database would sort by a fixed text, not by a column: the order would not change.',
+          least: 'The account can already only read documents. The problem is the pasted text.',
+        },
+        after: {
+          fine: 'We change the column in the browser: the text enters the query as a command.',
+          params: 'We sort by author: the list stays as it was.',
+          list: 'We sort by author: it works. Any other text: refused.',
+          least: 'We change the column in the browser: the text still enters the query as a command.',
+        },
+        hints: ['How many columns does it make sense to sort by?', 'Choose Use a list of allowed values.'],
+      },
+      counter: {
+        ask: 'Visit counter: what do you recommend for this page?',
+        note: 'At each visit the site adds 1 to the counter of the page. Look at what the account can do, too.',
+        ok: 'The query is correct, but the account can delete everything. Being able to update pages is enough.',
+        iris: 'A counter that can delete the archive. I will sort it out today.',
+        why: {
+          fine: 'The query is fine, but look at the permissions: they are too many just to add 1 to a counter.',
+          params: 'It already uses them: the ? is the placeholder.',
+          list: 'The data is already separate, with a parameter. The problem is elsewhere.',
+        },
+        after: {
+          fine: 'One flaw in another page using this account is enough to delete the users table.',
+          params: 'Nothing changes: this account can still delete the users table.',
+          list: 'Nothing changes: this account can still delete the users table.',
+          least: 'We try to delete users: permission denied. The counter keeps going.',
+        },
+        hints: ['Read the panel on the right.', 'Choose Reduce the permissions.'],
       },
 
       check: {
@@ -844,93 +791,6 @@ export default {
         why: { attack: 'Attack repeated: every question gets "not valid", and at the fifth one the site suspends access and warns Iris. Now a real card…' },
         hints: ['The attack text is already in the field.', 'Press Check.'],
       },
-
-      recover: {
-        ask: 'Account recovery: what do you recommend for this page?',
-        note: 'People who forgot their password type their email. The site puts it into the query to find the account.',
-        ok: 'It is the same flaw as the login page: user text pasted between two quotes.',
-        why: {
-          fine: 'Look at the query: the email is pasted between two quotes. Anyone who types a quote gets out of the text.',
-          list: 'A list of allowed values works when there are few choices. There are endless possible emails.',
-          least: 'The account can already only read users. The problem is how the query is written.',
-        },
-        after: {
-          fine: 'We try an attack: it works, the query returns every user.',
-          params: 'We try an attack: 0 rows. The email stays data.',
-          list: 'Someone who has just signed up asks for help: email refused, it is not on the list.',
-          least: 'We try an attack: it still works. The account must be able to read users.',
-        },
-        hints: ['Is the user\'s text inside or outside the query?', 'Choose Use parameters.'],
-      },
-      books: {
-        ask: 'Book search: what do you recommend for this page?',
-        note: 'Visitors type a title. The account of this page can read only documents.',
-        ok: 'Fixed query, separate data, least privilege: it is already fine. Saying so is part of a review too.',
-        why: {
-          params: 'It already uses them: the ? is the placeholder, and the title arrives separately.',
-          list: 'You cannot list every title people may look for, and the data is already separate.',
-          least: 'The account can only read documents: with any less the page would not work.',
-        },
-        after: {
-          fine: 'We try an attack: 0 rows. A normal search finds its book.',
-          params: 'Nothing changes: the title was already arriving separately.',
-          list: 'We look for a book that arrived today: refused, it is not on the list.',
-          least: 'We take documents away: the search no longer works.',
-        },
-        hints: ['Look for pasted text or a permission too many. Is there one?', 'Choose Fine as it is.'],
-      },
-      sort: {
-        ask: 'Sortable list: what do you recommend for this page?',
-        note: 'Visitors choose whether to sort by title or by author. The site pastes the column name after ORDER BY.',
-        ok: 'A parameter replaces a value, not the name of a column. Here you accept only title and author, and refuse the rest.',
-        why: {
-          fine: 'The column name comes from the browser, and an attacker can change it. It is pasted into the query.',
-          params: 'With a parameter the database would sort by a fixed text, not by a column: the order would not change.',
-          least: 'The account can already only read documents. The problem is the pasted text.',
-        },
-        after: {
-          fine: 'We change the column in the browser: the text enters the query as a command.',
-          params: 'We sort by author: the list stays as it was.',
-          list: 'We sort by author: it works. Any other text: refused.',
-          least: 'We change the column in the browser: the text still enters the query as a command.',
-        },
-        hints: ['How many columns does it make sense to sort by?', 'Choose Use a list of allowed values.'],
-      },
-      saved: {
-        ask: 'Monthly report: what do you recommend for this page?',
-        note: 'Every month a program reads an author name, already saved, from the database and puts it into another query.',
-        ok: 'Saved data may also have been written by a user, perhaps months ago. Treat it like any other data.',
-        why: {
-          fine: 'The name comes from the database, but who put it there? Perhaps a user, when signing up.',
-          list: 'There are new authors every month: a fixed list would always be out of date.',
-          least: 'The account can already only read documents. The problem is how the query is written.',
-        },
-        after: {
-          fine: 'An author signed up as D\'Angelo: the report stops with an error.',
-          params: 'D\'Angelo: the report comes out. The name stays data.',
-          list: 'A new author arrives: the report skips them.',
-          least: 'D\'Angelo: the report still stops with an error.',
-        },
-        hints: ['Is saved data always safe?', 'Choose Use parameters.'],
-      },
-      counter: {
-        ask: 'Visit counter: what do you recommend for this page?',
-        note: 'At each visit the site adds 1 to the counter of the page. Look at what the account can do, too.',
-        ok: 'The query is correct, but the account can delete everything. Being able to update pages is enough.',
-        iris: 'A counter that can delete the archive. I will sort it out today.',
-        why: {
-          fine: 'The query is fine, but look at the permissions: they are too many just to add 1 to a counter.',
-          params: 'It already uses them: the ? is the placeholder.',
-          list: 'The data is already separate, with a parameter. The problem is elsewhere.',
-        },
-        after: {
-          fine: 'One flaw in another page using this account is enough to delete the users table.',
-          params: 'Nothing changes: this account can still delete the users table.',
-          list: 'Nothing changes: this account can still delete the users table.',
-          least: 'We try to delete users: permission denied. The counter keeps going.',
-        },
-        hints: ['Read the panel on the right.', 'Choose Reduce the permissions.'],
-      },
     },
     // What is written under the tiles of the password field.
     tiles: {
@@ -944,11 +804,6 @@ export default {
         hide: { title: 'Hide the errors', text: 'The site no longer shows database messages.' },
         quotes: { title: 'Block quotes', text: 'The site refuses any text that contains one.' },
         params: { title: 'Parameterised query', text: 'The query is fixed and the data arrives separately.' },
-      },
-      soloFix: {
-        page: { title: 'Check in the page', text: 'The field accepts only letters and numbers.' },
-        params: { title: 'Parameterised query', text: 'The query is fixed and the data arrives separately.' },
-        short: { title: 'Shorter field', text: 'You can type at most 20 characters.' },
       },
       table: {
         orders: { title: 'orders', text: 'One column: number.' },
@@ -980,7 +835,7 @@ export default {
     queryTitle: '2 · The query',
     dbTitle: '3 · The database',
     siteName: 'Boreale Archivi',
-    fields: { name: 'Name', password: 'Password', parcel: 'Parcel code', search: 'Search for a title', card: 'Card number' },
+    fields: { name: 'Name', password: 'Password', search: 'Search for a title', card: 'Card number' },
     emptyField: 'choose a tile',
     tilesLabel: 'Tiles for the field',
     fieldsLabel: 'Fields of the site',
@@ -992,7 +847,6 @@ export default {
       denied: '✕ Access denied',
       welcome: '✓ You are in as {name}',
       error: '⚠ Site error',
-      parcels: 'Parcels shown: {n}',
       results: 'Results shown: {n}',
       valid: '✓ Valid card',
       invalid: '✕ Card not valid',
@@ -1032,7 +886,7 @@ export default {
       set: 'SET says what to change: here it adds 1 to the visits.',
       insert: 'This text comes from outside and the site pastes it into the query.',
     },
-    inserts: { user: 'user\'s email', column: 'chosen column', saved: 'saved name' },
+    inserts: { column: 'chosen column' },
     roles: { data: 'data', command: 'command', ignored: 'ignored', pasted: 'pasted' },
     dataTitle: 'Data, sent separately',
     slotEmpty: 'empty',
@@ -1082,9 +936,9 @@ export default {
     hintLocked: 'After 2 mistakes in this step you can see the solution.',
 
     // Between one level and the next
-    levels: ['Learn SQL', 'The door', 'The catalogue', 'The silent page', 'The review'],
-    levelDone: 'Level {level} completed',
-    levelNext: 'Level {level}: {name}',
+    levels: ['Learn SQL', 'The door', 'The catalogue', 'The review', 'The silent page'],
+    levelDone: '{level} completed',
+    levelNext: '{level}: {name}',
     before: 'Before',
     after: 'Now',
     recaps: [
@@ -1110,14 +964,7 @@ export default {
         before: 'Anyone could read the staff emails from the search box.',
         after: 'Parameters close the flaw, least privilege keeps staff out of reach.',
         note: 'A forbidden word filter can be bypassed, and it also blocks people who do nothing wrong.',
-        iris: 'One page is left, and it only says valid or not valid. That one should be fine. Right?',
-      },
-      {
-        title: 'The silent page no longer talks',
-        before: 'A few yes and no answers were enough to get a secret out.',
-        after: 'The question no longer enters the query, and anyone who keeps trying sets off the alarm.',
-        note: 'Not showing data and errors is a good habit, but it does not close the flaw.',
-        iris: 'Now you be the judge. Here are five pages of the site: tell me what you would change in each one.',
+        iris: 'Now you be the judge. Here are three pages of the site: tell me what you would change in each one.',
       },
     ],
     pickLevel: 'Which level do you want to start from?',
@@ -1128,12 +975,13 @@ export default {
       played: 'Levels played: {n} of {total}',
       heads: ['Page', 'Flaw', 'Fix', 'Score'],
       rows: {   // per numero di livello; la lezione non c'è
-        2: ['Login and parcels', 'people got in with no password and no filters', 'parameterised query'],
+        2: ['Login', 'people got in with no password', 'parameterised query'],
         3: ['Catalogue', 'other tables could be read', 'parameters and least privilege'],
-        4: ['Cards', 'a secret got out, one yes or no at a time', 'parameters and limit with alarm'],
-        5: ['Five pages reviewed', 'one was already fine', 'different advice for each cause'],
+        4: ['Three pages reviewed', 'one was already fine', 'different advice for each cause'],
+        5: ['Cards', 'a secret got out, one yes or no at a time', 'parameters and limit with alarm'],
       },
       iris: 'Thank you. Now I know what to ask the people who write our site. And remember: you could do this because I had authorised you in writing.',
+      more: 'There is an extra level, The silent page: play the activity again and press Skip the tutorial.',
     },
     stats: 'Mistakes: {errors} · Solutions shown: {hints}',
     close: 'Back to the game',

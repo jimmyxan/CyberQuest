@@ -700,3 +700,18 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: §4 (unione, nessuna riscrittura della storia del branch), §8.1 (mappa rigenerata, atlante invariato).
 - Controlli: rigenerati tutti gli interni e la mappa esterna. `house_bh_ssh`, `house_bh_sqli` e i loro atlanti sono identici a `main`, come `blackhat_props.png`; `house_bh_mitm` è identico a prima. `blackhat.tmj` differisce da `main` solo per il cartello del Data Bar. `python3 tools/check_map.py` → interni OK; `blackhat.tmj` con 2 errori attesi (`house_bh_phishing`, `house_bh_dos`). 25 test di `bh_mitm` superati.
 - Registro: in `main` mancavano le voci di Port22 e dell'interno di Data, perse nell'unione della #28. Qui restano quelle di Port22 e del Data Bar, e quelle di Data sono riprese così com'erano nel suo branch (commit `de5152c`).
+
+## 2026-12-23 – Attività bh_sqli: percorso più corto, da 30 a 20 passi
+- Branch: `claude/project-thread-86mz5r`, con `main` unito (tenute tutte le voci di questo file).
+- Cosa:
+  - tolti il primo passo della lezione (un solo pulsante; `SELECT` e `FROM` si spiegano nella nota del secondo), la prova senza guida sui pacchi con la sua difesa, e due pagine della revisione (recupero account e rapporto mensile);
+  - la pagina muta diventa un livello **extra**: è fuori dal percorso, la sceglie chi ha già completato l'attività e il rapporto finale la ricorda;
+  - i livelli del percorso sono 4: Impara SQL, La porta, Il catalogo, La revisione; riepiloghi, rapporto e testi aggiornati;
+  - come si usano le tessere libere ora è spiegato nel catalogo;
+  - voce dell'Enciclopedia: tolto il controllo delle richieste, che non è più nel percorso.
+- Perché: claudio ha chiesto di ridurre il tempo di gioco e ha approvato questa versione. Le parti tolte ripetevano la porta o erano le più lunghe.
+- File: `game/src/minigames/bh_sqli/*`, `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Conseguenza: "Controllo nella pagina", approvata nella fase 2, era una difesa della prova sui pacchi e non c'è più.
+- Durata: le parole da leggere nel percorso passano da circa 2540 a circa 1760 (−31%); stima 10–12 minuti, da misurare.
+- Controlli: `node --test` → 36 su 36; 4178 query confrontate con SQLite, nessuna differenza; in Chromium percorso ed extra in italiano e inglese, partita perfetta e con ogni errore, partenza da ogni livello, codici 21 e 73, solo tastiera, clic veloci, 1280 × 720 e 844 × 390. Mappe non modificate.
+- Da fare / aperto: fasi 3 e 4 della revisione esterna; prova su uno smartphone vero; durata misurata con chi non conosce SQL.

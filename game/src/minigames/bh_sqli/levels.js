@@ -1,6 +1,6 @@
 // Che cosa mostrano il sito, la query e il database in ogni passo. Senza DOM e senza testi.
 import {
-  SITES, USER, FIRST_PASSWORD, ROWS, OPTIONS, OPEN_QUOTE_ERROR, NOT_CLOSED_ERROR, SYNTAX_ERROR, COMPOSE, PARCELS, TABLES, FIRST_SEARCH, LAST_SEARCH, REFUSED_SEARCH, REFUSED_USER,
+  SITES, USER, FIRST_PASSWORD, ROWS, OPTIONS, OPEN_QUOTE_ERROR, NOT_CLOSED_ERROR, SYNTAX_ERROR, COMPOSE, TABLES, FIRST_SEARCH, LAST_SEARCH, REFUSED_SEARCH, REFUSED_USER,
   CARD, MAX_ASKS, ALARM_AFTER, CODE_MAX, REVIEW,
 } from './data.js';
 import { step, isAfter } from './state.js';
@@ -61,7 +61,7 @@ const truth = (data, status, conds = [], error = null) => ({
 const after = (d, ...checks) => ({ ...d, checks: checks.map(([key, out]) => ({ key, out })) });
 
 // ----- esito delle tessere composte liberamente -----
-// { why, error, rows, conds }: why è la chiave della spiegazione, 'success' se l'obiettivo è raggiunto.
+// { why, error, rows }: why è la chiave della spiegazione, 'success' se l'obiettivo è raggiunto.
 export function evaluate(id, ids) {
   const list = ids.map(x => COMPOSE[id].tiles.find(o => o.id === x));
   const q = list.findIndex(o => o.k === 'quote');
@@ -69,20 +69,8 @@ export function evaluate(id, ids) {
   const rest = q < 0 ? [] : list.slice(q + 1);
   const c = rest.findIndex(o => o.k === 'comment');
   const active = c < 0 ? rest : rest.slice(0, c);
-  return { solo: evaluateSolo, union: evaluateUnion, first: evaluateFirst }[id]({ closed: q >= 0, text, active, cut: c >= 0 });
+  return { union: evaluateUnion, first: evaluateFirst }[id]({ closed: q >= 0, text, active, cut: c >= 0 });
 }
-function evaluateSolo({ closed, text, active, cut }) {
-  const isCode = { text: `code = '${text}'`, test: r => r.code === text };
-  const inBari = { op: 'AND', text: 'city = \'Bari\'', test: r => r.city === 'Bari' };
-  const out = (why, conds) => ({ why, conds, rows: PARCELS.filter(r => passes(conds, r)) });
-  if (!closed) return out(!text ? 'empty' : text === 'A10' ? 'normal' : 'inside', [isCode, inBari]);
-  if (!active.length && !cut) return { why: 'escaped', error: SYNTAX_ERROR };
-  if (active.some(o => o.k === 'data')) return { why: 'stray', error: SYNTAX_ERROR };
-  if (!cut) return { why: 'leftover', error: OPEN_QUOTE_ERROR };
-  const r = out('few', [isCode, ...active.map(o => o.cond)]);
-  return { ...r, why: r.rows.length === PARCELS.length ? 'success' : 'few' };
-}
-
 const docs = test => TABLES.documents.rows.filter(([title]) => test(title)).map(row => ({ row, from: 'documents' }));
 function evaluateUnion({ closed, text, active, cut }) {
   if (!closed) return { why: !text ? 'empty' : text === FIRST_SEARCH ? 'normal' : 'inside', rows: docs(x => x.toLowerCase().includes(text.toLowerCase())) };
@@ -127,24 +115,14 @@ function password(g) {
   return isAfter(g, 'pick') ? typed(tiles1(g)) : FIRST_PASSWORD;
 }
 const composed = (id, ids) => ids.map(x => COMPOSE[id].tiles.find(o => o.id === x));
-const soloFixed = g => step(g).id === 'soloFix' && g.done;
 const attackOf = (g, id) => composed(id, g.used[id]);
 
 const door = {
   query(g) {
     const s = step(g);
     if (quotesOff(g)) return [];
-    if (s.stage === 'solo') {
-      const base = [code('select', 'select', 'SELECT *'), code('from', 'from', 'FROM parcels')];
-      const where = [code('where', 'where', 'WHERE'), code('col', 'column', 'code =')];
-      const tail = [code('and', 'and', 'AND'), code('city', 'cond', 'city = \'Bari\''), semi()];
-      if (soloFixed(g)) return [base, [...where, slot(1), ...tail]];
-      const list = s.id === 'solo' ? composed('solo', g.tiles) : attackOf(g, 'solo');
-      return [base, paste([...where, quote('q1', false)], list, [quote('q2', true), ...tail])];
-    }
     const base = [code('select', 'select', 'SELECT *'), code('from', 'from', 'FROM users')];
     if (s.stage === 'lesson') {
-      if (s.id === 'select') return g.choice ? [base] : [];
       const o = g.choice && option(s.id, g.choice);
       return [base, ...(o ? [o.parts.map((p, i) => ({ id: `p${i}`, role: 'code', ...p }))] : [])];
     }
@@ -159,15 +137,6 @@ const door = {
 
   database(g) {
     const s = step(g);
-    if (s.id === 'solo') {
-      const r = evaluate('solo', g.tiles);
-      return !g.sent ? truth(PARCELS, 'idle') : r.error ? truth(PARCELS, 'error', [], r.error) : truth(PARCELS, 'ok', r.conds);
-    }
-    if (s.id === 'soloFix') {
-      if (g.done) return after(truth(PARCELS, 'ok', [{ text: 'code = ?1', test: () => false }, { op: 'AND', text: 'city = \'Bari\'', test: r => r.city === 'Bari' }]), ['blocked', { key: 'parcels', n: 0 }]);
-      const d = truth(PARCELS, 'ok', evaluate('solo', g.used.solo).conds);
-      return g.choice ? after(d, ['passed', { key: 'parcels', n: PARCELS.length }]) : d;
-    }
     const out = (status, conds, error) => truth(s.stage === 'lesson' ? ROWS : USERS, status, conds, error);
     const idle = out('idle');
     if (s.stage === 'lesson') {
@@ -197,14 +166,6 @@ const door = {
   site(g) {
     const s = step(g);
     const d = this.database(g);
-    if (s.stage === 'solo') {
-      const n = d.rows.filter(Boolean).length;
-      return {
-        url: SITES.parcels, button: 'search', values: soloFixed(g) ? [{ field: 'parcel', value: { text: typed(attackOf(g, 'solo')) } }] : [],
-        fields: [{ label: 'parcel', value: typed(composed('solo', g.tiles)), active: true }],
-        out: d.status === 'error' ? { key: 'error' } : d.status === 'ok' ? { key: 'parcels', n, ok: g.done } : null,
-      };
-    }
     const sent = d.status === 'ok' && s.kind !== 'choose';
     const out = s.kind === 'send' && !sent ? null
       : d.status === 'error' ? { key: 'error' }
@@ -268,7 +229,7 @@ const catalogue = {
   },
 };
 
-// ===== livello 4: la pagina muta =====
+// ===== livello extra: la pagina muta =====
 const isParam3 = g => isAfter(g, 'defend3') || (step(g).id === 'defend3' && has(g, 'params'));
 const CARD_TILE = { k: 'data', text: CARD };       // il numero vero, già scritto nel campo
 const question = n => `(SELECT code FROM safe) > ${n}`;
@@ -348,7 +309,7 @@ const mute = {
   },
 };
 
-// ===== livello 5: la revisione =====
+// ===== livello 4: la revisione =====
 const audit = {
   query(g) {
     return REVIEW[step(g).id].lines.map((l, i) => l.map((p, j) => ({
@@ -365,7 +326,7 @@ const audit = {
   site: () => null,
 };
 
-const LEVEL = { 1: door, 2: door, 3: catalogue, 4: mute, 5: audit };
+const LEVEL = { 1: door, 2: door, 3: catalogue, 4: audit, 5: mute };
 export const query = g => LEVEL[step(g).level].query(g);
 export const database = g => LEVEL[step(g).level].database(g);
 export const site = g => LEVEL[step(g).level].site(g);

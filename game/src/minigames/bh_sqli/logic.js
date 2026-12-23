@@ -1,5 +1,5 @@
 // Mosse dell'attività bh_sqli, senza DOM e senza testi. Specifica: docs/blackhat_sqli.md
-import { STEPS, OPTIONS, FIELDS, RIGHT_SLOTS, COMPOSE, PAIRS, CODE_MAX, MAX_ASKS, FIRST_ASK } from './data.js';
+import { STEPS, LEVELS, OPTIONS, FIELDS, RIGHT_SLOTS, COMPOSE, PAIRS, CODE_MAX, MAX_ASKS, FIRST_ASK } from './data.js';
 import { step, tally, scored, drawCode, drawOrder } from './state.js';
 import { evaluate } from './levels.js';
 
@@ -114,7 +114,9 @@ export function askCode(g) {
 
 export function next(g) {
   if (!g.done || g.won) return;
-  if (g.at === STEPS.length - 1) { g.won = true; return; }
+  const after = STEPS[g.at + 1]?.level;
+  // Il percorso finisce con l'ultimo livello: l'extra si gioca solo se lo si sceglie.
+  if (!after || (step(g).level === LEVELS && after > LEVELS)) { g.won = true; return; }
   g.at++;
   Object.assign(g, { done: false, choice: null, fails: 0, hint: 0, tiles: [], sent: false, replayed: false, set: [], order: drawOrder(step(g), g.random) });
 }

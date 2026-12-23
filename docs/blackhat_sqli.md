@@ -1,14 +1,14 @@
 # Minigioco SQL injection – Attacca e difendi la banca dati (bh_sqli)
 
 Specifica dell'attività `bh_sqli` del villaggio Black Hat (id da `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`).
-Autore: claudio (bozza scritta con Claude Code), 2026-12-22. **Stato: approvata nella struttura; tutti e cinque i livelli sono giocabili.**
+Autore: claudio (bozza scritta con Claude Code), 2026-12-22. **Stato: approvata nella struttura, accorciata il 2026-12-23; tutti i livelli sono giocabili.**
 
 ## 1. In breve
 
 Il giocatore è al terminale della banca dati DATA. **Boreale Archivi** (`boreale.example`, azienda inventata) lo ha incaricato di un **test di sicurezza autorizzato** sul suo sito di prova. In ogni livello sfrutta una falla, la corregge e rilancia lo stesso attacco per vedere se la correzione regge.
 
-- **Livelli:** cinque, in 30 passi. Il primo è una lezione di SQL da giocare, i tre successivi sono "attacca e difendi", l'ultimo è una revisione.
-- **Durata prevista:** 14–16 minuti (tutorial e livello 1 circa 3, livello 2 circa 4, livelli 3 e 4 circa 3 ciascuno, livello 5 circa 2). È una stima: va misurata con chi non conosce SQL.
+- **Livelli:** quattro, in 20 passi: una lezione di SQL da giocare, due livelli "attacca e difendi" e una revisione. Più un livello extra di 5 passi, *La pagina muta*, per chi ha già completato l'attività.
+- **Durata prevista:** 10–12 minuti per il percorso, circa 3 in più per l'extra. È una stima (circa 1750 parole da leggere più le mosse): va misurata con chi non conosce SQL.
 - **Idea centrale:** la falla nasce quando il programma **incolla** il testo dell'utente dentro la query. Il database non sa più quale parte è un **dato** e quale è un **comando**.
 - **Tutto è simulato** dentro la finestra: nessun database, nessuna rete.
 
@@ -18,7 +18,7 @@ Il giocatore è al terminale della banca dati DATA. **Boreale Archivi** (`boreal
 2. Che la **query parametrizzata** tiene separati comandi e dati, ed è la difesa principale.
 3. Che un filtro di parole vietate non basta.
 4. Che i **permessi minimi** non chiudono la falla, ma limitano il danno.
-5. Che nascondere risultati ed errori non corregge la falla.
+5. Che nascondere gli errori non corregge la falla.
 6. Dove i parametri non arrivano (nomi di colonna) e cosa si usa lì: una **lista di valori ammessi**.
 7. Che si attacca solo con un'autorizzazione.
 
@@ -51,7 +51,7 @@ Il giocatore è al terminale della banca dati DATA. **Boreale Archivi** (`boreal
 - **Linguaggio: SQL**, uguale in italiano e in inglese, con nomi di tabelle e colonne in inglese.
 - **Smartphone (844 × 390):** stesse tre colonne, più compatte; richiesta ed esito restano fissi mentre il resto scorre.
 
-## 4. Il ritmo di ogni livello (livelli 2–4)
+## 4. Il ritmo di ogni livello (livelli 2, 3 ed extra)
 
 | Fase | Cosa fa il giocatore |
 |---|---|
@@ -60,7 +60,7 @@ Il giocatore è al terminale della banca dati DATA. **Boreale Archivi** (`boreal
 | **Correggi** | sceglie la difesa e la applica |
 | **Verifica** | l'attacco riparte e fallisce, e il sito funziona ancora per chi lo usa normalmente |
 
-Ogni fase è fatta di passi da una sola azione. **La guida diminuisce:** livello 2 guidato passo per passo e chiuso da una prova senza guida, livello 3 con meno passi e meno aiuti, livello 4 con il solo obiettivo della fase, livello 5 senza guida.
+Ogni fase è fatta di passi da una sola azione. **La guida diminuisce:** livello 2 guidato passo per passo, livello 3 con le tessere da comporre da soli, livello 4 senza guida.
 
 **Ordine delle scelte:** si mescola all'inizio di ogni passo e resta fermo finché il passo non finisce. Fanno eccezione la revisione, dove le quattro risposte sono un menu sempre uguale, e le tessere da comporre liberamente.
 
@@ -68,7 +68,7 @@ Ogni fase è fatta di passi da una sola azione. **La guida diminuisce:** livello
 
 **Iris interviene nei momenti chiave.** Quando un passo importante è completato, una sua frase prende il posto della nota sotto la richiesta: quando si entra, quando si sceglie una difesa, quando il sito torna a funzionare. Parla anche tra un livello e l'altro e nel rapporto finale. Non dà mai la soluzione.
 
-**Tra un livello e l'altro** c'è un riepilogo: prima, ora, una nota, Iris che introduce il livello successivo. Dopo la lezione sono quattro frasi su quello che si è imparato. Chi ha già completato l'attività può ripartire da un livello qualsiasi.
+**Tra un livello e l'altro** c'è un riepilogo: prima, ora, una nota, Iris che introduce il livello successivo. Dopo la lezione sono quattro frasi su quello che si è imparato. Chi ha già completato l'attività può ripartire da un livello qualsiasi o giocare l'extra.
 
 ## 5. Tutorial e livello 1 – Impara SQL
 
@@ -78,16 +78,15 @@ Ogni fase è fatta di passi da una sola azione. **La guida diminuisce:** livello
 2. **La missione.** Iris, responsabile dei dati di Boreale, consegna l'autorizzazione: si prova **solo** `prova.boreale.example`, con dati finti. "Senza questo foglio sarebbe un reato."
 3. **Come si gioca.** Le tessere, le etichette DATO e COMANDO, le quattro fasi.
 
-### 5.2 Livello 1 – Impara SQL (4 passi)
+### 5.2 Livello 1 – Impara SQL (3 passi)
 
 Tabella `users`: marta (Roma), iris (Bari), teo (Bari). Marta è la prima: l'attacco fa entrare con il suo account, non con quello scritto nel campo Nome. Il livello non ha punteggio e non mostra la soluzione: bastano il suggerimento e le spiegazioni.
 
 | Passo | Richiesta | Scelte (giusta in grassetto) | Che cosa si impara |
 |---|---|---|---|
-| 1 | Tocca il comando per leggere tutta la tabella | **`SELECT * FROM users`** | che cosa chiede una query |
-| 2 | Scegli il filtro che lascia solo la riga di iris | `name = 'teo'`, **`name = 'iris'`**, `city = 'Bari'` | `WHERE` controlla riga per riga |
-| 3 | Scegli il filtro scritto nel modo giusto | `name = iris`, `name = 'iris`, **`name = 'iris'`** | le virgolette dicono dove comincia e dove finisce un testo |
-| 4 | Scegli il filtro che fa passare tutte le righe | `… AND city = 'Bari'`, `… OR city = 'Bari'`, **`… OR 1=1`** | `AND`, `OR` e una condizione sempre vera |
+| 1 | Scegli il filtro che lascia solo la riga di iris | `name = 'teo'`, **`name = 'iris'`**, `city = 'Bari'` | che cosa leggono `SELECT` e `FROM` (nella nota), e che `WHERE` tiene solo alcune righe |
+| 2 | Scegli il filtro scritto nel modo giusto | `name = iris`, `name = 'iris`, **`name = 'iris'`** | le virgolette dicono dove comincia e dove finisce un testo |
+| 3 | Scegli il filtro che fa passare tutte le righe | `… AND city = 'Bari'`, `… OR city = 'Bari'`, **`… OR 1=1`** | `AND`, `OR` e una condizione sempre vera |
 
 ---
 
@@ -138,11 +137,6 @@ AND password = ?2;
 
 ### 6.4 Verifica
 **"Controlla che il sito funzioni ancora."** Iris entra con la sua password (mostrata come `••••••`) → accesso riuscito. L'attacco non si ripete qui: è già ripartito da solo dopo il montaggio.
-
-### 6.5 Prova senza guida
-Un'altra pagina del sito, *Pacchi*, con la stessa falla: `SELECT * FROM parcels WHERE code = '…' AND city = 'Bari';`
-1. **"Senza guida: fai comparire tutti i pacchi, di ogni città."** Sei tessere insieme (`A10`, `AND 1=1`, `--`, `OR 1=2`, `'`, `OR 1=1`), al massimo quattro nel campo, nessuna spiegazione sotto. Si mettono e si tolgono, poi *Cerca*. Vince ogni combinazione che in un database vero farebbe passare tutte le righe, per esempio `' OR 1=1 --` e `A10' OR 1=1 --`; le altre hanno la loro spiegazione. Gli errori non tolgono punti.
-2. **"Scegli la modifica che chiude la falla anche qui."** Controllo nella pagina (il campo accetta solo lettere e numeri: il controllo gira nel browser, e chi attacca può mandare la richiesta direttamente al sito), **query parametrizzata**, campo più corto (20 caratteri: ogni attacco possibile con le tessere ci sta). Riparte l'attacco scritto dal giocatore.
 
 - **Riepilogo:** "La query è fissata in partenza. Quello che scrive l'utente resta un dato, qualunque cosa contenga."
 - **Nota:** "In un sito vero, inoltre, le password non si conservano in chiaro ma come hash."
@@ -197,14 +191,32 @@ Un solo passo e un solo pulsante, con due esiti in sequenza (il secondo parte da
 
 ---
 
-## 8. Livello 4 – La pagina muta (solo sì o no)
+## 8. Livello 4 – La revisione (solo difesa)
+
+Iris mostra **3 schede**, una alla volta, con la descrizione di una pagina e la sua query. Per ognuna si sceglie **una** risposta: *Va bene così*, *Usa i parametri*, *Usa una lista di valori ammessi*, *Riduci i permessi*.
+
+| # | Scheda | Risposta | Perché |
+|---|---|---|---|
+| 1 | Ricerca libri: modello fisso con `?`, account che legge solo `documents` | Va bene così | già corretta: non tutto è una falla |
+| 2 | Elenco ordinabile: `ORDER BY` + colonna scelta dall'utente | Lista di valori ammessi | un parametro sostituisce un valore, non il nome di una colonna: si accetta solo `title` o `author` |
+| 3 | Contatore visite: usa i parametri, ma con un account che può cancellare tutto | Riduci i permessi | la query è corretta, il potere dell'account no |
+
+**Ogni consiglio ha una conseguenza**, scritta nel riquadro del database: per esempio l'attacco che passa, l'elenco che resta com'era, la tabella `users` che si può ancora cancellare. Dopo l'ultima scheda corretta si vedono anche i permessi ridotti.
+
+Risposta sbagliata: compare il perché e si sceglie di nuovo sulla stessa scheda. A destra si leggono i permessi dell'account; nella query, il testo che arriva da fuori ha l'etichetta `INCOLLATO`.
+
+---
+
+## 9. Livello extra – La pagina muta (solo sì o no)
+
+Fuori dal percorso: lo sceglie chi ha già completato l'attività, con *Salta il tutorial*. Il rapporto finale lo ricorda.
 
 **Falla:** la pagina *Verifica tessera* risponde solo "valida" o "non valida". Non mostra dati né errori, ma incolla comunque il testo nella query.
 
-### 8.1 Osserva
+### 9.1 Osserva
 **"Premi Verifica e guarda quanto poco dice questa pagina."** La tessera `B-100` è valida. "Un sì o un no è già una risposta."
 
-### 8.2 Attacca
+### 9.2 Attacca
 **Obiettivo:** scoprire il codice della cassaforte di prova, un numero da 1 a 100 estratto a ogni partita.
 
 **Passo 1. "Componi la prima domanda: il codice della cassaforte è più grande di 50?"** Nel campo c'è già `B-100`. Sei tessere, al massimo quattro nel campo. La nota spiega in una frase la `SELECT` tra parentesi: viene eseguita per prima e lascia al suo posto il valore trovato.
@@ -234,7 +246,7 @@ WHERE number = 'B-100' AND (SELECT code FROM safe) > N --';
 
 **Messaggio:** "Nessun dato è comparso a schermo, eppure il codice è uscito, una risposta alla volta."
 
-### 8.3 Correggi
+### 9.3 Correggi
 Si scelgono **due difese su quattro**.
 
 | Difesa | Da sola | Spiegazione |
@@ -248,42 +260,24 @@ Giusto: **parametri + limite con allarme**.
 
 Con il solo limite l'attacco riparte da zero, dimezzando ogni volta: dopo 5 domande restano sempre almeno 3 numeri, qualunque sia il codice.
 
-### 8.4 Verifica
+### 9.4 Verifica
 Come nel catalogo: un pulsante, due esiti in sequenza.
 1. **Attacco ripetuto:** ogni domanda riceve "non valida"; alla quinta il registro segna "Richieste anomale: accesso sospeso, Iris avvisata". Le richieste sono sempre 5: prima quelle del giocatore, poi quelle che mancano.
 2. **Uso normale:** la tessera `B-100` risulta valida. Iris nota che la pagina poteva leggere `safe`, che non le serve, e le lascia solo `cards`: permessi minimi, come per il catalogo.
 
----
-
-## 9. Livello 5 – La revisione (solo difesa)
-
-Iris mostra **5 schede**, una alla volta, con la descrizione di una pagina e la sua query. Per ognuna si sceglie **una** risposta: *Va bene così*, *Usa i parametri*, *Usa una lista di valori ammessi*, *Riduci i permessi*.
-
-| # | Scheda | Risposta | Perché |
-|---|---|---|---|
-| 1 | Recupero account: l'email scritta dall'utente è incollata nella query | Usa i parametri | come la pagina di accesso |
-| 2 | Ricerca libri: modello fisso con `?`, account che legge solo `documents` | Va bene così | già corretta: non tutto è una falla |
-| 3 | Elenco ordinabile: `ORDER BY` + colonna scelta dall'utente | Lista di valori ammessi | un parametro sostituisce un valore, non il nome di una colonna: si accetta solo `title` o `author` |
-| 4 | Rapporto mensile: incolla nella query un nome **già salvato** nel database | Usa i parametri | anche un dato salvato può averlo scritto un utente |
-| 5 | Contatore visite: usa i parametri, ma con un account che può cancellare tutto | Riduci i permessi | la query è corretta, il potere dell'account no |
-
-**Ogni consiglio ha una conseguenza**, scritta nel riquadro del database: per esempio l'attacco che passa, l'elenco che resta com'era, il rapporto che si ferma sul nome D'Angelo, la tabella `users` che si può ancora cancellare. Dopo l'ultima scheda corretta si vedono anche i permessi ridotti.
-
-Risposta sbagliata: compare il perché e si sceglie di nuovo sulla stessa scheda. A destra si leggono i permessi dell'account; nella query, il testo che arriva da fuori ha l'etichetta `INCOLLATO`.
-
 ## 10. Conclusione
 
-Schermata **Rapporto del test di sicurezza**, come in `bh_ssh`: falla, correzione e punteggio **dei soli livelli giocati**, quanti sono su cinque (la lezione conta tra i livelli ma non ha una riga), la frase sull'autorizzazione. *Torna al gioco* → `play` restituisce `true`.
+Schermata **Rapporto del test di sicurezza**, come in `bh_ssh`: falla, correzione e punteggio **dei soli livelli giocati**, quanti sono su quattro (la lezione conta tra i livelli ma non ha una riga), la frase sull'autorizzazione. *Torna al gioco* → `play` restituisce `true`.
 
 **Voce dell'Enciclopedia** (massimo 60 parole):
-- **IT – SQL injection.** Succede quando un sito incolla il testo dell'utente dentro una query: un dato può diventare un comando e aprire accessi o tabelle riservate. La difesa principale è la query parametrizzata, che tiene separati comandi e dati. Permessi minimi e controllo delle richieste limitano i danni. Si prova solo con un'autorizzazione.
-- **EN – SQL injection.** It happens when a site pastes user text into a query: data can become a command and open up accounts or private tables. The main defence is the parameterised query, which keeps commands and data apart. Least privilege and request monitoring limit the damage. Only test with permission.
+- **IT – SQL injection.** Succede quando un sito incolla il testo dell'utente dentro una query: un dato può diventare un comando e aprire accessi o tabelle riservate. La difesa principale è la query parametrizzata, che tiene separati comandi e dati. I permessi minimi limitano i danni. Si prova solo con un'autorizzazione.
+- **EN – SQL injection.** It happens when a site pastes user text into a query: data can become a command and open up accounts or private tables. The main defence is the parameterised query, which keeps commands and data apart. Least privilege limits the damage. Only test with permission.
 
 ## 11. Suggerimenti e punteggio
 
 **Ogni livello, tranne la lezione, ha il suo punteggio**, che parte da 100. Non c'è un totale.
 
-Come in `bh_ssh`, con gli stessi valori: si parte da 100, −2 per errore, −10 per la soluzione, minimo 40. Nella fase *Attacca* gli errori non tolgono punti. Provare una difesa da sola nei livelli 3 e 4 **non** è un errore: conta solo la conferma.
+Come in `bh_ssh`, con gli stessi valori: si parte da 100, −2 per errore, −10 per la soluzione, minimo 40. Nella fase *Attacca* gli errori non tolgono punti. Provare una difesa da sola nel livello 3 e nell'extra **non** è un errore: conta solo la conferma.
 
 Due livelli di suggerimento per passo, mostrati sotto la richiesta: il primo orienta, il secondo è la soluzione e si sblocca dopo 2 errori. Nella lezione c'è solo il primo.
 
@@ -293,11 +287,11 @@ Cartella `game/src/minigames/bh_sqli/`, con i file del modello più `data.js`.
 
 - **Passi:** un solo elenco, `STEPS` in `data.js`; ogni passo ha livello, fase e tipo di mossa.
 - **`state.js`, `levels.js`, `logic.js`** (senza DOM né testi): stato e punteggio; che cosa mostrano sito, query e database; mosse. Non c'è un interprete SQL: gli esiti sono calcolati solo per le tessere previste.
-- **`data.js`:** passi, tessere, tabelle finte, difese, schede del livello 5.
-- **Test:** ogni riga delle tabelle 5.2, 6.2, 6.3, 7.2, 7.3, 8.3 e 9; tutte le combinazioni di tessere libere; il codice del livello 4 si trova in 7 domande per tutti i valori da 1 a 100; stesse chiavi in italiano e inglese; soluzione completa.
+- **`data.js`:** passi, tessere, tabelle finte, difese, schede della revisione.
+- **Test:** ogni riga delle tabelle 5.2, 6.2, 6.3, 7.2, 7.3, 8 e 9.3; tutte le combinazioni di tessere libere; il codice della pagina muta si trova in 7 domande per tutti i valori da 1 a 100; stesse chiavi in italiano e inglese; soluzione completa.
 
 ## 13. Note per l'integrazione e punti aperti
 
-1. **Terminale fuori o dentro?** Oggi l'oggetto `terminal` è nella mappa `blackhat`, accanto alla porta di DATA, e la porta `door_bh_sqli` conduce a un interno (`house_bh_sqli`) che non esiste ancora. Proposta: spostare il terminale nell'interno, come per `bh_ssh`.
-2. **Iris** è un NPC nuovo della storia (`story = true`, `gender = f`): nome da confermare.
+1. **Mappa:** il terminale e Iris sono nell'interno `house_bh_sqli` (già su `main`). Il terminale ha tipo e id `terminal`: il motore deve collegarlo a `bh_sqli`.
+2. **Iris** è un NPC della storia (`story = true`, `gender = f`).
 3. **Livelli superati:** la guida non permette di salvare, quindi chi esce riparte dal livello 1. Richiesta al motore: passare a `play` l'ultimo livello superato (campo `sqli`, CLAUDE.md §6.5).

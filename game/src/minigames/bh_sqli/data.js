@@ -1,7 +1,6 @@
 // Dati dell'attività bh_sqli. Tutto è inventato: nessun database vero.
 export const SITES = {
   login: 'prova.boreale.example/accesso',
-  parcels: 'prova.boreale.example/pacchi',
   catalogue: 'prova.boreale.example/catalogo',
   card: 'prova.boreale.example/tessera',
 };
@@ -17,7 +16,6 @@ export const ROWS = [{ name: 'marta', city: 'Roma' }, { name: 'iris', city: 'Bar
 //   graded = un errore toglie punti
 //   verify = un solo pulsante, due esiti in sequenza: l'attacco ripetuto, poi l'uso normale
 export const STEPS = [
-  { id: 'select', level: 1, stage: 'lesson', kind: 'choose', left: 'code' },
   { id: 'where', level: 1, stage: 'lesson', kind: 'choose', left: 'code' },
   { id: 'quotes', level: 1, stage: 'lesson', kind: 'choose', left: 'code' },
   { id: 'logic', level: 1, stage: 'lesson', kind: 'choose', left: 'code' },
@@ -31,8 +29,6 @@ export const STEPS = [
   { id: 'defend', level: 2, stage: 'fix', kind: 'choose', left: 'cards', graded: true },
   { id: 'bind', level: 2, stage: 'fix', kind: 'bind', left: 'site', graded: true },
   { id: 'normal', level: 2, stage: 'retry', kind: 'send', left: 'site' },
-  { id: 'solo', level: 2, stage: 'solo', kind: 'compose', left: 'site' },
-  { id: 'soloFix', level: 2, stage: 'solo', kind: 'choose', left: 'cards', graded: true },
 
   { id: 'search', level: 3, stage: 'observe', kind: 'send', left: 'site' },
   { id: 'table', level: 3, stage: 'observe', kind: 'choose', left: 'cards', graded: true },
@@ -40,19 +36,19 @@ export const STEPS = [
   { id: 'defend2', level: 3, stage: 'fix', kind: 'pair', left: 'cards', graded: true },
   { id: 'verify2', level: 3, stage: 'retry', kind: 'verify', left: 'site' },
 
-  { id: 'check', level: 4, stage: 'observe', kind: 'send', left: 'site' },
-  { id: 'first', level: 4, stage: 'attack', kind: 'compose', left: 'site' },
-  { id: 'guess', level: 4, stage: 'attack', kind: 'guess', left: 'site' },
-  { id: 'defend3', level: 4, stage: 'fix', kind: 'pair', left: 'cards', graded: true },
-  { id: 'verify3', level: 4, stage: 'retry', kind: 'verify', left: 'site' },
+  { id: 'books', level: 4, stage: 'review', kind: 'choose', left: 'cards', graded: true },
+  { id: 'sort', level: 4, stage: 'review', kind: 'choose', left: 'cards', graded: true },
+  { id: 'counter', level: 4, stage: 'review', kind: 'choose', left: 'cards', graded: true },
 
-  { id: 'recover', level: 5, stage: 'review', kind: 'choose', left: 'cards', graded: true },
-  { id: 'books', level: 5, stage: 'review', kind: 'choose', left: 'cards', graded: true },
-  { id: 'sort', level: 5, stage: 'review', kind: 'choose', left: 'cards', graded: true },
-  { id: 'saved', level: 5, stage: 'review', kind: 'choose', left: 'cards', graded: true },
-  { id: 'counter', level: 5, stage: 'review', kind: 'choose', left: 'cards', graded: true },
+  // livello extra: fuori dal percorso, si sceglie quando l'attività è già completata
+  { id: 'check', level: 5, stage: 'observe', kind: 'send', left: 'site' },
+  { id: 'first', level: 5, stage: 'attack', kind: 'compose', left: 'site' },
+  { id: 'guess', level: 5, stage: 'attack', kind: 'guess', left: 'site' },
+  { id: 'defend3', level: 5, stage: 'fix', kind: 'pair', left: 'cards', graded: true },
+  { id: 'verify3', level: 5, stage: 'retry', kind: 'verify', left: 'site' },
 ];
-export const LEVELS = 5;
+export const LEVELS = 4;            // livelli del percorso
+export const EXTRA = 5;             // la pagina muta
 export const LESSON = 1;            // il livello di sola lezione: niente punti e niente soluzione
 
 // Pezzi di query: k = chiave della spiegazione al tocco (texts.js, explain).
@@ -68,7 +64,6 @@ const C_IRIS = { text: 'name = \'iris\'', test: isIris };
 // revisione: le quattro risposte sono sempre nello stesso ordine, come in un menu
 const review = right => ['fine', 'params', 'list', 'least'].map(id => ({ id, right: id === right }));
 export const OPTIONS = {
-  select: [{ id: 'all', right: true, parts: [], conds: [] }],
   where: [
     { id: 'teo', parts: [WHERE, { k: 'cond', text: 'name = \'teo\'' }], conds: [{ text: 'name = \'teo\'', test: r => r.name === 'teo' }] },
     { id: 'iris', right: true, parts: [WHERE, NAME_IRIS], conds: [C_IRIS] },
@@ -100,12 +95,9 @@ export const OPTIONS = {
     { id: 'quote', text: '\'', k: 'quote' },
   ],
   defend: [{ id: 'hide' }, { id: 'quotes' }, { id: 'params', right: true }],
-  soloFix: [{ id: 'page' }, { id: 'params', right: true }, { id: 'short' }],
   table: [{ id: 'orders' }, { id: 'documents', right: true }, { id: 'staff' }],
-  recover: review('params'),
   books: review('fine'),
   sort: review('list'),
-  saved: review('params'),
   counter: review('least'),
 };
 export const OPEN_QUOTE_ERROR = 'ERROR: unterminated string: \';';
@@ -115,24 +107,10 @@ export const SYNTAX_ERROR = 'ERROR: syntax error';
 export const FIELDS = ['password', 'name'];                  // campi da collegare ai posti, in ordine sparso
 export const RIGHT_SLOTS = ['name', 'password'];
 
-// ----- prova senza guida (livello 2) -----
-export const PARCELS = [{ code: 'A10', city: 'Bari' }, { code: 'B25', city: 'Roma' }, { code: 'C31', city: 'Lecce' }];
-
-export const CARD = 'B-100';        // tessera valida del livello 4
+// ----- tessere da comporre -----
+export const CARD = 'B-100';        // tessera valida, livello extra
 // Tessere da comporre liberamente. max = quante ne entrano nel campo; start = testo già scritto nel campo.
 export const COMPOSE = {
-  solo: {
-    max: 4,
-    tiles: [
-      { id: 'word', text: 'A10', k: 'data' },
-      { id: 'and', text: 'AND 1=1', k: 'andTrue', cond: { op: 'AND', text: '1=1', test: () => true } },
-      { id: 'comment', text: '--', k: 'comment' },
-      { id: 'false', text: 'OR 1=2', k: 'orFalse', cond: { op: 'OR', text: '1=2', test: () => false } },
-      { id: 'quote', text: '\'', k: 'quote' },
-      { id: 'or', text: 'OR 1=1', k: 'orTrue', cond: { op: 'OR', text: '1=1', test: () => true } },
-    ],
-    solution: ['quote', 'or', 'comment'],
-  },
   union: {
     max: 5,
     tiles: [
@@ -177,19 +155,17 @@ export const PAIRS = {
   defend3: { list: ['same', 'params', 'longer', 'limit'], right: ['params', 'limit'] },
 };
 
-// ----- livello 4: la pagina muta -----
+// ----- livello extra: la pagina muta -----
 export const CODE_MAX = 100;        // il codice va da 1 a CODE_MAX
 export const MAX_ASKS = 8;          // ne bastano 7 dimezzando ogni volta
 export const FIRST_ASK = 50;        // la prima domanda, quella composta con le tessere
 export const ALARM_AFTER = 5;       // richieste prima dell'allarme
 
-// ----- livello 5: la revisione -----
+// ----- livello 4: la revisione -----
 // lines: pezzi della query come in levels.js; insert = testo incollato dal sito, con il nome in texts.js (inserts)
 // read e write: tabelle che l'account della pagina può leggere e modificare ('*' = tutte); fixed = dopo la correzione
 export const REVIEW = {
-  recover: { lines: [[{ k: 'selectSome', text: 'SELECT id' }, { k: 'from', text: 'FROM users' }], [{ k: 'where', text: 'WHERE' }, { k: 'column', text: 'email =' }, { text: '\'' }, { insert: 'user', glue: true }, { text: '\'', glue: true }, { text: ';', glue: true }]], read: ['users'], write: [] },
   books: { lines: [[{ k: 'selectSome', text: 'SELECT title, author' }, { k: 'from', text: 'FROM documents' }], [{ k: 'where', text: 'WHERE' }, { k: 'like', text: 'title LIKE' }, { k: 'slot', text: '?', slot: true }, { text: ';', glue: true }]], read: ['documents'], write: [] },
   sort: { lines: [[{ k: 'selectSome', text: 'SELECT title, author' }, { k: 'from', text: 'FROM documents' }], [{ k: 'order', text: 'ORDER BY' }, { insert: 'column' }, { text: ';', glue: true }]], read: ['documents'], write: [] },
-  saved: { lines: [[{ k: 'selectSome', text: 'SELECT title' }, { k: 'from', text: 'FROM documents' }], [{ k: 'where', text: 'WHERE' }, { k: 'column', text: 'author =' }, { text: '\'' }, { insert: 'saved', glue: true }, { text: '\'', glue: true }, { text: ';', glue: true }]], read: ['documents'], write: [] },
   counter: { lines: [[{ k: 'update', text: 'UPDATE pages' }, { k: 'set', text: 'SET visits = visits + 1' }], [{ k: 'where', text: 'WHERE' }, { k: 'column', text: 'id =' }, { k: 'slot', text: '?', slot: true }, { text: ';', glue: true }]], read: ['*'], write: ['*'], fixed: ['pages'] },
 };

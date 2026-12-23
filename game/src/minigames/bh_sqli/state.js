@@ -1,5 +1,5 @@
 // Stato dell'attività bh_sqli, senza DOM e senza testi.
-import { STEPS, LEVELS, LESSON, OPTIONS, PAIRS, CODE_MAX, FIRST_ASK } from './data.js';
+import { STEPS, LEVELS, EXTRA, LESSON, OPTIONS, PAIRS, CODE_MAX, FIRST_ASK } from './data.js';
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
@@ -33,7 +33,7 @@ export function newGame({ level = 1, random = Math.random } = {}) {
     choice: null,        // ultima scelta del passo
     fails: 0,            // errori nel passo
     // per ogni livello: errori che tolgono punti e soluzioni viste
-    tally: Object.fromEntries(range(1, LEVELS).map(n => [n, { errors: 0, hints: 0 }])),
+    tally: Object.fromEntries(range(1, EXTRA).map(n => [n, { errors: 0, hints: 0 }])),
     hint: 0,             // suggerimento mostrato: 0, 1, 2
     found: [],           // osserva, livello 2
     slots: [null, null], // query parametrizzata, livello 2
@@ -42,7 +42,7 @@ export function newGame({ level = 1, random = Math.random } = {}) {
     replayed: false,     // verifica: l'attacco è stato ripetuto, manca l'uso normale
     used: {},            // tessere dell'attacco riuscito, per passo: è quello che riparte con le difese
     set: [],             // difese accese
-    code: drawCode(random), lo: 1, hi: CODE_MAX, ask: FIRST_ASK, asks: [],   // livello 4
+    code: drawCode(random), lo: 1, hi: CODE_MAX, ask: FIRST_ASK, asks: [],   // livello extra
   };
 }
 

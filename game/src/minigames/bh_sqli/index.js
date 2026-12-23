@@ -5,7 +5,7 @@ import {
   newGame, step, place, score, scored, played, stagesOf, query, database, site,
   choose, send, verify, pick, assign, toggleTile, submit, toggleDefence, confirm, setAsk, askCode, next, hasSolution, canSolve, requestHint,
 } from './logic.js';
-import { LEVELS, OPTIONS, FIELDS, COMPOSE, CODE_MAX } from './data.js';
+import { LEVELS, EXTRA, OPTIONS, FIELDS, COMPOSE, CODE_MAX } from './data.js';
 
 const ID = new URL('.', import.meta.url).pathname.split('/').at(-2);   // nome della cartella
 
@@ -155,11 +155,12 @@ function start({ root, t, done, nick, finish, signal }) {
           ...(done ? [button(t.skip, pickLevel)] : [])))));
   };
 
-  // Chi ha già completato l'attività può ripartire da un livello qualsiasi.
+  const levelName = level => (level === EXTRA ? t.extra : fill(t.levelName, { level }));
+  // Chi ha già completato l'attività può ripartire da un livello qualsiasi, o provare l'extra.
   const pickLevel = () => show(el('div', { class: 'card' },
     el('h3', {}, t.pickLevel),
     el('div', { class: 'levels' }, ...t.levels.map((name, i) => button(
-      fill(t.levelNext, { level: i + 1, name }), () => game(newGame({ level: i + 1 })), { 'data-k': `level-${i + 1}` })))));
+      fill(t.levelNext, { level: levelName(i + 1), name }), () => game(newGame({ level: i + 1 })), { 'data-k': `level-${i + 1}` })))));
 
   // ----- un livello: dalla posizione di g fino all'ultimo passo del livello -----
   function game(g) {
@@ -171,7 +172,7 @@ function start({ root, t, done, nick, finish, signal }) {
     const bar = (title, ...more) => el('div', { class: 'bar' }, el('span', { class: 'ttl' }, title), ...more);
     const lockIf = no => (no ? { disabled: '' } : {});
     const mark = o => (g.choice !== o.id ? '' : g.done ? 'good' : 'last');
-    const lessonLabel = (id, o) => el('code', {}, id === 'select' ? 'SELECT * FROM users' : o.parts.map(p => p.text).join(' '));
+    const lessonLabel = o => el('code', {}, o.parts.map(p => p.text).join(' '));
     // Valori da mettere nei testi: codice, ultima domanda, numero a metà.
     const vars = () => ({ code: g.code, n: g.asks.at(-1)?.n, mid: Math.floor((g.lo + g.hi - 1) / 2), answer: g.asks[0]?.yes ? t.yes : t.no });
     // Le scelte del passo, nell'ordine estratto.
@@ -228,7 +229,7 @@ function start({ root, t, done, nick, finish, signal }) {
     function render() {
       const focus = document.activeElement?.dataset?.k;
       renderAsk(); renderLeft(); renderQuery(); renderDb();
-      scorePill.textContent = fill(t.scoreLabel, { level, score: score(g) });
+      scorePill.textContent = fill(t.scoreLabel, { level: levelName(level), score: score(g) });
       result.className = `result ${feedback?.tone ?? 'none'}`;
       result.replaceChildren(...(feedback
         ? [el('span', { class: 'gi', 'aria-hidden': 'true' }, { ok: '✓', bad: '✗', info: 'i' }[feedback.tone]), feedback.text] : []));
@@ -253,7 +254,7 @@ function start({ root, t, done, nick, finish, signal }) {
       ask.replaceChildren(
         el('div', { class: 'what' },
           el('p', { class: 'kicker' }, [
-            fill(t.levelLabel, { level, stage: t.stages[s.stage] }),
+            fill(t.levelLabel, { level: levelName(level), stage: t.stages[s.stage] }),
             ...(total > 1 ? [fill(t.stepLabel, { n, total })] : []),
             ...(s.kind === 'pick' ? [fill(t.found, { n: g.found.length })] : []),
           ].join(' · ')),
@@ -272,7 +273,7 @@ function start({ root, t, done, nick, finish, signal }) {
     }
 
     const codeList = s => [bar(t.choicesTitle), el('div', { class: 'page' },
-      ...choices(s).map(o => button(lessonLabel(s.id, o), () => act(() => choose(g, o.id)),
+      ...choices(s).map(o => button(lessonLabel(o), () => act(() => choose(g, o.id)),
         { class: `opt ${mark(o)}`, 'data-k': `o-${o.id}`, ...lockIf(g.done) })))];
 
     function cardList(s) {
@@ -442,7 +443,7 @@ function start({ root, t, done, nick, finish, signal }) {
     const x = t.recaps[level - 1];
     hintBtn.hidden = true;
     show(el('div', { class: 'card report' },
-      el('p', { class: 'kicker' }, fill(t.levelDone, { level })),
+      el('p', { class: 'kicker' }, fill(t.levelDone, { level: levelName(level) })),
       el('h3', {}, `✓ ${x.title}`),
       ...(x.points ? [el('ul', { class: 'points' }, ...x.points.map(p => el('li', {}, p)))] : [
         el('div', { class: 'two' },
@@ -450,24 +451,26 @@ function start({ root, t, done, nick, finish, signal }) {
           el('div', { class: 'new' }, el('h4', {}, `✓ ${t.after}`), el('p', {}, x.after))),
         el('p', {}, x.note)]),
       says(x.iris),
-      el('div', { class: 'foot' }, button(fill(t.levelNext, { level: level + 1, name: t.levels[level] }), () => game(g), { class: 'primary' }))));
+      el('div', { class: 'foot' }, button(fill(t.levelNext, { level: levelName(level + 1), name: t.levels[level] }), () => game(g), { class: 'primary' }))));
   }
 
   // ----- rapporto finale -----
   function report(g) {
     const x = t.report;
     const levels = played(g);
+    const extra = levels.includes(EXTRA);
     const sum = key => levels.reduce((n, level) => n + g.tally[level][key], 0);
     hintBtn.hidden = true;
     scorePill.hidden = true;
     show(el('div', { class: 'card report' },
-      el('p', { class: 'kicker' }, `${x.kicker} · ${fill(x.played, { n: levels.length, total: LEVELS })}`),
+      el('p', { class: 'kicker' }, `${x.kicker} · ${extra ? t.extra : fill(x.played, { n: levels.length, total: LEVELS })}`),
       el('h3', {}, `✓ ${x.title}`),
       el('table', {},
         el('thead', {}, el('tr', {}, ...x.heads.map(h => el('th', { scope: 'col' }, h)))),
         el('tbody', {}, ...levels.filter(scored).map(level => el('tr', {}, ...x.rows[level].map(c => el('td', {}, c)),
           el('td', { class: 'score' }, `${score(g, level)}/100`))))),
       says(x.iris),
+      ...(extra ? [] : [el('p', { class: 'muted' }, x.more)]),
       el('div', { class: 'foot' },
         el('p', { class: 'muted' }, fill(t.stats, { errors: sum('errors'), hints: sum('hints') })),
         button(t.close, () => finish(true), { class: 'primary' }))));
