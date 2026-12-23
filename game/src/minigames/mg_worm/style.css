@@ -340,6 +340,31 @@
 #mg-mg_worm .disc-in { fill: #facc15; }
 #mg-mg_worm .shield { fill: #38bdf8; stroke: #075985; stroke-width: 2.5; stroke-linejoin: round; }
 
+/* ----- computer: la simulazione e il risultato stanno nello schermo, senza scorrere (guida §3) ----- */
+@media (min-height: 500px) and (min-width: 900px) {
+  /* titolo e spiegazione del livello sulla stessa riga, schema e pannello più larghi */
+  #mg-mg_worm .terminal:has(> .play) { grid-template-columns: auto minmax(0, 1fr); padding: 10px max(16px, calc(50% - 620px)) 12px; gap: 10px 14px; }
+  #mg-mg_worm .terminal:has(> .play) > * { max-width: none; }
+  #mg-mg_worm .terminal > .play, #mg-mg_worm .terminal:has(> .play) > .termbar { grid-column: 1 / -1; }
+  #mg-mg_worm .play { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  #mg-mg_worm .play .board { max-width: calc(52vh * var(--ratio)); }
+  /* turno e Avanza turno affiancati; Applica la patch accanto al nome dell'ufficio */
+  #mg-mg_worm .panel { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  #mg-mg_worm .panel > *, #mg-mg_worm .detail > * { grid-column: 1 / -1; }
+  #mg-mg_worm .panel > .turn { grid-area: 1 / 1; }
+  #mg-mg_worm .panel > .turn ~ .actions { grid-area: 1 / 2; }
+  #mg-mg_worm .detail { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  #mg-mg_worm .detail > .selected { grid-area: 1 / 1; }
+  #mg-mg_worm .detail > .tool { grid-area: 1 / 2; }
+  #mg-mg_worm .log { max-height: max(6.4em, calc(100vh - 640px)); }
+  /* risultato: testo a sinistra, schema a destra */
+  #mg-mg_worm .terminal:has(> .board-small) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 20px; padding-inline: max(16px, calc(50% - 500px)); }
+  #mg-mg_worm .terminal:has(> .board-small) > * { grid-column: 1; }
+  #mg-mg_worm .terminal:has(> .board-small) > .termbar { grid-column: 1 / -1; }
+  #mg-mg_worm .terminal > .board-small { grid-area: 2 / 2 / span 7; }
+  #mg-mg_worm .board-small .board { max-width: min(100%, calc(48vh * var(--ratio))); }
+}
+
 /* ----- smartphone in orizzontale ----- */
 @media (max-height: 499px), (max-width: 899px) {
   #mg-mg_worm .terminal { padding: 10px 10px 12px; align-content: start; }
