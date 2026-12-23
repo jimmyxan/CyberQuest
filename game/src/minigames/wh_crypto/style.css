@@ -1,0 +1,142 @@
+/* Ogni regola comincia con #mg-wh_crypto: non deve cambiare nulla fuori dalla finestra.
+   Base comune alle attività White Hat, ripresa da rh_packets: palette scura del gioco, cornice "rugged" del telefono,
+   monospace per i dati tecnici, nessun effetto pixel. Il testo si adatta allo schermo (1280 × 720 … 844 × 390). */
+#mg-wh_crypto {
+  --bg: #0b1020; --panel: #121a2e; --panel-2: #1b2540; --line: #33415f;
+  --text: #f1f5f9; --muted: #b6c2d6; --accent: #7dd3fc; --green: #8bf5a6; --bad: #fca5a5; --warn: #fde68a;
+  --case: #2a2e34; --case-hi: #474d57; --case-lo: #121418; --ink: #07090b;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  position: fixed; inset: 0; z-index: 45; outline: none;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: grid; place-items: center;
+  background: rgba(3, 5, 10, .6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: var(--text);
+  font: clamp(16px, min(1.35vw + 9px, 2.2vh + 5px), 22px)/1.5 var(--font);
+}
+#mg-wh_crypto, #mg-wh_crypto * { box-sizing: border-box; }
+#mg-wh_crypto [hidden] { display: none !important; }
+#mg-wh_crypto :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#mg-wh_crypto h3:focus { outline: none; }
+#mg-wh_crypto h3, #mg-wh_crypto p { margin: 0; }
+#mg-wh_crypto h3 { font-size: 1.15em; }
+#mg-wh_crypto ul, #mg-wh_crypto ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+#mg-wh_crypto code, #mg-wh_crypto .mono { font-family: var(--mono); }
+#mg-wh_crypto .muted { color: var(--muted); }
+#mg-wh_crypto .good { color: var(--green); font-weight: 700; }
+#mg-wh_crypto .bad { color: var(--bad); font-weight: 700; }
+#mg-wh_crypto .warn { color: var(--warn); }
+#mg-wh_crypto input { min-height: 44px; min-width: 0; padding: 0 10px; font: inherit; color: var(--text); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 3px; user-select: text; -webkit-user-select: text; }
+#mg-wh_crypto input:focus-visible { border-color: var(--accent); }
+
+/* cornice: come la scocca del telefono */
+#mg-wh_crypto .app { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; gap: 6px; padding: 6px;
+  background: var(--case); border: 3px solid var(--ink); border-radius: 6px;
+  box-shadow: inset 3px 3px 0 var(--case-hi), inset -3px -3px 0 var(--case-lo), 6px 6px 0 rgba(0,0,0,.45); }
+#mg-wh_crypto .titlebar { display: flex; align-items: center; gap: 8px; padding: 3px 4px 3px 10px; background: var(--case-lo);
+  border: 2px solid var(--ink); border-radius: 2px; }
+#mg-wh_crypto .titlebar svg { width: 22px; height: 22px; flex: none; }
+#mg-wh_crypto .titlebar h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 700 1em var(--mono); letter-spacing: .04em; color: var(--green); }
+#mg-wh_crypto .body { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
+  padding: clamp(8px, 2vh, 20px) clamp(10px, 2vw, 24px);
+  background: var(--panel); border: 3px solid var(--ink); border-radius: 2px; box-shadow: inset 0 0 0 1px var(--line); }
+#mg-wh_crypto .page { max-width: 1040px; margin: 0 auto; display: grid; gap: 12px; }
+
+/* blocchi */
+#mg-wh_crypto .card { display: grid; gap: 10px; align-content: start; min-width: 0; padding: 12px 14px;
+  background: var(--bg); border: 2px solid var(--line); border-radius: 4px; }
+#mg-wh_crypto .split { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+#mg-wh_crypto .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#mg-wh_crypto .row.end { justify-content: flex-end; }
+#mg-wh_crypto .note { padding: 8px 12px; background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 0 3px 3px 0; }
+#mg-wh_crypto .note.ok { border-color: var(--green); }
+#mg-wh_crypto .note.ko { border-color: var(--bad); }
+#mg-wh_crypto .pager { color: var(--muted); font-size: .9em; }
+
+/* pulsanti: almeno 44 × 44 px */
+#mg-wh_crypto button { min-height: 44px; min-width: 44px; padding: 0 16px; font: inherit; font-weight: 700; color: var(--text); cursor: pointer;
+  background: var(--panel-2); border: 2px solid var(--ink); border-radius: 3px; box-shadow: inset 2px 2px 0 var(--case-hi); }
+#mg-wh_crypto button:hover:not(:disabled) { background: #24305a; }
+#mg-wh_crypto button:disabled { cursor: default; opacity: .5; }
+#mg-wh_crypto button.main, #mg-wh_crypto button[aria-pressed="true"] { background: var(--accent); color: var(--ink); box-shadow: inset 2px 2px 0 #c7ecfd; }
+#mg-wh_crypto button.main:hover:not(:disabled), #mg-wh_crypto button[aria-pressed="true"]:hover { background: #a5e1fb; }
+#mg-wh_crypto button.exit { background: #7f1d1d; color: #fff; box-shadow: inset 2px 2px 0 #b94a4a; }
+#mg-wh_crypto button.exit:hover { background: #991b1b; }
+
+/* indicatore di avanzamento (parti, schede) */
+#mg-wh_crypto .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+#mg-wh_crypto .steps li { flex: 1 1 0; min-width: max-content; }
+#mg-wh_crypto .steps button, #mg-wh_crypto .steps span { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px;
+  padding: 0 12px; border-radius: 3px; border: 2px solid var(--line); background: var(--bg); color: var(--muted); font-weight: 700; box-shadow: none; }
+#mg-wh_crypto .steps [aria-current="step"], #mg-wh_crypto .steps [aria-selected="true"] { border-color: var(--accent); color: var(--text); background: var(--panel-2); }
+
+/* computer: finestra al centro, alta quanto serve; il gioco resta visibile dietro, sfocato */
+@media (min-width: 900px) and (min-height: 500px) {
+  #mg-wh_crypto { padding: 3vh 4vw; }
+  #mg-wh_crypto .app { width: min(100%, 1120px); height: auto; max-height: 100%; }
+}
+
+/* schermi bassi (smartphone in orizzontale) */
+@media (max-height: 450px) {
+  #mg-wh_crypto { padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); }
+  #mg-wh_crypto .app { padding: 4px; gap: 4px; }
+  #mg-wh_crypto .page { gap: 8px; }
+  #mg-wh_crypto .card { padding: 8px 10px; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mg-wh_crypto *, #mg-wh_crypto *::before, #mg-wh_crypto *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- attività ---------- */
+#mg-wh_crypto .small { font-size: .95em; font-weight: 400; }
+#mg-wh_crypto .lbl { font-weight: 700; color: var(--muted); }
+#mg-wh_crypto .grid1 { display: grid; gap: 10px; align-content: start; min-width: 0; }
+#mg-wh_crypto label { font-weight: 700; }
+#mg-wh_crypto .card > input, #mg-wh_crypto .fields input { width: 100%; max-width: 360px; letter-spacing: .08em; text-transform: uppercase; }
+#mg-wh_crypto .fields { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+#mg-wh_crypto .fields > div { display: grid; gap: 4px; }
+
+/* alfabeti di Cesare */
+#mg-wh_crypto .abcbox { display: grid; gap: 4px; }
+#mg-wh_crypto .lab { font-size: .95em; color: var(--muted); }
+#mg-wh_crypto .abcrow { display: grid; grid-template-columns: repeat(26, minmax(0, 1fr)); gap: 2px; }
+#mg-wh_crypto .abcrow span { display: grid; place-items: center; min-height: 1.9em; font: 700 min(1em, 2.4vw) var(--mono);
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 2px; transition: background .2s; }
+#mg-wh_crypto .abcrow.bot span { color: var(--green); }
+#mg-wh_crypto .abcrow span.hl { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+#mg-wh_crypto .exout { min-height: 1.5em; font-size: 1.3em; font-weight: 700; color: var(--accent); }
+
+/* tabelle messaggio / chiave / spostamento / risultato */
+#mg-wh_crypto .tblwrap { overflow-x: auto; }
+#mg-wh_crypto .tbl { border-collapse: separate; border-spacing: 3px; font-family: var(--mono); }
+#mg-wh_crypto .tbl th { text-align: left; padding: 0 10px 0 0; font: 700 .85em var(--font); color: var(--muted); white-space: nowrap; }
+#mg-wh_crypto .tbl td { min-width: 2em; height: 1.75em; text-align: center; font-weight: 700; background: var(--panel-2); border: 1px solid var(--line); border-radius: 2px; transition: opacity .3s; }
+#mg-wh_crypto .tbl tr:last-child td { color: var(--green); }
+#mg-wh_crypto .tbl td.off { opacity: 0; }
+
+/* sfide */
+#mg-wh_crypto .keypick .kval { min-width: 2.2em; text-align: center; font-size: 1.4em; font-weight: 700; color: var(--accent); }
+#mg-wh_crypto .cipher { font-size: 1.8em; font-weight: 700; letter-spacing: .15em; color: var(--warn); word-break: break-all; }
+#mg-wh_crypto .tries { list-style: none; padding: 0; max-height: 24vh; overflow-y: auto; color: var(--bad); }
+#mg-wh_crypto .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+#mg-wh_crypto .facts dt { font-weight: 700; color: var(--muted); }
+#mg-wh_crypto .facts dd { margin: 0; }
+
+/* scena end-to-end: posizioni in %, si adatta alla larghezza */
+#mg-wh_crypto .scene { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 62vh; min-height: 230px; overflow: hidden;
+  background: var(--bg); border: 2px solid var(--line); border-radius: 4px; font-size: .95em; }
+#mg-wh_crypto .wire { position: absolute; left: 16%; right: 16%; top: 26%; border-top: 3px dashed var(--line); }
+#mg-wh_crypto .node { position: absolute; width: 31%; transform: translate(-50%, -1.2em); display: grid; justify-items: center; gap: 2px; text-align: center; }
+#mg-wh_crypto .node .ico { font-size: 2em; line-height: 1; }
+#mg-wh_crypto .bubble { max-width: 100%; padding: 3px 6px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--line);
+  font: .95em/1.3 var(--mono); color: var(--warn); overflow-wrap: anywhere; }
+#mg-wh_crypto .bubble.plain { color: var(--green); font-family: var(--font); }
+#mg-wh_crypto .keys { font-size: 1.1em; padding: 0 4px; border-radius: 3px; }
+#mg-wh_crypto .s0 .keys { outline: 2px solid var(--accent); }
+#mg-wh_crypto .chip { padding: 1px 6px; border-radius: 3px; background: var(--accent); color: var(--ink); font-weight: 700; }
+#mg-wh_crypto .tok { position: absolute; z-index: 2; font-size: 1.8em; transform: translate(-50%, -50%); transition: left .9s ease-in-out, top .9s ease-in-out;
+  filter: drop-shadow(0 0 4px rgba(125,211,252,.8)); }
+#mg-wh_crypto .legend { position: absolute; left: 6px; bottom: 4px; color: var(--muted); font-size: .9em; }
+@media (max-height: 450px) { #mg-wh_crypto .scene { aspect-ratio: auto; height: 64vh; min-height: 200px; } }
+#mg-wh_crypto .guess input { flex: 1 1 6em; width: 6em; }   /* campo e pulsanti sulla stessa riga */
