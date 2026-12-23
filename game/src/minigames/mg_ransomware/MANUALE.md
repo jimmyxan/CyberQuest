@@ -94,4 +94,5 @@ Prove fatte con Playwright (Chromium) su `prova.html`; tutti i controlli della p
 | 6. Già completata | ✅ | Claude Code, 2026-12-23 | |
 | 7. Solo tastiera | ✅ | Claude Code, 2026-12-23 | partita intera, nei due formati |
 | 8. 844 × 390 | ✅ | Claude Code, 2026-12-23 | |
+| Scorrimento su computer | ✅ | Claude Code con Playwright, 2026-12-23 | a 1280 × 720, in italiano, nessuna finestra scorre dall'inizio alla fine (prima scorreva di poco *Emergenza*) |
 | 9. Clic veloci | ✅ | Claude Code, 2026-12-23 | tre clic su ogni pulsante, partita intera, nei due formati |
