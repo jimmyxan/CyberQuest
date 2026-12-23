@@ -67,16 +67,17 @@ PIECES = {
     'archive_a': (B(9), 10, 12, 1, 2),      # armadi dell'archivio, con i cassetti
     'archive_b': (B(9), 11, 12, 1, 2),
     'archive_screen': (B(9), 9, 12, 1, 2),  # armadio con schermo
-    'monitor_tables': (B(9), 10, 6, 2, 2),  # schermo grande con le tabelle
+    'holo_record': (B(4), 0, 0, 4, 4),      # piattaforma con l'ologramma di una scheda utente: il cuore della banca dati
+    'glass_rail_a': (B(6), 8, 8, 4, 2),     # parapetti di vetro davanti al caveau dell'archivio
+    'glass_rail_b': (B(6), 8, 10, 4, 2),
+    'sign_data_wall': (B(2), 4, 4, 2, 1),   # insegna DATA (la parte alta della vetrina dell'esterno)
     'desk_sqli': (B(9), 0, 8, 2, 2),        # scrivania con gli ologrammi viola: il terminale di bh_sqli
-    'desk_chart': (B(9), 0, 2, 2, 2),       # scrivania con i grafici
-    'chair_violet': (B(9), 10, 0, 1, 1),
-    'holo_cube': (B(2), 2, 12, 2, 2),       # ologramma di un blocco di dati
-    'holo_logo': (B(6), 14, 2, 2, 2),       # ologramma con il logo (inventato) di Boreale Archivi
+    'booth_violet': (B(4), 4, 4, 4, 4),     # salottino d'attesa con divanetti e tavolino di vetro
+    'counter_glass': (B(4), 4, 8, 4, 2),    # bancone di vetro dell'accoglienza
     'kiosk_violet': (B(4), 3, 13, 1, 2),    # leggio con schermo
     'plant_green': (B(4), 5, 13, 1, 2),
     'plant_blue': (B(4), 7, 13, 1, 2),
-    'printer': (B(9), 12, 7, 1, 1),
+    'pillar_violet': (B(10), 3, 14, 1, 2),  # colonnina luminosa viola
     'bin_violet': (B(4), 15, 14, 1, 1),
     'neon_violet': (B(4), 8, 5, 4, 1),      # tubo al neon viola: il colore di SQLi sulla mappa esterna
 }
@@ -114,9 +115,9 @@ class Room:
         cur = cur.copy(); cur.alpha_composite(im)
         self.cells[layer][y][x] = cur
 
-    def put(self, name, x, y, layer='furniture', top_above=True, block=True, wall=False):
-        """Pezzo con l'angolo in alto a sinistra in (x, y). Su un pavimento: la riga di base in `layer` e blocca,
-        le righe sopra vanno in `above` (ci si passa dietro). Su una parete (wall=True): tutto in `walls`."""
+    def put(self, name, x, y, layer='furniture', top_above=True, block=True, wall=False, base_h=1):
+        """Pezzo con l'angolo in alto a sinistra in (x, y). Su un pavimento: le ultime `base_h` righe in `layer`
+        e bloccano, le righe sopra vanno in `above` (ci si passa dietro). Su una parete (wall=True): tutto in `walls`."""
         im, w, h = piece(name)
         for dy in range(h):
             for dx in range(w):
@@ -124,7 +125,7 @@ class Room:
                 tile_im = im.crop((dx * T, dy * T, dx * T + T, dy * T + T))
                 if not tile_im.getbbox():
                     continue
-                base = dy == h - 1
+                base = dy >= h - base_h
                 if wall:
                     self.paint('walls', cx, cy, tile_im)
                     continue
@@ -391,68 +392,72 @@ def interior_ssh():
 
 
 def interior_sqli():
-    """Data, la banca dati di Boreale Archivi (bh_sqli). 14 x 11 tile: parete in alto (righe 1-2), pavimento
-    righe 3-9, uscita a sud. L'oggetto `terminal` (id terminal) e' sulla scrivania al centro, Iris accanto.
+    """Data, la banca dati di Boreale Archivi (bh_sqli). 18 x 12 tile, chiara e ordinata come l'atrio di una banca:
+    pareti bianche imbottite, pavimento a scacchi, il caveau dell'archivio dietro i parapetti di vetro, l'ologramma
+    di una scheda utente al centro. Si entra dall'angolo in basso a sinistra; il terminale e' vicino all'ingresso.
 
-        0 1 2 3 4 5 6 7 8 9 10 11 12 13
+        0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17
      0  soffitto
-     1  # cam neon------ .  . neon------ cam #    pareti: telecamere e neon viola, il colore di SQLi
-     2  # .  .  .  .  .  quadro  .  .  .  .  #
-     3  # arch arch arch arch pianta [schermo] pianta arch arch arch arch #   archivio contro la parete
-     4  # ...
-     5  # corridoio ........................ #
-     6  # [scriv.] sedia . [terminale] .  leggio [cubo] #   isola: scrivania, terminale bh_sqli con Iris, ologramma
-     7  # ...                  Iris          #
-     8  # pianta . .  .  . circuito . . [logo]  #
-     9  # stampante cestino . . spawn . . ...   #
-    10  soffitto ...... [uscita] ...... soffitto
+     1  # neon------  cam   [DATA]   cam  neon------ #     pareti bianche imbottite, insegna DATA, neon viola
+     2  # .....                                       #
+     3  # archivio x1-5 | [ologramma     ] | archivio x12-16    caveau dell'archivio
+     4  # ...           | [scheda utente ] | ...
+     5  # [vetro    ] p | [              ] | p [vetro     ] #  parapetti di vetro, piante
+     6  # ...           | [              ] | ...
+     7  # corridoio ...................................... #
+     8  # . leggio [terminale] . .  [bancone di vetro]  [salottino  ] #
+     9  # . .      Iris        . .  ...           cubo  [d'attesa   ] #
+    10  # . spawn  . . . . .  . . . . . . . . . . . .  [           ] #
+    11  soffitto [uscita] soffitto .............................
     """
-    r = Room('house_bh_sqli', 14, 11, 'Data - Banca dati')
+    r = Room('house_bh_sqli', 18, 12, 'Data - Banca dati')
     W, H = r.W, r.H
     violet = ext.fore(ext.ACT['sqli'])
-    shell(r, floor_kind=(7, 0), wall_block=(2, 2), exit_x=6, exit_w=2, wall_sheet=A4B,
-          wall_tone=(0.85, 0.80, (200, 170, 255)))
+    shell(r, floor_kind=(6, 3), wall_block=(5, 0), exit_x=2, exit_w=2,
+          wall_tone=(0.80, 1.0, (232, 222, 255)), floor_tone=(0.75, 0.90, (215, 200, 255)))
 
-    # pavimenti: corridoio davanti all'archivio (riga 5) e circuito viola davanti al terminale
-    paint_floor(r, region(W, H, [(x, 5) for x in range(1, W - 1)]), (3, 1))
-    paint_floor(r, region(W, H, [(x, y) for x in range(5, 9) for y in range(8, 10)]), (3, 0), violet)
+    # pavimenti: caveau in lamiera scura dietro i vetri, corridoio di lastre, circuito viola attorno al terminale
+    paint_floor(r, region(W, H, [(x, y) for y in (3, 4, 5, 6) for x in list(range(1, 6)) + list(range(12, 17))]),
+                (5, 0), (0.6, 0.8, (200, 190, 255)))
+    paint_floor(r, region(W, H, [(x, 7) for x in range(1, W - 1)]), (3, 1))
+    paint_floor(r, region(W, H, [(x, y) for x in range(1, 8) for y in range(8, 11)]), (3, 0), violet)
 
     # pareti
-    r.put('cam_wall_l', 1, 1, wall=True)
-    r.put('neon_violet', 2, 1, wall=True)
-    r.put('wall_box', 6, 2, wall=True)
-    r.put('neon_violet', 8, 1, wall=True)
-    r.put('cam_wall_r', 12, 1, wall=True)
+    r.put('neon_violet', 1, 1, wall=True)
+    r.put('cam_wall_l', 6, 1, wall=True)
+    r.put('sign_data_wall', 8, 1, wall=True)
+    r.put('cam_wall_r', 11, 1, wall=True)
+    r.put('neon_violet', 13, 1, wall=True)
 
-    # archivio contro la parete (righe 3-4): tutto solido, dietro c'e' il muro
-    for name, x in (('archive_a', 1), ('archive_b', 2), ('archive_screen', 3), ('archive_a', 4),
-                    ('plant_green', 5), ('monitor_tables', 6), ('plant_blue', 8),
-                    ('archive_b', 9), ('archive_a', 10), ('archive_screen', 11), ('archive_b', 12)):
+    # caveau dell'archivio (righe 3-4, contro la parete) dietro i parapetti di vetro (righe 5-6)
+    for x, name in enumerate(('archive_a', 'archive_screen', 'archive_b', 'archive_a', 'archive_screen'), 1):
         r.put(name, x, 3, top_above=False)
+    for x, name in enumerate(('archive_screen', 'archive_b', 'archive_a', 'archive_screen', 'archive_b'), 12):
+        r.put(name, x, 3, top_above=False)
+    r.put('glass_rail_a', 1, 5)
+    r.put('plant_green', 5, 5)
+    r.put('plant_blue', 12, 5)
+    r.put('glass_rail_b', 13, 5)
+    r.put('holo_record', 7, 3, base_h=3)
 
-    # isola (righe 6-7): parte alta in `above`, base solida
-    r.put('desk_chart', 1, 6)
-    r.put('chair_violet', 3, 7)
-    r.put('desk_sqli', 6, 6)
-    r.put('kiosk_violet', 10, 6)
-    r.put('holo_cube', 11, 6)
-
-    # arredo minore
-    r.put('plant_blue', 1, 8)
-    r.put('printer', 2, 9)
-    r.put('bin_violet', 3, 9)
-    r.put('holo_logo', 11, 8)
+    # atrio (righe 8-10)
+    r.put('kiosk_violet', 2, 8)
+    r.put('desk_sqli', 4, 8)
+    r.put('pillar_violet', 7, 8)
+    r.put('counter_glass', 8, 8)
+    r.put('booth_violet', 13, 7, base_h=3)
+    r.put('bin_violet', 1, 10)
 
     # oggetti
-    r.terminals.append(('terminal', 7 * T, 8 * T))             # alla base della scrivania (punto)
-    r.npcs.append(('Iris', 8 * T + T // 2, 7 * T + T // 2, dict(
+    r.terminals.append(('terminal', 5 * T, 10 * T))            # alla base della scrivania (punto)
+    r.npcs.append(('Iris', 6 * T + T // 2, 10 * T + T // 2, dict(
         sprite='npc_segnaposto', gender='f', story=True,
         lines='Ciao, sono Iris, responsabile dei dati di Boreale Archivi. Qui a Data teniamo il nostro archivio.'
               '|Voglio sapere se il nostro sito di prova resiste a una SQL injection, prima che lo scopra qualcun altro.'
               '|Ecco la mia autorizzazione scritta: puoi attaccare solo prova.boreale.example, che contiene dati finti.'
               '|Il terminale e\' sulla scrivania qui accanto. E\' tutto simulato: nessuna query esce da questa stanza.')))
-    r.spawns.append(('default', 7 * T, 9 * T + T // 2))         # appena dentro, davanti all'uscita
-    r.exits.append(('exit_bh_sqli', 6, 10, 2, 1, 'blackhat', 'from_house_bh_sqli'))
+    r.spawns.append(('default', 3 * T, 10 * T + T // 2))        # appena dentro, davanti all'uscita
+    r.exits.append(('exit_bh_sqli', 2, 11, 2, 1, 'blackhat', 'from_house_bh_sqli'))
     return r
 
 

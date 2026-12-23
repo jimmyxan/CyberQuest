@@ -481,3 +481,19 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - il §1 del CLAUDE.md dice "SQL injection (oggetto `terminal`)" senza dire dove: non serve cambiarlo, ma il gruppo deve sapere che il terminale non è più sulla mappa esterna;
   - il thread dell'interno MITM modifica lo stesso generatore e forse la mappa esterna: chi unisce per secondo risolve i conflitti del generatore (voci separate in `PIECES`, `INTERIORS` e in questo file) e rigenera `blackhat` con il generatore unito, invece di unire a mano le mappe (§8.1);
   - prova nel gioco, quando il motore ci sarà: movimento, collisioni, avvio di `bh_sqli` dal terminale, uscita.
+
+## 2026-12-23 – Data, versione 2: interno rifatto da capo
+- Branch: `claude/project-thread-f6gw8n`
+- Cosa: `interior_sqli` riscritta. Restano solo gli oggetti (`terminal`, Iris con le stesse battute, `default`, `exit_bh_sqli`), il titolo e il cartello esterno della voce precedente.
+  - **Stanza 18 × 12 tile** (prima 14 × 11), con l'uscita nell'angolo in basso a sinistra (x 2–3) invece che al centro.
+  - **Stile opposto a Port22:** chiaro e ordinato come l'atrio di una banca. Pareti bianche imbottite (`Auto-tile-A4-walls-3` blocco 5,0) con una leggera tinta lavanda, pavimento a scacchi (`Tile_A2-3` blocco 6,3) ricolorato in lavanda e viola, insegna DATA sulla parete (la parte alta della vetrina esterna, `tile-B-02` col 4, riga 4), due neon viola e le telecamere.
+  - **Caveau dell'archivio:** lungo la parete, a sinistra e a destra, armadi con cassetti e con schermo, su un pavimento di lamiera scura, dietro due parapetti di vetro (`tile-B-06`) con una pianta ciascuno.
+  - **Al centro, contro la parete:** la piattaforma con l'ologramma di una scheda utente (`tile-B-04`, 4 × 4), il cuore della banca dati. Richiama la tabella `users` del minigioco.
+  - **Atrio:** corridoio di lastre davanti al caveau; vicino all'ingresso, su un circuito viola, il leggio con schermo, la scrivania con gli ologrammi viola (il terminale di `bh_sqli`), Iris e una colonnina luminosa; al centro il bancone di vetro dell'accoglienza; a destra il salottino d'attesa con divanetti e tavolino di vetro.
+  - `Room.put()` ha il parametro `base_h`: quante righe in basso del pezzo bloccano (predefinito 1, come prima). Lo usano l'ologramma e il salottino, che bloccano 3 righe. L'interno SSH rigenerato resta identico.
+  - Atlante `house_bh_sqli_props.png` 768 × 384 (117 tile), 14 rettangoli di collisione.
+- Perché: claudio ha trovato la prima versione troppo simile all'interno SSH e ha chiesto di stravolgerla.
+- File: `tools/gen_blackhat_interiors.py`, `maps/house_bh_sqli.tmx`, `maps/house_bh_sqli.tmj`, `maps/tilesets/house_bh_sqli_props.tsx`, `assets/tilesets/house_bh_sqli_props.png`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: come nella voce precedente (§7.3 solo Cyberpunk City senza ingrandimenti, ricolorazioni con la regola 4; §7.4; §8.1 mappa e atlante insieme, rigenerazione identica; §8.2–8.4).
+- Controlli: `python3 tools/check_map.py` → `house_bh_sqli.tmj: OK`, `house_bh_ssh.tmj: OK`, `blackhat.tmj` con i 3 errori attesi. La stanza (864 × 576 px) è un po' più alta della visuale a 540: la camera scorre di mezza tile in verticale.
+- Da fare / aperto: come nella voce precedente.
