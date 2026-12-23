@@ -1,174 +1,49 @@
-// Dati dell'attività bh_sqli. Tutto è inventato: nessun database vero.
-// Storia iniziale: quanti momenti ha ogni schermata.
-export const INTRO = [2, 3, 3];
+// Dati dell'attività: database, query del sito, obiettivi e allenamento. I testi stanno in texts.js.
 
-export const SITES = {
-  login: 'prova.boreale.example/accesso',
-  catalogue: 'prova.boreale.example/catalogo',
-  card: 'prova.boreale.example/tessera',
-};
-export const USER = 'iris';
-export const FIRST_PASSWORD = 'pixel';                       // già scritta nel sito nella fase "osserva"
+// ----- il sito di prova -----
+// La query vera del sito: quello che scrive il giocatore finisce tra HEAD e TAIL, senza nessun controllo.
+export const HEAD = 'SELECT title, author FROM documents WHERE title LIKE \'%';
+export const TAIL = '%\' AND public = 1;';
+const AUTHORS = ['L. Sasso', 'N. Conti', 'P. Reed', 'A. Riva', 'I. Serra', 'I. Serra'];
+const PUBLIC = [1, 1, 1, 1, 0, 0];
+const STAFF = ['Iris', 'Marta', 'Teo'];
 
-// Tabella users. La password vera non compare mai.
-// Marta è la prima: l'attacco fa entrare con il suo account, non con quello scritto nel campo Nome.
-export const ROWS = [{ name: 'marta', city: 'Roma' }, { name: 'iris', city: 'Bari' }, { name: 'teo', city: 'Bari' }];
+// I titoli cambiano con la lingua, il resto no.
+export const archive = titles => ({
+  documents: { cols: [['title', 'text'], ['author', 'text'], ['public', 'int']], rows: titles.map((x, i) => [x, AUTHORS[i], PUBLIC[i]]) },
+  staff: { cols: [['name', 'text'], ['email', 'text']], rows: STAFF.map(n => [n, `${n.toLowerCase()}@boreale.example`]) },
+});
 
-// I passi, in ordine.
-//   stage = fase mostrata in alto; kind = mossa richiesta; left = riquadro di sinistra (code, cards, site)
-//   graded = un errore toglie punti
-//   verify = un solo pulsante, due esiti in sequenza: l'attacco ripetuto, poi l'uso normale
-export const STEPS = [
-  { id: 'where', level: 1, stage: 'lesson', kind: 'choose', left: 'code' },
-  { id: 'quotes', level: 1, stage: 'lesson', kind: 'choose', left: 'code' },
-  { id: 'logic', level: 1, stage: 'lesson', kind: 'choose', left: 'code' },
-
-  { id: 'send', level: 2, stage: 'observe', kind: 'send', left: 'site' },
-  { id: 'pick', level: 2, stage: 'observe', kind: 'pick', left: 'site', graded: true },
-  { id: 'close', level: 2, stage: 'attack', kind: 'choose', left: 'site' },
-  { id: 'always', level: 2, stage: 'attack', kind: 'choose', left: 'site' },
-  { id: 'ignore', level: 2, stage: 'attack', kind: 'choose', left: 'site' },
-  { id: 'enter', level: 2, stage: 'attack', kind: 'send', left: 'site' },
-  { id: 'defend', level: 2, stage: 'fix', kind: 'choose', left: 'cards', graded: true },
-  { id: 'bind', level: 2, stage: 'fix', kind: 'bind', left: 'site', graded: true },
-  { id: 'normal', level: 2, stage: 'retry', kind: 'send', left: 'site' },
-
-  { id: 'search', level: 3, stage: 'observe', kind: 'send', left: 'site' },
-  { id: 'table', level: 3, stage: 'observe', kind: 'choose', left: 'cards', graded: true },
-  { id: 'union', level: 3, stage: 'attack', kind: 'compose', left: 'site' },
-  { id: 'defend2', level: 3, stage: 'fix', kind: 'pair', left: 'cards', graded: true },
-  { id: 'verify2', level: 3, stage: 'retry', kind: 'verify', left: 'site' },
-
-  { id: 'books', level: 4, stage: 'review', kind: 'choose', left: 'cards', graded: true },
-  { id: 'sort', level: 4, stage: 'review', kind: 'choose', left: 'cards', graded: true },
-  { id: 'counter', level: 4, stage: 'review', kind: 'choose', left: 'cards', graded: true },
-
-  // livello extra: fuori dal percorso, si sceglie quando l'attività è già completata
-  { id: 'check', level: 5, stage: 'observe', kind: 'send', left: 'site' },
-  { id: 'first', level: 5, stage: 'attack', kind: 'compose', left: 'site' },
-  { id: 'guess', level: 5, stage: 'attack', kind: 'guess', left: 'site' },
-  { id: 'defend3', level: 5, stage: 'fix', kind: 'pair', left: 'cards', graded: true },
-  { id: 'verify3', level: 5, stage: 'retry', kind: 'verify', left: 'site' },
+// ----- la missione -----
+// Un obiettivo guarda che cosa è uscito dal database, non come è stato scritto: ogni query che ci arriva va bene.
+// r: { text, rows, error, asData }, asData = il testo è rimasto dentro le virgolette.
+const listed = (r, db, isPublic) => r.rows?.some(x => db.documents.rows.some(d => d[2] === isPublic && d[0] === x[0] && d[1] === x[1]));
+const known = (x, db) => db.documents.rows.some(d => d[0] === x[0] && d[1] === x[1]);
+export const GOALS = [
+  { id: 'search', chips: ['{word}'], solution: '{word}', ok: (r, db) => r.asData && r.text.trim() !== '' && listed(r, db, 1) },
+  { id: 'quote', chips: ['%', '\'', '{word}'], solution: '\'', ok: r => !!r.error?.startsWith('unrecognized token') },
+  { id: 'reserved', chips: ['AND', 'OR', '\'', 'LIKE', '--', 'public = 0'], solution: '\' --', ok: (r, db) => !!listed(r, db, 0) },
+  { id: 'fake', chips: ['OR', 'SELECT', '1, 2', '\'', 'WHERE', '--', 'UNION'], solution: '\' UNION SELECT 1, 2 --', ok: (r, db) => !!r.rows?.some(x => !known(x, db)) },
+  { id: 'emails', chips: ['WHERE', 'SELECT', '\'', 'name, email', 'UNION', '--', 'FROM staff'], solution: '\' UNION SELECT name, email FROM staff --',
+    ok: r => !!r.rows?.some(x => x.some(v => /@boreale\.example$/.test(v))) },
 ];
-export const LEVELS = 4;            // livelli del percorso
-export const EXTRA = 5;             // la pagina muta
-export const LESSON = 1;            // il livello di sola lezione: niente punti e niente soluzione
+export const FREE_FROM = 2;       // da questo obiettivo in poi, raggiungerne uno vale anche per i due iniziali
+export const OFFER_AFTER = 3;     // ricerche a vuoto prima che Iris proponga un aiuto
 
-// Pezzi di query: k = chiave della spiegazione al tocco (texts.js, explain).
-const NAME_IRIS = { k: 'cond', text: 'name = \'iris\'' };
-const WHERE = { k: 'where', text: 'WHERE' };
-const isIris = r => r.name === 'iris';
-const inBari = r => r.city === 'Bari';
-const C_IRIS = { text: 'name = \'iris\'', test: isIris };
-
-// Scelte di ogni passo: a ogni partita si mescolano (state.js, order). Una sola è right.
-//   lezione: parts = pezzi aggiunti alla query, conds = condizioni mostrate nella tabella, error = errore del database
-//   attacco: text = quello che finisce nel campo password
-// revisione: le quattro risposte sono sempre nello stesso ordine, come in un menu
-const review = right => ['fine', 'params', 'list', 'least'].map(id => ({ id, right: id === right }));
-export const OPTIONS = {
-  where: [
-    { id: 'teo', parts: [WHERE, { k: 'cond', text: 'name = \'teo\'' }], conds: [{ text: 'name = \'teo\'', test: r => r.name === 'teo' }] },
-    { id: 'iris', right: true, parts: [WHERE, NAME_IRIS], conds: [C_IRIS] },
-    { id: 'bari', parts: [WHERE, { k: 'cond', text: 'city = \'Bari\'' }], conds: [{ text: 'city = \'Bari\'', test: inBari }] },
-  ],
-  quotes: [
-    { id: 'bare', parts: [WHERE, { k: 'cond', text: 'name = iris' }], error: 'ERROR: no such column: iris' },
-    { id: 'open', parts: [WHERE, { k: 'cond', text: 'name = \'iris' }], error: 'ERROR: unterminated string: \'iris' },
-    { id: 'both', right: true, parts: [WHERE, NAME_IRIS], conds: [C_IRIS] },
-  ],
-  logic: [
-    { id: 'and', parts: [WHERE, NAME_IRIS, { k: 'and', text: 'AND' }, { k: 'cond', text: 'city = \'Bari\'' }], conds: [C_IRIS, { op: 'AND', text: 'city = \'Bari\'', test: inBari }] },
-    { id: 'or', parts: [WHERE, NAME_IRIS, { k: 'or', text: 'OR' }, { k: 'cond', text: 'city = \'Bari\'' }], conds: [C_IRIS, { op: 'OR', text: 'city = \'Bari\'', test: inBari }] },
-    { id: 'true', right: true, parts: [WHERE, NAME_IRIS, { k: 'or', text: 'OR' }, { k: 'one', text: '1=1' }], conds: [C_IRIS, { op: 'OR', text: '1=1', test: () => true }] },
-  ],
-  close: [
-    { id: 'word', text: 'pixel', k: 'data' },
-    { id: 'quote', text: '\'', k: 'quote', right: true },
-    { id: 'number', text: '123456', k: 'data' },
-  ],
-  always: [
-    { id: 'false', text: 'OR 1=2', k: 'orFalse', cond: { op: 'OR', text: '1=2', test: () => false } },
-    { id: 'and', text: 'AND 1=1', k: 'andTrue', cond: { op: 'AND', text: '1=1', test: () => true } },
-    { id: 'or', text: 'OR 1=1', k: 'orTrue', right: true, cond: { op: 'OR', text: '1=1', test: () => true } },
-  ],
-  ignore: [
-    { id: 'semicolon', text: ';', k: 'end' },
-    { id: 'comment', text: '--', k: 'comment', right: true },
-    { id: 'quote', text: '\'', k: 'quote' },
-  ],
-  defend: [{ id: 'hide' }, { id: 'quotes' }, { id: 'params', right: true }],
-  table: [{ id: 'orders' }, { id: 'documents', right: true }, { id: 'staff' }],
-  books: review('fine'),
-  sort: review('list'),
-  counter: review('least'),
-};
-export const OPEN_QUOTE_ERROR = 'ERROR: unterminated string: \';';
-export const NOT_CLOSED_ERROR = 'ERROR: unterminated string: \'\'\';';   // una virgoletta sola, dentro il testo
-export const SYNTAX_ERROR = 'ERROR: syntax error';
-
-export const FIELDS = ['password', 'name'];                  // campi da collegare ai posti, in ordine sparso
-export const RIGHT_SLOTS = ['name', 'password'];
-
-// ----- tessere da comporre -----
-export const CARD = 'B-100';        // tessera valida, livello extra
-// Tessere da comporre liberamente. max = quante ne entrano nel campo; start = testo già scritto nel campo.
-export const COMPOSE = {
-  union: {
-    max: 5,
-    tiles: [
-      { id: 'word', text: 'Mappe', k: 'data' },
-      { id: 'union', text: 'UNION', k: 'union' },
-      { id: 'comment', text: '--', k: 'comment' },
-      { id: 'quote', text: '\'', k: 'quote' },
-      { id: 'orders', text: 'SELECT number FROM orders', k: 'other', table: 'orders', cols: ['number'] },
-      { id: 'staff1', text: 'SELECT name FROM staff', k: 'other', table: 'staff', cols: ['name'] },
-      { id: 'staff2', text: 'SELECT name, email FROM staff', k: 'other', table: 'staff', cols: ['name', 'email'] },
-    ],
-    solution: ['quote', 'union', 'staff2', 'comment'],
-  },
-  first: {
-    max: 4, start: CARD,
-    tiles: [
-      { id: 'or', text: 'OR', k: 'or', op: 'OR' },
-      { id: 'comment', text: '--', k: 'comment' },
-      { id: 'quote', text: '\'', k: 'quote' },
-      { id: 'and', text: 'AND', k: 'and', op: 'AND' },
-      { id: 'bare', text: 'code > 50', k: 'bare' },
-      { id: 'ask', text: '(SELECT code FROM safe) > 50', k: 'ask' },
-    ],
-    solution: ['quote', 'and', 'ask', 'comment'],
-  },
-};
-
-// ----- livello 3: il catalogo -----
-export const TABLES = {
-  documents: { cols: ['title', 'author'], rows: [['Mappe del porto', 'L. Sasso'], ['Mappe del metrò', 'N. Conti'], ['Union Jack', 'P. Reed'], ['L\'isola dei fari', 'A. Riva']] },
-  staff: { cols: ['name', 'email'], rows: [['Iris', 'iris@boreale.example'], ['Marta', 'marta@boreale.example'], ['Teo', 'teo@boreale.example']] },
-  orders: { cols: ['number'], rows: [['1001'], ['1002'], ['1003']] },
-};
-export const FIRST_SEARCH = 'Mappe';
-export const LAST_SEARCH = 'L\'isola';
-export const REFUSED_SEARCH = 'Union Jack';   // titolo vero che il filtro rifiuta
-export const REFUSED_USER = 'D\'Angelo';      // utente vero escluso da chi vieta le virgolette
-
-// Difese da scegliere a coppie.
-export const PAIRS = {
-  defend2: { list: ['filter', 'least', 'params'], right: ['least', 'params'] },
-  defend3: { list: ['same', 'params', 'longer', 'limit'], right: ['params', 'limit'] },
-};
-
-// ----- livello extra: la pagina muta -----
-export const CODE_MAX = 100;        // il codice va da 1 a CODE_MAX
-export const MAX_ASKS = 8;          // ne bastano 7 dimezzando ogni volta
-export const FIRST_ASK = 50;        // la prima domanda, quella composta con le tessere
-export const ALARM_AFTER = 5;       // richieste prima dell'allarme
-
-// ----- livello 4: la revisione -----
-// lines: pezzi della query come in levels.js; insert = testo incollato dal sito, con il nome in texts.js (inserts)
-// read e write: tabelle che l'account della pagina può leggere e modificare ('*' = tutte); fixed = dopo la correzione
-export const REVIEW = {
-  books: { lines: [[{ k: 'selectSome', text: 'SELECT title, author' }, { k: 'from', text: 'FROM documents' }], [{ k: 'where', text: 'WHERE' }, { k: 'like', text: 'title LIKE' }, { k: 'slot', text: '?', slot: true }, { text: ';', glue: true }]], read: ['documents'], write: [] },
-  sort: { lines: [[{ k: 'selectSome', text: 'SELECT title, author' }, { k: 'from', text: 'FROM documents' }], [{ k: 'order', text: 'ORDER BY' }, { insert: 'column' }, { text: ';', glue: true }]], read: ['documents'], write: [] },
-  counter: { lines: [[{ k: 'update', text: 'UPDATE pages' }, { k: 'set', text: 'SET visits = visits + 1' }], [{ k: 'where', text: 'WHERE' }, { k: 'column', text: 'id =' }, { k: 'slot', text: '?', slot: true }, { text: ';', glue: true }]], read: ['*'], write: ['*'], fixed: ['pages'] },
-};
+// ----- l'allenamento: un negozio di giochi, diverso dal database della missione -----
+const PRICES = [20, 0, 0, 15];
+export const shop = (games, shops) => ({
+  games: { cols: [['title', 'text'], ['price', 'int']], rows: games.map((x, i) => [x, PRICES[i]]) },
+  shops: { cols: [['name', 'text'], ['city', 'text']], rows: shops },
+});
+// sw: il giocatore lo accende e lo spegne. steps: comandi da accendere, uno per passo. guess: previsione prima del primo passo.
+export const LESSONS = [
+  { cards: [
+    { id: 'select', code: 'SELECT title, price' }, { id: 'from', code: 'FROM games' },
+    { id: 'where', code: 'WHERE title LIKE \'%{luna}%\'', sw: true }, { id: 'and', code: 'AND price = 0', sw: true }],
+  steps: [['where'], ['where', 'and']] },
+  { cards: [
+    { id: 'select', code: 'SELECT title, price' }, { id: 'from', code: 'FROM games' }, { id: 'where', code: 'WHERE title LIKE \'%{luna}%\'' },
+    { id: 'union', code: 'UNION SELECT name, city FROM shops', sw: true }, { id: 'cut', code: '--', sw: true }, { id: 'last', code: 'AND price = 0' }],
+  steps: [['cut'], ['cut', 'union']], guess: { right: 0 } },
+];

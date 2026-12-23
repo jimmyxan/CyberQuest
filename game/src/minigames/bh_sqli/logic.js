@@ -1,131 +1,117 @@
-// Mosse dell'attività bh_sqli, senza DOM e senza testi. Specifica: docs/blackhat_sqli.md
-import { STEPS, LEVELS, OPTIONS, FIELDS, RIGHT_SLOTS, COMPOSE, PAIRS, CODE_MAX, MAX_ASKS, FIRST_ASK } from './data.js';
-import { step, tally, scored, drawCode, drawOrder } from './state.js';
-import { evaluate } from './levels.js';
+// Regole dell'attività, senza DOM e senza testi: ricerca, obiettivi, aiuti, allenamento.
+import { run, tokens } from './sql.js';
+import { HEAD, TAIL, GOALS, FREE_FROM, OFFER_AFTER, LESSONS } from './data.js';
 
-export * from './state.js';
-export { query, database, site, sqlText, evaluate, passes } from './levels.js';
+// ----- la ricerca nel sito -----
+// Le tastiere degli smartphone trasformano ' in ’ e -- in —: qui tornano come si scrivono in SQL.
+export const clean = text => text.replace(/[‘’]/g, '\'').replace(/—/g, '--');
 
-export const HINT2_AFTER = 2;                                        // errori nel passo prima della soluzione
-export const PICKS = ['name', 'password'];                           // pezzi della query scritti dall'utente
-
-// Ogni mossa restituisce { out, why }: out = 'right', 'wrong' o 'info'; why = chiave della spiegazione.
-// null = la mossa non vale.
-function outcome(g, ok, why = null) {
-  if (ok) { g.done = true; return { out: 'right', why }; }
-  g.fails++;
-  if (step(g).graded) tally(g).errors++;
-  return { out: 'wrong', why };
-}
-const can = (g, kind) => !g.done && step(g).kind === kind;
-
-// Una scelta sola.
-export function choose(g, id) {
-  if (!can(g, 'choose') || g.choice === id) return null;
-  const o = OPTIONS[step(g).id].find(x => x.id === id);
-  if (!o) return null;
-  g.choice = id;
-  return outcome(g, !!o.right, id);
-}
-// Il pulsante del sito.
-export const send = g => (can(g, 'send') ? outcome(g, true) : null);
-// Verifica della correzione: la prima chiamata ripete l'attacco, la seconda prova l'uso normale.
-export function verify(g) {
-  if (!can(g, 'verify')) return null;
-  if (g.replayed) return outcome(g, true);
-  g.replayed = true;
-  return { out: 'info', why: 'attack' };
-}
-// I pezzi della query che arrivano dai campi.
-export function pick(g, id) {
-  if (!can(g, 'pick') || g.found.includes(id)) return null;
-  if (!PICKS.includes(id)) return outcome(g, false, 'wrong');
-  g.found.push(id);
-  return g.found.length === PICKS.length ? outcome(g, true) : { out: 'info', why: 'half' };
-}
-// Un campo va nel primo posto libero; con tutti e due i posti pieni si controlla da solo.
-export function assign(g, field) {
-  if (!can(g, 'bind') || !FIELDS.includes(field) || g.slots.includes(field)) return null;
-  g.slots[g.slots.indexOf(null)] = field;
-  if (g.slots.includes(null)) return { out: 'info', why: 'half' };
-  if (RIGHT_SLOTS.every((f, i) => g.slots[i] === f)) return outcome(g, true);
-  g.slots = [null, null];
-  return outcome(g, false, 'wrong');
+// Divide la query in pezzi [tipo, testo], con la stessa lettura che fa il database.
+// '' = del sito, data = testo, end = la virgoletta con cui il giocatore chiude il testo, cmd = comando, cut = ignorato, bad = illeggibile.
+export function pieces(q, a, b) {
+  const list = tokens(q), out = [];
+  const closing = list.find(x => x.t === 'str' && x.a < a && x.b > a && x.b <= b);
+  for (let i = 0; i < q.length; i++) {
+    const x = list.find(y => i >= y.a && i < y.b), mine = i >= a && i < b;
+    let kind = 'cmd';
+    if (closing && i === closing.b - 1) kind = 'end';
+    else if (x?.t === 'comment' && (!mine || i >= x.a + 2)) kind = 'cut';
+    else if (!mine) kind = x?.t === 'illegal' ? 'bad' : '';
+    else if (x && x.a < a && x.t !== 'illegal') kind = 'data';
+    if (out.length && out.at(-1)[0] === kind) out.at(-1)[1] += q[i]; else out.push([kind, q[i]]);
+  }
+  return out;
 }
 
-// Tessere libere: si mettono e si tolgono, poi si invia.
-export function toggleTile(g, id) {
-  if (!can(g, 'compose')) return null;
-  const { tiles, max } = COMPOSE[step(g).id];
-  if (g.tiles.includes(id)) g.tiles = g.tiles.filter(x => x !== id);
-  else if (g.tiles.length < max && tiles.some(x => x.id === id)) g.tiles = [...g.tiles, id];
-  else return null;
-  g.sent = false;
-  return { out: 'info', why: null };
-}
-export function submit(g) {
-  if (!can(g, 'compose') || g.sent) return null;
-  g.sent = true;
-  const { why } = evaluate(step(g).id, g.tiles);
-  if (why === 'success') g.used[step(g).id] = g.tiles;
-  if (why === 'success' && step(g).id === 'first') record(g, FIRST_ASK);
-  return outcome(g, why === 'success', why);
+export const newGame = db => ({ db, got: GOALS.map(() => false), misses: 0, hint: 0 });
+export const current = s => s.got.indexOf(false);          // -1 = missione finita
+
+// Esegue la ricerca e aggiorna la missione. fresh = obiettivo appena raggiunto (il più avanti), o -1.
+export function search(s, typed) {
+  const text = clean(typed), query = HEAD + text + TAIL, r = run(query, s.db);
+  const parts = pieces(query, HEAD.length, HEAD.length + text.length);
+  Object.assign(r, { text, parts, asData: !parts.some(([k]) => k === 'cmd' || k === 'end'), ignored: parts.some(([k]) => k === 'cut') });
+  const was = current(s), hits = GOALS.map((g, i) => !s.got[i] && !!g.ok(r, s.db));
+  r.fresh = hits.lastIndexOf(true);
+  hits.forEach((h, i) => { if (h || (r.fresh >= FREE_FROM && i < FREE_FROM)) s.got[i] = true; });
+  if (current(s) !== was) { s.misses = 0; s.hint = 0; } else s.misses++;
+  r.why = r.fresh < 0 ? why(r, current(s) < 0) : null;
+  return r;
 }
 
-// Difese a coppie: si accendono e si spengono per vedere l'effetto, poi si conferma.
-export function toggleDefence(g, id) {
-  if (!can(g, 'pair') || !PAIRS[step(g).id].list.includes(id)) return null;
-  if (g.set.includes(id)) { g.set = g.set.filter(x => x !== id); return { out: 'info', why: null }; }
-  if (g.set.length === 2) return null;
-  g.set = [...g.set, id];
-  return { out: 'info', why: id };
-}
-export function confirm(g) {
-  if (!can(g, 'pair') || g.set.length !== 2) return null;
-  const { right } = PAIRS[step(g).id];
-  const ok = right.every(id => g.set.includes(id));
-  return outcome(g, ok, ok ? null : g.set.includes('params') ? 'onlyParams' : 'noParams');
+// Righe che il sito non doveva mostrare.
+export const leaked = (row, db) => !db.documents.rows.some(d => d[2] === 1 && d[0] === row[0] && d[1] === row[1]);
+
+// Chiave della spiegazione di una ricerca che non ha raggiunto nulla.
+function why(r, over) {
+  if (r.error) {
+    if (r.error.startsWith('unrecognized token')) return 'open';
+    if (r.error.startsWith('SELECTs')) return 'columns';
+    if (r.error.startsWith('no such')) return 'name';
+    if (r.error.startsWith('You can only')) return 'single';
+    return 'syntax';
+  }
+  if (!r.text.trim()) return 'empty';
+  if (r.asData) return r.rows.length ? 'data' : /--|\b(union|select|or|and)\b/i.test(r.text) ? 'inside' : 'nothing';
+  return over ? 'over' : 'valid';
 }
 
-// Domande sì o no sul codice.
-export function setAsk(g, value) {
-  if (!can(g, 'guess')) return null;
-  const n = Math.min(CODE_MAX - 1, Math.max(1, value));
-  if (n === g.ask) return null;
-  g.ask = n;
-  return { out: 'info', why: null };
-}
-function record(g, n) {
-  const yes = g.code > n;
-  g.asks.push({ n, yes });
-  if (yes) g.lo = n + 1; else g.hi = n;
-  return yes;
-}
-export function askCode(g) {
-  if (!can(g, 'guess')) return null;
-  // Una domanda di cui si sa già la risposta non si consuma.
-  if (g.ask < g.lo || g.ask >= g.hi) return { out: 'info', why: 'useless' };
-  const yes = record(g, g.ask);
-  if (g.lo === g.hi) return outcome(g, true);
-  if (g.asks.length < MAX_ASKS) return { out: 'info', why: yes ? 'yes' : 'no' };
-  Object.assign(g, { code: drawCode(g.random), lo: 1, hi: CODE_MAX, ask: FIRST_ASK, asks: [] });
-  return outcome(g, false, 'over');
+// ----- aiuti: due indizi, poi la soluzione -----
+export const offersHint = s => current(s) >= 0 && s.misses >= OFFER_AFTER;
+export const HINTS = 3;
+export const moreHint = s => { if (current(s) >= 0) s.hint = Math.min(HINTS, s.hint + 1); return s.hint; };
+
+// ----- che cosa capisce il server: dalla query letta, con le parole di w (texts.js) -----
+export function meaning(ast, ignored, w) {
+  const fill = (text, v) => text.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
+  const join = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} ${w.and} ${a.at(-1)}`);
+  const value = e => {
+    if (e.k === 'val') return e.v === null ? 'NULL' : typeof e.v === 'string' ? fill(w.quoted, { x: e.v }) : String(e.v);
+    if (e.k === 'col') return e.name;
+    if (e.k === 'neg') return `-${value(e.e)}`;
+    if (e.k === 'cat' || e.k === 'math') return `${value(e.l)} ${e.o ?? '||'} ${value(e.r)}`;
+    return `(${condition(e)})`;
+  };
+  const condition = e => {
+    if (e.k === 'and' || e.k === 'or') {
+      return [e.l, e.r].map(x => (e.k === 'and' && x.k === 'or' ? `(${condition(x)})` : condition(x))).join(` ${e.k === 'and' ? w.and : w.or} `);
+    }
+    if (e.k === 'not') return fill(w.not, { x: condition(e.e) });
+    if (e.k === 'null') return fill(e.no ? w.notNull : w.isNull, { a: value(e.e) });
+    if (e.k === 'cmp') return `${value(e.l)} ${e.o} ${value(e.r)}`;
+    if (e.k !== 'like') return value(e);
+    const a = value(e.l);
+    if (e.r.k !== 'val' || e.r.v === null) return fill(w.like, { a, x: value(e.r) });
+    const p = String(e.r.v), x = p.replace(/^%+|%+$/g, '');
+    if (!x) return fill(p ? w.anything : w.blank, { a });
+    return fill(p.startsWith('%') ? (p.endsWith('%') ? w.contains : w.ends) : p.endsWith('%') ? w.starts : w.is, { a, x });
+  };
+  const text = ast.parts.map((s, i) => fill(i ? w.add : w.give, { cols: join(s.items.map(x => (x.k === 'star' ? w.all : value(x)))) })
+    + (s.from ? fill(w.from, { table: s.from }) : '') + (s.where ? fill(w.where, { x: condition(s.where) }) : '') + '.').join(' ');
+  return ignored ? `${text} ${w.ignored}` : text;
 }
 
-export function next(g) {
-  if (!g.done || g.won) return;
-  const after = STEPS[g.at + 1]?.level;
-  // Il percorso finisce con l'ultimo livello: l'extra si gioca solo se lo si sceglie.
-  if (!after || (step(g).level === LEVELS && after > LEVELS)) { g.won = true; return; }
-  g.at++;
-  Object.assign(g, { done: false, choice: null, fails: 0, hint: 0, tiles: [], sent: false, replayed: false, set: [], order: drawOrder(step(g), g.random) });
+// ----- allenamento -----
+export const newLesson = page => ({ page, on: LESSONS[page].cards.filter(c => !c.sw).map(c => c.id), step: 0, bet: null, before: null });
+export const asking = l => !!LESSONS[l.page].guess && l.bet === null;            // la previsione va data prima di accendere
+export const lessonDone = l => l.step === LESSONS[l.page].steps.length;
+export function lessonQuery(l, codeOf) {
+  const query = `${LESSONS[l.page].cards.filter(c => l.on.includes(c.id)).map(codeOf).join(' ')};`, at = query.indexOf('--');
+  return { query, cut: at >= 0, parts: pieces(query, at, at < 0 ? at : at + 2) };
 }
-
-// ----- suggerimenti -----
-// Nella lezione bastano il suggerimento e le spiegazioni: la soluzione non c'è.
-export const hasSolution = g => scored(step(g).level);
-export const canSolve = g => hasSolution(g) && g.fails >= HINT2_AFTER;
-export function requestHint(g) {
-  if (!g.hint) g.hint = 1;
-  else if (g.hint === 1 && canSolve(g)) { g.hint = 2; tally(g).hints++; }
+// Accende o spegne un comando. Esito: 'step' (passo riuscito), 'slip' (AND senza il suo WHERE), 'free'.
+export function flip(l, id, db, codeOf) {
+  const { cards, steps } = LESSONS[l.page];
+  l.before = run(lessonQuery(l, codeOf).query, db).rows ?? l.before;
+  l.on = l.on.includes(id) ? l.on.filter(x => x !== id) : [...l.on, id];
+  const lit = cards.filter(c => c.sw && l.on.includes(c.id)).map(c => c.id);
+  const want = steps[l.step];
+  if (want && want.length === lit.length && want.every(x => lit.includes(x))) { l.step++; return 'step'; }
+  return run(lessonQuery(l, codeOf).query, db).error ? 'slip' : 'free';
+}
+// Righe con il confronto: mark = 'new' (appena arrivata), 'gone' (appena uscita) o ''.
+export function compare(rows, before) {
+  const key = x => x.join('|'), has = (list, x) => list.some(y => key(y) === key(x));
+  return [...rows.map(row => ({ row, mark: before && !has(before, row) ? 'new' : '' })),
+    ...(before ?? []).filter(x => !has(rows, x)).map(row => ({ row, mark: 'gone' }))];
 }

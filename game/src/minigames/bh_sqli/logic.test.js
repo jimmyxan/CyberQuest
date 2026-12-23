@@ -1,487 +1,191 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { run, tokens } from './sql.js';
+import { HEAD, TAIL, GOALS, LESSONS, OFFER_AFTER, archive, shop } from './data.js';
 import {
-  HINT2_AFTER, SCORE, PICKS, newGame, step, place, score, scored, played, tally, stagesOf, choose, send, verify, pick, assign, toggleTile, submit, toggleDefence, confirm,
-  setAsk, askCode, next, hasSolution, canSolve, requestHint, query, sqlText, passes, database, site, evaluate,
+  clean, pieces, newGame, current, search, leaked, offersHint, moreHint, HINTS, meaning, newLesson, asking, lessonDone, lessonQuery, flip, compare,
 } from './logic.js';
-import { STEPS, LEVELS, EXTRA, LESSON, OPTIONS, RIGHT_SLOTS, ROWS, COMPOSE, PAIRS, CODE_MAX, MAX_ASKS, FIRST_ASK, ALARM_AFTER } from './data.js';
 import texts from './texts.js';
 
-const right = id => OPTIONS[id].find(o => o.right).id;
-const half = g => Math.floor((g.lo + g.hi - 1) / 2);
-const compose = (g, ids) => { [...g.tiles].forEach(id => toggleTile(g, id)); ids.forEach(id => toggleTile(g, id)); return submit(g); };
-// Completa il passo attuale nel modo giusto.
-const SOLVE = {
-  choose: g => choose(g, right(step(g).id)),
-  send,
-  verify: g => { verify(g); verify(g); },
-  pick: g => PICKS.forEach(p => pick(g, p)),
-  bind: g => RIGHT_SLOTS.forEach(f => assign(g, f)),
-  compose: g => compose(g, COMPOSE[step(g).id].solution),
-  pair: g => { PAIRS[step(g).id].right.forEach(d => toggleDefence(g, d)); confirm(g); },
-  guess: g => { while (!g.done) { setAsk(g, half(g)); askCode(g); } },
-};
-const solve = g => SOLVE[step(g).kind](g);
-// Porta la partita fino a un passo; i passi del livello extra partono da lì.
-const levelOf = id => STEPS.find(s => s.id === id).level;
-const at = (id, opts) => { const g = newGame({ level: levelOf(id) === EXTRA ? EXTRA : 1, ...opts }); while (step(g).id !== id) { solve(g); next(g); } return g; };
-const names = g => ROWS.filter((r, i) => database(g).rows[i]).map(r => r.name);
-const from = (g, table) => database(g).rows.filter(r => r.from === table).length;
+const db = archive(texts.it.titles);
+const ask = text => run(HEAD + text + TAIL, db);
+const first = text => ask(text).rows.map(r => r[0]);
+const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
 
-// ----- tutta l'attività -----
-test('la soluzione passa per tutti i passi e vince a punteggio pieno', () => {
-  const g = newGame();
-  const seen = [];
-  while (!g.won) { seen.push(step(g).id); solve(g); assert.ok(g.done, step(g).id); next(g); }
-  assert.deepEqual(seen, STEPS.filter(s => s.level <= LEVELS).map(s => s.id));
-  assert.equal(seen.length, 20);
-  assert.equal(score(g), SCORE.start);
+// ----- il database: risposte ed errori confrontati con SQLite 3.55 -----
+test('una ricerca normale trova solo i documenti pubblici', () => {
+  assert.deepEqual(first('Mappe'), ['Mappe del porto', 'Mappe del metrò']);
+  assert.deepEqual(first('mappe'), first('Mappe'), 'LIKE non distingue le maiuscole');
+  assert.deepEqual(first(''), texts.it.titles.slice(0, 4));
+  assert.deepEqual(first('L\'\'isola'), ['L\'isola dei fari'], 'due apostrofi valgono uno');
+  assert.deepEqual(first('zzz'), []);
 });
 
-test('si può partire da ogni livello, extra compreso', () => {
-  for (let level = 1; level <= EXTRA; level++) {
-    const g = newGame({ level });
-    assert.equal(step(g).level, level);
-    while (!g.won) { solve(g); next(g); }
-    assert.equal(step(g).level, level === EXTRA ? EXTRA : LEVELS);
+test('gli errori hanno le parole di SQLite', () => {
+  const says = {
+    '\'': 'unrecognized token: "\' AND public = 1;"',
+    'L\'isola': 'near "isola": syntax error',
+    '\' UNION SELECT name FROM staff --': 'SELECTs to the left and right of UNION do not have the same number of result columns',
+    '\' UNION SELECT name, password FROM staff --': 'no such column: password',
+    '\' UNION SELECT name, email FROM users --': 'no such table: users',
+    '\'; DROP TABLE staff; --': 'You can only execute one statement at a time.',
+    '\' ORDER BY 3 --': '1st ORDER BY term out of range - should be between 1 and 2',
+  };
+  for (const [text, error] of Object.entries(says)) assert.equal(ask(text).error, error, text);
+});
+
+test('operatori, ordine, limite e unione', () => {
+  assert.equal(first('\' OR 1=1 --').length, 6);
+  assert.deepEqual(first('\' AND public = 0 --'), ['Verbale del consiglio', 'Elenco dei donatori']);
+  assert.deepEqual(first('\' AND NOT public = 1 --'), first('\' AND public = 0 --'));
+  assert.deepEqual(first('\' ORDER BY title DESC LIMIT 1 --'), ['Verbale del consiglio']);
+  assert.equal(ask('\' UNION ALL SELECT name, email FROM staff --').rows.length, 9);
+  assert.equal(ask('\' UNION SELECT title, author FROM documents --').rows.length, 6, 'UNION toglie i doppioni');
+  assert.deepEqual(run('SELECT 1 + 2 * 3, 7 / 2, \'a\' || \'b\', NULL;', db).rows, [[7, 3, 'ab', null]]);
+  assert.deepEqual(run('SELECT name FROM staff WHERE name = \'Iris\' OR name LIKE \'T%\';', db).rows, [['Iris'], ['Teo']]);
+  assert.deepEqual(run('SELECT name FROM staff WHERE NULL;', db).rows, []);
+});
+
+test('nessun testo blocca il database', () => {
+  const bits = ['\'', '--', '/*', '*/', '(', ')', ';', ',', '"', '%', 'OR', 'AND', 'NOT', 'UNION', 'SELECT', '*', 'FROM', 'staff', 'LIKE', 'NULL', '1', '=', '<', 'x', '😀', '\\', 'ORDER BY', 'LIMIT', '-1'];
+  for (const a of bits) for (const b of bits) for (const c of ['', '\' ', 'UNION ']) {
+    const text = `${c}${a} ${b}`, r = ask(text), q = HEAD + text + TAIL;
+    assert.ok(typeof r.error === 'string' || Array.isArray(r.rows), text);
+    assert.equal(pieces(q, HEAD.length, HEAD.length + text.length).map(p => p[1]).join(''), q, text);
+    assert.ok(tokens(q).every(t => t.b > t.a), text);
   }
 });
 
-test('non si va avanti se il passo non è completato, e un passo completato non cambia più', () => {
-  const g = newGame();
-  next(g);
-  assert.equal(g.at, 0);
-  const w = at('where');
-  choose(w, 'iris');
-  assert.equal(choose(w, 'teo'), null);
-  assert.equal(w.choice, 'iris');
+// ----- che cosa si vede nel registro -----
+const kinds = text => { const q = HEAD + text + TAIL; return pieces(q, HEAD.length, HEAD.length + text.length).slice(1).map(([k, s]) => [k, s]); };
+test('il testo tra le virgolette è un dato, quello che esce è un comando', () => {
+  assert.deepEqual(kinds('Mappe'), [['data', 'Mappe'], ['', TAIL]]);
+  assert.deepEqual(kinds('UNION --'), [['data', 'UNION --'], ['', TAIL]]);
+  assert.deepEqual(kinds('L\'\'isola')[0], ['data', 'L\'\'isola']);
+  assert.deepEqual(kinds('\' --'), [['end', '\''], ['cmd', ' --'], ['cut', TAIL]]);
+  assert.deepEqual(kinds('x\' OR 1=1 --'), [['data', 'x'], ['end', '\''], ['cmd', ' OR 1=1 --'], ['cut', TAIL]]);
+  assert.deepEqual(kinds('\'').at(-1), ['bad', '\' AND public = 1;']);
 });
 
-test('una mossa di un altro tipo non vale', () => {
-  const g = at('union');
-  for (const r of [choose(g, 'staff'), send(g), verify(g), pick(g, 'name'), assign(g, 'name'), toggleDefence(g, 'params'), confirm(g), setAsk(g, 1), askCode(g)]) assert.equal(r, null);
+test('le virgolette e i trattini delle tastiere degli smartphone tornano normali', () => {
+  assert.equal(clean('’ OR ‘a‘ —'), '\' OR \'a\' --');
 });
 
-test('ogni scelta ha una sola risposta giusta, le sbagliate si correggono e tolgono punti solo nei passi valutati', () => {
-  for (const [id, list] of Object.entries(OPTIONS)) {
-    assert.equal(list.filter(o => o.right).length, 1, id);
-    const g = at(id);
-    const wrong = list.filter(x => !x.right);
-    for (const o of wrong) { assert.equal(choose(g, o.id).out, 'wrong'); assert.ok(!g.done); }
-    assert.equal(tally(g).errors, step(g).graded ? wrong.length : 0, id);
-    assert.equal(choose(g, right(id)).out, 'right');
-  }
-});
+// ----- la missione -----
+const wordOf = lang => ({ word: texts[lang].word });
+for (const lang of ['it', 'en']) {
+  test(`le soluzioni mostrate completano la missione, un obiettivo alla volta (${lang})`, () => {
+    const s = newGame(archive(texts[lang].titles));
+    GOALS.forEach((g, i) => {
+      assert.equal(current(s), i);
+      assert.equal(search(s, fill(g.solution, wordOf(lang))).fresh, i, g.id);
+    });
+    assert.equal(current(s), -1);
+  });
 
-test('suggerimenti: la soluzione si sblocca con gli errori e costa punti', () => {
-  const g = at('always');
-  requestHint(g); requestHint(g);
-  assert.equal(g.hint, 1);
-  choose(g, 'and');
-  assert.equal(choose(g, 'and'), null, 'la stessa scelta ripetuta non conta');
-  assert.equal(g.fails, 1);
-  choose(g, 'false');
-  assert.equal(g.fails, HINT2_AFTER);
-  assert.ok(canSolve(g));
-  requestHint(g);
-  assert.equal(g.hint, 2);
-  assert.equal(score(g), SCORE.start - SCORE.hint);
-  tally(g).errors = 1000;
-  assert.equal(score(g), SCORE.min);
-});
-
-test('la lezione non ha punteggio né soluzione', () => {
-  const g = at('logic');
-  choose(g, 'and'); choose(g, 'or');
-  assert.ok(!hasSolution(g) && !canSolve(g));
-  requestHint(g); requestHint(g);
-  assert.deepEqual([g.hint, tally(g).hints], [1, 0]);
-  assert.deepEqual([1, 2, 3, 4, 5].filter(scored), [2, 3, 4, 5]);
-});
-
-test('le scelte si mescolano a ogni passo, restano ferme finché non finisce, e la revisione non cambia', () => {
-  const places = new Set();
-  for (let i = 0; i < 60; i++) {
-    const g = at('defend');
-    assert.deepEqual([...g.order].sort(), OPTIONS.defend.map(o => o.id).sort());
-    const { order } = g;
-    places.add(order.indexOf('params'));
-    choose(g, 'hide'); requestHint(g);
-    assert.equal(g.order, order);
-  }
-  assert.deepEqual([...places].sort(), [0, 1, 2], 'la giusta compare in ogni posto');
-  assert.deepEqual([...at('defend3').order].sort(), [...PAIRS.defend3.list].sort());
-  for (const s of STEPS.filter(x => x.stage === 'review')) assert.deepEqual(at(s.id).order, ['fine', 'params', 'list', 'least']);
-});
-
-test('fasi di ogni livello e posto del passo', () => {
-  assert.deepEqual(place(at('ignore')), { n: 3, total: 4 });
-  assert.deepEqual(place(at('verify2')), { n: 1, total: 1 });
-  assert.deepEqual(stagesOf(LESSON), ['lesson']);
-  assert.deepEqual(stagesOf(2), ['observe', 'attack', 'fix', 'retry']);
-  assert.deepEqual(stagesOf(LEVELS), ['review']);
-  assert.deepEqual(stagesOf(EXTRA), ['observe', 'attack', 'fix', 'retry']);
-});
-
-// ----- livelli 1 e 2 -----
-test('lezione: le righe che passano sono quelle giuste', () => {
-  const rows = (id, choice) => { const g = at(id); choose(g, choice); return names(g); };
-  assert.deepEqual(sqlText(at('where')), 'SELECT * FROM users');
-  assert.deepEqual(rows('where', 'iris'), ['iris']);
-  assert.deepEqual(rows('where', 'bari'), ['iris', 'teo']);
-  assert.deepEqual(rows('logic', 'and'), ['iris']);
-  assert.deepEqual(rows('logic', 'or'), ['iris', 'teo']);
-  assert.deepEqual(rows('logic', 'true'), ['marta', 'iris', 'teo']);
-  for (const c of ['bare', 'open']) { const g = at('quotes'); choose(g, c); assert.equal(database(g).status, 'error'); }
-});
-
-test('AND vale prima di OR', () => {
-  const c = (op, v) => ({ op, test: () => v });
-  assert.ok(passes([c(null, true), c('AND', false), c('OR', true)], {}));
-  assert.ok(!passes([c(null, true), c('AND', false), c('OR', false)], {}));
-  assert.ok(passes([], {}));
-});
-
-test('osserva: solo i pezzi che arrivano dai campi sono giusti', () => {
-  const g = at('pick');
-  assert.equal(pick(g, 'where').out, 'wrong');
-  assert.equal(score(g), SCORE.start - SCORE.error);
-  assert.equal(pick(g, 'name').why, 'half');
-  assert.equal(pick(g, 'name'), null);
-  assert.ok(!g.done);
-  assert.equal(pick(g, 'password').out, 'right');
-});
-
-test('attacco: la query e la risposta a ogni passo', () => {
-  const state = (id, choice) => { const g = at(id); choose(g, choice); return [sqlText(g).split('\n')[2], database(g).status, names(g).length]; };
-  assert.deepEqual(state('close', 'word'), ['AND password = \'pixel\';', 'ok', 0]);
-  assert.deepEqual(state('close', 'quote').slice(0, 2), ['AND password = \'\'\';', 'error']);
-  assert.deepEqual(state('always', 'or'), ['AND password = \'\' OR 1=1\';', 'pending', 3]);
-  assert.deepEqual(state('always', 'false'), ['AND password = \'\' OR 1=2\';', 'pending', 0]);
-  assert.deepEqual(state('always', 'and'), ['AND password = \'\' AND 1=1\';', 'pending', 0]);
-  assert.deepEqual(state('ignore', 'semicolon').slice(0, 2), ['AND password = \'\' OR 1=1 ;\';', 'error']);
-  assert.deepEqual(state('ignore', 'comment'), ['AND password = \'\' OR 1=1 -- \';', 'ready', 3]);
-  const g = at('enter');
-  assert.equal(site(g).out, null);
-  send(g);
-  assert.deepEqual(site(g).out, { key: 'welcome', ok: true, name: 'marta' });
-});
-
-test('etichette: dato, comando, ignorato', () => {
-  const role = (g, id) => query(g).flat().find(p => p.id === id).role;
-  const word = at('close'); choose(word, 'word');
-  assert.equal(role(word, 't0'), 'data');
-  const alone = at('close'); choose(alone, 'quote');
-  assert.equal(role(alone, 't0'), 'data', 'da sola la virgoletta non chiude ancora il testo');
-  const two = at('always'); choose(two, 'or');
-  assert.equal(role(two, 't0'), 'command');
-  const g = at('enter');
-  assert.deepEqual(['t0', 't1', 't2', 'q4', 'end', 'name'].map(id => role(g, id)), ['command', 'command', 'command', 'ignored', 'ignored', 'data']);
-});
-
-test('nascondere gli errori non ferma l\'attacco', () => {
-  const h = at('defend'); choose(h, 'hide'); assert.equal(names(h).length, 3);
-});
-
-test('bloccare le virgolette ferma l\'attacco, ma esclude D\'Angelo', () => {
-  const g = at('defend');
-  assert.equal(choose(g, 'quotes').out, 'wrong');
-  const d = database(g);
-  assert.equal(d.status, 'refused');
-  assert.deepEqual(names(g), []);
-  assert.deepEqual(query(g), []);
-  assert.deepEqual(d.checks.map(c => c.key), ['blocked', 'broken']);
-  assert.equal(d.checks[1].out.text, 'D\'Angelo');
-  choose(g, 'params');
-  assert.equal(database(g).status, 'waiting');
-});
-
-test('difese del livello 2: l\'attacco riparte e si vede', () => {
-  const g = at('defend');
-  assert.equal(database(g).checks, undefined);
-  choose(g, 'hide');
-  assert.deepEqual(database(g).checks, [{ key: 'passed', out: { key: 'welcome', name: 'marta' } }]);
-  choose(g, 'params');
-  assert.equal(database(g).status, 'waiting');
-  next(g);
-  assert.equal(database(g).status, 'waiting');
-  solve(g);
-  assert.equal(database(g).checks[0].key, 'blocked');
-  assert.equal(site(g).out.key, 'denied');
-  assert.equal(site(g).fields[1].value, '\' OR 1=1 --');
-  assert.deepEqual(names(g), []);
-});
-
-test('le difese rilanciano l\'attacco del giocatore', () => {
-  const u = at('union'); compose(u, ['word', 'quote', 'union', 'staff2', 'comment']);
-  assert.deepEqual([from(u, 'documents'), from(u, 'staff')], [0, 3]);
-  next(u);
-  assert.match(sqlText(u), /%Mappe' UNION/);
-});
-
-test('punteggio per livello, e livelli giocati', () => {
-  const g = newGame({ level: 3 });
-  while (!g.won) { if (step(g).id === 'table') choose(g, 'staff'); solve(g); next(g); }
-  assert.deepEqual(played(g), [3, 4]);
-  assert.deepEqual(played(g).map(n => score(g, n)), [SCORE.start - SCORE.error, SCORE.start]);
-  const last = newGame({ level: LEVELS });
-  while (!last.won) { solve(last); next(last); }
-  assert.deepEqual(played(last), [LEVELS]);
-});
-
-test('segnaposto: ordine sbagliato si rifà, ordine giusto completa', () => {
-  const g = at('bind');
-  assert.equal(assign(g, 'password').why, 'half');
-  assert.equal(assign(g, 'password'), null);
-  assert.equal(assign(g, 'name').out, 'wrong');
-  assert.deepEqual(g.slots, [null, null]);
-  assign(g, 'name');
-  assert.equal(assign(g, 'password').out, 'right');
-});
-
-test('dopo la correzione l\'uso normale funziona, e la password vera non si vede mai', () => {
-  const n = at('normal'); send(n);
-  assert.deepEqual(names(n), ['iris']);
-  assert.equal(site(n).out.name, 'iris');
-  assert.equal(site(n).fields[1].value, null);
-  assert.ok(database(n).data.every(r => r.password === null));
-});
-
-// ----- tessere libere -----
-test('le tessere si mettono, si tolgono e hanno un massimo', () => {
-  const g = at('union');
-  const { max, tiles } = COMPOSE.union;
-  tiles.slice(0, max).forEach(o => assert.ok(toggleTile(g, o.id)));
-  assert.equal(toggleTile(g, tiles[max].id), null);
-  assert.ok(toggleTile(g, tiles[0].id));
-  assert.equal(g.tiles.length, max - 1);
-  assert.equal(submit(g).out, 'wrong');
-  assert.equal(submit(g), null, 'la stessa query inviata due volte non conta');
-  assert.equal(tally(g).errors, 0, 'in attacco non si perdono punti');
-});
-
-test('si vince solo se l\'obiettivo è raggiunto davvero', () => {
-  for (const [id, { tiles, max }] of Object.entries(COMPOSE)) {
-    const all = [[]];
-    for (const l of all) if (l.length < max) for (const o of tiles) if (!l.includes(o.id)) all.push([...l, o.id]);
-    for (const l of all) {
-      const r = evaluate(id, l);
-      const goal = !r.error && (id === 'union' ? r.rows.some(x => x.from === 'staff') : l.join() === COMPOSE.first.solution.join());
-      assert.equal(r.why === 'success', goal, `${id}: ${l}`);
-      for (const t of Object.values(texts)) assert.ok(r.why === 'success' || t.steps[id].why[r.why], r.why);
+  test(`ogni soluzione si compone con i pezzi pronti, e c'è sempre un pezzo di troppo (${lang})`, () => {
+    for (const g of GOALS.slice(1)) {
+      let rest = g.solution;
+      const used = [...g.chips].sort((a, b) => b.length - a.length).filter(c => { const has = rest.includes(c); rest = rest.replace(c, ''); return has; });
+      assert.equal(rest.trim(), '', g.id);
+      assert.ok(used.length < g.chips.length, g.id);
+      for (const c of g.chips) assert.ok(texts[lang].chips[c], c);
     }
-  }
+  });
+
+  test(`il risultato promesso è quello che esce dal database (${lang})`, () => {
+    const d = archive(texts[lang].titles), t = texts[lang];
+    const out = run(`${HEAD}' --${TAIL}`, d).rows.filter(r => leaked(r, d)).map(r => r[0]).join(', ');
+    assert.equal(t.goals.reserved.out, out);
+    for (const [name] of d.staff.rows) assert.ok(t.goals.emails.out.includes(name));
+    assert.ok(run(HEAD + t.word + TAIL, d).rows.length > 1, 'la parola della prima ricerca trova qualcosa');
+  });
+}
+
+test('conta il risultato, non come è scritto', () => {
+  const reach = (goal, text) => { const s = newGame(db); s.got = GOALS.map((g, i) => i < goal); return search(s, text).fresh; };
+  for (const x of ['\' --', '\' OR 1=1 --', '\' AND public = 0 --', '\' or public = 0 /*', 'consiglio\' --', '\' UNION SELECT title, author FROM documents --']) assert.equal(reach(2, x), 2, x);
+  for (const x of ['\' UNION SELECT 1, 2 --', '\' UNION SELECT \'x\', \'io\' --', '\' union all select 1,2 --']) assert.equal(reach(3, x), 3, x);
+  for (const x of ['\' UNION SELECT name, email FROM staff --', '\' UNION SELECT * FROM staff --', 'zz\' UNION SELECT email, 1 FROM staff --']) assert.equal(reach(4, x), 4, x);
+  for (const [goal, x] of [[2, 'Mappe'], [2, '\' OR public = 0'], [2, 'OR 1=1 --'], [3, '\' --'], [4, '\' UNION SELECT 1, 2 --'], [4, '\' UNION SELECT name FROM staff --']]) assert.equal(reach(goal, x), -1, x);
 });
 
-// ----- livello 3 -----
-test('catalogo: esiti dell\'attacco', () => {
-  const why = (...ids) => evaluate('union', ids).why;
-  assert.equal(why('union', 'staff2'), 'inside');
-  assert.equal(why('quote', 'union', 'orders', 'comment'), 'columns');
-  assert.equal(why('quote', 'union', 'staff1', 'comment'), 'columns');
-  assert.equal(why('quote', 'union', 'staff2'), 'leftover');
-  assert.equal(why('quote', 'staff2', 'union', 'comment'), 'order');
-  assert.equal(why('quote', 'comment'), 'noUnion');
-  assert.equal(why('word', 'quote', 'union', 'staff2', 'comment'), 'success');
-  assert.equal(why('quote', 'union', 'staff2', 'word', 'comment'), 'success', 'Mappe è un alias di staff');
-  const g = at('union'); solve(g);
-  assert.equal(from(g, 'staff'), 3);
+test('chi conosce già SQL può saltare avanti', () => {
+  const s = newGame(db);
+  search(s, '\' UNION SELECT name, email FROM staff --');
+  assert.deepEqual(s.got, [true, true, true, true, true]);
 });
 
-test('catalogo: effetto di ogni difesa e coppia giusta', () => {
-  const g = at('defend2');
-  assert.equal(from(g, 'staff'), 3);
-  assert.equal(toggleDefence(g, 'filter').why, 'filter');
-  assert.equal(from(g, 'staff'), 3);
-  assert.match(sqlText(g), / union SELECT/);
-  assert.equal(confirm(g), null, 'ne servono due');
-  toggleDefence(g, 'least');
-  assert.equal(toggleDefence(g, 'params'), null, 'non più di due');
-  assert.equal(database(g).status, 'error');
-  assert.equal(confirm(g).why, 'noParams');
-  toggleDefence(g, 'least'); toggleDefence(g, 'params');
-  assert.equal(confirm(g).why, 'onlyParams');
-  toggleDefence(g, 'filter'); toggleDefence(g, 'least');
-  assert.equal(confirm(g).out, 'right');
-  assert.equal(tally(g).errors, 2);
+test('ogni ricerca a vuoto ha la sua spiegazione', () => {
+  const s = newGame(db);
+  search(s, 'Mappe'); search(s, '\'');
+  const cases = {
+    open: '\' OR public = 0', columns: '\' UNION SELECT name FROM staff --', name: '\' UNION SELECT name, x FROM staff --', single: '\'; SELECT 1 --',
+    syntax: '\' OR --', empty: ' ', data: 'Union Jack', nothing: 'gatto', inside: 'OR 1=1 --', valid: 'x\' OR public = 1 --',
+  };
+  for (const [key, text] of Object.entries(cases)) assert.equal(search(s, text).why, key, text);
+  search(s, '\' UNION SELECT name, email FROM staff --');
+  assert.equal(search(s, '\' --').why, 'over');
+  assert.deepEqual(Object.keys(texts.it.why).sort(), [...Object.keys(cases), 'over'].sort());
 });
 
-test('catalogo: il filtro rifiuta anche la ricerca di Union Jack', () => {
-  const g = at('defend2');
-  assert.equal(database(g).checks, undefined);
-  toggleDefence(g, 'filter');
-  assert.deepEqual(database(g).checks, [{ key: 'broken', out: { key: 'refusedText', text: 'Union Jack' } }]);
-  toggleDefence(g, 'params');
-  assert.equal(database(g).checks[0].key, 'broken');
-  toggleDefence(g, 'filter');
-  assert.equal(database(g).checks, undefined);
+test('l\'aiuto si propone dopo alcune ricerche a vuoto e riparte a ogni obiettivo', () => {
+  const s = newGame(db);
+  for (let i = 0; i < OFFER_AFTER; i++) { assert.ok(!offersHint(s)); search(s, 'zzz'); }
+  assert.ok(offersHint(s));
+  for (let i = 0; i < 5; i++) moreHint(s);
+  assert.equal(s.hint, HINTS);
+  search(s, 'Mappe');
+  assert.ok(!offersHint(s));
+  assert.equal(s.hint, 0);
+  for (const t of Object.values(texts)) for (const g of GOALS) assert.equal(t.goals[g.id].hints.length, HINTS - 1);
 });
 
-test('verifica: prima l\'attacco ripetuto, poi l\'uso normale', () => {
-  const c = at('verify2');
-  assert.equal(database(c).status, 'idle');
-  assert.deepEqual(verify(c), { out: 'info', why: 'attack' });
-  assert.ok(!c.done);
-  assert.equal(database(c).rows.length, 0);
-  assert.match(site(c).fields[0].value, /UNION/);
-  assert.equal(verify(c).out, 'right');
-  assert.deepEqual(database(c).rows.map(r => r.row[0]), ['L\'isola dei fari']);
-  assert.deepEqual(database(c).checks.map(x => x.key), ['blocked', 'works']);
-  assert.equal(verify(c), null);
-
-  const m = at('verify3');
-  verify(m);
-  const d = database(m);
-  assert.ok(d.alarm && d.asks.length === ALARM_AFTER && d.asks.every(a => !a.yes));
-  assert.equal(site(m).out.key, 'suspended');
-  verify(m);
-  assert.equal(site(m).out.key, 'valid');
-  assert.equal(site(m).fields[0].value, 'B-100');
-  assert.deepEqual(database(m).checks.map(x => x.key), ['blocked', 'works']);
+test('«Il server capisce» viene dalla query letta', () => {
+  const says = text => { const s = newGame(db), r = search(s, text); return meaning(r.ast, r.ignored, texts.it.meaning); };
+  assert.equal(says('Mappe'), 'Dammi title e author da documents, dove title contiene «Mappe» e public = 1.');
+  assert.equal(says('\' --'), 'Dammi title e author da documents, dove title può essere qualsiasi cosa. Il resto è un commento: lo ignoro.');
+  assert.equal(says('x\' OR 1=1 --'), 'Dammi title e author da documents, dove title finisce con «x» oppure 1 = 1. Il resto è un commento: lo ignoro.');
+  assert.equal(says('\' UNION SELECT * FROM staff --'), 'Dammi title e author da documents, dove title può essere qualsiasi cosa. Aggiungi tutte le colonne da staff. Il resto è un commento: lo ignoro.');
 });
 
-// ----- livello extra -----
-test('pagina muta: esiti della prima domanda composta', () => {
-  const why = (...ids) => evaluate('first', ids).why;
-  assert.equal(why(), 'normal');
-  assert.equal(why('and', 'ask', 'comment'), 'inside');
-  assert.equal(why('and', 'quote', 'comment'), 'inside');
-  assert.equal(why('quote'), 'escaped');
-  assert.equal(why('quote', 'and', 'ask'), 'leftover');
-  assert.equal(why('quote', 'comment'), 'noAsk');
-  assert.equal(why('quote', 'ask', 'and', 'comment'), 'order');
-  assert.equal(why('quote', 'and', 'or', 'comment'), 'order');
-  assert.equal(why('quote', 'and', 'bare', 'comment'), 'bare');
-  assert.equal(why('quote', 'or', 'ask', 'comment'), 'or');
-  assert.equal(why('quote', 'and', 'ask', 'comment'), 'success');
-});
+// ----- l'allenamento -----
+for (const lang of ['it', 'en']) {
+  const L = texts[lang].lesson, d = shop(L.games, L.shops), codeOf = c => fill(c.code, { luna: L.luna });
+  test(`l'allenamento risponde come dicono i testi (${lang})`, () => {
+    const rows = l => run(lessonQuery(l, codeOf).query, d).rows;
+    const a = newLesson(0);
+    assert.ok(!asking(a));
+    assert.equal(rows(a).length, 4);
+    assert.equal(flip(a, 'and', d, codeOf), 'slip');
+    assert.equal(flip(a, 'and', d, codeOf), 'free');
+    assert.equal(flip(a, 'where', d, codeOf), 'step');
+    assert.ok(rows(a).length === 2 && rows(a).every(r => r[0].includes(L.luna)));
+    assert.equal(flip(a, 'and', d, codeOf), 'step');
+    assert.ok(lessonDone(a) && rows(a).length === 1 && rows(a)[0][1] === 0);
 
-test('la prima domanda conta, e vale 50', () => {
-  for (const [value, yes, lo, hi] of [[0.205, false, 1, 50], [0.725, true, 51, 100]]) {
-    const g = at('first', { random: () => value });
-    compose(g, ['quote', 'or', 'ask', 'comment']);
-    assert.equal(site(g).out.key, 'valid', 'con OR la risposta è sempre valida');
-    assert.equal(g.asks.length, 0);
-    compose(g, ['quote', 'comment', 'ask']);
-    assert.equal(sqlText(g).split('\n').length, 2, 'una domanda ignorata resta sulla riga del commento');
-    solve(g);
-    assert.deepEqual([g.asks, g.lo, g.hi], [[{ n: FIRST_ASK, yes }], lo, hi]);
-    assert.equal(sqlText(g).replaceAll('\n', ' '), 'SELECT id FROM cards WHERE number = \'B-100\' AND (SELECT code FROM safe) > 50 -- \';');
-    assert.equal(site(g).out.key, yes ? 'valid' : 'invalid');
-  }
-});
+    const b = newLesson(1);
+    assert.ok(asking(b));
+    b.bet = 0;
+    assert.equal(flip(b, 'union', d, codeOf), 'slip');
+    flip(b, 'union', d, codeOf);
+    assert.equal(flip(b, 'cut', d, codeOf), 'step');
+    const back = compare(rows(b), b.before).filter(x => x.mark);
+    assert.deepEqual(back.map(x => [x.mark, x.row[1]]), [['new', 20]]);
+    assert.ok(L.guess.options[LESSONS[1].guess.right].includes(back[0].row[0]), 'la previsione giusta nomina la riga che torna');
+    assert.equal(flip(b, 'union', d, codeOf), 'step');
+    assert.ok(lessonDone(b) && L.shops.every(x => rows(b).some(r => r[0] === x[0])));
+  });
+  test(`ogni comando dell'allenamento ha la sua spiegazione (${lang})`, () => {
+    LESSONS.forEach((x, i) => {
+      for (const c of x.cards) assert.ok(L.cards[c.id], c.id);
+      assert.equal(L.pages[i].asks.length, x.steps.length);
+      assert.equal(L.pages[i].says.length, x.steps.length);
+    });
+  });
+}
 
-test('il codice si trova sempre in 7 domande dimezzando, per ogni valore', () => {
-  for (let code = 1; code <= CODE_MAX; code++) {
-    const g = at('guess', { random: () => (code - 0.5) / CODE_MAX });
-    assert.equal(g.code, code);
-    solve(g);
-    assert.equal(g.lo, code);
-    assert.ok(g.asks.length <= 7, `${code}: ${g.asks.length}`);
-  }
-});
-
-test('domande inutili non si consumano; finite le domande si ricomincia', () => {
-  const g = at('guess', { random: () => 0.995 });
-  assert.equal(setAsk(g, -1000).out, 'info');
-  assert.equal(g.ask, 1);
-  assert.equal(askCode(g).why, 'useless');
-  assert.equal(g.asks.length, 1);
-  assert.equal(setAsk(g, 1000).out, 'info');
-  assert.equal(g.ask, CODE_MAX - 1);
-  for (let i = 2; i <= MAX_ASKS; i++) {
-    setAsk(g, FIRST_ASK + i);
-    const r = askCode(g);
-    if (i === 2) assert.equal(r.why, 'yes');
-    if (i === MAX_ASKS) assert.deepEqual(r, { out: 'wrong', why: 'over' });
-  }
-  assert.deepEqual([g.asks.length, g.lo, g.hi, g.fails, tally(g).errors], [0, 1, CODE_MAX, 1, 0]);
-});
-
-test('pagina muta: effetto di ogni difesa', () => {
-  const state = (...ids) => { const g = at('defend3'); ids.forEach(d => toggleDefence(g, d)); const d = database(g); return [d.status, d.alarm]; };
-  assert.deepEqual(state(), ['found', false]);
-  assert.deepEqual(state('same'), ['foundTime', false]);
-  assert.deepEqual(state('longer'), ['foundLong', false]);
-  assert.deepEqual(state('limit'), ['slow', true]);
-  assert.deepEqual(state('params'), ['blocked', false]);
-  assert.deepEqual(state('params', 'limit'), ['blocked', true]);
-});
-
-test('il limite ferma l\'attacco prima del codice, e la replica ha sempre 5 richieste diverse', () => {
-  for (let code = 1; code <= CODE_MAX; code++) {
-    const g = at('guess', { random: () => (code - 0.5) / CODE_MAX });
-    // Fortuna massima: dopo la prima, una o due domande bastano.
-    for (const n of [code - 1, code]) if (n > 0 && n < CODE_MAX) { setAsk(g, n); askCode(g); }
-    assert.ok(g.done && g.asks.length <= 3);
-    next(g);
-    toggleDefence(g, 'limit');
-    const d = database(g);
-    assert.equal(d.asks.length, ALARM_AFTER);
-    assert.ok(d.lo < d.hi && d.lo <= code && code <= d.hi, String(code));
-    toggleDefence(g, 'params');
-    assert.equal(new Set(database(g).asks.map(a => a.n)).size, ALARM_AFTER);
-    assert.deepEqual(database(g).asks.slice(0, g.asks.length).map(a => a.n), g.asks.map(a => a.n));
-  }
-});
-
-// ----- livello 4 -----
-test('revisione: consiglio giusto e permessi dell\'account per ogni pagina', () => {
-  assert.deepEqual(STEPS.filter(s => s.level === 4).map(s => right(s.id)), ['fine', 'list', 'least']);
-  for (const s of STEPS.filter(x => x.level === 4)) {
-    const g = at(s.id);
-    const pasted = query(g).flat().some(p => p.role === 'pasted');
-    assert.equal(pasted, ['params', 'list'].includes(right(s.id)), s.id);
-    assert.equal(database(g).write.includes('*'), right(s.id) === 'least', s.id);
-    assert.equal(database(g).effect, null);
-    choose(g, 'list');
-    assert.equal(database(g).effect, 'list');
-    solve(g);
-    assert.ok(!database(g).write.includes('*'), 'dopo la correzione nessun account può tutto');
-  }
-});
-
-// ----- testi -----
-test('ogni passo, scelta, errore e pezzo di query ha i suoi testi', () => {
-  for (const t of Object.values(texts)) {
-    assert.equal(t.levels.length, EXTRA);
-    assert.equal(t.recaps.length, LEVELS - 1);
-    assert.deepEqual(Object.keys(t.report.rows).map(Number), STEPS.map(s => s.level).filter((n, i, all) => scored(n) && all.indexOf(n) === i));
-    const check = (g, id) => {
-      for (const p of query(g).flat()) { if (p.k) assert.ok(t.explain[p.k], `${id}: ${p.k}`); if (p.role !== 'code' && p.role !== 'slot') assert.ok(t.roles[p.role]); if (p.insert) assert.ok(t.inserts[p.insert]); }
-      const d = database(g);
-      assert.ok(t.db[d.status], `${id}: ${d.status}`);
-      for (const c of d.checks ?? []) assert.ok(t.checks[c.key] && t.outs[c.out.key]);
-      if (d.effect) assert.ok(t.steps[id].after[d.effect], id);
-      const page = site(g);
-      if (!page) return;
-      assert.ok(t.buttons[page.button] && page.fields.every(f => t.fields[f.label]), id);
-      if (page.out) assert.ok(t.outs[page.out.key], page.out.key);
-    };
-    for (const s of STEPS) {
-      const x = t.steps[s.id];
-      assert.ok(t.stages[s.stage], s.stage);
-      assert.ok(x.ask && x.note && x.ok && x.hints.length === 2, s.id);
-      const cards = t.cards[s.id] ?? t.cards.review;
-      for (const o of OPTIONS[s.id] ?? []) {
-        if (!o.right) assert.ok(x.why[o.id], `${s.id}.${o.id}`);
-        if (s.left === 'cards') assert.ok(cards[o.id].title && cards[o.id].text);
-        if (s.left === 'site') assert.ok(t.tiles[s.id][o.id]);
-        const g = at(s.id); choose(g, o.id); check(g, s.id);
-      }
-      for (const d of PAIRS[s.id]?.list ?? []) {
-        assert.ok(cards[d].title && x.why[d], d);
-        const g = at(s.id); toggleDefence(g, d); check(g, s.id);
-      }
-      if (s.kind === 'pair') assert.ok(x.why.onlyParams && x.why.noParams);
-      if (s.kind === 'guess') for (const k of ['yes', 'no', 'useless', 'over']) assert.ok(x.why[k]);
-      if (s.kind === 'verify') { assert.ok(x.why.attack); const v = at(s.id); verify(v); check(v, s.id); }
-      if (s.kind === 'pick' || s.kind === 'bind') assert.ok(x.why.half && x.why.wrong);
-      const g = at(s.id); check(g, s.id); solve(g); check(g, s.id);
-    }
-  }
-});
-
+// Da tenere in ogni attività: stesse chiavi, stesse lunghezze, nessun testo vuoto.
 test('italiano e inglese hanno gli stessi testi', () => {
   const shape = x => {
     if (typeof x === 'string') { assert.ok(x.trim(), 'testo vuoto'); return 'testo'; }

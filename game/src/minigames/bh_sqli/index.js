@@ -1,12 +1,11 @@
 // Finestra dell'attività. Contratto: LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §3.
-// Attività bh_sqli (SQL injection). Specifica: docs/blackhat_sqli.md
+// Attività bh_sqli (SQL injection): un PC con il sito di prova e il registro del suo server. Specifica: docs/blackhat_sqli.md
 import texts from './texts.js';
+import { GOALS, LESSONS, archive, shop, HEAD, TAIL } from './data.js';
+import { run } from './sql.js';
 import {
-  newGame, step, place, score, scored, played, stagesOf, query, database, site,
-  choose, send, verify, pick, assign, toggleTile, submit, toggleDefence, confirm, setAsk, askCode, next, hasSolution, canSolve, requestHint,
+  newGame, current, search, leaked, offersHint, moreHint, HINTS, meaning, newLesson, asking, lessonDone, lessonQuery, flip, compare,
 } from './logic.js';
-import { intro } from './intro.js';
-import { LEVELS, EXTRA, OPTIONS, FIELDS, COMPOSE, CODE_MAX } from './data.js';
 
 const ID = new URL('.', import.meta.url).pathname.split('/').at(-2);   // nome della cartella
 
@@ -58,389 +57,242 @@ function el(tag, attrs = {}, ...children) {
 
 // ---------- la tua attività ----------
 const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
-const GUARD = 300;         // ms in cui si ignorano i clic dopo un cambio di scheda (storia, riepilogo)
-const HIDDEN_PW = '••••••';
-const SECOND = 2000;       // ms tra i due esiti di una verifica: l'attacco ripetuto, poi l'uso normale
+const GUARD = 300;                                                // ms in cui si ignorano i clic dopo un cambio di schermata
+const PACE = { sent: 200, inside: 550, data: 450, out: 850, answer: 300 };   // ms: arrivo, testo tra virgolette, lettura, uscita, risposta
+const COLOR = { data: 'd', end: 'q', cmd: 'c', cut: 'x', bad: 'e' };         // pezzo della query → classe in style.css
 
-// Come el, ma per gli elementi SVG (disegni decorativi).
-function svg(tag, attrs = {}, ...children) {
-  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  e.append(...children);
-  return e;
-}
 function start({ root, t, done, nick, finish, signal }) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) root.classList.add('reduced');
-  // Il doppio clic e l'Invio tenuto premuto valgono una volta sola. Durante il gioco non c'è nessuna attesa:
-  // un clic veloce su un altro pulsante funziona subito.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mouse = matchMedia('(hover: hover)').matches;   // con il tocco il focus aprirebbe la tastiera sopra il gioco
+  const words = { nick, word: t.word, luna: t.lesson.luna };
+  const say = (text, vars) => fill(text, { ...words, ...vars });
   let shownAt = -GUARD;
+  // Il doppio clic vale una volta sola; un clic veloce su un altro pulsante funziona subito.
   const button = (content, fn, attrs = {}) => el('button', {
     type: 'button', ...attrs, onclick: e => { if (e.detail < 2 && performance.now() - shownAt >= GUARD) fn(e); },
   }, ...[content].flat());
-  root.addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });
+  const pause = ms => new Promise(ok => {
+    if (still) { ok(); return; }
+    const id = setTimeout(ok, ms);
+    signal.addEventListener('abort', () => clearTimeout(id), { once: true });
+  });
 
-  // Il Tab gira dentro la finestra: fuori, i tasti arriverebbero al motore.
   root.addEventListener('keydown', e => {
+    if (e.repeat && e.key === 'Enter') e.preventDefault();
+    // Il Tab gira dentro la finestra: fuori, i tasti arriverebbero al motore.
     if (e.key !== 'Tab') return;
-    const all = [...root.querySelectorAll('button:not(:disabled), input:not(:disabled)')].filter(b => b.offsetParent);
+    const all = [...root.querySelectorAll('button:not(:disabled), input:not(:disabled)')].filter(b => b.offsetParent && !b.closest('[inert]'));
     const at = all.indexOf(document.activeElement);
     if (e.shiftKey ? at <= 0 : at === all.length - 1) { e.preventDefault(); all.at(e.shiftKey ? -1 : 0)?.focus(); }
   });
+  // Un pulsante appena tolto si porta via il focus: lo riprende la finestra.
+  const keepFocus = () => { if (!root.contains(document.activeElement)) root.focus(); };
 
-  // ----- intestazione -----
-  let onHint = () => {};
-  const scorePill = el('div', { class: 'pill', hidden: '' });
-  const hintBtn = button(t.hint, () => onHint(), { class: 'hint-btn', hidden: '' });
-  const body = el('div', { class: 'body' });
-  root.append(
-    el('header', {},
-      el('div', { class: 'logo', 'aria-hidden': 'true' }, 'DB'),
-      el('div', { class: 'heading' }, el('small', {}, t.place), el('h2', {}, t.title)),
-      el('div', { class: 'actions' }, scorePill, hintBtn,
-        el('button', { type: 'button', class: 'exit', onclick: () => finish(false) }, t.exit))),
-    body);
+  // ----- pezzi comuni -----
+  const paint = (line, parts) => line.replaceChildren(...parts.map(([k, s]) => (k ? el('span', { class: COLOR[k] }, s) : s)));
+  const lights = () => ['r', 'y', 'g'].map(c => el('i', { class: c, 'aria-hidden': 'true' }));
+  const means = r => el('p', { class: 'means' }, el('b', {}, t.server.means), meaning(r.ast, r.ignored, t.meaning));
+  const table = (cols, rows) => el('table', {}, el('tr', {}, ...cols.map(c => el('th', {}, c))), ...rows);
+  const count = (n, w) => (n === 1 ? w.one : say(w.many, { n }));
 
-  const show = (...nodes) => {
-    body.replaceChildren(...nodes);
-    body.className = 'body';
-    body.scrollTop = 0;
-    shownAt = performance.now();
-    root.focus();
-  };
-
-  // Il ritratto di Iris.
-  const avatar = () => el('span', { class: 'avatar', 'aria-hidden': 'true' },
-    svg('svg', { viewBox: '0 0 60 60' },
-      svg('rect', { width: 60, height: 60, class: 'av-bg' }), svg('path', { d: 'M13 44V24q0-16 17-16t17 16v20z', class: 'av-hair' }),
-      svg('path', { d: 'M8 60q22-24 44 0z', class: 'av-shirt' }), svg('circle', { cx: 30, cy: 28, r: 13, class: 'av-skin' }),
-      svg('path', { d: 'M16 26q1-15 14-15t14 15q-9 0-14-7-5 7-14 7z', class: 'av-hair' }),
-      svg('path', { d: 'M20 28h8v6h-8zM32 28h8v6h-8zM28 30h4', class: 'av-specs' }), svg('path', { d: 'M25 37q5 3 10 0', class: 'av-mou' })));
-  const says = text => el('p', { class: 'says' }, avatar(), el('span', {}, el('b', {}, 'Iris: '), text));
-
-  const levelName = level => (level === EXTRA ? t.extra : fill(t.levelName, { level }));
-  // Chi ha già completato l'attività può ripartire da un livello qualsiasi, o provare l'extra.
-  const pickLevel = () => show(el('div', { class: 'card' },
-    el('h3', {}, t.pickLevel),
-    el('div', { class: 'levels' }, ...t.levels.map((name, i) => button(
-      fill(t.levelNext, { level: levelName(i + 1), name }), () => game(newGame({ level: i + 1 })), { 'data-k': `level-${i + 1}` })))));
-
-  // ----- un livello: dalla posizione di g fino all'ultimo passo del livello -----
-  function game(g) {
-    const { level } = step(g);
-    const phases = stagesOf(level);
-    let feedback = null;    // esito dell'ultima mossa: { text, tone }, separato dalla richiesta
-    let explained = null;   // pezzo di query di cui si legge la spiegazione
-
-    const bar = (title, ...more) => el('div', { class: 'bar' }, el('span', { class: 'ttl' }, title), ...more);
-    const lockIf = no => (no ? { disabled: '' } : {});
-    const mark = o => (g.choice !== o.id ? '' : g.done ? 'good' : 'last');
-    const lessonLabel = o => el('code', {}, o.parts.map(p => p.text).join(' '));
-    // Valori da mettere nei testi: codice, ultima domanda, numero a metà.
-    const vars = () => ({ code: g.code, n: g.asks.at(-1)?.n, mid: Math.floor((g.lo + g.hi - 1) / 2), answer: g.asks[0]?.yes ? t.yes : t.no });
-    // Le scelte del passo, nell'ordine estratto.
-    const choices = s => g.order.map(id => OPTIONS[s.id].find(o => o.id === id));
-
-    const stages = el('ol', { class: 'stages', 'aria-label': t.stagesLabel });
-    const ask = el('section', { class: 'ask', 'aria-live': 'polite' });
-    const left = el('section', { class: 'win left' });
-    const right = el('section', { class: 'win query', 'aria-label': t.queryTitle });
-    const db = el('section', { class: 'win db', 'aria-label': t.dbTitle });
-    const result = el('p', { class: 'result', role: 'status' });
-    show(el('div', { class: 'game' }, stages, ask, el('div', { class: 'work' }, left, right, db), result));
-    body.classList.add('play');
-    shownAt = -GUARD;
-    hintBtn.hidden = false;
-    scorePill.hidden = !scored(level);
-    onHint = () => { requestHint(g); render(); };
-
-    // Esegue una mossa e ridisegna. I nodi con data-k ritrovano il focus.
-    function act(move) {
-      const x = t.steps[step(g).id];
-      const r = move();
-      if (!r) return;
-      const text = r.out === 'right' ? x.ok : x.why?.[r.why];
-      const tone = r.out === 'right' || ['half', 'attack'].includes(r.why) ? 'ok' : r.out === 'wrong' ? 'bad' : 'info';
-      feedback = text ? { text: fill(text, vars()), tone } : null;
-      render();
-      if (database(g).checks) pulse();
-      if (r.why === 'attack') {
-        const wait = setTimeout(() => act(() => verify(g)), SECOND);
-        signal.addEventListener('abort', () => clearTimeout(wait));
-      }
-      if (g.done) ask.querySelector('[data-k="next"]').focus({ preventScroll: true });
-    }
-
-    // Il riquadro del database si accende quando l'attacco riparte da solo.
-    function pulse() {
-      db.classList.remove('ran');
-      void db.offsetWidth;
-      db.classList.add('ran');
-    }
-
-    function advance() {
-      next(g);
-      if (g.won) { report(g); return; }
-      if (step(g).level !== level) { recap(g, level); return; }
-      feedback = null;
-      explained = null;
-      body.scrollTop = 0;
-      render();
-      root.focus();
-    }
-
-    function render() {
-      const focus = document.activeElement?.dataset?.k;
-      renderAsk(); renderLeft(); renderQuery(); renderDb();
-      scorePill.textContent = fill(t.scoreLabel, { level: levelName(level), score: score(g) });
-      result.className = `result ${feedback?.tone ?? 'none'}`;
-      result.replaceChildren(...(feedback
-        ? [el('span', { class: 'gi', 'aria-hidden': 'true' }, { ok: '✓', bad: '✗', info: 'i' }[feedback.tone]), feedback.text] : []));
-      if (focus) (root.querySelector(`[data-k="${focus}"]:not(:disabled)`) ?? root).focus({ preventScroll: true });
-    }
-
-    // La richiesta resta uguale finché il passo non è completato. Poi, se Iris ha qualcosa da dire, parla al posto della nota.
-    function renderAsk() {
-      const s = step(g);
-      const x = t.steps[s.id];
-      const at = phases.indexOf(s.stage);
-      const { n, total } = place(g);
-      stages.replaceChildren(...phases.map((id, i) => el('li', {
-        class: i < at ? 'done' : i === at ? 'now' : 'later', ...(i === at ? { 'aria-current': 'step' } : {}),
-      }, el('span', { class: 'ic', 'aria-hidden': 'true' }, i < at ? '✓' : String(i + 1)), t.stages[id])));
-      const hint = g.hint ? [el('div', { class: 'hintline' },
-        el('p', {}, el('span', { 'aria-hidden': 'true' }, '💡 '), fill(x.hints[g.hint - 1], vars())),
-        ...(g.hint === 2 || g.done || !hasSolution(g) ? [] : canSolve(g)
-          ? [button(t.hintSolve, () => { requestHint(g); render(); }, { 'data-k': 'solve' })]
-          : [el('p', { class: 'muted' }, t.hintLocked)]))] : [];
-      ask.classList.toggle('done', g.done);
-      ask.replaceChildren(
-        el('div', { class: 'what' },
-          el('p', { class: 'kicker' }, [
-            fill(t.levelLabel, { level: levelName(level), stage: t.stages[s.stage] }),
-            ...(total > 1 ? [fill(t.stepLabel, { n, total })] : []),
-            ...(s.kind === 'pick' ? [fill(t.found, { n: g.found.length })] : []),
-          ].join(' · ')),
-          el('h3', {}, x.ask),
-          g.done && x.iris ? says(x.iris) : el('p', { class: 'note' }, x.note),
-          ...(g.done ? [] : hint)),
-        ...(g.done ? [button(t.next, advance, { class: 'primary go', 'data-k': 'next' })] : []));
-      hintBtn.disabled = g.done || g.hint === (hasSolution(g) ? 2 : 1);
-    }
-
-    // ----- a sinistra: i comandi della lezione, le schede da scegliere o il sito -----
-    function renderLeft() {
-      const s = step(g);
-      left.className = `win left ${s.left}`;
-      left.replaceChildren(...{ code: codeList, cards: cardList, site: sitePage }[s.left](s));
-    }
-
-    const codeList = s => [bar(t.choicesTitle), el('div', { class: 'page' },
-      ...choices(s).map(o => button(lessonLabel(o), () => act(() => choose(g, o.id)),
-        { class: `opt ${mark(o)}`, 'data-k': `o-${o.id}`, ...lockIf(g.done) })))];
-
-    function cardList(s) {
-      const cards = t.cards[s.id] ?? t.cards.review;
-      const face = id => [el('b', {}, cards[id].title), el('span', {}, cards[id].text)];
-      const title = bar(t.cardTitles[s.id === 'table' ? 'table' : s.stage === 'review' ? 'review' : 'fix']);
-      if (s.kind === 'choose') {
-        return [title, el('div', { class: 'page' }, ...choices(s).map(o => button(face(o.id), () => act(() => choose(g, o.id)),
-          { class: `opt ${mark(o)}`, 'data-k': `o-${o.id}`, ...lockIf(g.done) })))];
-      }
-      return [title, el('div', { class: 'page' },
-        ...g.order.map(id => {
-          const on = g.set.includes(id);
-          return button([el('i', { class: 'box', 'aria-hidden': 'true' }, on ? '✓' : ''), ...face(id)], () => act(() => toggleDefence(g, id)),
-            { class: `opt check ${on ? 'on' : ''}`, 'aria-pressed': String(on), 'data-k': `d-${id}`, ...lockIf(g.done || (!on && g.set.length === 2)) });
-        }),
-        button(t.apply, () => act(() => confirm(g)), { class: 'primary', 'data-k': 'apply', ...lockIf(g.done || g.set.length !== 2) }))];
-    }
-
-    function sitePage(s) {
-      const page = site(g);
-      const field = f => el('div', { class: 'row' }, el('span', { class: 'lbl' }, t.fields[f.label]),
-        el('div', { class: `fld ${f.active ? 'active' : ''}` }, f.value === '' ? el('span', { class: 'ph' }, t.emptyField) : f.value ?? HIDDEN_PW));
-      const out = page.out && el('p', { class: `out ${page.out.ok ? 'ok' : 'bad'}` }, fill(t.outs[page.out.key], page.out));
-      const go = (fn, off) => button(t.buttons[page.button], () => act(fn), { class: 'primary', 'data-k': 'send', ...lockIf(off) });
-      const foot = {
-        send: () => [go(() => send(g), g.done)],
-        verify: () => [go(() => verify(g), g.done || g.replayed)],
-        compose: () => [go(() => submit(g), g.done || g.sent || !g.tiles.length)],
-      }[s.kind]?.() ?? [];
-      return [bar(t.siteTitle, el('span', { class: 'url' }, page.url)), el('div', { class: 'page' },
-        ...(s.kind === 'compose' ? [] : [el('p', { class: 'brand' }, t.siteName)]),
-        ...page.fields.map(field),
-        ...(foot.length || out ? [el('div', { class: 'send' }, ...foot, ...(out ? [out] : []))] : []),
-        ...({ choose: tileList, compose: freeTiles, bind: fieldList, guess: askBox }[s.kind]?.(s) ?? []))];
-    }
-
-    const group = (label, cls, ...nodes) => [el('div', { class: `tiles ${cls}`, role: 'group', 'aria-label': label }, ...nodes)];
-    const tileList = s => group(t.tilesLabel, '', ...choices(s).map(o => button(
-      [el('code', {}, o.text), el('small', {}, t.tiles[s.id][o.id])], () => act(() => choose(g, o.id)),
-      { class: `tile ${mark(o)}`, 'data-k': `o-${o.id}`, ...lockIf(g.done) })));
-    const fieldList = () => group(t.fieldsLabel, '', ...FIELDS.map(f => button(t.fields[f], () => act(() => assign(g, f)),
-      { class: 'tile', 'data-k': `f-${f}`, ...lockIf(g.done || g.slots.includes(f)) })));
-    function freeTiles(s) {
-      const { tiles, max } = COMPOSE[s.id];
-      return group(t.tilesLabel, 'free', ...tiles.map(o => {
-        const at = g.tiles.indexOf(o.id);
-        return button([el('code', {}, o.text), ...(at < 0 ? [] : [el('i', { class: 'nth' }, String(at + 1))])], () => act(() => toggleTile(g, o.id)),
-          { class: `tile ${at < 0 ? '' : 'on'}`, 'aria-pressed': String(at >= 0), 'data-k': `t-${o.id}`, ...lockIf(g.done || (at < 0 && g.tiles.length === max)) });
-      }));
-    }
-    // Il cursore non si ridisegna mentre lo si trascina: cambiano solo il numero e la query.
-    function askBox() {
-      const shown = el('output', {}, String(g.ask));
-      const slider = el('input', { type: 'range', min: 1, max: CODE_MAX - 1, value: g.ask, 'aria-label': t.askLabel, 'data-k': 'slider', ...lockIf(g.done) });
-      const move = value => {
-        if (!setAsk(g, value)) return;
-        slider.value = g.ask;
-        shown.textContent = g.ask;
-        left.querySelector('.fld').textContent = site(g).fields[0].value;
-        renderQuery();
-      };
-      slider.addEventListener('input', () => move(Number(slider.value)));
-      const nudge = n => button(n > 0 ? '+1' : '−1', () => move(g.ask + n), { class: 'tile', 'data-k': `n${n}`, ...lockIf(g.done) });
-      return [el('div', { class: 'asker' },
-        el('p', { class: 'lbl' }, `${t.askLabel} `, shown),
-        el('div', { class: 'stepper' }, nudge(-1), slider, nudge(1)),
-        button(t.askButton, () => act(() => askCode(g)), { class: 'primary', 'data-k': 'ask', ...lockIf(g.done) }))];
-    }
-
-    // ----- la query: ogni pezzo si può toccare per sapere che cosa fa -----
-    function renderQuery() {
-      const s = step(g);
-      const picking = s.kind === 'pick' && !g.done;
-      const lines = query(g).map(l => {
-        const row = el('div', { class: 'l' });
-        let box = null;   // pezzi vicini con lo stesso ruolo: una sola etichetta
-        for (const p of l) {
-          const tagged = p.role !== 'code' && p.role !== 'slot' && (s.kind !== 'pick' || g.found.includes(p.id));
-          const label = [p.insert ? t.inserts[p.insert] : p.text, ...(p.n ? [el('sub', {}, String(p.n))] : [])];
-          const node = p.k
-            ? button(label, () => (picking ? act(() => pick(g, p.id)) : (explained = p.k, render())),
-              { class: `tok ${p.role === 'slot' ? 'slot' : ''} ${p.glue ? 'glue' : ''}`, 'data-k': `q-${p.id}` })
-            : el('span', { class: `sym ${p.glue ? 'glue' : ''}` }, ...label);
-          if (!tagged) { box = null; row.append(node); continue; }
-          if (box?.role !== p.role) {
-            box = { role: p.role, in: el('span', { class: 'in' }) };
-            row.append(el('span', { class: `seg ${p.role} ${p.glue ? 'glue' : ''}` }, box.in, el('small', {}, t.roles[p.role])));
-          }
-          box.in.append(node);
-        }
-        return row;
-      });
-      const values = site(g)?.values ?? [];
-      right.replaceChildren(bar(t.queryTitle), el('div', { class: 'page' },
-        lines.length ? el('div', { class: `sql ${picking ? 'picking' : ''}` }, ...lines) : el('p', { class: 'muted' }, database(g).status === 'refused' ? t.queryRefused : t.queryEmpty),
-        ...(values.length ? [slots(values)] : []),
-        ...(picking || !lines.length ? [] : [el('p', { class: `explain ${explained ? 'on' : ''}`, role: 'status' }, explained ? t.explain[explained] : t.explainIdle)])));
-    }
-
-    // I dati della query parametrizzata: posto vuoto, campo collegato o valore arrivato.
-    const slots = values => el('div', { class: 'slots' }, el('p', { class: 'cap' }, t.dataTitle), ...values.map((v, i) => el('div', { class: 'srow' },
-      el('span', { class: 'qm' }, '?', el('sub', {}, String(i + 1))),
-      v?.value ? el('span', { class: 'seg data' }, el('span', { class: 'in' }, v.value.text ?? HIDDEN_PW), el('small', {}, t.roles.data))
-        : el('span', { class: 'ph' }, v ? t.fields[v.field] : t.slotEmpty))));
-
-    // ----- il database -----
-    function renderDb() {
-      const d = database(g);
-      const n = d.type === 'truth' ? d.rows.filter(Boolean).length : d.rows?.length;
-      db.replaceChildren(bar(t.dbTitle), el('div', { class: 'page' },
-        el('p', { class: `reply ${d.status} ${d.status === 'ok' && !n ? 'zero' : ''}` }, fill(t.db[d.status], { n, code: g.code })),
-        ...(d.checks ?? []).map(c => el('p', { class: `again ${c.key}` }, el('b', {}, `${t.checks[c.key]} `), fill(t.outs[c.out.key], c.out))),
-        ...(d.effect ? [el('p', { class: `again ${g.done ? 'works' : 'broken'}` }, el('b', {}, `${g.done ? '✓' : '✗'} ${t.effect} `), t.steps[step(g).id].after[d.effect])] : []),
-        ...(d.error ? [el('code', { class: 'err' }, d.error)] : []),
-        ...{ truth: truthTable, result: resultTable, asks: askLog, account: rights }[d.type](d)));
-    }
-    const table = (heads, rows, cls = '') => el('table', { 'aria-label': t.tableLabel, class: cls },
-      el('thead', {}, el('tr', {}, ...heads)), el('tbody', {}, ...rows));
-    const head = (text, attrs = {}) => el('th', { scope: 'col', ...attrs }, ...[text].flat());
-
-    // La tabella, con ogni condizione vera o falsa riga per riga.
-    function truthTable(d) {
-      if (d.status === 'refused') return [];
-      const live = !['idle', 'waiting', 'error'].includes(d.status);
-      const preview = d.status === 'pending';   // un database vero darebbe solo errore
-      const cell = v => el('td', { class: v ? 'yes' : 'no' }, `${v ? '✓' : '✗'} `, el('span', {}, v ? t.isTrue : t.isFalse));
-      return [...(preview ? [el('p', { class: 'cap' }, t.preview)] : []), table(
-        [...d.cols.map(c => head(c)), ...d.conds.map(c => head([...(c.op ? [el('b', {}, `${c.op} `)] : []), c.text.replace('?', '?\u2060')], { class: 'c' })), ...(live ? [head(t.passHead)] : [])],
-        d.data.map((r, i) => el('tr', { class: live && !preview ? (d.rows[i] ? 'hit' : 'miss') : '' },
-          ...d.cols.map(c => el('td', {}, r[c] ?? HIDDEN_PW)),
-          ...d.conds.map(c => cell(c.values[i])),
-          ...(live ? [el('td', { class: 'pass' }, d.rows[i] ? t.yes : t.no)] : []))), `${preview ? 'preview' : ''} ${d.conds.length > 2 ? 'many' : ''}`)];
-    }
-
-    // Le righe restituite al sito, con la tabella da cui arrivano.
-    const resultTable = d => [
-      ...(d.rows.length ? [table([head('title'), head('author'), head(t.fromHead)],
-        d.rows.map(r => el('tr', { class: r.from === 'documents' ? '' : 'leak' }, ...r.row.map(c => el('td', {}, c)), el('td', { class: 'src' }, r.from))))] : []),
-      // Con i dipendenti nei risultati l'elenco delle tabelle non serve più: la tabella è scritta in ogni riga.
-      ...(d.rows.some(r => r.from !== 'documents') ? [] : [el('div', { class: 'tables' }, el('p', { class: 'cap' }, t.tablesTitle),
-        ...d.tables.map(x => el('p', { class: x.used ? 'used' : '' }, el('code', {}, el('b', {}, x.name), ` (${x.cols.join(', ')})`))))]),
-    ];
-
-    // Le domande sì o no: numeri ancora possibili e risposte ricevute.
-    function askLog(d) {
-      if (!d.asks.length && step(g).kind !== 'guess') return [];
-      const at = n => `${((n - 1) / CODE_MAX) * 100}%`;
-      return [
-        ...(d.alarm ? [el('p', { class: 'alarm' }, `⚠ ${t.alarm}`)] : []),
-        el('p', {}, d.lo === d.hi ? fill(t.rangeOne, d) : fill(t.range, d)),
-        el('div', { class: 'range', 'aria-hidden': 'true' }, el('i', { style: `left:${at(d.lo)};width:${((d.hi - d.lo + 1) / CODE_MAX) * 100}%` })),
-        el('p', { class: 'cap' }, fill(d.max ? t.askedOf : t.asked, { n: d.asks.length, max: d.max })),
-        el('ol', { class: 'log' }, ...d.asks.map(a => el('li', { class: a.yes ? 'yes' : 'no' }, el('code', {}, `> ${a.n}`), ` ${a.yes ? t.yes : t.no}`))),
-      ];
-    }
-
-    // Che cosa può fare l'account della pagina.
-    const rights = d => [[t.canRead, d.read], [d.fixed ? t.canUpdate : t.canWrite, d.write]].map(([label, list]) => el('div', { class: `right ${list.includes('*') ? 'wide' : ''}` },
-      el('p', { class: 'cap' }, label), el('p', {}, !list.length ? t.noTables : list.includes('*') ? t.allTables : el('code', {}, list.join(', ')))));
-
-    render();
-  }
-
-  // ----- tra un livello e l'altro -----
-  function recap(g, level) {
-    const x = t.recaps[level - 1];
-    hintBtn.hidden = true;
-    show(el('div', { class: 'card report' },
-      el('p', { class: 'kicker' }, fill(t.levelDone, { level: levelName(level) })),
-      el('h3', {}, `✓ ${x.title}`),
-      ...(x.points ? [el('ul', { class: 'points' }, ...x.points.map(p => el('li', {}, p)))] : [
-        el('div', { class: 'two' },
-          el('div', { class: 'old' }, el('h4', {}, `✗ ${t.before}`), el('p', {}, x.before)),
-          el('div', { class: 'new' }, el('h4', {}, `✓ ${t.after}`), el('p', {}, x.after))),
-        el('p', {}, x.note)]),
-      says(x.iris),
-      el('div', { class: 'foot' }, button(fill(t.levelNext, { level: levelName(level + 1), name: t.levels[level] }), () => game(g), { class: 'primary' }))));
-  }
-
-  // ----- rapporto finale -----
-  function report(g) {
-    const x = t.report;
-    const levels = played(g);
-    const extra = levels.includes(EXTRA);
-    const sum = key => levels.reduce((n, level) => n + g.tally[level][key], 0);
-    hintBtn.hidden = true;
-    scorePill.hidden = true;
-    show(el('div', { class: 'card report' },
-      el('p', { class: 'kicker' }, `${x.kicker} · ${extra ? t.extra : fill(x.played, { n: levels.length, total: LEVELS })}`),
-      el('h3', {}, `✓ ${x.title}`),
-      el('table', {},
-        el('thead', {}, el('tr', {}, ...x.heads.map(h => el('th', { scope: 'col' }, h)))),
-        el('tbody', {}, ...levels.filter(scored).map(level => el('tr', {}, ...x.rows[level].map(c => el('td', {}, c)),
-          el('td', { class: 'score' }, `${score(g, level)}/100`))))),
-      says(x.iris),
-      ...(extra ? [] : [el('p', { class: 'muted' }, x.more)]),
-      el('div', { class: 'foot' },
-        el('p', { class: 'muted' }, fill(t.stats, { errors: sum('errors'), hints: sum('hints') })),
-        button(t.close, () => finish(true), { class: 'primary' }))));
-  }
-
-  intro({
-    root, t, nick, signal, reduced, ui: { el, button, show, fill, avatar },
-    onEnd: () => game(newGame()), onSkip: done ? pickLevel : null,
+  // ----- schermo: sito, server, finestre sopra -----
+  const game = newGame(archive(t.titles));
+  const url = el('span', { class: 'url' }, t.host + t.path);
+  const input = el('input', {
+    'aria-label': t.site.search, placeholder: t.site.search, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', maxlength: '160',
   });
+  const out = el('div', { 'aria-live': 'polite' }, el('p', { class: 'count' }, t.site.welcome));
+  const log = el('div', { class: 'log', role: 'log', 'aria-label': t.server.label }, el('p', { class: 'dim' }, t.server.ready));
+  const site = el('div', { class: 'win web' }, el('div', { class: 'tb' }, ...lights(), url),
+    el('div', { class: 'page' },
+      el('div', { class: 'sitehead' }, el('b', {}, t.site.name),
+        el('form', { onsubmit: e => { e.preventDefault(); send(); } }, input, el('button', {}, t.site.go))),
+      out));
+  const server = el('div', { class: 'win srv' }, el('div', { class: 'tb' }, ...lights(), el('span', { class: 'name' }, t.server.title),
+    el('span', { class: 'leg' }, el('span', { class: 'd' }, t.server.data), el('span', { class: 'c' }, t.server.cmd), el('span', { class: 'x' }, t.server.cut))), log);
+  const over = el('div', { class: 'over' });
+  const chips = el('div', { class: 'chips' });
+  const clock = el('span', { class: 'clock', 'aria-hidden': 'true' });
+  const irisBox = el('div', { class: 'box iris', 'aria-live': 'polite' });
+  const goals = el('ol', { class: 'goals' });
+  const cmdBtn = button(t.commands, () => lessons(true), { class: 'cmds' });
+  const helpBtn = button(t.help, () => help(), { class: 'help' });
+  const main = el('main', {},
+    el('section', { class: 'pc', 'aria-label': t.pc }, el('div', { class: 'desk' }, site, server, over),
+      el('div', { class: 'task' }, el('span', { role: 'img', 'aria-label': t.notes }, '📋'), chips,
+        button(t.clear, () => { input.value = ''; if (mouse) input.focus(); }, { class: 'clear' }), clock)),
+    el('aside', {}, irisBox, el('div', { class: 'box' }, el('h3', {}, t.mission), goals),
+      el('div', { class: 'box schema' }, el('h3', {}, t.tables.title),
+        el('p', {}, el('code', {}, 'documents'), `: ${t.tables.documents}`), el('p', {}, el('code', {}, 'staff'), `: ${t.tables.staff}`), el('p', {}, t.tables.note))));
+  root.append(
+    el('header', {}, el('div', { class: 'logo', 'aria-hidden': 'true' }, 'DB'), el('div', { class: 'heading' }, el('small', {}, t.place), el('h2', {}, t.title)),
+      cmdBtn, helpBtn, el('button', { type: 'button', class: 'exit', onclick: () => finish(false) }, t.exit)),
+    main);
+  const tick = () => { clock.textContent = new Date().toTimeString().slice(0, 5); };
+  tick();
+  const ticking = setInterval(tick, 5000);
+  signal.addEventListener('abort', () => clearInterval(ticking));
+
+  // Mostra una finestra sopra sito e server; senza finestra si gioca la missione.
+  function cover(node, first) {
+    over.replaceChildren(...(node ? [node] : []));
+    root.classList.toggle('learn', !!node);
+    site.inert = server.inert = !!node;
+    shownAt = performance.now();
+    if (first) first.focus(); else if (mouse) input.focus(); else root.focus();
+  }
+
+  // ----- messaggi di Iris -----
+  function chat() {
+    const go = button(t.chat.go, () => lessons(false), { class: 'go' });
+    cover(el('div', { class: 'chat' }, el('div', { class: 'win' }, el('div', { class: 'tb' }, ...lights(), t.chat.title),
+      el('div', { class: 'msgs' }, ...t.chat.lines.map(x => el('p', {}, say(x))),
+        el('div', { class: 'row' }, ...(done ? [button(t.chat.skip, () => cover(null))] : []), go)))), go);
+  }
+
+  // ----- allenamento: i comandi si accendono e si spengono, il database risponde davvero -----
+  const shopDb = shop(t.lesson.games, t.lesson.shops);
+  const passed = new Set();
+  const codeOf = c => say(c.code);
+  function lessons(again) {
+    const L = t.lesson;
+    let l, told;
+    const title = el('span'), cards = el('div', { class: 'cards' }), answer = el('div', { class: 'answer log', 'aria-live': 'polite' });
+    const text = el('div', { class: 'text', 'aria-live': 'polite' }), nav = el('div', { class: 'nav' });
+    const box = el('div', { class: 'lesson' }, el('div', { class: 'win' }, el('div', { class: 'tb' }, ...lights(), title),
+      el('div', { class: 'lbody' }, cards, answer, el('div', { class: 'side' }, text, nav))));
+    const open = page => { l = newLesson(page); told = ''; shownAt = performance.now(); if (passed.has(page)) l.bet = LESSONS[page].guess?.right ?? null; draw(); };
+
+    function toggle(id) {
+      const p = L.pages[l.page], first = l.step === 0 && LESSONS[l.page].guess && !passed.has(l.page);
+      const result = flip(l, id, shopDb, codeOf);
+      told = result === 'slip' ? p.slip : '';
+      if (result === 'step') told = (first ? (l.bet === LESSONS[l.page].guess.right ? L.right : L.wrong) : '') + p.says[l.step - 1];
+      if (lessonDone(l)) passed.add(l.page);
+      draw(id);
+    }
+    function draw(focus) {
+      const p = L.pages[l.page], last = l.page === LESSONS.length - 1, wait = asking(l), { query, cut, parts } = lessonQuery(l, codeOf);
+      const r = Object.assign(run(query, shopDb), { ignored: cut });
+      title.textContent = say(L.head, { n: l.page + 1, all: LESSONS.length, title: p.title });
+      const cutAt = LESSONS[l.page].cards.findIndex(c => c.id === 'cut');
+      const nodes = LESSONS[l.page].cards.map((c, i) => {
+        const on = l.on.includes(c.id), ignored = cut && i > cutAt;
+        const inner = [el('code', {}, codeOf(c)), el('span', {}, ignored ? L.after : L.cards[c.id])];
+        if (!c.sw) return el('div', { class: `card${ignored ? ' cut' : ''}` }, ...inner);
+        return button([...inner, el('em', {}, on ? L.on : L.off)], () => toggle(c.id), { class: `card sw${on ? ' on' : ''}`, 'aria-pressed': on, ...(wait ? { disabled: '' } : {}) });
+      });
+      cards.replaceChildren(...nodes);
+      const line = el('div', { class: 'sql' });
+      paint(line, parts);
+      answer.replaceChildren(line, ...(r.error ? [el('div', { class: 'bad' }, say(t.server.error, { x: r.error }))]
+        : [means(r), table([...r.cols, ''], compare(r.rows, l.before).map(({ row, mark }) =>
+          el('tr', { class: mark }, ...row.map(v => el('td', {}, String(v))), el('td', { class: 'mark' }, mark === 'new' ? L.fresh : mark === 'gone' ? L.gone : ''))))]));
+      box.classList.toggle('asking', wait);
+      if (wait) {
+        text.replaceChildren(el('p', { class: 'ask' }, `▸ ${L.guess.ask}`),
+          ...L.guess.options.map((x, i) => button(x, () => { l.bet = i; told = say(L.bet, { x }); draw(); }, { class: 'opt' })));
+      } else {
+        text.replaceChildren(el('p', {}, el('b', {}, t.iris), told || (l.step ? p.says[l.step - 1] : p.hello)),
+          el('p', { class: 'ask' }, lessonDone(l) ? L.free : `▸ ${p.asks[l.step]}`), el('p', { class: 'note' }, p.note));
+      }
+      nav.replaceChildren(...(l.page ? [button(L.back, () => open(l.page - 1))] : []), ...(again ? [button(L.leave, () => cover(null))] : []));
+      if (!(again && last)) {
+        nav.append(button(last ? L.begin : L.next, () => (last ? cover(null) : open(l.page + 1)),
+          { class: 'go', ...(passed.has(l.page) || again ? {} : { disabled: '' }) }));
+      }
+      const at = focus ? nodes[LESSONS[l.page].cards.findIndex(c => c.id === focus)] : wait ? text.querySelector('.opt') : cards.querySelector('.sw');
+      if (box.isConnected) at.focus();
+    }
+    open(0);
+    cover(box, cards.querySelector('.sw'));
+  }
+
+  // ----- missione -----
+  let busy = false, last = '', hinting = false;
+  const insert = text => {
+    const a = input.selectionStart ?? input.value.length, b = input.selectionEnd ?? a, before = input.value.slice(0, a);
+    input.setRangeText((before && !/\s$/.test(before) ? ' ' : '') + text, a, b, 'end');
+    if (mouse) input.focus();
+  };
+  function help() { if (current(game) >= 0) { if (!game.hint) moreHint(game); hinting = true; panel(); } }
+
+  function panel(text, good) {
+    const n = current(game), g = GOALS[n], w = g && t.goals[g.id], act = [];
+    goals.replaceChildren(...GOALS.map((x, i) => {
+      const y = t.goals[x.id], got = game.got[i];
+      return el('li', { class: got ? 'done' : i === n ? 'now' : '' }, el('i', {}, got ? '✓' : String(i + 1)), el('span', {}, y.text,
+        ...(i === n ? [el('small', { class: 'how' }, say(y.how))] : got && y.out ? [el('small', {}, say(t.got, { x: y.out }))] : [])));
+    }));
+    if (hinting && g) {
+      const h = game.hint, answer = say(g.solution);
+      text = w.hints[Math.min(h, w.hints.length) - 1];
+      act.push(h >= HINTS ? button(say(t.hint.use, { x: answer }), () => { input.value = answer; input.focus(); }, { class: 'use' })
+        : button(h === HINTS - 1 ? t.hint.show : t.hint.more, () => { moreHint(game); panel(); }, { class: 'use' }));
+    } else {
+      last = text ?? last;
+      text = last;
+      if (offersHint(game)) act.push(button(t.hint.offer, help, { class: 'use' }));
+    }
+    if (n < 0) act.push(button(t.end.next, ending, { class: 'go' }));
+    irisBox.className = `box iris${good ? ' good' : ''}`;
+    irisBox.replaceChildren(el('div', { class: 'say' }, el('p', {}, el('b', {}, t.iris), say(text)),
+      // Su smartphone la missione non ci sta: la richiesta sta qui.
+      ...(g ? [el('p', { class: 'next' }, el('b', {}, `▸ ${n + 1}/${GOALS.length} `), hinting ? `${w.text}.` : say(w.how))] : [])),
+      ...(act.length ? [el('div', { class: 'act' }, ...act)] : []));
+    chips.replaceChildren(...(g ?? GOALS.at(-1)).chips.map(c => button([el('code', {}, say(c)), el('small', {}, t.chips[c])], () => insert(say(c)))));
+    helpBtn.disabled = !g;
+    keepFocus();
+  }
+
+  async function send() {
+    if (busy) return;
+    busy = true;
+    const r = search(game, input.value);
+    input.value = '';                 // la casella riparte vuota: ogni volta lo schema si riscrive da capo
+    if (mouse) input.focus();
+    const path = `${t.path}?q=${encodeURIComponent(r.text).replace(/%20/g, '+').replace(/'/g, '%27')}`;
+    url.textContent = t.host + path;
+    out.replaceChildren(el('p', { class: 'count' }, t.site.loading));
+    const line = el('div', { class: 'sql' });
+    const entry = el('div', { class: 'ent' }, el('div', { class: 'dim' }, `${new Date().toTimeString().slice(0, 8)}  GET ${path}`));
+    const follow = () => { log.scrollTop = entry.offsetTop - 6; };
+    log.append(entry);
+    follow();
+    await pause(PACE.sent);
+    entry.append(line);
+    if (!r.asData && !still) {        // prima tutto tra le virgolette, come vorrebbe il sito; poi il testo si chiude e il resto esce
+      paint(line, [['', HEAD], ['data', r.text], ['', TAIL]]);
+      follow();
+      await pause(PACE.inside);
+      line.classList.add('burst');
+    }
+    paint(line, r.parts);
+    line.querySelector('.q')?.setAttribute('data-end', t.server.end);
+    follow();
+    await pause(r.asData ? PACE.data : PACE.out);
+    if (r.error) entry.append(el('div', { class: 'bad' }, say(t.server.error, { x: r.error })));
+    else {
+      entry.append(means(r));
+      if (r.rows.length) entry.append(table(r.cols, r.rows.map(x => el('tr', { class: leaked(x, game.db) ? 'leak' : '' }, ...x.map(v => el('td', {}, v === null ? 'NULL' : String(v)))))));
+      entry.append(el('div', { class: 'ok' }, count(r.rows.length, t.server)));
+    }
+    follow();
+    await pause(PACE.answer);
+    out.replaceChildren(...(r.error ? [el('p', { class: 'err' }, el('b', {}, t.site.broken), say(t.site.said, { x: r.error }))]
+      : [el('p', { class: 'count' }, count(r.rows.length, t.site) + (r.text ? say(t.site.about, { x: r.text }) : '')),
+        el('ul', { class: 'res' }, ...r.rows.map(x => el('li', {}, String(x[0] ?? ''), ...(x.length > 1 ? [el('span', {}, ` · ${x[1] ?? ''}`)] : []))))]));
+    hinting = false;
+    panel(r.fresh >= 0 ? t.goals[GOALS[r.fresh].id].done : t.why[r.why], r.fresh >= 0);
+    busy = false;
+  }
+
+  function ending() {
+    const close = button(t.end.close, () => finish(true), { class: 'go' });
+    cover(el('div', { class: 'chat' }, el('div', { class: 'win' }, el('div', { class: 'tb' }, ...lights(), t.chat.title),
+      el('div', { class: 'msgs' }, el('h3', {}, t.end.title), ...t.end.lines.map(x => el('p', {}, x)), el('p', { class: 'law' }, t.end.law), el('div', { class: 'row' }, close)))), close);
+  }
+
+  panel(t.start);
+  chat();
 }
