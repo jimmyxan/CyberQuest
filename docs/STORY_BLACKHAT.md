@@ -6,6 +6,7 @@ Le voci più recenti stanno in fondo. Le regole del gruppo restano quelle del `C
 
 **Formato di una voce**
 ```
+
 ## AAAA-MM-GG – <titolo breve>
 - Branch: <villaggio>/<argomento>   (CLAUDE.md §4)
 - Cosa: ...
@@ -484,6 +485,47 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Controlli: `node --test` → 37 su 37; 4700 query confrontate con SQLite, nessuna differenza; in Chromium partita perfetta e partita con ogni errore in italiano e inglese, partenza da ogni livello, codici 21 e 73, solo tastiera, cursore trascinato con il mouse, clic veloci, 1280 × 720 e 844 × 390. Mappe non toccate.
 - Da fare / aperto: fasi 3 e 4 della revisione; a 844 × 390 il passo con la prima domanda si scorre come "union" (fase 4); cursore da provare con il dito su un telefono vero.
 
+## 2026-12-15 – Minigioco SSH (`bh_ssh`), prima bozza giocabile
+- Branch: `blackhat/bh_ssh` (LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §2)
+- Cosa:
+  - Nuova attività `bh_ssh` in `game/src/minigames/bh_ssh/`, costruita dal modello della guida: terminale simulato con 8 obiettivi (`nmap` per trovare il server, banner SSH con l'utente, tentativo a mano, wordlist con gli indizi, `hydra`, accesso e lettura di `segreto.txt`), `help` che cambia con l'obiettivo, Suggerimento a due livelli, punteggio, comandi rapidi per il touch, esito con le difese.
+  - Specifica di claudio copiata in `docs/blackhat_ssh.md` (dal file `spec-bh-ssh.md`).
+- Perché: primo minigioco del villaggio Black Hat, scelto da claudio.
+- File: `game/src/minigames/bh_ssh/` (`index.js`, `logic.js`, `logic.test.js`, `data.js`, `texts.js`, `style.css`, `prova.html` non modificata, `MANUALE.md`), `docs/blackhat_ssh.md`, `STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §1 (tutto nella cartella dell'attività, niente rete, niente salvataggi, CSS con `#mg-bh_ssh`), §3 (contratto `play`), §6 (manuale); CLAUDE.md §6.4 (testi IT/EN), §6.7 (pulsanti ≥ 44 px, touch), §6.8 (attacchi simulati, nomi inventati, password mai salvate né mostrate), RNF-7.2 (copertura).
+- Differenze dalla specifica (dettagli nel §8 del manuale): logica e finestra nella cartella dell'attività invece di `src/logic/` e `index.html`, come vuole la guida; salvataggio ed Enciclopedia al motore.
+- Controlli: `node --test "game/src/minigames/bh_ssh/*.test.js"` → 24/24, copertura di `logic.js` righe 100%, rami 97%; prove 1–9 della guida con Playwright (Chromium), tutti i controlli di `prova.html` ✓; `python3 tools/check_map.py` → invariato (mancano gli interni `house_bh_*`, già noto).
+- Da fare / aperto:
+  - Prova su uno smartphone vero e rifiniture dei contenuti.
+  - Interno `house_bh_ssh` con l'oggetto `activity`.
+  - La guida (§7) vuole nella PR solo i file della cartella: qui ci sono anche la specifica in `docs/` e questo registro, da decidere con il gruppo se separarli.
+  - Pull request verso `main` solo dopo l'ok di claudio.
+
+## 2026-12-16 – Minigioco SSH (`bh_ssh`): nuova interfaccia
+- Branch: `blackhat/bh_ssh`
+- Cosa: rifatto il contorno del terminale, che resta uguale, sulle immagini di prova approvate da claudio:
+  - postazione nella server farm: monitor con il terminale, rack con le spie ai lati, neon del villaggio;
+  - pannello Missione: obiettivi con stato e barra di avanzamento, taccuino del bersaglio (rete, server, servizio, utente, password), suggerimento a due livelli;
+  - barra dei pulsanti con i comandi e le scoperte, da inserire con un tocco;
+  - intestazione con punteggio in tempo reale; avviso "Obiettivo completato";
+  - su smartphone: barra dell'obiettivo e tendina *Missione*;
+  - tutorial con disegni e l'istruttrice Byte; esito come "Rapporto del test di sicurezza".
+  - Logica: nuove funzioni `notes` e `tokens` (con test: le scoperte non anticipano mai la risposta).
+- Perché: claudio ha chiesto di rivedere tutta l'interfaccia intorno al terminale.
+- File: `game/src/minigames/bh_ssh/` (`index.js`, `logic.js`, `logic.test.js`, `texts.js`, `style.css`, `MANUALE.md`), `STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §1 (solo CSS e SVG, niente immagini dei pack, regole CSS con `#mg-bh_ssh`); CLAUDE.md §6.7 (pulsanti ≥ 44 px, touch), §6.8 (contrasto, nessun lampeggio, colore mai unico segnale: icone ✓ e 🔒).
+- Controlli: test 26/26 (copertura di `logic.js` righe 100%); prove 1–9 di `prova.html` con Playwright a 1280 × 720 e 844 × 390, tutti i controlli ✓.
+- Da fare / aperto: prova su uno smartphone vero; PR verso `main` solo dopo l'ok di claudio.
+
+## 2026-12-16 – Minigioco SSH (`bh_ssh`): Port22 e Sally
+- Branch: `blackhat/bh_ssh`
+- Cosa: la server farm si chiama **Port22** (intestazione del minigioco: "Black Hat · Port22, server farm"); l'istruttrice del tutorial non è più Byte ma **Sally**, l'NPC che nel gioco avvia l'attività. Manuale aggiornato: per l'integrazione, `sign` "Port22 - Server farm" davanti all'edificio e NPC Sally (`story = true`, `gender = f`) accanto alla postazione.
+- Perché: decisione di claudio, condivisa con il lavoro sugli interni degli edifici.
+- File: `game/src/minigames/bh_ssh/texts.js`, `game/src/minigames/bh_ssh/MANUALE.md`, `STORY_BLACKHAT.md`.
+- Regole applicate: CLAUDE.md §6.4 (testi in italiano e inglese), §8.3 (NPC della storia con `story` e `gender`; `sign` con `text`).
+- Controlli: test 26/26.
+- Da fare / aperto: il cartello e Sally nella mappa li aggiunge chi lavora agli interni (`house_bh_ssh`).
+
 ## 2026-12-16 – Interno della server farm (`house_bh_ssh`)
 - Branch: `blackhat/interno-ssh` (da `main`)
 - Cosa:
@@ -760,3 +802,59 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Conseguenza: finché non c'è la parte 1, dopo l'introduzione si passano i livelli vecchi, che non corrispondono alla missione annunciata.
 - Controlli: `node --test` → 36 su 36; in Chromium gli 8 momenti in italiano e inglese a 1280 × 720 e 844 × 390 (anche 1280 × 620, 740 × 360, 932 × 430 e 1920 × 1080 in italiano), solo tastiera, frecce veloci avanti e indietro, doppio clic, Esc, Esci, salto e riduci movimento. Mappe non modificate.
 - Da fare / aperto: ok di claudio sull'introduzione, poi parte 1; prova su uno smartphone vero.
+
+## 2026-12-23 – New Club: battute di Nadia per la dimostrazione del DoS
+- Branch: `claude/project-thread-qvewfy` (ripartito da `main` dopo l'unione della #34)
+- Cosa: in `interior_dos` cambiano solo le battute di Nadia. Il DoS non è più un minigioco ma una dimostrazione: il giocatore non fa un test di carico, guarda sulla console la ricostruzione di che cosa è successo al server del club. Nuove battute, proposte dal thread del DoS: "Benvenuto al New Club! Sono Nadia, la gestrice." | "L'ultima volta che ho aperto la vendita dei biglietti, il sito è caduto. Nessuno ha rubato niente, ma nessuno riusciva a comprare." | "Vuoi vedere che cosa è successo dentro il server? Ho ricostruito tutto sulla console, qui in cabina." | "È una ricostruzione: nessuna richiesta esce da questa cabina." Stanza, atlante, id `bh_dos`, posizione dell'`activity` e di Nadia non cambiano.
+- Perché: claudio ha deciso che per il DoS basta una dimostrazione, sul modello del suo video.
+- File: `tools/gen_blackhat_interiors.py`, `maps/house_bh_dos.tmx`, `maps/house_bh_dos.tmj` (rigenerati), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: §8.1 (mappa rigenerata dallo script, atlante identico), §8.3 (battute divise da `|`), §6.4 (testi della mappa in italiano).
+- Controlli: `python3 tools/check_map.py maps/house_bh_dos.tmj` → OK; atlante `house_bh_dos_props.png` identico (stesso SHA-1).
+- Da fare / aperto: conferma di claudio sulle battute; traduzione inglese in `maptext.en.js` con le nuove battute come chiavi (§6.4).
+
+## 2026-12-23 – Minigioco SSH (`bh_ssh`): branch allineato a `main` e pull request
+- Branch: `blackhat/bh_ssh`
+- Cosa: unito `main` nel branch. Su `main` questo registro è stato spostato in `docs/STORY_BLACKHAT.md` (PR #17): le tre voci di `bh_ssh` (2026-12-15 e 2026-12-16) sono state portate qui, prima delle voci degli interni, senza toccare le altre. Aperta la pull request verso `main`, su richiesta di claudio.
+- Perché: CLAUDE.md §4 (portare dentro le novità di `main` prima dell'unione) e §10.
+- File: `docs/STORY_BLACKHAT.md`.
+- Controlli: `node --test "game/src/minigames/bh_ssh/*.test.js"` → 26/26; `python3 tools/check_map.py` → vedi la pull request; il diff verso `main` tocca solo `game/src/minigames/bh_ssh/`, `docs/blackhat_ssh.md` e questo registro.
+- Da fare / aperto: prova su uno smartphone vero; integrazione nel motore (manuale, §5).
+
+## 2026-12-23 – Denial of Service: dimostrazione animata al posto del minigioco
+- Branch: `claude/project-thread-lckwzy` (branch dedicato assegnato alla sessione di Claude Code)
+- Cosa:
+  - Nuova attività `bh_dos` in `game/src/minigames/bh_dos/`: una **dimostrazione animata di 2 minuti, senza parti da giocare**, con la stessa storia e gli stessi disegni del video "Denial of service" di claudio. Marco compra il biglietto per DJ Lena, arriva l'ondata, la coda si riempie, errore 503, registro, firewall, DDoS.
+  - I disegni non sono un video: li genera il codice in tempo reale (`pixel/`, portato dal generatore del video e reso circa 2 volte più veloce).
+  - Rispetto al video: versione inglese, 11 capitoli con *Indietro*, *Pausa* e *Avanti*, riepilogo finale in 4 punti con la frase di Nadia, immagini ferme con *riduci movimento*, sottotitoli per i lettori di schermo.
+  - Il piano a due livelli con domande e difese (`blackhat_dos.md` nella cartella del progetto) è abbandonato.
+- Perché: claudio ha chiesto per il DoS solo una dimostrazione, prendendo spunto dal suo video e tenendo lo stesso livello grafico.
+- File: `game/src/minigames/bh_dos/` (nuova), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (tutto nella cartella dell'attività, `play` e `prova.html` dal modello, nessuna richiesta esterna, nessun salvataggio, CSS con `#mg-bh_dos`, testi IT/EN con le stesse chiavi); CLAUDE.md §6.3 (logica e disegni senza DOM, con test), §6.4, §6.8 (attacco simulato, indirizzi IP riservati alla documentazione, nessun lampeggio oltre 3 al secondo, controllato da un test). Due scelte annotate nel manuale: disegno su `canvas` e font Jersey incluso con la sua licenza (OFL).
+- Controlli: `node --test "game/src/minigames/bh_dos/*.test.js"` → 13 test superati (`logic.js` 100%); Playwright a 1280 × 720 e 844 × 390, italiano e inglese, solo tastiera, Esc, Esci e riavvio, clic veloci, riduci movimento → controlli di `prova.html` ✓, nessun errore in console. Fotogrammi al secondo: 30, che scendono a 12–15 con il processore rallentato 6 volte. Nessuna mappa toccata.
+- Da fare / aperto: battute di Nadia in `house_bh_dos` (parlano ancora di un test di carico); prova su uno smartphone vero; audio; font Jersey in `CREDITS.md`; pull request verso `main` solo dopo la conferma di claudio.
+
+## 2026-12-23 – Denial of Service: avanza il giocatore, non il tempo
+- Branch: `claude/project-thread-lckwzy`
+- Cosa: la dimostrazione `bh_dos` non scorre più da sola. È divisa in 20 passi: ogni passo mostra una breve animazione con la sua frase, poi si ferma finché il giocatore non preme *Avanti* (o frecce, Spazio, Invio, E, clic o tocco sul disegno). Mentre aspetta la scena resta viva. *Indietro* riapre il passo prima, *Rivedi la scena* ripete l'animazione; *Pausa* non serve più ed è stata tolta. Nuova frase sul titolo, la frase su Marco divisa in due, ritoccata quella sul firewall.
+- Perché: claudio ha apprezzato la grafica, ma con lo scorrimento automatico non si riusciva a soffermarsi sulla lettura e sulla comprensione.
+- File: `game/src/minigames/bh_dos/` (`data.js`, `logic.js`, `index.js`, `story.js`, `texts.js`, `style.css`, `logic.test.js`, `pixel/engine.js`, `MANUALE.md`), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`; CLAUDE.md §6.3 (regole dei passi in `logic.js`, senza DOM), §6.4, §6.7 (pulsanti da almeno 44 px, tutto anche con tastiera e tocco), §6.8 (lampeggi controllati anche durante le attese).
+- Controlli: 14 test superati; Playwright a 1280 × 720 (italiano) e 844 × 390 (inglese), con tutte le animazioni guardate per intero: 19 fermate su 19, nessun passo avanza da solo. Provati anche solo tastiera, tocco, Esc, Esci e riavvio, 60 clic veloci, riduci movimento: nessun errore in console. Fotogrammi al secondo: 30, circa 12 con il processore rallentato 6 volte. Nessuna mappa toccata.
+- Da fare / aperto: come nella voce precedente. Le nuove battute di Nadia sono pronte nel branch `claude/project-thread-qvewfy` ma non sono in `main`.
+
+## 2026-12-23 – Denial of Service: frase finale senza nome
+- Branch: `claude/project-thread-lckwzy`
+- Cosa: nella frase finale di Nadia, in italiano e in inglese, non compare più il nickname del giocatore: "Adesso sai come proteggerlo."
+- Perché: richiesta di claudio.
+- File: `game/src/minigames/bh_dos/` (`texts.js`, `story.js`, `index.js`, `logic.test.js`, `MANUALE.md`), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: CLAUDE.md §6.4 (stesso testo nelle due lingue).
+- Controlli: 14 test superati; dimostrazione completata nel browser a 1280 × 720 e 844 × 390, nessun errore in console.
+
+## 2026-12-23 – Denial of Service: branch allineato a `main` e pull request
+- Branch: `claude/project-thread-lckwzy`
+- Cosa: uniti `main` e il branch `claude/project-thread-qvewfy`, con le nuove battute di Nadia, ora confermate da claudio. Gli unici conflitti erano in questo registro (voci aggiunte nello stesso punto): tenute tutte, nessuna riga persa. Tolto dal manuale di `bh_dos` il problema delle vecchie battute.
+- Perché: claudio ha confermato le battute, come risolvere il conflitto e la pull request.
+- File: `docs/STORY_BLACKHAT.md`, `game/src/minigames/bh_dos/MANUALE.md`; dal branch degli interni `maps/house_bh_dos.tmx`, `maps/house_bh_dos.tmj`, `tools/gen_blackhat_interiors.py`.
+- Regole applicate: CLAUDE.md *Prima di iniziare* (conflitti risolti solo dopo la conferma), §4, §10.
+- Controlli: 14 test di `bh_dos` superati; `python3 tools/check_map.py` → `house_bh_dos.tmj: OK`; restano i 2 errori già presenti in `main`, su mappe non toccate (`house_bh_phishing` e `house_rh_cyberlab` non esistono ancora).
+- Da fare / aperto: prova su uno smartphone vero; audio; traduzione inglese delle battute di Nadia in `maptext.en.js`; font Jersey in `CREDITS.md`; integrazione nel motore.

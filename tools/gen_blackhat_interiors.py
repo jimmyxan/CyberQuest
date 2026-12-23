@@ -600,7 +600,8 @@ def interior_dos():
     """New Club, la discoteca del quartiere (bh_dos). 20 x 11 tile, larga e bassa: pareti di mattoni scuri tinti di
     magenta (il colore del DoS sulla mappa esterna), pista da ballo luminosa al centro, palco del DJ con le casse e i
     droni delle luci contro la parete, tornelli dei biglietti all'ingresso. A sinistra, dietro la rete metallica, la
-    cabina tecnica con il server dei biglietti: bh_dos parte dalla sua console, con Nadia accanto, dentro la cabina.
+    cabina tecnica con il server dei biglietti: dalla sua console parte bh_dos, la dimostrazione di che cosa e'
+    successo al server, con Nadia accanto, dentro la cabina.
 
         0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19
      0  soffitto
@@ -675,10 +676,10 @@ def interior_dos():
     r.npcs.append(('Nadia', 5 * T + T // 2, 4 * T + T // 2, dict(     # nella cabina, accanto al server
         sprite='npc_segnaposto', gender='f', story=True,
         lines='Benvenuto al New Club! Sono Nadia, la gestrice.'
-              '|Stasera apro la vendita dei biglietti per il concerto, e l\'ultima volta il sito e\' crollato dopo due minuti.'
-              '|Ti autorizzo a un test di carico sul server di prova, qui in cabina. Solo sul mio server, mai su quello '
-              'di altri: e\' un reato.'
-              '|E\' tutto simulato: nessuna richiesta esce da questa cabina.')))
+              '|L\'ultima volta che ho aperto la vendita dei biglietti, il sito e\' caduto. Nessuno ha rubato niente, '
+              'ma nessuno riusciva a comprare.'
+              '|Vuoi vedere che cosa e\' successo dentro il server? Ho ricostruito tutto sulla console, qui in cabina.'
+              '|E\' una ricostruzione: nessuna richiesta esce da questa cabina.')))
     r.spawns.append(('default', 16 * T, 9 * T + T // 2))        # appena dentro, davanti all'uscita
     r.exits.append(('exit_bh_dos', 15, 10, 2, 1, 'blackhat', 'from_house_bh_dos'))
     return r
