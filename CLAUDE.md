@@ -45,7 +45,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 |---|---|---|---|---|
 | White Hat | `whitehat` | difesa e buone pratiche | quartiere moderno, chiaro e ordinato | `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` (notifica sul telefono, non sulla mappa) |
 | Black Hat | `blackhat` | attacchi simulati | quartiere notturno, cyberpunk, neon | `bh_ssh`, `bh_mitm`, `bh_dos`, `bh_phishing`, SQL injection (oggetto `terminal`) |
-| Malware Groove | `malwaregroove` | tipi di malware | foresta | trojan, ransomware, botnet, worm, podio dei malware (id da definire) |
+| Malware Groove | `malwaregroove` | tipi di malware | foresta | trojan, ransomware, botnet, worm (id da definire). Il podio dei malware è una visita facoltativa, non un'attività |
 | Red Hat | `redhat` | investigazione e risposta agli incidenti | centro investigativo | `rh_packets` (analisi dei pacchetti), analisi dei log (id da definire), `rh_incident` (risposta all'incidente, con l'allarme) |
 
 **Elementi presenti in tutto il gioco**
