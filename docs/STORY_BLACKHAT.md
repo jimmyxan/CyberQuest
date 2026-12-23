@@ -443,3 +443,36 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - §8.1: mappa e atlante rigenerati insieme, con `--force` (copia `.bak` non tenuta).
 - Controlli: `python3 tools/check_map.py` → `house_bh_ssh.tmj: OK`; `blackhat.tmj` ha 4 errori, gli stessi di prima (gli interni che mancano). Il cartello blocca solo la sua base e non chiude nessun passaggio.
 - Da fare / aperto: la traduzione inglese in `maptext.en.js` dovrà avere come chiavi i testi nuovi, cioè il cartello di Port22, il cartello del villaggio cambiato e la battuta di Sally (§6.4).
+
+## 2026-12-23 – Interno del Data Bar (`house_bh_mitm`)
+- Branch: `claude/project-thread-mwmhh6` (da `blackhat/interno-ssh` unito a `main`: il generatore degli interni non è ancora su `main`)
+- Cosa:
+  - Nuovo interno nel generatore `tools/gen_blackhat_interiors.py` (`python3 tools/gen_blackhat_interiors.py mitm`), con il suo atlante. La funzione `shell` accetta il foglio A4 delle pareti (`wall_sheet`, predefinito come prima): Port22 rigenerata resta identica.
+  - Mappa `house_bh_mitm`, 14 × 11 tile, come Port22:
+    - proprietà `title` "Data Bar", `village` blackhat, `charScale` 32, `viewHeight` 540;
+    - parete alta 2 tile a circuito azzurro (`Auto-tile-A4-walls-2` blocco 2,2), il colore del MITM sulla mappa esterna, con neon azzurro, insegne al neon e due telecamere;
+    - pavimento in legno scuro (`Tile_A2-3` blocco 4,2), lamiera scura dietro il bancone (blocco 0,1) e circuito attorno al tavolino dell'attività (blocco 3,0);
+    - bancone con sgabelli e mensole delle bottiglie, chiuso dal frigo delle bibite; sopra il frigo il **router del locale**, sul muro;
+    - divanetti con il tavolo di vetro (un cliente al portatile), due tavolini dei clienti con le sedie, una pianta, un cestino.
+  - Oggetti:
+    - `activity` `bh_mitm` alla base del tavolino con lo schermo olografico e il **telefono di prova** del bar, accanto al bancone;
+    - NPC **Bruno**, gestore del Data Bar, in piedi al bancone: `story = true`, `gender m`, `sprite = npc_segnaposto` (provvisorio), quattro battute in italiano. Nome proposto dalla specifica del minigioco (`blackhat_mitm.md` §13), in attesa della conferma di claudio;
+    - spawn `default` appena dentro l'ingresso;
+    - `exit` `exit_bh_mitm` nel varco del muro sud → `blackhat`, spawn `from_house_bh_mitm` (già davanti alla porta `door_bh_mitm`).
+  - Atlante `assets/tilesets/house_bh_mitm_props.png` (768 × 288, 91 tile), in Git con la mappa (§6.1). 13 rettangoli di collisione.
+  - La mappa esterna non cambia: porta e spawn di ritorno c'erano già.
+- Perché: interno per il minigioco `bh_mitm` (thread "Creare il minigioco man in the middle"): il Data Bar è il bar col Wi-Fi gratis della piazza, e l'attività parte dal telefono di prova sul tavolino.
+- File: `tools/gen_blackhat_interiors.py`, `maps/house_bh_mitm.tmx`, `maps/house_bh_mitm.tmj`, `maps/tilesets/house_bh_mitm_props.tsx`, `assets/tilesets/house_bh_mitm_props.png` (generati), `docs/STORY_BLACKHAT.md`.
+- Regole applicate:
+  - §7.3: solo pezzi di Cyberpunk City, nessun ingrandimento o riduzione; pavimento e pareti ricolorati leggermente come in Port22;
+  - §7.4: atlante entro 4096 px;
+  - §8.1: nome `house_` + luogo, mappa e atlante generati insieme, il `.tmx` non si sovrascrive senza `--force`;
+  - §8.2, §8.3: livelli e tipi di oggetti ammessi, punti ai piedi per NPC e spawn;
+  - §8.4: `activity` su un tavolino accanto all'NPC, `exit` che riporta davanti alla porta.
+- Controlli: `python3 tools/check_map.py` → `house_bh_mitm.tmj: OK`, `house_bh_ssh.tmj: OK`; `blackhat.tmj` passa da 4 a 3 errori, tutti attesi (`house_bh_phishing`, `house_bh_dos`, `house_bh_sqli` non esistono ancora). Controllo 3 saltato: `assets.config.js` non esiste ancora. `npm test` non eseguibile: `game/` non ha ancora il motore né `package.json`. Resa statica della stanza con un robot del pack al posto del personaggio, per le proporzioni.
+- Da fare / aperto:
+  - conferma del nome di Bruno e delle sue battute, da allineare con il minigioco; sprite definitivo (ora `npc_segnaposto`);
+  - traduzione inglese del titolo e delle battute in `maptext.en.js`;
+  - `house_bh_mitm` in `MAPS` e `house_bh_mitm_props` in `TILED_TILESETS` di `assets.config.js`;
+  - prova nel gioco, quando il motore ci sarà;
+  - il thread dell'interno SQL injection lavora sullo stesso generatore e sulla mappa esterna: chi unisce per secondo rigenera `blackhat` con il generatore unito invece di risolvere i conflitti a mano (§8.1).
