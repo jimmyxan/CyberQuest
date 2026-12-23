@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova attività</title>
+<style>
+  /* come nella pagina del gioco */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: #f1f5f9; font: 16px/1.4 system-ui, sans-serif; overflow: hidden; touch-action: none; user-select: none; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  #bench { height: 100%; overflow: auto; padding: 24px; touch-action: pan-y; user-select: text; }
+  #bench button { min-height: 44px; padding: 0 16px; margin-right: 8px; background: #1b2540; }
+</style>
+<div id="bench">
+  <h1>Prova: <span id="name"></span></h1>
+  <p><label>Lingua <select id="lang"><option>it</option><option>en</option></select></label>
+     <label><input id="done" type="checkbox"> già completata</label></p>
+  <p><button id="go">Avvia</button><button id="phone">Apri a misura di smartphone</button></p>
+  <h2 id="result">Non ancora avviata</h2>
+  <ul id="checks"></ul>
+</div>
+<script type="module">
+  const $ = id => document.getElementById(id);
+  const name = location.pathname.split('/').at(-2);
+  $('name').textContent = document.title = name;
+  $('phone').onclick = () => open(location.href, '', 'width=844,height=390');
+
+  const errors = [];
+  let keys = 0;
+  addEventListener('error', e => errors.push(e.message || 'file non caricato'), true);
+  addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+  addEventListener('keydown', () => { keys++; });
+  const styleOf = () => [document.body, $('bench'), $('go'), $('result')].map(e => {
+    const s = getComputedStyle(e);
+    return [s.color, s.backgroundColor, s.font, s.margin, s.padding, s.display, s.overflow].join();
+  }).join('|');
+  const pageState = () => [...document.head.children, ...document.body.children].length;
+
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  let play;
+  try { ({ play } = await import('./index.js')); }
+  catch (e) { $('result').textContent = `✗ index.js non si carica: ${e.message}`; throw e; }
+
+  $('go').onclick = async () => {
+    errors.length = 0;
+    $('go').blur();
+    $('checks').replaceChildren();
+    const before = { page: pageState(), store: { ...localStorage }, globals: Object.keys(window), style: styleOf() };
+    let value, styleDuring = before.style, visible = false;
+    const timer = setInterval(() => {
+      const root = document.getElementById(`mg-${name}`);
+      visible ||= !!root && root.getBoundingClientRect().height >= innerHeight - 1;
+      if (styleOf() !== before.style) styleDuring = 'cambiato';
+    }, 50);
+    $('result').textContent = 'In corso…';
+    keys = 0;
+    try { value = await play({ lang: $('lang').value, done: $('done').checked, nick: 'Prova_1' }); }
+    catch (e) { errors.push(`play: ${e.message}`); }
+    clearInterval(timer);
+    const leaked = keys;
+    $('result').textContent = value === true ? 'Risultato: COMPLETATA' : value === false ? 'Risultato: USCITA' : `Risultato: NON VALIDO (${value})`;
+    const list = [
+      ['nessun errore', !errors.length, errors.join(' · ')],
+      ['play restituisce true o false', typeof value === 'boolean'],
+      [`la finestra #mg-${name} copre lo schermo`, visible, 'controlla l\'id in style.css'],
+      ['la finestra è stata tolta alla fine', pageState() === before.page],
+      ['nessun tasto arriva al motore', leaked === 0, `${leaked} tasti: il focus era fuori dalla finestra`],
+      ['il CSS non cambia il resto della pagina', styleDuring === before.style],
+      ['nessun salvataggio', same({ ...localStorage }, before.store)],
+      ['nessuna variabile globale', same(Object.keys(window), before.globals)],
+      ['nessuna richiesta esterna', performance.getEntriesByType('resource').every(r => r.name.startsWith(location.origin))],
+    ];
+    for (const [text, ok, why] of list) {
+      const li = document.createElement('li');
+      li.textContent = `${ok ? '✓' : '✗'} ${text}${!ok && why ? ` (${why})` : ''}`;
+      $('checks').append(li);
+    }
+  };
+</script>
+</html>

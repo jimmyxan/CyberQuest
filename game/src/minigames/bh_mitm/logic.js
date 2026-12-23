@@ -1,0 +1,179 @@
+// Regole dell'attività bh_mitm, senza DOM e senza testi. Specifica: docs/blackhat_mitm.md
+import { STEPS, BUILT, OPTIONS, PAIRS, RECEIPT, RECEIPT_PICKS, NETWORKS, CONNECTED, WIFI } from './data.js';
+
+export const SCORE = { start: 100, hint: 10, error: 2, min: 40 };
+export const HINT2_AFTER = 2;   // errori nel passo prima che si possa vedere la soluzione
+
+function shuffle(list, random) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+// Ordine delle scelte di un passo: si mescola all'inizio del passo e resta fermo.
+export function drawOrder(s, random) {
+  const ids = OPTIONS[s.id]?.map(o => o.id) ?? PAIRS[s.id]?.list ?? (s.kind === 'pick' ? RECEIPT : []);
+  return s.kind === 'pick' ? ids : shuffle(ids, random);   // lo scontrino resta nel suo ordine
+}
+
+// random si può fissare nei test.
+export function newGame({ random = Math.random } = {}) {
+  return {
+    random,
+    at: 0,
+    order: drawOrder(STEPS[0], random),
+    done: false,       // il passo è completato: si può andare avanti
+    won: false,        // finiti i livelli giocabili
+    choice: null,      // ultima scelta del passo
+    fails: 0,          // errori nel passo
+    hint: 0,           // suggerimento mostrato: 0, 1, 2
+    tally: { 1: { errors: 0, hints: 0 } },
+    found: [],         // righe dello scontrino trovate
+    config: {},        // rete finta: name, password, place
+    powered: false,    // la rete finta è accesa
+    set: [],           // difese accese
+    last: null,        // ultima difesa accesa: decide quale schermata mostra il telefono
+    fixed: false,      // la coppia di difese giusta è confermata
+    replay: 0,         // verifica: 0 da fare, 1 rete finta riaccesa, 2 uso normale
+  };
+}
+
+export const step = g => STEPS[g.at];
+export const tally = g => g.tally[step(g).level];
+export function score(g, level = step(g).level) {
+  const { errors, hints } = g.tally[level];
+  return Math.max(SCORE.min, SCORE.start - hints * SCORE.hint - errors * SCORE.error);
+}
+export const stagesOf = level => [...new Set(STEPS.filter(s => s.level === level).map(s => s.stage))];
+export function place(g) {
+  const mates = STEPS.filter(s => s.stage === step(g).stage && s.level === step(g).level);
+  return { n: mates.indexOf(step(g)) + 1, total: mates.length };
+}
+
+// Ogni mossa restituisce { out, why }: out = 'right', 'wrong' o 'info'; why = chiave della spiegazione.
+// null = la mossa non vale (passo sbagliato, già completato, doppio clic).
+function outcome(g, ok, why = null) {
+  if (ok) { g.done = true; return { out: 'right', why }; }
+  g.fails++;
+  if (step(g).graded) tally(g).errors++;
+  return { out: 'wrong', why };
+}
+const can = (g, kind) => !g.done && step(g).kind === kind;
+
+// Osserva 1: la rete a cui è collegato il telefono.
+export function tapNet(g, id) {
+  if (!can(g, 'net') || g.choice === id || !NETWORKS.some(n => n.id === id)) return null;
+  g.choice = id;
+  return outcome(g, id === CONNECTED, id);
+}
+// Osserva 2: nome e password del Wi-Fi sullo scontrino.
+export function pickLine(g, id) {
+  if (!can(g, 'pick') || g.found.includes(id) || !RECEIPT.includes(id)) return null;
+  if (!RECEIPT_PICKS.includes(id)) { g.choice = id; return outcome(g, false, id); }
+  g.found.push(id);
+  return g.found.length === RECEIPT_PICKS.length ? outcome(g, true) : { out: 'info', why: 'half' };
+}
+// Attacca 1–3: una scelta per la rete finta. La scelta resta scritta nella scheda.
+export function choose(g, id) {
+  if (!can(g, 'choose') || g.choice === id) return null;
+  const o = OPTIONS[step(g).id].find(x => x.id === id);
+  if (!o) return null;
+  g.choice = id;
+  g.config[step(g).id] = id;
+  return outcome(g, !!o.right, id);
+}
+// Attacca 4: accendere la rete finta.
+export function power(g) {
+  if (!can(g, 'action')) return null;
+  g.powered = true;
+  return outcome(g, true);
+}
+// Correggi: si accende o si spegne una difesa, al massimo due. Accesa da sola mostra il suo effetto.
+export function toggleDefence(g, id) {
+  const pair = PAIRS[step(g).id];
+  if (!can(g, 'pair') || !pair.list.includes(id)) return null;
+  if (g.set.includes(id)) { g.set = g.set.filter(x => x !== id); g.last = g.set.at(-1) ?? null; return { out: 'info', why: null }; }
+  if (g.set.length === 2) return null;
+  g.set = [...g.set, id];
+  g.last = id;
+  return { out: 'info', why: id };
+}
+// Correggi: conferma della coppia. Con una difesa sbagliata si legge la sua spiegazione.
+export function confirm(g) {
+  const pair = PAIRS[step(g).id];
+  if (!can(g, 'pair') || g.set.length !== 2) return null;
+  const bad = g.set.find(id => !pair.right.includes(id));
+  if (bad) return outcome(g, false, bad);
+  g.fixed = true;
+  return outcome(g, true);
+}
+// Verifica: la prima chiamata riaccende la rete finta, la seconda prova l'uso normale.
+export function verify(g) {
+  if (!can(g, 'verify')) return null;
+  if (g.replay === 0) { g.replay = 1; return { out: 'info', why: 'replay' }; }
+  g.replay = 2;
+  return outcome(g, true);
+}
+
+// Suggerimenti: il primo orienta, il secondo è la soluzione e arriva dopo HINT2_AFTER errori.
+export const hasSolution = g => !['action', 'verify'].includes(step(g).kind);
+export const canSolve = g => hasSolution(g) && g.hint === 1 && g.fails >= HINT2_AFTER;
+export function requestHint(g) {
+  if (g.done) return false;
+  if (g.hint === 0) { g.hint = 1; return true; }
+  if (!canSolve(g)) return false;
+  g.hint = 2;
+  if (step(g).graded) tally(g).hints++;
+  return true;
+}
+
+// Passo successivo. Dopo l'ultimo livello giocabile la partita è vinta.
+export function next(g) {
+  if (!g.done) return false;
+  const at = g.at + 1;
+  if (at >= STEPS.length || STEPS[at].level > BUILT) { g.won = true; return true; }
+  Object.assign(g, { at, order: drawOrder(STEPS[at], g.random), done: false, choice: null, fails: 0, hint: 0 });
+  return true;
+}
+
+// ----- che cosa mostrano telefono, percorso e riquadri -----
+// path: 'normal' (telefono → router), 'mitm' (telefono → tu → router), 'none' (telefono non collegato), 'cell' (dati mobili).
+// screen: schermata del telefono: 'wifi', 'details' (dettagli della rete), 'quick' (impostazioni rapide).
+const SCREEN = { daily: 'wifi', hide: 'wifi', autojoin: 'details', mobile: 'quick' };
+export function view(g) {
+  const s = step(g);
+  const defs = s.stage === 'verify' ? PAIRS.defence.right : g.set;
+  const autojoinOff = defs.includes('autojoin');
+  const mobile = defs.includes('mobile');
+  let path = g.powered ? 'mitm' : 'normal';
+  let screen = 'wifi';
+  if (s.stage === 'fix') {
+    if (autojoinOff) path = 'none';
+    if (mobile) path = 'cell';
+    screen = SCREEN[g.last] ?? 'wifi';
+  }
+  if (s.stage === 'verify') {
+    path = g.replay === 2 ? 'cell' : 'none';
+    screen = g.replay === 2 ? 'quick' : g.replay === 1 ? 'wifi' : 'details';
+  }
+  const connected = path === 'normal' ? 'real' : path === 'mitm' ? 'fake' : null;
+  const networks = NETWORKS.map(n => ({
+    ...n,
+    signal: n.id === CONNECTED && (connected === 'fake' || (g.powered && !connected)) ? 3 : n.signal,
+    connected: n.id === CONNECTED && !!connected,
+  }));
+  return {
+    path,
+    screen,
+    networks,
+    connected,
+    autojoin: !autojoinOff,
+    mobile: path === 'cell',
+    passing: path === 'mitm',
+    // la password nuova compare sullo scontrino quando si prova a cambiarla ogni giorno
+    password: s.stage === 'fix' && g.set.includes('daily') ? WIFI.newPassword : WIFI.password,
+    hidden: s.stage === 'fix' && g.set.includes('hide'),
+  };
+}

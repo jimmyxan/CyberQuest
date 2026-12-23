@@ -393,3 +393,17 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - File: `.vercelignore`, `STORY_BLACKHAT.md`.
 - Regole applicate: §5 (il `.vercelignore` esclude documenti e strumenti), §9 (`vercel deploy --dry` non deve elencare documenti).
 - Da fare / aperto: l'atlante nella cartella condivisa (§6.1) resta in sospeso per scelta.
+
+## 2026-12-23 – Man in the middle: storia iniziale e livello 1 giocabili
+- Branch: `claude/project-thread-ue4t5x` (branch dedicato assegnato alla sessione di Claude Code)
+- Cosa:
+  - Nuova attività `bh_mitm` in `game/src/minigames/bh_mitm/`, con i file del modello della guida più `data.js` e `scene.js`.
+  - Storia iniziale di Bruno (3 schermate, 11 momenti, animazione SVG di Lena, Marco e l'hacker), ripresa dalla prova approvata da claudio; saltabile se l'attività è già completata.
+  - Livello 1 "La rete gemella": Osserva (rete collegata, scontrino), Attacca (nome, password, posizione della rete finta, Accendi), Correggi (due consigli su quattro, ognuno provabile da solo), Verifica (due esiti a 2 secondi). Telefono di Teo disegnato come un telefono vero (Wi-Fi, dettagli della rete, impostazioni rapide), percorso dei dati sotto i riquadri.
+  - Fine provvisoria: dopo il livello 1 un riepilogo dice che i livelli 2–5 sono in costruzione, e l'attività risulta completata.
+  - Specifica copiata in `docs/blackhat_mitm.md`, con lo stato aggiornato.
+- Perché: richiesta di claudio di costruire il livello 1 dopo aver approvato la specifica e la storia iniziale.
+- File: `game/src/minigames/bh_mitm/` (index.js, logic.js, logic.test.js, data.js, texts.js, scene.js, style.css, prova.html, MANUALE.md), `docs/blackhat_mitm.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (tutto nella cartella dell'attività, `play` e `prova.html` copiati dal modello, nessun file o richiesta esterna, nessun salvataggio, CSS con `#mg-bh_mitm`, testi IT/EN con le stesse chiavi, Esc ed Esci, pulsanti di 44 px, riduci movimento); CLAUDE.md §6.3 (logica senza DOM, con test), §6.4, §6.6, §6.8 (attacco simulato, marchi inventati, domini `.example`).
+- Controlli: `node --test "game/src/minigames/bh_mitm/*.test.js"` → 15 test superati (copertura di `logic.js` 100% righe, 97% rami); prova nel browser con Playwright a 1280 × 720 e 844 × 390, in italiano e inglese, solo tastiera, Esc, Esci e riavvio, "già completata", clic veloci → controlli di `prova.html` tutti ✓. Nessuna mappa toccata: `check_map.py` non serve.
+- Da fare / aperto: livelli 2–5; prova su uno smartphone vero; la voce dell'Enciclopedia parla anche dei livelli non ancora costruiti; "Teo" compare anche in `bh_sqli`; pull request verso `main` solo dopo la conferma di claudio.
