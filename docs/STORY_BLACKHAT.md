@@ -476,3 +476,12 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - `house_bh_mitm` in `MAPS` e `house_bh_mitm_props` in `TILED_TILESETS` di `assets.config.js`;
   - prova nel gioco, quando il motore ci sarà;
   - il thread dell'interno SQL injection lavora sullo stesso generatore e sulla mappa esterna: chi unisce per secondo rigenera `blackhat` con il generatore unito invece di risolvere i conflitti a mano (§8.1).
+
+## 2026-12-23 – Cartello del Data Bar
+- Branch: `claude/project-thread-mwmhh6`
+- Cosa: nella mappa `blackhat`, a destra della porta del Data Bar, un cartello del pack (`info_tall2`, in (26, 13)), come quello di Port22. Il suo oggetto `sign` si chiama `sign_databar`, ha il punto alla base del cartello e il testo "Data Bar - Wi-Fi gratis".
+- Perché: stesso trattamento di Port22 per l'edificio del man in the middle; scelta da confermare con claudio, si toglie con due righe del generatore.
+- File: `tools/gen_blackhat_map.py`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `docs/STORY_BLACKHAT.md`. L'atlante `blackhat_props.png` non cambia (stesso MD5): le tile del cartello esistevano già.
+- Regole applicate: §8.3 (`sign` come punto alla base del cartello, `id` e `text` in italiano); §8.1 (mappa rigenerata con `--force`, atlante invariato).
+- Controlli: `python3 tools/check_map.py` → `blackhat.tmj` con gli stessi 3 errori attesi (interni mancanti). Il cartello blocca solo la sua base, in mezzo al piazzale davanti al bar.
+- Da fare / aperto: traduzione inglese del testo in `maptext.en.js` (§6.4). Il thread dell'interno SQL injection cambia anch'esso il generatore della mappa esterna: chi unisce per secondo rigenera `blackhat` (§8.1).
