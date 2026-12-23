@@ -730,3 +730,12 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - File: `game/src/minigames/bh_dos/` (`texts.js`, `story.js`, `index.js`, `logic.test.js`, `MANUALE.md`), `docs/STORY_BLACKHAT.md`.
 - Regole applicate: CLAUDE.md §6.4 (stesso testo nelle due lingue).
 - Controlli: 14 test superati; dimostrazione completata nel browser a 1280 × 720 e 844 × 390, nessun errore in console.
+
+## 2026-12-23 – Denial of Service: branch allineato a `main` e pull request
+- Branch: `claude/project-thread-lckwzy`
+- Cosa: uniti `main` e il branch `claude/project-thread-qvewfy`, con le nuove battute di Nadia, ora confermate da claudio. Gli unici conflitti erano in questo registro (voci aggiunte nello stesso punto): tenute tutte, nessuna riga persa. Tolto dal manuale di `bh_dos` il problema delle vecchie battute.
+- Perché: claudio ha confermato le battute, come risolvere il conflitto e la pull request.
+- File: `docs/STORY_BLACKHAT.md`, `game/src/minigames/bh_dos/MANUALE.md`; dal branch degli interni `maps/house_bh_dos.tmx`, `maps/house_bh_dos.tmj`, `tools/gen_blackhat_interiors.py`.
+- Regole applicate: CLAUDE.md *Prima di iniziare* (conflitti risolti solo dopo la conferma), §4, §10.
+- Controlli: 14 test di `bh_dos` superati; `python3 tools/check_map.py` → `house_bh_dos.tmj: OK`; restano i 2 errori già presenti in `main`, su mappe non toccate (`house_bh_phishing` e `house_rh_cyberlab` non esistono ancora).
+- Da fare / aperto: prova su uno smartphone vero; audio; traduzione inglese delle battute di Nadia in `maptext.en.js`; font Jersey in `CREDITS.md`; integrazione nel motore.

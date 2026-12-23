@@ -57,7 +57,6 @@ I tempi dentro `story.js` sono istanti assoluti: spostare una scena vuol dire ca
 ## 6. ⚠️ Attenzione
 | Gravità | Problema | Dove | Come riprodurlo | Idea per risolverlo |
 |---|---|---|---|---|
-| media | Le battute di Nadia nella mappa parlano ancora di un test di carico affidato al giocatore, che qui non c'è | `maps/house_bh_dos.tmj` | parla con Nadia | nuove battute pronte nel branch `claude/project-thread-qvewfy`, non ancora in `main` |
 | media | Su un telefono lento i fotogrammi scendono: con il processore rallentato 6 volte sono circa 12 al secondo | `pixel/engine.js`, `light` | strumenti del browser, CPU 6× | provarla su un telefono vero; se serve, abbassare `FPS` |
 | bassa | La prima volta si può saltare tutto con *Avanti* | `logic.js`, `forward` | premi *Avanti* di continuo | la prima volta, *Avanti* solo a frase completa |
 | bassa | Il codice di `pixel/` e `story.js` è compatto, con nomi corti: viene dal generatore del video | `pixel/`, `story.js` | — | le modifiche ai disegni vanno guardate a schermo |
