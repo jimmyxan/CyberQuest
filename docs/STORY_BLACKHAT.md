@@ -643,3 +643,16 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - traduzione inglese in `maptext.en.js`: titolo "New Club", battute di Nadia, cartello `sign_newclub` (§6.4);
   - `house_bh_dos` in `MAPS` e `house_bh_dos_props` in `TILED_TILESETS` di `assets.config.js`;
   - prova nel gioco, quando il motore ci sarà: movimento, collisioni, tornelli, avvio di `bh_dos` dalla console, uscita.
+
+## 2026-12-23 – Denial of Service: dimostrazione animata al posto del minigioco
+- Branch: `claude/project-thread-lckwzy` (branch dedicato assegnato alla sessione di Claude Code)
+- Cosa:
+  - Nuova attività `bh_dos` in `game/src/minigames/bh_dos/`: una **dimostrazione animata di 2 minuti, senza parti da giocare**, con la stessa storia e gli stessi disegni del video "Denial of service" di claudio. Marco compra il biglietto per DJ Lena, arriva l'ondata, la coda si riempie, errore 503, registro, firewall, DDoS.
+  - I disegni non sono un video: li genera il codice in tempo reale (`pixel/`, portato dal generatore del video e reso circa 2 volte più veloce).
+  - Rispetto al video: versione inglese, 11 capitoli con *Indietro*, *Pausa* e *Avanti*, riepilogo finale in 4 punti con la frase di Nadia, immagini ferme con *riduci movimento*, sottotitoli per i lettori di schermo.
+  - Il piano a due livelli con domande e difese (`blackhat_dos.md` nella cartella del progetto) è abbandonato.
+- Perché: claudio ha chiesto per il DoS solo una dimostrazione, prendendo spunto dal suo video e tenendo lo stesso livello grafico.
+- File: `game/src/minigames/bh_dos/` (nuova), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (tutto nella cartella dell'attività, `play` e `prova.html` dal modello, nessuna richiesta esterna, nessun salvataggio, CSS con `#mg-bh_dos`, testi IT/EN con le stesse chiavi); CLAUDE.md §6.3 (logica e disegni senza DOM, con test), §6.4, §6.8 (attacco simulato, indirizzi IP riservati alla documentazione, nessun lampeggio oltre 3 al secondo, controllato da un test). Due scelte annotate nel manuale: disegno su `canvas` e font Jersey incluso con la sua licenza (OFL).
+- Controlli: `node --test "game/src/minigames/bh_dos/*.test.js"` → 13 test superati (`logic.js` 100%); Playwright a 1280 × 720 e 844 × 390, italiano e inglese, solo tastiera, Esc, Esci e riavvio, clic veloci, riduci movimento → controlli di `prova.html` ✓, nessun errore in console. Fotogrammi al secondo: 30, che scendono a 12–15 con il processore rallentato 6 volte. Nessuna mappa toccata.
+- Da fare / aperto: battute di Nadia in `house_bh_dos` (parlano ancora di un test di carico); prova su uno smartphone vero; audio; font Jersey in `CREDITS.md`; pull request verso `main` solo dopo la conferma di claudio.
