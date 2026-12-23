@@ -22,7 +22,7 @@
 | File | Cosa contiene |
 |---|---|
 | `index.js` | `play` (dal modello, non modificata) e la finestra: comandi, tempo, misura del disegno |
-| `story.js` | che cosa si vede: `creaStoria(testi, nick).render(stato)` restituisce 480 × 270 colori |
+| `story.js` | che cosa si vede: `creaStoria(testi).render(stato)` restituisce 480 × 270 colori |
 | `data.js` | `STEPS`, la tabella dei passi (inizio, frase, fermata), ed eventi |
 | `logic.js` | regole dei passi: avanzare, aspettare, andare avanti e indietro, "riduci movimento" |
 | `texts.js` | testi IT/EN; `scene` è scritto dentro i disegni |

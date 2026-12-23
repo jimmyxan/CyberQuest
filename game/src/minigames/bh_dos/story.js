@@ -479,11 +479,10 @@ function render(show) {
 }
 
 // texts = voce "scene" di texts.js, nella lingua scelta
-function creaStoria(texts, nick) {
+function creaStoria(texts) {
   T = {
     ...texts,
     num: (n) => String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g, texts.thousands),
-    captions: texts.captions.map((ls) => ls.map((l) => l.replace('{nick}', nick))),
   };
   lastCut = Infinity;
   return { render, W, H };

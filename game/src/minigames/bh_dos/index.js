@@ -58,7 +58,7 @@ const W = 480, H = 270;          // risoluzione dei disegni: si ingrandiscono a 
 const MAX_STEP = 0.25;           // se un fotogramma tarda (scheda in secondo piano), la storia non salta
 const CLOSE_GUARD = 700;         // ms in cui "Torna al gioco" ignora i clic, per chi sta premendo Avanti in fretta
 
-function start({ root, t, nick, finish, signal }) {
+function start({ root, t, finish, signal }) {
   const button = (cls, onclick, text) => el('button', { type: 'button', class: cls, onclick }, text);
   const canvas = el('canvas', { role: 'img', 'aria-label': t.canvas });
   const message = el('p', { class: 'message', role: 'status' }, t.loading);
@@ -122,7 +122,7 @@ function start({ root, t, nick, finish, signal }) {
     if (show.step !== told && saying(show) >= 0) {
       told = show.step;
       const lines = [...(told === STEPS.length - 1 ? t.scene.summary.flat() : []), ...t.scene.captions[told]];
-      spoken.textContent = lines.join(' ').replace('{nick}', nick);
+      spoken.textContent = lines.join(' ');
     }
     // Un pulsante che sparisce o si spegne perde il focus: va ripreso, o i tasti arriverebbero al motore.
     const active = document.activeElement;
@@ -162,7 +162,7 @@ function start({ root, t, nick, finish, signal }) {
   // I disegni si caricano solo quando l'attività parte: la preparazione dura una frazione di secondo.
   import('./story.js').then(({ creaStoria }) => {
     if (signal.aborted) return;
-    story = creaStoria(t.scene, nick);
+    story = creaStoria(t.scene);
     message.hidden = true;
     canvas.hidden = controls.hidden = false;
     resize();

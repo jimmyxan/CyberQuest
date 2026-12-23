@@ -6,7 +6,6 @@ import texts from './texts.js';
 import { creaStoria } from './story.js';
 import { PROBLEMI } from './pixel/base.js';
 
-const LONGEST_NICK = 'WWWWWWWWWWWWWWWW';   // 16 caratteri, i più larghi
 const at = (step, time = STEPS[step].stop, held = 0) => ({ step, time, held, live: time + held, cut: Infinity });
 // tutta la dimostrazione, con il giocatore che aspetta "pause" secondi su ogni frase
 function* watch(dt, pause) {
@@ -95,7 +94,7 @@ test('i salti sfumano, i passi che continuano dallo stesso istante no', () => {
 // Il motore dei disegni segnala da solo scritte fuori posto e caratteri che il font non ha.
 for (const lang of ['it', 'en']) {
   test(`${lang}: ogni scritta dei disegni sta nel suo spazio`, () => {
-    const { render, W, H } = creaStoria(texts[lang].scene, LONGEST_NICK);
+    const { render, W, H } = creaStoria(texts[lang].scene);
     PROBLEMI.clear();
     for (const s of watch(0.5, 2)) assert.equal(render(s).length, W * H);
     // le targhette con gli indirizzi IP entrano ed escono dal bordo insieme alle buste: è voluto
@@ -104,7 +103,7 @@ for (const lang of ['it', 'en']) {
 }
 
 test('lo stesso stato dà sempre lo stesso disegno, anche andando avanti e indietro', () => {
-  const { render } = creaStoria(texts.it.scene, 'Prova_1');
+  const { render } = creaStoria(texts.it.scene);
   const first = render(at(11, 66, 0)).slice();
   render(at(1));
   render(at(18));
@@ -112,7 +111,7 @@ test('lo stesso stato dà sempre lo stesso disegno, anche andando avanti e indie
 });
 
 test('i lampeggi restano sotto 3 al secondo', () => {
-  const { render, W } = creaStoria(texts.it.scene, 'Prova_1');
+  const { render, W } = creaStoria(texts.it.scene);
   const light = c => (0.3 * (c >> 16) + 0.59 * ((c >> 8) & 255) + 0.11 * (c & 255)) / 255;
   // luminosità media di 8 riquadri 120 × 111 (un quarto di larghezza, metà altezza): un lampeggio è una salita e una discesa di almeno il 10%
   const COLS = 4, ROWS = 2;

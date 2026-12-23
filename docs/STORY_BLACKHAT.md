@@ -665,3 +665,11 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`; CLAUDE.md §6.3 (regole dei passi in `logic.js`, senza DOM), §6.4, §6.7 (pulsanti da almeno 44 px, tutto anche con tastiera e tocco), §6.8 (lampeggi controllati anche durante le attese).
 - Controlli: 14 test superati; Playwright a 1280 × 720 (italiano) e 844 × 390 (inglese), con tutte le animazioni guardate per intero: 19 fermate su 19, nessun passo avanza da solo. Provati anche solo tastiera, tocco, Esc, Esci e riavvio, 60 clic veloci, riduci movimento: nessun errore in console. Fotogrammi al secondo: 30, circa 12 con il processore rallentato 6 volte. Nessuna mappa toccata.
 - Da fare / aperto: come nella voce precedente. Le nuove battute di Nadia sono pronte nel branch `claude/project-thread-qvewfy` ma non sono in `main`.
+
+## 2026-12-23 – Denial of Service: frase finale senza nome
+- Branch: `claude/project-thread-lckwzy`
+- Cosa: nella frase finale di Nadia, in italiano e in inglese, non compare più il nickname del giocatore: "Adesso sai come proteggerlo."
+- Perché: richiesta di claudio.
+- File: `game/src/minigames/bh_dos/` (`texts.js`, `story.js`, `index.js`, `logic.test.js`, `MANUALE.md`), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: CLAUDE.md §6.4 (stesso testo nelle due lingue).
+- Controlli: 14 test superati; dimostrazione completata nel browser a 1280 × 720 e 844 × 390, nessun errore in console.
