@@ -1240,7 +1240,7 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Benvenuto al New Club! Sono Nadia, la gestrice.|Stasera apro la vendita dei biglietti per il concerto, e l'ultima volta il sito e' crollato dopo due minuti.|Ti autorizzo a un test di carico sul server di prova, qui in cabina. Solo sul mio server, mai su quello di altri: e' un reato.|E' tutto simulato: nessuna richiesta esce da questa cabina."
+       "value": "Benvenuto al New Club! Sono Nadia, la gestrice.|L'ultima volta che ho aperto la vendita dei biglietti, il sito e' caduto. Nessuno ha rubato niente, ma nessuno riusciva a comprare.|Vuoi vedere che cosa e' successo dentro il server? Ho ricostruito tutto sulla console, qui in cabina.|E' una ricostruzione: nessuna richiesta esce da questa cabina."
       }
      ]
     }
