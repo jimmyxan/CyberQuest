@@ -11,7 +11,8 @@ Ogni interno ha il suo atlante, cosi' aggiungere o rifinire un interno non spost
   maps/house_bh_<nome>.tmx                    (sorgente da modificare in Tiled)
   maps/house_bh_<nome>.tmj                    (JSON con il tileset incorporato, per Phaser)
 
-Interni disponibili: ssh (Port22, la server farm), mitm (Data Bar, il bar col Wi-Fi gratis). Gli altri si aggiungono come funzioni in INTERIORS.
+Interni disponibili: ssh (Port22, la server farm), mitm (Data Bar, il bar col Wi-Fi gratis), sqli (Data, la banca dati).
+Gli altri si aggiungono come funzioni in INTERIORS.
 
 Dopo la prima generazione la fonte e' il .tmx: lo script non lo sovrascrive senza --force
 (e con --force ne salva prima una copia .bak). La mappa e il suo atlante vanno insieme (CLAUDE.md §8.1).
@@ -85,8 +86,24 @@ PIECES = {
     'phone_test': (B(1), 14, 14, 1, 1),         # telefono di prova del bar, sul tavolino di bh_mitm
     'laptop': (B(1), 4, 15, 1, 1),              # portatili di un cliente
     'plant_tall': (B(4), 5, 13, 1, 2),
-    'plant_blue': (B(4), 7, 13, 1, 2),
     'bin_trash': (B(9), 12, 15, 1, 1),
+    # banca dati Data (SQL injection)
+    'archive_a': (B(9), 10, 12, 1, 2),      # armadi dell'archivio, con i cassetti
+    'archive_b': (B(9), 11, 12, 1, 2),
+    'archive_screen': (B(9), 9, 12, 1, 2),  # armadio con schermo
+    'holo_record': (B(4), 0, 0, 4, 4),      # piattaforma con l'ologramma di una scheda utente: il cuore della banca dati
+    'glass_rail_a': (B(6), 8, 8, 4, 2),     # parapetti di vetro davanti al caveau dell'archivio
+    'glass_rail_b': (B(6), 8, 10, 4, 2),
+    'sign_data_wall': (B(2), 4, 4, 2, 1),   # insegna DATA (la parte alta della vetrina dell'esterno)
+    'desk_sqli': (B(9), 0, 8, 2, 2),        # scrivania con gli ologrammi viola: il terminale di bh_sqli
+    'booth_violet': (B(4), 4, 4, 4, 4),     # salottino d'attesa con divanetti e tavolino di vetro
+    'counter_glass': (B(4), 4, 8, 4, 2),    # bancone di vetro dell'accoglienza
+    'kiosk_violet': (B(4), 3, 13, 1, 2),    # leggio con schermo
+    'plant_green': (B(4), 5, 13, 1, 2),
+    'plant_blue': (B(4), 7, 13, 1, 2),
+    'pillar_violet': (B(10), 3, 14, 1, 2),  # colonnina luminosa viola
+    'bin_violet': (B(4), 15, 14, 1, 1),
+    'neon_violet': (B(4), 8, 5, 4, 1),      # tubo al neon viola: il colore di SQLi sulla mappa esterna
 }
 
 _pieces = {}
@@ -113,6 +130,7 @@ class Room:
         self.solid = [[False] * w for _ in range(h)]
         self.used = set()
         self.spawns, self.npcs, self.activities, self.exits = [], [], [], []
+        self.terminals = []
 
     def paint(self, layer, x, y, im):
         cur = self.cells[layer][y][x]
@@ -121,9 +139,9 @@ class Room:
         cur = cur.copy(); cur.alpha_composite(im)
         self.cells[layer][y][x] = cur
 
-    def put(self, name, x, y, layer='furniture', top_above=True, block=True, wall=False):
-        """Pezzo con l'angolo in alto a sinistra in (x, y). Su un pavimento: la riga di base in `layer` e blocca,
-        le righe sopra vanno in `above` (ci si passa dietro). Su una parete (wall=True): tutto in `walls`."""
+    def put(self, name, x, y, layer='furniture', top_above=True, block=True, wall=False, base_h=1):
+        """Pezzo con l'angolo in alto a sinistra in (x, y). Su un pavimento: le ultime `base_h` righe in `layer`
+        e bloccano, le righe sopra vanno in `above` (ci si passa dietro). Su una parete (wall=True): tutto in `walls`."""
         im, w, h = piece(name)
         for dy in range(h):
             for dx in range(w):
@@ -131,7 +149,7 @@ class Room:
                 tile_im = im.crop((dx * T, dy * T, dx * T + T, dy * T + T))
                 if not tile_im.getbbox():
                     continue
-                base = dy == h - 1
+                base = dy >= h - base_h
                 if wall:
                     self.paint('walls', cx, cy, tile_im)
                     continue
@@ -207,6 +225,8 @@ class Room:
             obj('spawn', name=name, type='npc', x=px, y=py, point=True, properties=sprops(**props))
         for aid, px, py in self.activities:
             obj('interactive', name=aid, type='activity', x=px, y=py, point=True, properties=sprops(id=aid))
+        for tid, px, py in self.terminals:                    # terminale della SQL injection (CLAUDE.md §8.3)
+            obj('interactive', name=tid, type='terminal', x=px, y=py, point=True, properties=sprops(id=tid))
         for eid, x, y, w, h, target, spawn in self.exits:
             obj('interactive', name=eid, type='exit', x=x * T, y=y * T, width=w * T, height=h * T,
                 properties=sprops(id=eid, targetMap=target, targetSpawn=spawn))
@@ -277,10 +297,10 @@ class Room:
               f'{len(rects)} rettangoli di collisione')
 
 
-def shell(room, floor_kind, wall_block, exit_x, exit_w, wall_sheet=A4):
+def shell(room, floor_kind, wall_block, exit_x, exit_w, wall_sheet=A4, wall_tone=WALL_TONE, floor_tone=FLOOR_TONE):
     """Guscio della stanza alla maniera di RPG Maker: soffitto (riga 0, colonne laterali, riga in fondo),
     parete alta 2 tile (righe 1-2), pavimento (dalla riga 3). Varco nel muro sud per l'uscita.
-    wall_block e' un blocco (col, riga) del foglio A4 wall_sheet."""
+    wall_block e' un blocco (col, riga) del foglio A4 wall_sheet; floor_kind un blocco di Tile_A2-3."""
     W, H = room.W, room.H
     ceil = [[False] * W for _ in range(H)]
     for y in range(H):
@@ -297,7 +317,7 @@ def shell(room, floor_kind, wall_block, exit_x, exit_w, wall_sheet=A4):
         return (s(0, -1), s(1, 0), s(0, 1), s(-1, 0), s(1, -1), s(1, 1), s(-1, 1), s(-1, -1))
 
     top = ext.a4_top(wall_sheet, *wall_block)
-    wall = ext.graded(ext.a4_wall(wall_sheet, *wall_block), WALL_TONE)
+    wall = ext.graded(ext.a4_wall(wall_sheet, *wall_block), wall_tone)
     for y in range(H):
         for x in range(W):
             if ceil[y][x]:
@@ -306,14 +326,14 @@ def shell(room, floor_kind, wall_block, exit_x, exit_w, wall_sheet=A4):
             elif face[y][x]:
                 room.paint('walls', x, y, ext.autotile_wall(wall, mask(face, x, y)))
                 room.solid[y][x] = True
-    paint_floor(room, floor, floor_kind)
+    paint_floor(room, floor, floor_kind, floor_tone)
     return floor
 
 
-def paint_floor(room, region, block):
+def paint_floor(room, region, block, tone=FLOOR_TONE):
     """Autotile A2 su una regione di celle (bordo dove la regione finisce)."""
     W, H = room.W, room.H
-    src = ext.graded(ext.a2_block(*block, f=A2), FLOOR_TONE)
+    src = ext.graded(ext.a2_block(*block, f=A2), tone)
     def s(x, y): return 1 if not (0 <= x < W and 0 <= y < H) else int(region[y][x])
     for y in range(H):
         for x in range(W):
@@ -466,9 +486,80 @@ def interior_mitm():
     return r
 
 
+def interior_sqli():
+    """Data, la banca dati di Boreale Archivi (bh_sqli). 18 x 12 tile, chiara e ordinata come l'atrio di una banca:
+    pareti bianche imbottite, pavimento a scacchi, il caveau dell'archivio dietro i parapetti di vetro, l'ologramma
+    di una scheda utente al centro. Si entra dall'angolo in basso a sinistra; il terminale e' vicino all'ingresso.
+
+        0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17
+     0  soffitto
+     1  # neon------  cam   [DATA]   cam  neon------ #     pareti bianche imbottite, insegna DATA, neon viola
+     2  # .....                                       #
+     3  # archivio x1-5 | [ologramma     ] | archivio x12-16    caveau dell'archivio
+     4  # ...           | [scheda utente ] | ...
+     5  # [vetro    ] p | [              ] | p [vetro     ] #  parapetti di vetro, piante
+     6  # ...           | [              ] | ...
+     7  # corridoio ...................................... #
+     8  # . leggio [terminale] . .  [bancone di vetro]  [salottino  ] #
+     9  # . .      Iris        . .  ...           cubo  [d'attesa   ] #
+    10  # . spawn  . . . . .  . . . . . . . . . . . .  [           ] #
+    11  soffitto [uscita] soffitto .............................
+    """
+    r = Room('house_bh_sqli', 18, 12, 'Data - Banca dati')
+    W, H = r.W, r.H
+    violet = ext.fore(ext.ACT['sqli'])
+    shell(r, floor_kind=(6, 3), wall_block=(5, 0), exit_x=2, exit_w=2,
+          wall_tone=(0.80, 1.0, (232, 222, 255)), floor_tone=(0.75, 0.90, (215, 200, 255)))
+
+    # pavimenti: caveau in lamiera scura dietro i vetri, corridoio di lastre, circuito viola attorno al terminale
+    paint_floor(r, region(W, H, [(x, y) for y in (3, 4, 5, 6) for x in list(range(1, 6)) + list(range(12, 17))]),
+                (5, 0), (0.6, 0.8, (200, 190, 255)))
+    paint_floor(r, region(W, H, [(x, 7) for x in range(1, W - 1)]), (3, 1))
+    paint_floor(r, region(W, H, [(x, y) for x in range(1, 8) for y in range(8, 11)]), (3, 0), violet)
+
+    # pareti
+    r.put('neon_violet', 1, 1, wall=True)
+    r.put('cam_wall_l', 6, 1, wall=True)
+    r.put('sign_data_wall', 8, 1, wall=True)
+    r.put('cam_wall_r', 11, 1, wall=True)
+    r.put('neon_violet', 13, 1, wall=True)
+
+    # caveau dell'archivio (righe 3-4, contro la parete) dietro i parapetti di vetro (righe 5-6)
+    for x, name in enumerate(('archive_a', 'archive_screen', 'archive_b', 'archive_a', 'archive_screen'), 1):
+        r.put(name, x, 3, top_above=False)
+    for x, name in enumerate(('archive_screen', 'archive_b', 'archive_a', 'archive_screen', 'archive_b'), 12):
+        r.put(name, x, 3, top_above=False)
+    r.put('glass_rail_a', 1, 5)
+    r.put('plant_green', 5, 5)
+    r.put('plant_blue', 12, 5)
+    r.put('glass_rail_b', 13, 5)
+    r.put('holo_record', 7, 3, base_h=3)
+
+    # atrio (righe 8-10)
+    r.put('kiosk_violet', 2, 8)
+    r.put('desk_sqli', 4, 8)
+    r.put('pillar_violet', 7, 8)
+    r.put('counter_glass', 8, 8)
+    r.put('booth_violet', 13, 7, base_h=3)
+    r.put('bin_violet', 1, 10)
+
+    # oggetti
+    r.terminals.append(('terminal', 5 * T, 10 * T))            # alla base della scrivania (punto)
+    r.npcs.append(('Iris', 6 * T + T // 2, 10 * T + T // 2, dict(
+        sprite='npc_segnaposto', gender='f', story=True,
+        lines='Ciao, sono Iris, responsabile dei dati di Boreale Archivi. Qui a Data teniamo il nostro archivio.'
+              '|Voglio sapere se il nostro sito di prova resiste a una SQL injection, prima che lo scopra qualcun altro.'
+              '|Ecco la mia autorizzazione scritta: puoi attaccare solo prova.boreale.example, che contiene dati finti.'
+              '|Il terminale e\' sulla scrivania qui accanto. E\' tutto simulato: nessuna query esce da questa stanza.')))
+    r.spawns.append(('default', 3 * T, 10 * T + T // 2))        # appena dentro, davanti all'uscita
+    r.exits.append(('exit_bh_sqli', 2, 11, 2, 1, 'blackhat', 'from_house_bh_sqli'))
+    return r
+
+
 INTERIORS = {
     'ssh': interior_ssh,
     'mitm': interior_mitm,
+    'sqli': interior_sqli,
 }
 
 
