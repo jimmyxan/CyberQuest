@@ -1,0 +1,275 @@
+/* Ogni regola comincia con #mg-mg_ransomware: non deve cambiare nulla fuori dalla finestra.
+   Cornice e desktop ripresi da mg_adware. Il desktop simulato ricorda i sistemi dei primi anni 2000:
+   nome, logo e disegni sono inventati, i colori sono un'eccezione concordata (MANUALE.md §8). */
+#mg-mg_ransomware {
+  --bg: #0b1020; --panel: #121a2e; --panel-2: #1b2540; --line: #33415f;
+  --text: #f1f5f9; --muted: #b6c2d6; --accent: #7dd3fc; --green: #8bf5a6; --bad: #fca5a5; --warn: #fde68a;
+  --case: #2a2e34; --case-hi: #474d57; --case-lo: #121418; --ink: #07090b;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --xp: Tahoma, Verdana, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  position: fixed; inset: 0; z-index: 45; outline: none;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: grid; place-items: center;
+  background: rgba(3, 5, 10, .6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: var(--text);
+  font: clamp(16px, min(1.35vw + 9px, 2.2vh + 5px), 22px)/1.5 var(--font);
+}
+#mg-mg_ransomware, #mg-mg_ransomware * { box-sizing: border-box; }
+#mg-mg_ransomware [hidden] { display: none !important; }
+#mg-mg_ransomware :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#mg-mg_ransomware h3:focus { outline: none; }
+#mg-mg_ransomware h3, #mg-mg_ransomware p { margin: 0; }
+#mg-mg_ransomware h3 { font-size: 1.15em; }
+#mg-mg_ransomware ul, #mg-mg_ransomware ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+
+/* cornice: come la scocca del telefono */
+#mg-mg_ransomware .app { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; gap: 6px; padding: 6px;
+  background: var(--case); border: 3px solid var(--ink); border-radius: 6px;
+  box-shadow: inset 3px 3px 0 var(--case-hi), inset -3px -3px 0 var(--case-lo), 6px 6px 0 rgba(0,0,0,.45); }
+#mg-mg_ransomware .titlebar { display: flex; align-items: center; gap: 8px; padding: 3px 4px 3px 10px; background: var(--case-lo);
+  border: 2px solid var(--ink); border-radius: 2px; }
+#mg-mg_ransomware .titlebar svg { width: 22px; height: 22px; flex: none; }
+#mg-mg_ransomware .titlebar h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 700 1em var(--mono); letter-spacing: .04em; color: var(--green); }
+#mg-mg_ransomware .body { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
+  padding: clamp(8px, 2vh, 20px) clamp(10px, 2vw, 24px);
+  background: var(--panel); border: 3px solid var(--ink); border-radius: 2px; box-shadow: inset 0 0 0 1px var(--line); }
+
+/* pulsanti: almeno 44 × 44 px */
+#mg-mg_ransomware button { min-height: 44px; min-width: 44px; padding: 0 16px; font: inherit; font-weight: 700; color: var(--text); cursor: pointer;
+  background: var(--panel-2); border: 2px solid var(--ink); border-radius: 3px; box-shadow: inset 2px 2px 0 var(--case-hi); }
+#mg-mg_ransomware button:hover:not(:disabled) { background: #24305a; }
+#mg-mg_ransomware button:disabled { cursor: default; opacity: .5; }
+#mg-mg_ransomware button.main { background: var(--accent); color: var(--ink); box-shadow: inset 2px 2px 0 #c7ecfd; }
+#mg-mg_ransomware button.main:hover:not(:disabled) { background: #a5e1fb; }
+#mg-mg_ransomware button.exit { background: #7f1d1d; color: #fff; box-shadow: inset 2px 2px 0 #b94a4a; }
+#mg-mg_ransomware button.exit:hover { background: #991b1b; }
+
+#mg-mg_ransomware .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#mg-mg_ransomware .row.end { justify-content: flex-end; }
+#mg-mg_ransomware .row.between { justify-content: space-between; }
+#mg-mg_ransomware .titlebar { flex-wrap: wrap; }
+#mg-mg_ransomware .titlebar .goal { order: 1; flex: 1 0 100%; padding: 4px 8px 6px 0; line-height: 1.35; }
+#mg-mg_ransomware .goal b { color: var(--accent); }
+
+/* ---------- spiegazione ---------- */
+#mg-mg_ransomware .intro { max-width: 940px; margin: 0 auto; display: grid; gap: 16px; }
+#mg-mg_ransomware .pager { color: var(--muted); font-size: .9em; }
+#mg-mg_ransomware .note { padding: 8px 12px; background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 0 3px 3px 0; }
+#mg-mg_ransomware .cards { padding: 0; list-style: none; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#mg-mg_ransomware .cards li { display: grid; gap: 8px; align-content: start; padding: 14px; background: var(--bg); border: 2px solid var(--line); border-radius: 4px; }
+#mg-mg_ransomware .cards svg { width: 44px; height: 44px; display: block; }
+#mg-mg_ransomware .cards b { color: var(--accent); }
+
+/* ---------- computer ---------- */
+#mg-mg_ransomware .app.on .body { padding: 0; overflow: hidden; overflow: clip; display: grid; }
+#mg-mg_ransomware .boot { display: grid; align-content: center; justify-items: center; gap: 18px; background: #000; color: #fff; outline: none; }
+#mg-mg_ransomware .boot svg { width: 96px; height: 96px; }
+#mg-mg_ransomware .osname { font: 700 1.6em var(--xp); }
+#mg-mg_ransomware .load { width: 200px; height: 16px; padding: 2px; overflow: hidden; border: 2px solid #9aa4b8; border-radius: 5px; }
+#mg-mg_ransomware .load i { display: block; width: 60px; height: 100%; background: repeating-linear-gradient(90deg, #4f8df5 0 16px, transparent 16px 20px); animation: mg-mg_ransomware-load 1.4s linear infinite; }
+@keyframes mg-mg_ransomware-load { from { transform: translateX(-64px); } to { transform: translateX(204px); } }
+
+#mg-mg_ransomware .pc { --edge: #0a3fb8; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; font-family: var(--xp); line-height: 1.35; color: #111; }
+#mg-mg_ransomware .desk { grid-row: 1; position: relative; overflow: hidden; overflow: clip; outline: none; contain: strict; background: #2f74d0; }
+#mg-mg_ransomware .bar { grid-row: 2; }
+#mg-mg_ransomware .wall, #mg-mg_ransomware .wins, #mg-mg_ransomware .modals { position: absolute; inset: 0; }
+#mg-mg_ransomware .wall svg, #mg-mg_ransomware .wall img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+#mg-mg_ransomware .wins, #mg-mg_ransomware .modals { pointer-events: none; isolation: isolate; }
+#mg-mg_ransomware .modals.busy { pointer-events: auto; }
+#mg-mg_ransomware .ic { display: inline-flex; flex: none; }
+#mg-mg_ransomware .ic svg { width: 1.3em; height: 1.3em; }
+
+/* icone, barra, menu */
+#mg-mg_ransomware .icons { position: absolute; inset: 10px auto 10px 10px; display: flex; flex-flow: column wrap; align-content: start; gap: 6px; }
+#mg-mg_ransomware .icons button { width: 7.2em; display: grid; justify-items: center; gap: 4px; padding: 6px 4px; font-weight: 400; font-size: .9em; line-height: 1.2; color: #fff; background: none; border: 1px solid transparent; box-shadow: none; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+#mg-mg_ransomware .icons button:hover, #mg-mg_ransomware .icons button:focus-visible { background: rgba(10, 50, 140, .65); border-color: #cfe0ff; }
+#mg-mg_ransomware .icons .ic svg { width: 42px; height: 42px; }
+#mg-mg_ransomware .bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; padding-right: 12px; color: #fff; background: linear-gradient(#3a78ea, #1f52cc 12%, #1f52cc 85%, #143c9c); }
+#mg-mg_ransomware .bar button { display: flex; align-items: center; gap: 7px; padding: 0 12px; color: #fff; font-weight: 400; white-space: nowrap; background: #1a47b4; border: 1px solid #0d2f85; border-radius: 3px; box-shadow: inset 1px 1px 0 #5c8df0; }
+#mg-mg_ransomware .bar button:hover { background: #2257d0; }
+#mg-mg_ransomware .bar button.start { padding: 0 20px 0 12px; font: italic 700 1.05em var(--xp); background: linear-gradient(#3b8a3b, #2c7a2c 30%, #236b23); border: 0; border-radius: 0 12px 12px 0; box-shadow: inset 0 2px 2px #7cc47c, 2px 0 3px rgba(0,0,0,.4); }
+#mg-mg_ransomware .bar button.start:hover { background: #2c7a2c; }
+#mg-mg_ransomware .bar button.look { position: relative; background: #fff7c2; color: #111; border-color: #f59e0b; }
+#mg-mg_ransomware .bar button.look::before { content: "▼"; position: absolute; left: 50%; top: -1.5em; margin-left: -.75em; width: 1.5em; text-align: center; color: #b45309; background: #fff7c2; border-radius: 4px 4px 0 0; animation: mg-mg_ransomware-nod 1.2s ease-in-out infinite; }
+@keyframes mg-mg_ransomware-nod { 50% { transform: translateY(-5px); } }
+#mg-mg_ransomware .bar time { margin-left: auto; }
+#mg-mg_ransomware .menu { position: absolute; left: 0; bottom: 100%; width: 16em; padding: 0 4px 4px; background: #fff; border: 2px solid var(--edge); border-radius: 8px 8px 0 0; box-shadow: 3px 0 8px rgba(0,0,0,.4); overflow: hidden; }
+#mg-mg_ransomware .menu p { margin: 0 -4px 4px; padding: 8px 12px; font-weight: 700; color: #fff; background: #1f52cc; }
+#mg-mg_ransomware .menu button { width: 100%; color: #111; background: none; border: 0; box-shadow: none; }
+#mg-mg_ransomware .menu button:hover { background: #1f52cc; color: #fff; }
+
+/* finestre. contain: spostarne una non ricalcola né ridisegna le altre */
+#mg-mg_ransomware .win { position: absolute; left: 0; top: 0; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; pointer-events: auto; contain: layout style;
+  background: #ece9d8; border: 3px solid #4a67ad; border-top: 0; border-radius: 8px 8px 0 0; box-shadow: 2px 3px 0 rgba(0,0,0,.28); }
+#mg-mg_ransomware .win.front { border-color: var(--edge); }
+#mg-mg_ransomware .win.drag { will-change: transform; }
+#mg-mg_ransomware .tb { flex: none; position: relative; margin: 0 -3px; min-height: 36px; display: flex; align-items: center; gap: 6px; padding: 2px 5px 2px 9px; color: #fff; cursor: grab; touch-action: none;
+  background: #4a67ad; border-radius: 8px 8px 0 0; }
+#mg-mg_ransomware .win.front .tb { background: linear-gradient(#2c6ff0, #0a52d6 14%, #0a4fd0 80%, #0a3fb8); }
+#mg-mg_ransomware .win.drag .tb { cursor: grabbing; }
+#mg-mg_ransomware .tb:focus-visible { outline: 3px solid #fde047; outline-offset: -4px; }
+#mg-mg_ransomware .tt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; text-shadow: 1px 1px 1px #052a78; }
+/* la X sembra piccola, ma risponde su 44 × 44 px (::after) */
+#mg-mg_ransomware button.x, #mg-mg_ransomware button.bx { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; min-width: 0; min-height: 0; padding: 0; color: #fff; background: #c9341a; border: 1px solid #fff; border-radius: 4px; box-shadow: inset 1px 1px 0 #f0937f; }
+#mg-mg_ransomware button.x:hover, #mg-mg_ransomware button.bx:hover { background: #e0492e; }
+#mg-mg_ransomware button.x::after, #mg-mg_ransomware button.bx::after { content: ""; position: absolute; inset: -9px; }
+#mg-mg_ransomware .x svg, #mg-mg_ransomware .bx svg { width: 16px; height: 16px; }
+#mg-mg_ransomware .wb { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow-y: auto; touch-action: pan-y; }
+#mg-mg_ransomware .wb h4 { margin: 0; font-size: 1.05em; }
+#mg-mg_ransomware button.xp { color: #111; font-weight: 400; background: linear-gradient(#fff, #ece9d8 85%, #d6d0bd); border: 1px solid #1c3f7a; box-shadow: none; }
+#mg-mg_ransomware button.xp:hover:not(:disabled) { background: #fff; box-shadow: inset 0 0 0 2px #f0b040; }
+#mg-mg_ransomware button.xp.main { font-weight: 700; box-shadow: inset 0 0 0 2px #8fb0ea; }
+#mg-mg_ransomware .vok { color: #14662b; font-weight: 700; }
+#mg-mg_ransomware .vko { color: #a61212; font-weight: 700; }
+#mg-mg_ransomware .path { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
+#mg-mg_ransomware .hint { padding: 8px 10px; background: #fff7c2; border: 1px solid #b8860b; border-radius: 3px; }
+
+/* messaggi e fumetto */
+#mg-mg_ransomware .big svg { display: block; width: 44px; height: 44px; }
+#mg-mg_ransomware .msg { width: min(34em, 96%); }
+#mg-mg_ransomware .msg.end { width: min(42em, 96%); }
+#mg-mg_ransomware .mrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+#mg-mg_ransomware .mtext { display: grid; gap: 8px; align-content: center; }
+#mg-mg_ransomware .checks { list-style: "✓  "; }
+#mg-mg_ransomware .balloon { position: absolute; right: 10px; bottom: 10px; width: min(25em, 80%); display: flex; align-items: start; gap: 10px; padding: 10px 12px; background: #ffffe1; border: 1px solid #111; border-radius: 8px; box-shadow: 2px 3px 0 rgba(0,0,0,.3); }
+#mg-mg_ransomware .balloon p { flex: 1; }
+
+
+
+#mg-mg_ransomware .banner { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: -12px -12px 0; background: #dcf5e3; border-bottom: 2px solid #15803d; }
+#mg-mg_ransomware .banner.ko { background: #fde4e1; border-color: #b91c1c; }
+#mg-mg_ransomware .meter { height: 20px; border: 1px solid #6b7280; border-radius: 3px; overflow: hidden; }
+#mg-mg_ransomware .meter i { display: block; height: 100%; background: repeating-linear-gradient(90deg, #22a03f 0 12px, #1a8734 12px 16px); transform: scaleX(0); transform-origin: left; }
+
+/* desktop attaccato, icone, barra */
+#mg-mg_ransomware .wall { transition: filter 1.2s; }
+#mg-mg_ransomware .desk.hit .wall { filter: grayscale(1) brightness(.35); }
+#mg-mg_ransomware .icons { bottom: 6px; }
+#mg-mg_ransomware .icons button { width: 8em; overflow-wrap: anywhere; }
+#mg-mg_ransomware .icons button.locked { color: #ffd9d4; }
+#mg-mg_ransomware .icons button.look { background: rgba(10, 50, 140, .8); border: 2px solid #fde047; }
+#mg-mg_ransomware .icons button.look .lb::before { content: "▶ "; color: #fde047; }
+#mg-mg_ransomware .gap { flex: 1; }
+#mg-mg_ransomware .bar time { margin-left: 4px; white-space: nowrap; }
+#mg-mg_ransomware .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* lista delle cose da fare: sotto le finestre, in alto a destra */
+#mg-mg_ransomware .todo { position: absolute; right: 10px; top: 10px; width: 14em; padding: 10px 12px; background: #fff7c2; border: 1px solid #b8860b; border-radius: 3px; box-shadow: 2px 3px 0 rgba(0,0,0,.28); }
+#mg-mg_ransomware .todo ol { margin-top: 6px; padding: 0; list-style: none; gap: 6px; }
+#mg-mg_ransomware .todo li { padding-left: 1.4em; text-indent: -1.4em; }
+#mg-mg_ransomware .todo li.now { font-weight: 700; }
+#mg-mg_ransomware .todo li.ok { color: #14662b; text-decoration: line-through; }
+
+/* contenuti delle finestre */
+#mg-mg_ransomware .wb { background: #fff; }
+#mg-mg_ransomware .wb dl { margin: 0; display: grid; gap: 2px; }
+#mg-mg_ransomware .wb dt { color: #4b5563; font-size: .9em; }
+#mg-mg_ransomware .wb dd { margin: 0 0 6px; }
+#mg-mg_ransomware .fb { padding: 8px 10px; background: #eef2fb; border-left: 4px solid #4a67ad; }
+#mg-mg_ransomware .fb.ok { background: #dcf5e3; border-color: #15803d; }
+#mg-mg_ransomware .fb.ko { background: #fde4e1; border-color: #b91c1c; }
+#mg-mg_ransomware .opts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); }
+#mg-mg_ransomware .opts.two { grid-template-columns: 1fr 1fr; }
+#mg-mg_ransomware .opts.one { grid-template-columns: 1fr; }
+#mg-mg_ransomware button.card { display: grid; align-content: center; gap: 2px; padding: 7px 10px; text-align: left; line-height: 1.25; }
+#mg-mg_ransomware button.card small { color: #4b5563; font-size: .88em; }
+#mg-mg_ransomware button.card small:empty { display: none; }
+#mg-mg_ransomware button.card b { overflow-wrap: anywhere; }
+#mg-mg_ransomware button.card:disabled { opacity: 1; }
+#mg-mg_ransomware button.card.ok { background: #dcf5e3; border-color: #15803d; box-shadow: inset 4px 0 0 #15803d; }
+#mg-mg_ransomware button.card.ko { background: #fde4e1; border-color: #b91c1c; box-shadow: inset 4px 0 0 #b91c1c; }
+#mg-mg_ransomware button.card.ko b { text-decoration: line-through; }
+#mg-mg_ransomware button.card.wait { background: #fff7c2; border-color: #b8860b; box-shadow: inset 4px 0 0 #b8860b; }
+#mg-mg_ransomware .cols { display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: 14px; }
+#mg-mg_ransomware .cols > div { display: grid; gap: 8px; align-content: start; }
+#mg-mg_ransomware .vback { color: #1e40af; }
+#mg-mg_ransomware .list, #mg-mg_ransomware .results { padding: 0; list-style: none; gap: 8px; }
+#mg-mg_ransomware .list li { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 10px; border: 1px solid #aca899; border-radius: 3px; }
+#mg-mg_ransomware .list li button { margin-left: auto; }
+#mg-mg_ransomware .results li { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid #aca899; border-left: 4px solid #94a3b8; }
+#mg-mg_ransomware .results .stopped { border-left-color: #15803d; }
+#mg-mg_ransomware .results .recovered { border-left-color: #1d4ed8; }
+#mg-mg_ransomware .results .hit { border-left-color: #b91c1c; }
+#mg-mg_ransomware input { font: inherit; color: #111; background: #fff; border: 1px solid #5b6b86; border-radius: 3px; user-select: text; -webkit-user-select: text; }
+#mg-mg_ransomware input[type="text"] { width: 100%; min-height: 44px; padding: 0 10px; }
+#mg-mg_ransomware input:disabled { background: #eceff4; }
+#mg-mg_ransomware .secret { -webkit-text-security: disc; }
+#mg-mg_ransomware form { display: grid; gap: 10px; }
+#mg-mg_ransomware .paper { display: grid; gap: 8px; padding: 10px 12px; background: #fffbe0; border: 1px solid #d6c67a; user-select: text; -webkit-user-select: text; }
+#mg-mg_ransomware .balloon > div { flex: 1; display: grid; gap: 8px; justify-items: start; }
+
+/* posta e browser */
+#mg-mg_ransomware .win.mail { height: min(24em, 100%); }
+#mg-mg_ransomware .mail .wb { display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: 0; padding: 0; }
+#mg-mg_ransomware .inbox { display: grid; align-content: start; background: #eef2fb; border-right: 1px solid #aca899; }
+#mg-mg_ransomware .inbox button { display: grid; padding: 8px 10px; text-align: left; font-weight: 400; line-height: 1.25; color: #111; background: none; border: 0; border-bottom: 1px solid #c3cbdc; border-radius: 0; box-shadow: none; }
+#mg-mg_ransomware .inbox button:hover { background: #dfe7f8; }
+#mg-mg_ransomware .inbox button[aria-pressed="true"] { background: #fff; box-shadow: inset 4px 0 0 #1d4ed8; }
+#mg-mg_ransomware .pane { display: grid; align-content: start; gap: 10px; padding: 12px 14px; }
+#mg-mg_ransomware .url { padding: 5px 12px; font-family: var(--mono); font-size: .92em; overflow-wrap: anywhere; background: #fff; border: 1px solid #7f9db9; border-radius: 3px; }
+#mg-mg_ransomware .browser form { width: min(23em, 100%); margin: 0 auto; }
+#mg-mg_ransomware .browser label { display: grid; gap: 2px; }
+#mg-mg_ransomware .brand { font-size: 1.6em; color: #3b4fa8; }
+#mg-mg_ransomware .browser button.main { background: #3b4fa8; color: #fff; box-shadow: none; }
+#mg-mg_ransomware .browser button.main:hover:not(:disabled) { background: #2e3f8c; }
+#mg-mg_ransomware .browser button.main:disabled { opacity: .75; }
+
+/* racconto, riscatto, emergenza */
+#mg-mg_ransomware .msg.wide { width: min(44em, 96%); }
+#mg-mg_ransomware .split { display: grid; grid-template-columns: 1fr 1fr; }
+#mg-mg_ransomware .split > div { display: grid; gap: 6px; align-content: start; padding: 12px; background: #e6eefb; }
+#mg-mg_ransomware .split .bad { background: #2a1b1d; color: #f7dfdc; }
+#mg-mg_ransomware .split .bad b { color: #ffab9f; }
+#mg-mg_ransomware .pages b { font-size: 1.25em; text-decoration: underline; }
+#mg-mg_ransomware .emergency .fb { position: sticky; top: -12px; z-index: 1; }
+#mg-mg_ransomware .track { color: #4b5563; }
+#mg-mg_ransomware .ransom .wb { padding: 18px; gap: 12px; background: #1c1113; color: #fbe6e3; }
+#mg-mg_ransomware .ransom h4 { font-size: 1.6em; color: #ff8a7a; }
+#mg-mg_ransomware .timer { font: 700 2.2em/1 var(--mono); color: #fde047; }
+#mg-mg_ransomware .nodes { padding: 0; list-style: none; grid-template-columns: 1fr 1fr; gap: 6px; }
+#mg-mg_ransomware .nodes li { display: grid; justify-items: center; padding: 6px 4px; text-align: center; line-height: 1.2; color: #14532d; background: #dcf5e3; border: 1px solid #15803d; border-radius: 3px; }
+#mg-mg_ransomware .nodes li.x { color: #fff; background: #a61212; border-color: #5c0d0d; }
+#mg-mg_ransomware .nodes b { font-size: .88em; }
+#mg-mg_ransomware .laptop .tb, #mg-mg_ransomware .win.laptop.front .tb { background: #166534; }
+#mg-mg_ransomware .laptop.win { border-color: #166534; }
+#mg-mg_ransomware .cell { padding: 14px; justify-items: center; text-align: center; color: #f1f5f9; background: #1f2937; border: 4px solid #07090b; border-radius: 14px; }
+#mg-mg_ransomware .cell b { font: 700 1.6em var(--mono); color: #fde047; }
+#mg-mg_ransomware .cols.phone { grid-template-columns: 12em minmax(0, 1fr); }
+#mg-mg_ransomware .wb .score { grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+#mg-mg_ransomware .score div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid #c3cbdc; }
+#mg-mg_ransomware .score dd { font-weight: 700; white-space: nowrap; }
+
+/* computer: finestra al centro, alta quanto serve; il gioco resta visibile dietro, sfocato */
+@media (min-width: 900px) and (min-height: 500px) {
+  #mg-mg_ransomware { padding: 3vh 4vw; }
+  #mg-mg_ransomware .app { width: min(100%, 1120px); height: auto; max-height: 100%; }
+  #mg-mg_ransomware .app.on { height: min(100%, 820px); }
+  #mg-mg_ransomware .pc { font-size: .9em; }
+}
+/* smartphone in orizzontale: l'obiettivo prende il posto del titolo */
+@media (max-height: 499px), (max-width: 899px) {
+  #mg-mg_ransomware { padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); }
+  #mg-mg_ransomware .app { padding: 4px; gap: 4px; }
+  #mg-mg_ransomware .titlebar { flex-wrap: nowrap; }
+  #mg-mg_ransomware .app.on .titlebar h2 { display: none; }
+  #mg-mg_ransomware .titlebar .goal { order: 0; flex: 1 1 0; padding: 0; line-height: 1.25; }
+  #mg-mg_ransomware .intro { gap: 10px; }
+  #mg-mg_ransomware .cards li { padding: 8px 10px; gap: 4px; }
+  #mg-mg_ransomware .icons .ic svg { width: 32px; height: 32px; }
+  #mg-mg_ransomware .wb { padding: 8px 10px; gap: 8px; }
+  #mg-mg_ransomware .banner { margin: -8px -10px 0; padding: 6px 10px; }
+  #mg-mg_ransomware .banner .big svg { width: 30px; height: 30px; }
+  #mg-mg_ransomware .icons { gap: 2px; }
+  #mg-mg_ransomware .balloon { width: min(21em, 44%); }
+  #mg-mg_ransomware .icons button { width: 7em; padding: 3px 2px; }
+  #mg-mg_ransomware .bar .tool .lb { font-size: .85em; }
+  #mg-mg_ransomware .bar button { padding: 0 8px; }
+  #mg-mg_ransomware .todo { width: 13em; padding: 6px 8px; font-size: .9em; }
+  #mg-mg_ransomware .todo ol { gap: 2px; margin-top: 2px; }
+  #mg-mg_ransomware .cols { grid-template-columns: 13em minmax(0, 1fr); gap: 8px; }
+  #mg-mg_ransomware .nodes .ic, #mg-mg_ransomware .bar button.look::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mg-mg_ransomware *, #mg-mg_ransomware *::before, #mg-mg_ransomware *::after { transition: none !important; animation: none !important; }
+}
