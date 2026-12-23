@@ -684,6 +684,15 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - `house_bh_dos` in `MAPS` e `house_bh_dos_props` in `TILED_TILESETS` di `assets.config.js`;
   - prova nel gioco, quando il motore ci sarà: movimento, collisioni, tornelli, avvio di `bh_dos` dalla console, uscita.
 
+## 2026-12-23 – New Club: battute di Nadia per la dimostrazione del DoS
+- Branch: `claude/project-thread-qvewfy` (ripartito da `main` dopo l'unione della #34)
+- Cosa: in `interior_dos` cambiano solo le battute di Nadia. Il DoS non è più un minigioco ma una dimostrazione: il giocatore non fa un test di carico, guarda sulla console la ricostruzione di che cosa è successo al server del club. Nuove battute, proposte dal thread del DoS: "Benvenuto al New Club! Sono Nadia, la gestrice." | "L'ultima volta che ho aperto la vendita dei biglietti, il sito è caduto. Nessuno ha rubato niente, ma nessuno riusciva a comprare." | "Vuoi vedere che cosa è successo dentro il server? Ho ricostruito tutto sulla console, qui in cabina." | "È una ricostruzione: nessuna richiesta esce da questa cabina." Stanza, atlante, id `bh_dos`, posizione dell'`activity` e di Nadia non cambiano.
+- Perché: claudio ha deciso che per il DoS basta una dimostrazione, sul modello del suo video.
+- File: `tools/gen_blackhat_interiors.py`, `maps/house_bh_dos.tmx`, `maps/house_bh_dos.tmj` (rigenerati), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: §8.1 (mappa rigenerata dallo script, atlante identico), §8.3 (battute divise da `|`), §6.4 (testi della mappa in italiano).
+- Controlli: `python3 tools/check_map.py maps/house_bh_dos.tmj` → OK; atlante `house_bh_dos_props.png` identico (stesso SHA-1).
+- Da fare / aperto: conferma di claudio sulle battute; traduzione inglese in `maptext.en.js` con le nuove battute come chiavi (§6.4).
+
 ## 2026-12-23 – Minigioco SSH (`bh_ssh`): branch allineato a `main` e pull request
 - Branch: `blackhat/bh_ssh`
 - Cosa: unito `main` nel branch. Su `main` questo registro è stato spostato in `docs/STORY_BLACKHAT.md` (PR #17): le tre voci di `bh_ssh` (2026-12-15 e 2026-12-16) sono state portate qui, prima delle voci degli interni, senza toccare le altre. Aperta la pull request verso `main`, su richiesta di claudio.
