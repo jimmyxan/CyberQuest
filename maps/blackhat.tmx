@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="72" height="54" tilewidth="48" tileheight="48" infinite="0" nextlayerid="9" nextobjectid="184">
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="72" height="54" tilewidth="48" tileheight="48" infinite="0" nextlayerid="9" nextobjectid="189">
  <properties>
   <property name="title" value="Black Hat"/>
   <property name="village" value="blackhat"/>
@@ -139,7 +139,7 @@
 2051,2052,2053,2009,2110,2111,2010,2010,2112,2113,2011,0,0,0,0,2032,2114,2115,2036,2116,2117,2117,2118,2119,2117,2117,2117,2120,2121,2117,2122,2123,2124,2125,0,2029,2126,2127,2030,2031,0,0,0,1949,2128,2129,1952,1953,1953,2130,0,0,0,0,0,0,2116,2117,2131,2132,2133,2134,2117,2117,2122,0,0,0,0,2068,2069,2070,
 2051,2052,2053,2029,2135,2136,2030,2030,2137,2138,2031,0,0,0,0,0,0,0,0,0,0,1084,0,0,0,1084,0,1113,1114,0,1114,0,0,0,0,0,0,0,0,0,0,0,0,2139,2140,2141,2141,2140,2141,2142,0,1116,1117,1116,0,0,2026,2027,2027,2143,2144,2027,2027,2027,2028,0,856,857,0,2068,2069,2070,
 2051,2052,2053,0,0,0,0,0,0,0,934,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1982,1985,1993,1983,1983,1983,1987,0,0,0,0,0,0,2041,2042,2042,2145,2146,2042,2042,2042,2043,0,0,0,0,2068,2069,2070,
-2051,2052,2053,595,0,0,0,0,0,0,0,0,0,0,0,103,104,1113,0,0,100,101,0,0,0,0,0,0,0,0,0,0,0,0,0,639,0,0,0,0,715,0,0,2147,2148,1996,1996,2149,2150,2000,0,998,997,988,0,102,0,0,1085,0,0,0,1085,0,0,0,941,0,0,2068,2069,2070,
+2051,2052,2053,595,0,0,0,0,0,0,0,0,0,0,0,103,104,1113,0,0,100,101,0,0,0,0,582,0,0,0,0,0,0,0,0,639,0,0,0,0,715,0,0,2147,2148,1996,1996,2149,2150,2000,0,998,997,988,0,102,0,0,1085,0,0,0,1085,582,0,0,941,0,0,2068,2069,2070,
 2051,2052,2053,0,0,0,105,106,0,1114,0,596,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,498,0,0,0,0,0,2151,2152,2021,2021,2153,2154,2025,0,982,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2068,2069,2070,
 2051,2052,2053,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,708,0,0,0,0,0,0,481,482,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2068,2069,2070,
 2051,2052,2053,0,0,0,2155,2156,2156,2156,2157,0,0,0,0,0,0,595,0,0,640,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2068,2069,2070,
@@ -159,7 +159,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,961,962,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2257,2258,2258,2258,2258,2258,2259,2260,2258,2258,2258,2258,2258,2261,1122,0,0,0,0,0,2095,2086,2086,2262,2263,2086,2086,2100,2186,2187,2188,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2264,2265,2265,2265,2265,2265,2266,2267,2265,2265,2265,2265,2265,2268,0,0,0,0,0,0,2116,2117,2117,2269,2270,2117,2117,2122,2186,2187,2188,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1081,1082,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,602,0,0,0,0,0,1089,0,0,0,0,0,2186,2187,2188,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,707,0,0,0,0,0,0,0,0,0,0,0,0,707,0,0,0,0,0,0,0,0,0,0,0,0,860,861,2186,2187,2188,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,707,0,0,0,0,582,0,0,0,0,0,0,0,707,0,0,0,0,0,0,0,0,0,0,0,0,582,0,2186,2187,2188,
 0,0,0,0,0,0,0,0,823,0,0,0,597,0,0,0,597,0,0,0,597,0,0,0,0,0,0,0,597,0,0,0,597,0,0,0,0,0,0,0,0,0,0,1110,1111,1110,1111,0,0,0,1110,1111,1110,1111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2186,2187,2188,
 2271,2272,2273,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,596,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2186,2187,2188,
 2271,2272,2273,1946,1947,1947,1947,1947,1947,1948,0,2155,2156,2156,2156,2156,2157,0,0,0,0,601,0,0,0,0,1969,1970,1970,1970,1970,1970,1970,1970,1971,0,0,0,0,0,0,485,486,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,937,0,0,0,0,937,0,2186,2187,2188,
@@ -196,7 +196,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,792,793,0,0,1101,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,980,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,531,0,0,0,0,0,0,0,0,0,0,0,39,40,0,0,0,36,37,0,0,0,0,0,0,0,0,0,0,0,0,0,575,0,0,0,0,651,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,531,0,0,0,0,0,0,0,0,0,0,0,39,40,0,0,0,36,37,0,0,0,0,518,0,0,0,0,0,0,0,0,575,0,0,0,0,651,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,0,0,0,0,0,0,0,518,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,41,42,0,0,0,532,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,434,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,644,0,0,0,0,0,0,417,418,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,2357,2358,2358,2358,2359,0,0,0,0,0,0,531,0,0,576,0,0,0,2,3,4,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -216,7 +216,7 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 2381,2382,2383,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 2384,2385,2386,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,538,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-2387,2388,2386,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,643,0,0,0,0,0,0,0,0,0,0,0,0,643,0,0,0,0,0,0,0,0,0,0,0,0,796,797,0,0,0,
+2387,2388,2386,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,643,0,0,0,0,518,0,0,0,0,0,0,0,643,0,0,0,0,0,0,0,0,0,0,0,0,518,0,0,0,0,
 2389,2390,2391,0,0,0,0,0,0,0,0,0,533,0,0,0,533,0,0,0,533,0,0,0,0,0,0,0,533,0,0,0,533,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 2316,2317,2320,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,532,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,2339,2340,2340,2340,2340,2340,2343,0,2357,2358,2358,2358,2358,2359,0,0,0,0,537,0,0,0,0,2331,2332,2332,2332,2332,2332,2392,2332,2334,0,0,0,0,0,0,421,422,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -267,190 +267,192 @@
   <object id="25" x="144" y="672" width="48" height="48"/>
   <object id="26" x="720" y="672" width="144" height="48"/>
   <object id="27" x="960" y="672" width="96" height="48"/>
-  <object id="28" x="1680" y="672" width="48" height="48"/>
-  <object id="29" x="1920" y="672" width="48" height="48"/>
-  <object id="30" x="2448" y="672" width="144" height="48"/>
-  <object id="31" x="2640" y="672" width="48" height="48"/>
-  <object id="32" x="2784" y="672" width="48" height="48"/>
-  <object id="33" x="2976" y="672" width="48" height="48"/>
-  <object id="34" x="3168" y="672" width="48" height="48"/>
-  <object id="35" x="288" y="720" width="96" height="48"/>
-  <object id="36" x="432" y="720" width="48" height="48"/>
-  <object id="37" x="528" y="720" width="48" height="48"/>
-  <object id="38" x="1776" y="720" width="48" height="48"/>
-  <object id="39" x="2448" y="720" width="48" height="48"/>
-  <object id="40" x="1488" y="768" width="48" height="48"/>
-  <object id="41" x="1824" y="768" width="96" height="48"/>
-  <object id="42" x="288" y="816" width="240" height="144"/>
-  <object id="43" x="816" y="816" width="48" height="48"/>
-  <object id="44" x="960" y="816" width="48" height="48"/>
-  <object id="45" x="1152" y="864" width="192" height="96"/>
-  <object id="46" x="1680" y="864" width="48" height="48"/>
-  <object id="47" x="2448" y="864" width="288" height="48"/>
-  <object id="48" x="2928" y="864" width="384" height="48"/>
-  <object id="49" x="144" y="912" width="48" height="96"/>
-  <object id="50" x="720" y="912" width="96" height="48"/>
-  <object id="51" x="1536" y="912" width="48" height="48"/>
-  <object id="52" x="1920" y="912" width="48" height="48"/>
-  <object id="53" x="2112" y="912" width="48" height="48"/>
-  <object id="54" x="2304" y="912" width="48" height="48"/>
-  <object id="55" x="2496" y="912" width="48" height="48"/>
-  <object id="56" x="2688" y="912" width="48" height="48"/>
-  <object id="57" x="2880" y="912" width="48" height="48"/>
-  <object id="58" x="3072" y="912" width="48" height="48"/>
-  <object id="59" x="816" y="960" width="48" height="48"/>
-  <object id="60" x="2160" y="960" width="96" height="48"/>
-  <object id="61" x="528" y="1008" width="48" height="48"/>
-  <object id="62" x="1632" y="1008" width="48" height="48"/>
-  <object id="63" x="144" y="1056" width="384" height="336"/>
-  <object id="64" x="576" y="1056" width="96" height="48"/>
-  <object id="65" x="1440" y="1056" width="48" height="48"/>
-  <object id="66" x="2976" y="1056" width="96" height="48"/>
-  <object id="67" x="1008" y="1104" width="192" height="48"/>
-  <object id="68" x="2016" y="1152" width="48" height="48"/>
-  <object id="69" x="2208" y="1152" width="48" height="48"/>
-  <object id="70" x="2400" y="1152" width="48" height="48"/>
-  <object id="71" x="2592" y="1152" width="48" height="48"/>
-  <object id="72" x="2976" y="1152" width="48" height="48"/>
-  <object id="73" x="3168" y="1152" width="48" height="48"/>
-  <object id="74" x="3264" y="1152" width="192" height="48"/>
-  <object id="75" x="768" y="1200" width="384" height="240"/>
-  <object id="76" x="1584" y="1200" width="96" height="48"/>
-  <object id="77" x="3312" y="1200" width="144" height="1392"/>
-  <object id="78" x="1152" y="1248" width="144" height="48"/>
-  <object id="79" x="1344" y="1248" width="48" height="48"/>
-  <object id="80" x="1728" y="1248" width="96" height="48"/>
-  <object id="81" x="1872" y="1248" width="48" height="96"/>
-  <object id="82" x="1968" y="1248" width="672" height="336"/>
-  <object id="83" x="2928" y="1248" width="384" height="336"/>
-  <object id="84" x="528" y="1296" width="48" height="48"/>
-  <object id="85" x="1152" y="1296" width="48" height="48"/>
-  <object id="86" x="1248" y="1296" width="48" height="48"/>
-  <object id="87" x="1392" y="1296" width="96" height="48"/>
-  <object id="88" x="2640" y="1296" width="48" height="48"/>
-  <object id="89" x="2736" y="1296" width="48" height="48"/>
-  <object id="90" x="2688" y="1344" width="48" height="48"/>
-  <object id="91" x="144" y="1392" width="96" height="48"/>
-  <object id="92" x="432" y="1392" width="48" height="48"/>
-  <object id="93" x="1632" y="1392" width="48" height="48"/>
-  <object id="94" x="240" y="1440" width="48" height="48"/>
-  <object id="95" x="480" y="1440" width="96" height="48"/>
-  <object id="96" x="1248" y="1440" width="48" height="48"/>
-  <object id="97" x="1440" y="1440" width="48" height="48"/>
-  <object id="98" x="1584" y="1440" width="48" height="48"/>
-  <object id="99" x="912" y="1488" width="96" height="48"/>
-  <object id="100" x="2640" y="1488" width="48" height="48"/>
-  <object id="101" x="1296" y="1584" width="96" height="48"/>
-  <object id="102" x="2736" y="1584" width="48" height="48"/>
-  <object id="103" x="3024" y="1584" width="48" height="48"/>
-  <object id="104" x="1968" y="1632" width="48" height="48"/>
-  <object id="105" x="2592" y="1632" width="48" height="48"/>
-  <object id="106" x="3216" y="1632" width="96" height="48"/>
-  <object id="107" x="0" y="1680" width="144" height="912"/>
-  <object id="108" x="384" y="1680" width="48" height="48"/>
-  <object id="109" x="576" y="1680" width="48" height="48"/>
-  <object id="110" x="768" y="1680" width="48" height="48"/>
-  <object id="111" x="960" y="1680" width="48" height="48"/>
-  <object id="112" x="1344" y="1680" width="48" height="48"/>
-  <object id="113" x="1536" y="1680" width="48" height="48"/>
-  <object id="114" x="2064" y="1680" width="192" height="48"/>
-  <object id="115" x="2400" y="1680" width="192" height="48"/>
-  <object id="116" x="1200" y="1728" width="48" height="48"/>
-  <object id="117" x="144" y="1776" width="336" height="240"/>
-  <object id="118" x="528" y="1776" width="288" height="192"/>
-  <object id="119" x="1008" y="1776" width="48" height="48"/>
-  <object id="120" x="1248" y="1776" width="432" height="192"/>
-  <object id="121" x="1968" y="1776" width="96" height="48"/>
-  <object id="122" x="2976" y="1776" width="48" height="48"/>
-  <object id="123" x="3216" y="1776" width="48" height="48"/>
-  <object id="124" x="2736" y="1872" width="48" height="48"/>
-  <object id="125" x="864" y="1920" width="144" height="240"/>
-  <object id="126" x="2016" y="1920" width="96" height="48"/>
-  <object id="127" x="2160" y="1920" width="96" height="48"/>
-  <object id="128" x="2448" y="1920" width="96" height="48"/>
-  <object id="129" x="2592" y="1920" width="96" height="48"/>
-  <object id="130" x="2976" y="1920" width="192" height="96"/>
-  <object id="131" x="144" y="2016" width="96" height="48"/>
-  <object id="132" x="384" y="2016" width="144" height="48"/>
-  <object id="133" x="1008" y="2016" width="48" height="48"/>
-  <object id="134" x="1728" y="2016" width="96" height="48"/>
-  <object id="135" x="1872" y="2016" width="48" height="48"/>
-  <object id="136" x="3168" y="2016" width="96" height="48"/>
-  <object id="137" x="480" y="2064" width="48" height="48"/>
-  <object id="138" x="1296" y="2064" width="96" height="48"/>
-  <object id="139" x="1488" y="2064" width="96" height="48"/>
-  <object id="140" x="2640" y="2064" width="48" height="48"/>
-  <object id="141" x="528" y="2112" width="48" height="48"/>
-  <object id="142" x="768" y="2112" width="48" height="48"/>
-  <object id="143" x="1248" y="2112" width="48" height="48"/>
-  <object id="144" x="1392" y="2112" width="48" height="48"/>
-  <object id="145" x="1584" y="2112" width="48" height="48"/>
-  <object id="146" x="1680" y="2112" width="48" height="48"/>
-  <object id="147" x="2688" y="2112" width="48" height="48"/>
-  <object id="148" x="144" y="2160" width="48" height="48"/>
-  <object id="149" x="240" y="2160" width="144" height="48"/>
-  <object id="150" x="2016" y="2160" width="96" height="48"/>
-  <object id="151" x="2304" y="2160" width="96" height="48"/>
-  <object id="152" x="672" y="2208" width="48" height="48"/>
-  <object id="153" x="816" y="2208" width="48" height="48"/>
-  <object id="154" x="3024" y="2208" width="48" height="48"/>
-  <object id="155" x="3168" y="2208" width="96" height="48"/>
-  <object id="156" x="192" y="2256" width="48" height="48"/>
-  <object id="157" x="288" y="2256" width="48" height="48"/>
-  <object id="158" x="1440" y="2256" width="96" height="48"/>
-  <object id="159" x="528" y="2304" width="48" height="48"/>
-  <object id="160" x="144" y="2400" width="3168" height="192"/>
+  <object id="28" x="1248" y="672" width="48" height="48"/>
+  <object id="29" x="1680" y="672" width="48" height="48"/>
+  <object id="30" x="1920" y="672" width="48" height="48"/>
+  <object id="31" x="2448" y="672" width="144" height="48"/>
+  <object id="32" x="2640" y="672" width="48" height="48"/>
+  <object id="33" x="2784" y="672" width="48" height="48"/>
+  <object id="34" x="2976" y="672" width="96" height="48"/>
+  <object id="35" x="3168" y="672" width="48" height="48"/>
+  <object id="36" x="288" y="720" width="96" height="48"/>
+  <object id="37" x="432" y="720" width="48" height="48"/>
+  <object id="38" x="528" y="720" width="48" height="48"/>
+  <object id="39" x="1776" y="720" width="48" height="48"/>
+  <object id="40" x="2448" y="720" width="48" height="48"/>
+  <object id="41" x="1488" y="768" width="48" height="48"/>
+  <object id="42" x="1824" y="768" width="96" height="48"/>
+  <object id="43" x="288" y="816" width="240" height="144"/>
+  <object id="44" x="816" y="816" width="48" height="48"/>
+  <object id="45" x="960" y="816" width="48" height="48"/>
+  <object id="46" x="1152" y="864" width="192" height="96"/>
+  <object id="47" x="1680" y="864" width="48" height="48"/>
+  <object id="48" x="2448" y="864" width="288" height="48"/>
+  <object id="49" x="2928" y="864" width="384" height="48"/>
+  <object id="50" x="144" y="912" width="48" height="96"/>
+  <object id="51" x="720" y="912" width="96" height="48"/>
+  <object id="52" x="1536" y="912" width="48" height="48"/>
+  <object id="53" x="1920" y="912" width="48" height="48"/>
+  <object id="54" x="2112" y="912" width="48" height="48"/>
+  <object id="55" x="2304" y="912" width="48" height="48"/>
+  <object id="56" x="2496" y="912" width="48" height="48"/>
+  <object id="57" x="2688" y="912" width="48" height="48"/>
+  <object id="58" x="2880" y="912" width="48" height="48"/>
+  <object id="59" x="3072" y="912" width="48" height="48"/>
+  <object id="60" x="816" y="960" width="48" height="48"/>
+  <object id="61" x="2160" y="960" width="96" height="48"/>
+  <object id="62" x="528" y="1008" width="48" height="48"/>
+  <object id="63" x="1632" y="1008" width="48" height="48"/>
+  <object id="64" x="144" y="1056" width="384" height="336"/>
+  <object id="65" x="576" y="1056" width="96" height="48"/>
+  <object id="66" x="1440" y="1056" width="48" height="48"/>
+  <object id="67" x="2976" y="1056" width="96" height="48"/>
+  <object id="68" x="1008" y="1104" width="192" height="48"/>
+  <object id="69" x="2016" y="1152" width="48" height="48"/>
+  <object id="70" x="2208" y="1152" width="48" height="48"/>
+  <object id="71" x="2400" y="1152" width="48" height="48"/>
+  <object id="72" x="2592" y="1152" width="48" height="48"/>
+  <object id="73" x="2976" y="1152" width="48" height="48"/>
+  <object id="74" x="3168" y="1152" width="48" height="48"/>
+  <object id="75" x="3264" y="1152" width="192" height="48"/>
+  <object id="76" x="768" y="1200" width="384" height="240"/>
+  <object id="77" x="1584" y="1200" width="96" height="48"/>
+  <object id="78" x="3312" y="1200" width="144" height="1392"/>
+  <object id="79" x="1152" y="1248" width="144" height="48"/>
+  <object id="80" x="1344" y="1248" width="48" height="48"/>
+  <object id="81" x="1728" y="1248" width="96" height="48"/>
+  <object id="82" x="1872" y="1248" width="48" height="96"/>
+  <object id="83" x="1968" y="1248" width="672" height="336"/>
+  <object id="84" x="2928" y="1248" width="384" height="336"/>
+  <object id="85" x="528" y="1296" width="48" height="48"/>
+  <object id="86" x="1152" y="1296" width="48" height="48"/>
+  <object id="87" x="1248" y="1296" width="48" height="48"/>
+  <object id="88" x="1392" y="1296" width="96" height="48"/>
+  <object id="89" x="2640" y="1296" width="48" height="48"/>
+  <object id="90" x="2736" y="1296" width="48" height="48"/>
+  <object id="91" x="2688" y="1344" width="48" height="48"/>
+  <object id="92" x="144" y="1392" width="96" height="48"/>
+  <object id="93" x="432" y="1392" width="48" height="48"/>
+  <object id="94" x="1632" y="1392" width="48" height="48"/>
+  <object id="95" x="240" y="1440" width="48" height="48"/>
+  <object id="96" x="480" y="1440" width="96" height="48"/>
+  <object id="97" x="1248" y="1440" width="48" height="48"/>
+  <object id="98" x="1440" y="1440" width="48" height="48"/>
+  <object id="99" x="1584" y="1440" width="48" height="48"/>
+  <object id="100" x="912" y="1488" width="96" height="48"/>
+  <object id="101" x="2640" y="1488" width="48" height="48"/>
+  <object id="102" x="1296" y="1584" width="96" height="48"/>
+  <object id="103" x="2736" y="1584" width="48" height="48"/>
+  <object id="104" x="3024" y="1584" width="48" height="48"/>
+  <object id="105" x="1968" y="1632" width="48" height="48"/>
+  <object id="106" x="2208" y="1632" width="48" height="96"/>
+  <object id="107" x="2592" y="1632" width="48" height="48"/>
+  <object id="108" x="3216" y="1632" width="48" height="48"/>
+  <object id="109" x="0" y="1680" width="144" height="912"/>
+  <object id="110" x="384" y="1680" width="48" height="48"/>
+  <object id="111" x="576" y="1680" width="48" height="48"/>
+  <object id="112" x="768" y="1680" width="48" height="48"/>
+  <object id="113" x="960" y="1680" width="48" height="48"/>
+  <object id="114" x="1344" y="1680" width="48" height="48"/>
+  <object id="115" x="1536" y="1680" width="48" height="48"/>
+  <object id="116" x="2064" y="1680" width="144" height="48"/>
+  <object id="117" x="2400" y="1680" width="192" height="48"/>
+  <object id="118" x="1200" y="1728" width="48" height="48"/>
+  <object id="119" x="144" y="1776" width="336" height="240"/>
+  <object id="120" x="528" y="1776" width="288" height="192"/>
+  <object id="121" x="1008" y="1776" width="48" height="48"/>
+  <object id="122" x="1248" y="1776" width="432" height="192"/>
+  <object id="123" x="1968" y="1776" width="96" height="48"/>
+  <object id="124" x="2976" y="1776" width="48" height="48"/>
+  <object id="125" x="3216" y="1776" width="48" height="48"/>
+  <object id="126" x="2736" y="1872" width="48" height="48"/>
+  <object id="127" x="864" y="1920" width="144" height="240"/>
+  <object id="128" x="2016" y="1920" width="96" height="48"/>
+  <object id="129" x="2160" y="1920" width="96" height="48"/>
+  <object id="130" x="2448" y="1920" width="96" height="48"/>
+  <object id="131" x="2592" y="1920" width="96" height="48"/>
+  <object id="132" x="2976" y="1920" width="192" height="96"/>
+  <object id="133" x="144" y="2016" width="96" height="48"/>
+  <object id="134" x="384" y="2016" width="144" height="48"/>
+  <object id="135" x="1008" y="2016" width="48" height="48"/>
+  <object id="136" x="1728" y="2016" width="96" height="48"/>
+  <object id="137" x="1872" y="2016" width="48" height="48"/>
+  <object id="138" x="3168" y="2016" width="96" height="48"/>
+  <object id="139" x="480" y="2064" width="48" height="48"/>
+  <object id="140" x="1296" y="2064" width="96" height="48"/>
+  <object id="141" x="1488" y="2064" width="96" height="48"/>
+  <object id="142" x="2640" y="2064" width="48" height="48"/>
+  <object id="143" x="528" y="2112" width="48" height="48"/>
+  <object id="144" x="768" y="2112" width="48" height="48"/>
+  <object id="145" x="1248" y="2112" width="48" height="48"/>
+  <object id="146" x="1392" y="2112" width="48" height="48"/>
+  <object id="147" x="1584" y="2112" width="48" height="48"/>
+  <object id="148" x="1680" y="2112" width="48" height="48"/>
+  <object id="149" x="2688" y="2112" width="48" height="48"/>
+  <object id="150" x="144" y="2160" width="48" height="48"/>
+  <object id="151" x="240" y="2160" width="144" height="48"/>
+  <object id="152" x="2016" y="2160" width="96" height="48"/>
+  <object id="153" x="2304" y="2160" width="96" height="48"/>
+  <object id="154" x="672" y="2208" width="48" height="48"/>
+  <object id="155" x="816" y="2208" width="48" height="48"/>
+  <object id="156" x="3024" y="2208" width="48" height="48"/>
+  <object id="157" x="3168" y="2208" width="96" height="48"/>
+  <object id="158" x="192" y="2256" width="48" height="48"/>
+  <object id="159" x="288" y="2256" width="48" height="48"/>
+  <object id="160" x="1440" y="2256" width="96" height="48"/>
+  <object id="161" x="528" y="2304" width="48" height="48"/>
+  <object id="162" x="144" y="2400" width="3168" height="192"/>
  </objectgroup>
  <objectgroup id="6" name="spawn">
-  <object id="161" name="from_house_bh_phishing" type="player" x="360" y="1416">
+  <object id="163" name="from_house_bh_phishing" type="player" x="360" y="1416">
    <properties>
     <property name="id" value="from_house_bh_phishing"/>
    </properties>
    <point/>
   </object>
-  <object id="162" name="from_house_bh_mitm" type="player" x="1128" y="600">
+  <object id="164" name="from_house_bh_mitm" type="player" x="1128" y="600">
    <properties>
     <property name="id" value="from_house_bh_mitm"/>
    </properties>
    <point/>
   </object>
-  <object id="163" name="from_house_bh_ssh" type="player" x="2904" y="696">
+  <object id="165" name="from_house_bh_ssh" type="player" x="2904" y="696">
    <properties>
     <property name="id" value="from_house_bh_ssh"/>
    </properties>
    <point/>
   </object>
-  <object id="164" name="from_house_bh_dos" type="player" x="2328" y="1608">
+  <object id="166" name="from_house_bh_dos" type="player" x="2328" y="1608">
    <properties>
     <property name="id" value="from_house_bh_dos"/>
    </properties>
    <point/>
   </object>
-  <object id="165" name="from_house_bh_sqli" type="player" x="3144" y="1608">
+  <object id="167" name="from_house_bh_sqli" type="player" x="3144" y="1608">
    <properties>
     <property name="id" value="from_house_bh_sqli"/>
    </properties>
    <point/>
   </object>
-  <object id="166" name="default" type="player" x="312" y="1560">
+  <object id="168" name="default" type="player" x="312" y="1560">
    <properties>
     <property name="id" value="default"/>
    </properties>
    <point/>
   </object>
-  <object id="167" name="entrance" type="player" x="312" y="1560">
+  <object id="169" name="entrance" type="player" x="312" y="1560">
    <properties>
     <property name="id" value="entrance"/>
    </properties>
    <point/>
   </object>
-  <object id="168" name="from_malwaregroove" type="player" x="3192" y="1032">
+  <object id="170" name="from_malwaregroove" type="player" x="3192" y="1032">
    <properties>
     <property name="id" value="from_malwaregroove"/>
    </properties>
    <point/>
   </object>
-  <object id="170" name="coda_club_1" type="npc" x="2376" y="1656">
+  <object id="176" name="coda_club_1" type="npc" x="2376" y="1656">
    <properties>
     <property name="sprite" value="npc_segnaposto"/>
     <property name="lines" value="Sono qui da un'ora e la fila non si muove.|Dicono che dentro il server non regge piu' le richieste."/>
@@ -459,7 +461,7 @@
    </properties>
    <point/>
   </object>
-  <object id="171" name="coda_club_2" type="npc" x="2424" y="1656">
+  <object id="177" name="coda_club_2" type="npc" x="2424" y="1656">
    <properties>
     <property name="sprite" value="npc_segnaposto"/>
     <property name="lines" value="Stasera entrano tutti insieme: migliaia di richieste al secondo.|Il buttafuori non riesce a smaltire la coda."/>
@@ -468,7 +470,7 @@
    </properties>
    <point/>
   </object>
-  <object id="172" name="coda_club_3" type="npc" x="2472" y="1656">
+  <object id="178" name="coda_club_3" type="npc" x="2472" y="1656">
    <properties>
     <property name="sprite" value="npc_segnaposto"/>
     <property name="lines" value="Hai visto quanti ne arrivano? Sembrano tutti uguali.|Secondo me qualcuno li manda apposta."/>
@@ -477,7 +479,7 @@
    </properties>
    <point/>
   </object>
-  <object id="173" name="coda_club_4" type="npc" x="2520" y="1656">
+  <object id="179" name="coda_club_4" type="npc" x="2520" y="1656">
    <properties>
     <property name="sprite" value="npc_segnaposto"/>
     <property name="lines" value="Se tutti chiedono di entrare nello stesso momento, chi e' in regola resta fuori."/>
@@ -486,7 +488,7 @@
    </properties>
    <point/>
   </object>
-  <object id="174" name="coda_club_5" type="npc" x="2568" y="1656">
+  <object id="180" name="coda_club_5" type="npc" x="2568" y="1656">
    <properties>
     <property name="sprite" value="npc_segnaposto"/>
     <property name="lines" value="Ultima della fila, come sempre.|Spero che aprano un'altra porta."/>
@@ -495,67 +497,89 @@
    </properties>
    <point/>
   </object>
-  <object id="175" name="phishingNpc" type="point" x="408" y="1464">
+  <object id="181" name="phishingNpc" type="point" x="408" y="1464">
    <point/>
   </object>
  </objectgroup>
  <objectgroup id="7" name="interactive">
-  <object id="169" name="blackhat_village_sign" type="sign" x="264" y="1488">
+  <object id="171" name="blackhat_village_sign" type="sign" x="264" y="1488">
    <properties>
     <property name="id" value="blackhat_village_sign"/>
-    <property name="text" value="Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera le cinque sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm, DoS al New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove."/>
+    <property name="text" value="Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera le cinque sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove."/>
    </properties>
    <point/>
   </object>
-  <object id="176" name="terminal" type="terminal" x="3264" y="1680">
+  <object id="172" name="sign_databar" type="sign" x="1272" y="720">
    <properties>
-    <property name="id" value="terminal"/>
+    <property name="id" value="sign_databar"/>
+    <property name="text" value="Data Bar - Wi-Fi gratis"/>
    </properties>
    <point/>
   </object>
-  <object id="177" name="door_bh_phishing" type="door" x="336" y="1344" width="48" height="48">
+  <object id="173" name="sign_port22" type="sign" x="3048" y="720">
+   <properties>
+    <property name="id" value="sign_port22"/>
+    <property name="text" value="Port22 - Server farm"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="174" name="sign_newclub" type="sign" x="2232" y="1680">
+   <properties>
+    <property name="id" value="sign_newclub"/>
+    <property name="text" value="New Club - Discoteca"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="175" name="sign_data" type="sign" x="3240" y="1680">
+   <properties>
+    <property name="id" value="sign_data"/>
+    <property name="text" value="Data - Banca dati"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="182" name="door_bh_phishing" type="door" x="336" y="1344" width="48" height="48">
    <properties>
     <property name="id" value="door_bh_phishing"/>
     <property name="targetMap" value="house_bh_phishing"/>
     <property name="targetSpawn" value="default"/>
    </properties>
   </object>
-  <object id="178" name="door_bh_mitm" type="door" x="1104" y="528" width="48" height="48">
+  <object id="183" name="door_bh_mitm" type="door" x="1104" y="528" width="48" height="48">
    <properties>
     <property name="id" value="door_bh_mitm"/>
     <property name="targetMap" value="house_bh_mitm"/>
     <property name="targetSpawn" value="default"/>
    </properties>
   </object>
-  <object id="179" name="door_bh_ssh" type="door" x="2880" y="624" width="48" height="48">
+  <object id="184" name="door_bh_ssh" type="door" x="2880" y="624" width="48" height="48">
    <properties>
     <property name="id" value="door_bh_ssh"/>
     <property name="targetMap" value="house_bh_ssh"/>
     <property name="targetSpawn" value="default"/>
    </properties>
   </object>
-  <object id="180" name="door_bh_dos" type="door" x="2304" y="1536" width="48" height="48">
+  <object id="185" name="door_bh_dos" type="door" x="2304" y="1536" width="48" height="48">
    <properties>
     <property name="id" value="door_bh_dos"/>
     <property name="targetMap" value="house_bh_dos"/>
     <property name="targetSpawn" value="default"/>
    </properties>
   </object>
-  <object id="181" name="door_bh_sqli" type="door" x="3120" y="1536" width="48" height="48">
+  <object id="186" name="door_bh_sqli" type="door" x="3120" y="1536" width="48" height="48">
    <properties>
     <property name="id" value="door_bh_sqli"/>
     <property name="targetMap" value="house_bh_sqli"/>
     <property name="targetSpawn" value="default"/>
    </properties>
   </object>
-  <object id="182" name="portal_whitehat" type="portal" x="0" y="1488" width="48" height="192">
+  <object id="187" name="portal_whitehat" type="portal" x="0" y="1488" width="48" height="192">
    <properties>
     <property name="id" value="portal_whitehat"/>
     <property name="targetMap" value="whitehat"/>
     <property name="targetSpawn" value="from_blackhat"/>
    </properties>
   </object>
-  <object id="183" name="portal_malwaregroove" type="portal" x="3408" y="960" width="48" height="192">
+  <object id="188" name="portal_malwaregroove" type="portal" x="3408" y="960" width="48" height="192">
    <properties>
     <property name="id" value="portal_malwaregroove"/>
     <property name="targetMap" value="malwaregroove"/>

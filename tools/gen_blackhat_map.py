@@ -22,7 +22,7 @@ tile a est di ogni edificio; nel colore del tratteggio del pack: strisce pedonal
 parcheggio. Nessun arredo casuale: ogni pezzo della mappa e' messo a mano qui sotto.
 
 Oggetti scritti: collisioni, spawn dei giocatori, NPC fermi della coda al New Club (sprite provvisorio
-`npc_segnaposto`), point `phishingNpc`, cartello del villaggio, terminale della SQL injection, `door` degli edifici
+`npc_segnaposto`), point `phishingNpc`, cartello del villaggio e cartelli di Port22 (server farm), Data Bar, Data (banca dati) e New Club, `door` degli edifici
 delle attivita' e `portal` verso White Hat e Malware Groove.
 
 Dopo la prima generazione la fonte e' il .tmx: lo script non lo sovrascrive senza --force
@@ -790,7 +790,7 @@ def main():
     place('info_tall', 5, 29)                              # cartello del villaggio, subito dopo il sottopassaggio
     signs.append(('blackhat_village_sign', 5, 31,
                   'Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera le cinque '
-                  'sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm, DoS al '
+                  'sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al '
                   'New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove.'))
     portals = [('portal_whitehat', 0, 31, 1, 4, 'whitehat', 'from_blackhat')]
 
@@ -818,6 +818,8 @@ def main():
     for x in (27, 28, 30):                                 # dehors davanti al bar
         place('stool_c' if x % 2 else 'stool_p', x, 12)
     place('board_scan', 20, 13)                            # "Wi-Fi gratis": l'hotspot sospetto
+    place('info_tall2', 26, 13)                            # cartello col nome dell'edificio, a destra della porta
+    signs.append(('sign_databar', 26, 15, 'Data Bar - Wi-Fi gratis'))
     place('statue', 24, 16)
     place('pillar_blue', 20, 16); place('pillar_violet', 31, 15); place('pillar_pink', 30, 21)
     place('bench_glass', 21, 22); place('info_holo', 32, 18)
@@ -856,6 +858,8 @@ def main():
              door=('from_house_bh_ssh', 4))
     entrance('ssh', 13, 8, [('lock_pole', 0, 2)], 60, 'neon_lines', 60,
              posts=[('post_or', 58), ('post_or', 62)])
+    place('info_tall2', 63, 13)                            # cartello col nome dell'edificio, a destra della porta
+    signs.append(('sign_port22', 63, 15, 'Port22 - Server farm'))
     for x, n in ((52, 'rack_d'), (53, 'rack_e'), (66, 'rack_b'), (67, 'rack_c')):
         place(n, x, 9)
     # impianto della server farm, nella fascia verso il giardino: condizionatori, serbatoi del raffreddamento,
@@ -883,6 +887,8 @@ def main():
     for x in (43, 45, 50, 52):                             # transenne della coda
         place('rope_red', x, 35)
     place('pillar_rainbow', 41, 33); place('pillar_rainbow', 54, 33); place('holo_ghost', 41, 36)
+    place('info_tall2', 46, 33)                            # cartello col nome dell'edificio, a sinistra della porta
+    signs.append(('sign_newclub', 46, 35, 'New Club - Discoteca'))    # (a destra c'e' la coda)
     # la coda all'ingresso: NPC fermi (sprite provvisorio, da scegliere quando si integrano i personaggi)
     queue = [('coda_club_1', 49, 34, 'f', "Sono qui da un'ora e la fila non si muove.|Dicono che dentro il server "
               "non regge piu' le richieste."),
@@ -941,8 +947,9 @@ def main():
     entrance('sqli', 32, 27, [('shop_data', 0, 0), ('shop_data', 1, 0)], 64, 'neon_lines', 65,
              posts=[('post_violet', 63)])
     area('lot', 61, 33, 68, 38)
-    place('term_d', 67, 33)                                # il terminale della SQL injection, accanto alla porta
-    terminals = [('terminal', 68 * T, 35 * T)]          # punto alla base del terminale
+    place('info_tall2', 67, 33)                            # cartello col nome dell'edificio, a destra della porta
+    signs.append(('sign_data', 67, 35, 'Data - Banca dati'))
+    terminals = []                                         # il terminale della SQL injection e' nell'interno house_bh_sqli
     place('bollard', 62, 37); place('bollard', 67, 37)
     area('grate', 61, 39, 68, 48); area('hazard', 62, 40, 67, 47)      # scalo dei droni
     place('pad_plain', 62, 40); place('drone_pad', 66, 41); place('drone_big', 66, 45); place('charger', 63, 45)
@@ -1141,7 +1148,8 @@ def main():
     ogroups = ['collisions', 'spawn', 'interactive', 'objects']
     props = [{'name': 'title', 'type': 'string', 'value': 'Black Hat'},
              {'name': 'village', 'type': 'string', 'value': 'blackhat'},
-             {'name': 'charScale', 'type': 'int', 'value': 32}]   # pack RPG Maker: personaggio 32x64 (CLAUDE.md §7.2)
+             {'name': 'charScale', 'type': 'int', 'value': 32},   # pack RPG Maker: personaggio 32x64 (CLAUDE.md §7.2)
+             {'name': 'viewHeight', 'type': 'int', 'value': 540}]  # visuale 960x540 (CLAUDE.md §7.1)
     MAPS.mkdir(exist_ok=True); (MAPS / 'tilesets').mkdir(exist_ok=True)
     (MAPS / 'tilesets' / f'{ATLAS}.tsx').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
