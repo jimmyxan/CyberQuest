@@ -22,7 +22,7 @@ tile a est di ogni edificio; nel colore del tratteggio del pack: strisce pedonal
 parcheggio. Nessun arredo casuale: ogni pezzo della mappa e' messo a mano qui sotto.
 
 Oggetti scritti: collisioni, spawn dei giocatori, NPC fermi della coda al New Club (sprite provvisorio
-`npc_segnaposto`), point `phishingNpc`, cartello del villaggio e cartelli di Port22 (server farm), Data Bar e Data (banca dati), `door` degli edifici
+`npc_segnaposto`), point `phishingNpc`, cartello del villaggio e cartelli di Port22 (server farm), Data Bar, Data (banca dati) e New Club, `door` degli edifici
 delle attivita' e `portal` verso White Hat e Malware Groove.
 
 Dopo la prima generazione la fonte e' il .tmx: lo script non lo sovrascrive senza --force
@@ -887,6 +887,8 @@ def main():
     for x in (43, 45, 50, 52):                             # transenne della coda
         place('rope_red', x, 35)
     place('pillar_rainbow', 41, 33); place('pillar_rainbow', 54, 33); place('holo_ghost', 41, 36)
+    place('info_tall2', 46, 33)                            # cartello col nome dell'edificio, a sinistra della porta
+    signs.append(('sign_newclub', 46, 35, 'New Club - Discoteca'))    # (a destra c'e' la coda)
     # la coda all'ingresso: NPC fermi (sprite provvisorio, da scegliere quando si integrano i personaggi)
     queue = [('coda_club_1', 49, 34, 'f', "Sono qui da un'ora e la fila non si muove.|Dicono che dentro il server "
               "non regge piu' le richieste."),

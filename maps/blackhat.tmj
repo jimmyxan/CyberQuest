@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 9,
- "nextobjectid": 187,
+ "nextobjectid": 189,
  "properties": [
   {
    "name": "title",
@@ -10357,7 +10357,7 @@
     0,
     0,
     0,
-    0,
+    582,
     0,
     0,
     0,
@@ -14186,7 +14186,7 @@
     0,
     0,
     0,
-    0,
+    518,
     0,
     0,
     0,
@@ -16826,8 +16826,8 @@
      "rotation": 0,
      "visible": true,
      "width": 48,
-     "height": 48,
-     "x": 2592,
+     "height": 96,
+     "x": 2208,
      "y": 1632
     },
     {
@@ -16838,11 +16838,22 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 3216,
+     "x": 2592,
      "y": 1632
     },
     {
      "id": 108,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 48,
+     "x": 3216,
+     "y": 1632
+    },
+    {
+     "id": 109,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16853,17 +16864,6 @@
      "y": 1680
     },
     {
-     "id": 109,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 384,
-     "y": 1680
-    },
-    {
      "id": 110,
      "name": "",
      "type": "",
@@ -16871,7 +16871,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 576,
+     "x": 384,
      "y": 1680
     },
     {
@@ -16882,7 +16882,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 768,
+     "x": 576,
      "y": 1680
     },
     {
@@ -16893,7 +16893,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 960,
+     "x": 768,
      "y": 1680
     },
     {
@@ -16904,7 +16904,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1344,
+     "x": 960,
      "y": 1680
     },
     {
@@ -16915,7 +16915,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1536,
+     "x": 1344,
      "y": 1680
     },
     {
@@ -16924,13 +16924,24 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 192,
+     "width": 48,
+     "height": 48,
+     "x": 1536,
+     "y": 1680
+    },
+    {
+     "id": 116,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 144,
      "height": 48,
      "x": 2064,
      "y": 1680
     },
     {
-     "id": 116,
+     "id": 117,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16941,7 +16952,7 @@
      "y": 1680
     },
     {
-     "id": 117,
+     "id": 118,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16952,7 +16963,7 @@
      "y": 1728
     },
     {
-     "id": 118,
+     "id": 119,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16963,7 +16974,7 @@
      "y": 1776
     },
     {
-     "id": 119,
+     "id": 120,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16974,7 +16985,7 @@
      "y": 1776
     },
     {
-     "id": 120,
+     "id": 121,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16985,7 +16996,7 @@
      "y": 1776
     },
     {
-     "id": 121,
+     "id": 122,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -16996,7 +17007,7 @@
      "y": 1776
     },
     {
-     "id": 122,
+     "id": 123,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17007,17 +17018,6 @@
      "y": 1776
     },
     {
-     "id": 123,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 2976,
-     "y": 1776
-    },
-    {
      "id": 124,
      "name": "",
      "type": "",
@@ -17025,7 +17025,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 3216,
+     "x": 2976,
      "y": 1776
     },
     {
@@ -17036,11 +17036,22 @@
      "visible": true,
      "width": 48,
      "height": 48,
+     "x": 3216,
+     "y": 1776
+    },
+    {
+     "id": 126,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 48,
      "x": 2736,
      "y": 1872
     },
     {
-     "id": 126,
+     "id": 127,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17051,17 +17062,6 @@
      "y": 1920
     },
     {
-     "id": 127,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 2016,
-     "y": 1920
-    },
-    {
      "id": 128,
      "name": "",
      "type": "",
@@ -17069,7 +17069,7 @@
      "visible": true,
      "width": 96,
      "height": 48,
-     "x": 2160,
+     "x": 2016,
      "y": 1920
     },
     {
@@ -17080,7 +17080,7 @@
      "visible": true,
      "width": 96,
      "height": 48,
-     "x": 2448,
+     "x": 2160,
      "y": 1920
     },
     {
@@ -17091,11 +17091,22 @@
      "visible": true,
      "width": 96,
      "height": 48,
-     "x": 2592,
+     "x": 2448,
      "y": 1920
     },
     {
      "id": 131,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 96,
+     "height": 48,
+     "x": 2592,
+     "y": 1920
+    },
+    {
+     "id": 132,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17106,7 +17117,7 @@
      "y": 1920
     },
     {
-     "id": 132,
+     "id": 133,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17117,7 +17128,7 @@
      "y": 2016
     },
     {
-     "id": 133,
+     "id": 134,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17128,7 +17139,7 @@
      "y": 2016
     },
     {
-     "id": 134,
+     "id": 135,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17139,7 +17150,7 @@
      "y": 2016
     },
     {
-     "id": 135,
+     "id": 136,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17150,7 +17161,7 @@
      "y": 2016
     },
     {
-     "id": 136,
+     "id": 137,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17161,7 +17172,7 @@
      "y": 2016
     },
     {
-     "id": 137,
+     "id": 138,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17172,7 +17183,7 @@
      "y": 2016
     },
     {
-     "id": 138,
+     "id": 139,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17183,7 +17194,7 @@
      "y": 2064
     },
     {
-     "id": 139,
+     "id": 140,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17194,7 +17205,7 @@
      "y": 2064
     },
     {
-     "id": 140,
+     "id": 141,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17205,7 +17216,7 @@
      "y": 2064
     },
     {
-     "id": 141,
+     "id": 142,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17216,17 +17227,6 @@
      "y": 2064
     },
     {
-     "id": 142,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 528,
-     "y": 2112
-    },
-    {
      "id": 143,
      "name": "",
      "type": "",
@@ -17234,7 +17234,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 768,
+     "x": 528,
      "y": 2112
     },
     {
@@ -17245,7 +17245,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1248,
+     "x": 768,
      "y": 2112
     },
     {
@@ -17256,7 +17256,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1392,
+     "x": 1248,
      "y": 2112
     },
     {
@@ -17267,7 +17267,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1584,
+     "x": 1392,
      "y": 2112
     },
     {
@@ -17278,7 +17278,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 1680,
+     "x": 1584,
      "y": 2112
     },
     {
@@ -17289,7 +17289,7 @@
      "visible": true,
      "width": 48,
      "height": 48,
-     "x": 2688,
+     "x": 1680,
      "y": 2112
     },
     {
@@ -17300,11 +17300,22 @@
      "visible": true,
      "width": 48,
      "height": 48,
+     "x": 2688,
+     "y": 2112
+    },
+    {
+     "id": 150,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 48,
      "x": 144,
      "y": 2160
     },
     {
-     "id": 150,
+     "id": 151,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17315,7 +17326,7 @@
      "y": 2160
     },
     {
-     "id": 151,
+     "id": 152,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17326,7 +17337,7 @@
      "y": 2160
     },
     {
-     "id": 152,
+     "id": 153,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17337,7 +17348,7 @@
      "y": 2160
     },
     {
-     "id": 153,
+     "id": 154,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17348,7 +17359,7 @@
      "y": 2208
     },
     {
-     "id": 154,
+     "id": 155,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17359,7 +17370,7 @@
      "y": 2208
     },
     {
-     "id": 155,
+     "id": 156,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17370,7 +17381,7 @@
      "y": 2208
     },
     {
-     "id": 156,
+     "id": 157,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17381,7 +17392,7 @@
      "y": 2208
     },
     {
-     "id": 157,
+     "id": 158,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17392,7 +17403,7 @@
      "y": 2256
     },
     {
-     "id": 158,
+     "id": 159,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17403,7 +17414,7 @@
      "y": 2256
     },
     {
-     "id": 159,
+     "id": 160,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17414,7 +17425,7 @@
      "y": 2256
     },
     {
-     "id": 160,
+     "id": 161,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17425,7 +17436,7 @@
      "y": 2304
     },
     {
-     "id": 161,
+     "id": 162,
      "name": "",
      "type": "",
      "rotation": 0,
@@ -17448,7 +17459,7 @@
    "visible": true,
    "objects": [
     {
-     "id": 162,
+     "id": 163,
      "name": "from_house_bh_phishing",
      "type": "player",
      "rotation": 0,
@@ -17467,7 +17478,7 @@
      ]
     },
     {
-     "id": 163,
+     "id": 164,
      "name": "from_house_bh_mitm",
      "type": "player",
      "rotation": 0,
@@ -17486,7 +17497,7 @@
      ]
     },
     {
-     "id": 164,
+     "id": 165,
      "name": "from_house_bh_ssh",
      "type": "player",
      "rotation": 0,
@@ -17505,7 +17516,7 @@
      ]
     },
     {
-     "id": 165,
+     "id": 166,
      "name": "from_house_bh_dos",
      "type": "player",
      "rotation": 0,
@@ -17524,7 +17535,7 @@
      ]
     },
     {
-     "id": 166,
+     "id": 167,
      "name": "from_house_bh_sqli",
      "type": "player",
      "rotation": 0,
@@ -17543,7 +17554,7 @@
      ]
     },
     {
-     "id": 167,
+     "id": 168,
      "name": "default",
      "type": "player",
      "rotation": 0,
@@ -17562,7 +17573,7 @@
      ]
     },
     {
-     "id": 168,
+     "id": 169,
      "name": "entrance",
      "type": "player",
      "rotation": 0,
@@ -17581,7 +17592,7 @@
      ]
     },
     {
-     "id": 169,
+     "id": 170,
      "name": "from_malwaregroove",
      "type": "player",
      "rotation": 0,
@@ -17600,7 +17611,7 @@
      ]
     },
     {
-     "id": 174,
+     "id": 176,
      "name": "coda_club_1",
      "type": "npc",
      "rotation": 0,
@@ -17634,7 +17645,7 @@
      ]
     },
     {
-     "id": 175,
+     "id": 177,
      "name": "coda_club_2",
      "type": "npc",
      "rotation": 0,
@@ -17668,7 +17679,7 @@
      ]
     },
     {
-     "id": 176,
+     "id": 178,
      "name": "coda_club_3",
      "type": "npc",
      "rotation": 0,
@@ -17702,7 +17713,7 @@
      ]
     },
     {
-     "id": 177,
+     "id": 179,
      "name": "coda_club_4",
      "type": "npc",
      "rotation": 0,
@@ -17736,7 +17747,7 @@
      ]
     },
     {
-     "id": 178,
+     "id": 180,
      "name": "coda_club_5",
      "type": "npc",
      "rotation": 0,
@@ -17770,7 +17781,7 @@
      ]
     },
     {
-     "id": 179,
+     "id": 181,
      "name": "phishingNpc",
      "type": "point",
      "rotation": 0,
@@ -17794,7 +17805,7 @@
    "visible": true,
    "objects": [
     {
-     "id": 170,
+     "id": 171,
      "name": "blackhat_village_sign",
      "type": "sign",
      "rotation": 0,
@@ -17818,7 +17829,7 @@
      ]
     },
     {
-     "id": 171,
+     "id": 172,
      "name": "sign_databar",
      "type": "sign",
      "rotation": 0,
@@ -17842,7 +17853,7 @@
      ]
     },
     {
-     "id": 172,
+     "id": 173,
      "name": "sign_port22",
      "type": "sign",
      "rotation": 0,
@@ -17866,7 +17877,31 @@
      ]
     },
     {
-     "id": 173,
+     "id": 174,
+     "name": "sign_newclub",
+     "type": "sign",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 2232,
+     "y": 1680,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "sign_newclub"
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "New Club - Discoteca"
+      }
+     ]
+    },
+    {
+     "id": 175,
      "name": "sign_data",
      "type": "sign",
      "rotation": 0,
@@ -17890,7 +17925,7 @@
      ]
     },
     {
-     "id": 180,
+     "id": 182,
      "name": "door_bh_phishing",
      "type": "door",
      "rotation": 0,
@@ -17918,7 +17953,7 @@
      ]
     },
     {
-     "id": 181,
+     "id": 183,
      "name": "door_bh_mitm",
      "type": "door",
      "rotation": 0,
@@ -17946,7 +17981,7 @@
      ]
     },
     {
-     "id": 182,
+     "id": 184,
      "name": "door_bh_ssh",
      "type": "door",
      "rotation": 0,
@@ -17974,7 +18009,7 @@
      ]
     },
     {
-     "id": 183,
+     "id": 185,
      "name": "door_bh_dos",
      "type": "door",
      "rotation": 0,
@@ -18002,7 +18037,7 @@
      ]
     },
     {
-     "id": 184,
+     "id": 186,
      "name": "door_bh_sqli",
      "type": "door",
      "rotation": 0,
@@ -18030,7 +18065,7 @@
      ]
     },
     {
-     "id": 185,
+     "id": 187,
      "name": "portal_whitehat",
      "type": "portal",
      "rotation": 0,
@@ -18058,7 +18093,7 @@
      ]
     },
     {
-     "id": 186,
+     "id": 188,
      "name": "portal_malwaregroove",
      "type": "portal",
      "rotation": 0,
