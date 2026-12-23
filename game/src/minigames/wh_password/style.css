@@ -1,0 +1,138 @@
+/* Ogni regola comincia con #mg-wh_password: non deve cambiare nulla fuori dalla finestra.
+   Base comune alle attività White Hat, ripresa da rh_packets: palette scura del gioco, cornice "rugged" del telefono,
+   monospace per i dati tecnici, nessun effetto pixel. Il testo si adatta allo schermo (1280 × 720 … 844 × 390). */
+#mg-wh_password {
+  --bg: #0b1020; --panel: #121a2e; --panel-2: #1b2540; --line: #33415f;
+  --text: #f1f5f9; --muted: #b6c2d6; --accent: #7dd3fc; --green: #8bf5a6; --bad: #fca5a5; --warn: #fde68a;
+  --case: #2a2e34; --case-hi: #474d57; --case-lo: #121418; --ink: #07090b;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  position: fixed; inset: 0; z-index: 45; outline: none;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: grid; place-items: center;
+  background: rgba(3, 5, 10, .6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: var(--text);
+  font: clamp(16px, min(1.35vw + 9px, 2.2vh + 5px), 22px)/1.5 var(--font);
+}
+#mg-wh_password, #mg-wh_password * { box-sizing: border-box; }
+#mg-wh_password [hidden] { display: none !important; }
+#mg-wh_password :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#mg-wh_password h3:focus { outline: none; }
+#mg-wh_password h3, #mg-wh_password p { margin: 0; }
+#mg-wh_password h3 { font-size: 1.15em; }
+#mg-wh_password ul, #mg-wh_password ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+#mg-wh_password code, #mg-wh_password .mono { font-family: var(--mono); }
+#mg-wh_password .muted { color: var(--muted); }
+#mg-wh_password .good { color: var(--green); font-weight: 700; }
+#mg-wh_password .bad { color: var(--bad); font-weight: 700; }
+#mg-wh_password .warn { color: var(--warn); }
+#mg-wh_password input { min-height: 44px; min-width: 0; padding: 0 10px; font: inherit; color: var(--text); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 3px; user-select: text; -webkit-user-select: text; }
+#mg-wh_password input:focus-visible { border-color: var(--accent); }
+
+/* cornice: come la scocca del telefono */
+#mg-wh_password .app { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; gap: 6px; padding: 6px;
+  background: var(--case); border: 3px solid var(--ink); border-radius: 6px;
+  box-shadow: inset 3px 3px 0 var(--case-hi), inset -3px -3px 0 var(--case-lo), 6px 6px 0 rgba(0,0,0,.45); }
+#mg-wh_password .titlebar { display: flex; align-items: center; gap: 8px; padding: 3px 4px 3px 10px; background: var(--case-lo);
+  border: 2px solid var(--ink); border-radius: 2px; }
+#mg-wh_password .titlebar svg { width: 22px; height: 22px; flex: none; }
+#mg-wh_password .titlebar h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 700 1em var(--mono); letter-spacing: .04em; color: var(--green); }
+#mg-wh_password .body { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
+  padding: clamp(8px, 2vh, 20px) clamp(10px, 2vw, 24px);
+  background: var(--panel); border: 3px solid var(--ink); border-radius: 2px; box-shadow: inset 0 0 0 1px var(--line); }
+#mg-wh_password .page { max-width: 1040px; margin: 0 auto; display: grid; gap: 12px; }
+
+/* blocchi */
+#mg-wh_password .card { display: grid; gap: 10px; align-content: start; min-width: 0; padding: 12px 14px;
+  background: var(--bg); border: 2px solid var(--line); border-radius: 4px; }
+#mg-wh_password .split { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+#mg-wh_password .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#mg-wh_password .row.end { justify-content: flex-end; }
+#mg-wh_password .note { padding: 8px 12px; background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 0 3px 3px 0; }
+#mg-wh_password .note.ok { border-color: var(--green); }
+#mg-wh_password .note.ko { border-color: var(--bad); }
+#mg-wh_password .pager { color: var(--muted); font-size: .9em; }
+
+/* pulsanti: almeno 44 × 44 px */
+#mg-wh_password button { min-height: 44px; min-width: 44px; padding: 0 16px; font: inherit; font-weight: 700; color: var(--text); cursor: pointer;
+  background: var(--panel-2); border: 2px solid var(--ink); border-radius: 3px; box-shadow: inset 2px 2px 0 var(--case-hi); }
+#mg-wh_password button:hover:not(:disabled) { background: #24305a; }
+#mg-wh_password button:disabled { cursor: default; opacity: .5; }
+#mg-wh_password button.main, #mg-wh_password button[aria-pressed="true"] { background: var(--accent); color: var(--ink); box-shadow: inset 2px 2px 0 #c7ecfd; }
+#mg-wh_password button.main:hover:not(:disabled), #mg-wh_password button[aria-pressed="true"]:hover { background: #a5e1fb; }
+#mg-wh_password button.exit { background: #7f1d1d; color: #fff; box-shadow: inset 2px 2px 0 #b94a4a; }
+#mg-wh_password button.exit:hover { background: #991b1b; }
+
+/* indicatore di avanzamento (parti, schede) */
+#mg-wh_password .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+#mg-wh_password .steps li { flex: 1 1 0; min-width: max-content; }
+#mg-wh_password .steps button, #mg-wh_password .steps span { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px;
+  padding: 0 12px; border-radius: 3px; border: 2px solid var(--line); background: var(--bg); color: var(--muted); font-weight: 700; box-shadow: none; }
+#mg-wh_password .steps [aria-current="step"], #mg-wh_password .steps [aria-selected="true"] { border-color: var(--accent); color: var(--text); background: var(--panel-2); }
+
+/* computer: finestra al centro, alta quanto serve; il gioco resta visibile dietro, sfocato */
+@media (min-width: 900px) and (min-height: 500px) {
+  #mg-wh_password { padding: 3vh 4vw; }
+  #mg-wh_password .app { width: min(100%, 1120px); height: auto; max-height: 100%; }
+}
+
+/* schermi bassi (smartphone in orizzontale) */
+@media (max-height: 450px) {
+  #mg-wh_password { padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); }
+  #mg-wh_password .app { padding: 4px; gap: 4px; }
+  #mg-wh_password .page { gap: 8px; }
+  #mg-wh_password .card { padding: 8px 10px; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mg-wh_password *, #mg-wh_password *::before, #mg-wh_password *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- attività ---------- */
+#mg-wh_password .tut { max-width: 720px; justify-self: center; width: 100%; font-size: 1.05em; }
+#mg-wh_password .login label { font-weight: 700; }
+#mg-wh_password .fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+#mg-wh_password .win p:last-child { font-size: .95em; }
+#mg-wh_password .login input[readonly] { color: var(--muted); background: var(--panel); }
+#mg-wh_password .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--accent); }
+#mg-wh_password .brand svg { width: 26px; height: 26px; flex: none; }
+#mg-wh_password .pwrow { display: flex; gap: 6px; }
+#mg-wh_password .pwrow input { flex: 1; font-family: var(--mono); }
+#mg-wh_password .eye { padding: 0 10px; font-weight: 400; font-size: .9em; }
+#mg-wh_password .small { font-size: .9em; }
+#mg-wh_password .meter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+#mg-wh_password .bar { display: flex; gap: 4px; flex: 1 1 120px; max-width: 220px; }
+#mg-wh_password .bar i { flex: 1; height: 12px; border-radius: 2px; background: var(--line); }
+#mg-wh_password [data-level="weak"] .bar i:nth-child(1) { background: #f87171; }
+#mg-wh_password [data-level="medium"] .bar i:nth-child(-n+2) { background: #fbbf24; }
+#mg-wh_password [data-level="strong"] .bar i { background: var(--green); }
+#mg-wh_password [data-level="weak"] .word b { color: var(--bad); }
+#mg-wh_password [data-level="medium"] .word b { color: var(--warn); }
+#mg-wh_password [data-level="strong"] .word b { color: var(--green); }
+#mg-wh_password .big { font: 700 1.2em var(--mono); color: var(--accent); }
+#mg-wh_password .result { gap: 8px; }
+#mg-wh_password .result sup { font-size: .7em; }
+#mg-wh_password .win { display: grid; gap: 6px; }
+
+/* pannello del terminale: analizza mentre si scrive */
+#mg-wh_password .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#mg-wh_password .term { position: relative; font-family: var(--mono); background: #05080f; border-color: #1f3a2a;
+  box-shadow: inset 0 0 0 1px #0f2418, inset 0 0 40px rgba(139,245,166,.05); }
+#mg-wh_password .term .cmd { color: var(--green); overflow-wrap: anywhere; }
+#mg-wh_password .term .ps { color: var(--muted); }
+#mg-wh_password .term .cursor { display: inline-block; width: .55em; height: 1.05em; margin-left: .2em; vertical-align: -.15em;
+  background: var(--green); animation: mg-wh_password-blink 1s steps(1) infinite; }   /* 1 volta al secondo (RNF-9.1) */
+@keyframes mg-wh_password-blink { 50% { opacity: 0; } }
+#mg-wh_password .term dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 0; }
+#mg-wh_password .term dt { color: var(--muted); }
+#mg-wh_password .term dt::before { content: "> "; color: #4b6b57; }
+#mg-wh_password .term dd { margin: 0; min-width: 0; color: var(--accent); font-weight: 700; overflow-wrap: anywhere; }
+#mg-wh_password .tbar { height: 12px; background: var(--line); border-radius: 2px; overflow: hidden; color: var(--line); }
+#mg-wh_password .tbar i { display: block; height: 100%; width: 0; background: currentColor; transition: width .45s steps(12); }
+#mg-wh_password .tbar[data-level="weak"] { color: #f87171; }
+#mg-wh_password .tbar[data-level="medium"] { color: #fbbf24; }
+#mg-wh_password .tbar[data-level="strong"] { color: var(--green); }
+#mg-wh_password .grid1 { display: grid; gap: 10px; align-content: start; min-width: 0; }
+#mg-wh_password .notes { display: grid; gap: 4px; padding: 0 4px; }
+#mg-wh_password li.in { animation: mg-wh_password-type .35s steps(14); }
+@keyframes mg-wh_password-type { from { clip-path: inset(0 100% 0 0); } }
