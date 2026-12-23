@@ -22,7 +22,7 @@ tile a est di ogni edificio; nel colore del tratteggio del pack: strisce pedonal
 parcheggio. Nessun arredo casuale: ogni pezzo della mappa e' messo a mano qui sotto.
 
 Oggetti scritti: collisioni, spawn dei giocatori, NPC fermi della coda al New Club (sprite provvisorio
-`npc_segnaposto`), point `phishingNpc`, cartello del villaggio e cartello di Port22 (server farm), terminale della SQL injection, `door` degli edifici
+`npc_segnaposto`), point `phishingNpc`, cartello del villaggio e cartelli di Port22 (server farm) e Data (banca dati), `door` degli edifici
 delle attivita' e `portal` verso White Hat e Malware Groove.
 
 Dopo la prima generazione la fonte e' il .tmx: lo script non lo sovrascrive senza --force
@@ -943,8 +943,9 @@ def main():
     entrance('sqli', 32, 27, [('shop_data', 0, 0), ('shop_data', 1, 0)], 64, 'neon_lines', 65,
              posts=[('post_violet', 63)])
     area('lot', 61, 33, 68, 38)
-    place('term_d', 67, 33)                                # il terminale della SQL injection, accanto alla porta
-    terminals = [('terminal', 68 * T, 35 * T)]          # punto alla base del terminale
+    place('info_tall2', 67, 33)                            # cartello col nome dell'edificio, a destra della porta
+    signs.append(('sign_data', 67, 35, 'Data - Banca dati'))
+    terminals = []                                         # il terminale della SQL injection e' nell'interno house_bh_sqli
     place('bollard', 62, 37); place('bollard', 67, 37)
     area('grate', 61, 39, 68, 48); area('hazard', 62, 40, 67, 47)      # scalo dei droni
     place('pad_plain', 62, 40); place('drone_pad', 66, 41); place('drone_big', 66, 45); place('charger', 63, 45)

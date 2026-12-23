@@ -443,3 +443,41 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - §8.1: mappa e atlante rigenerati insieme, con `--force` (copia `.bak` non tenuta).
 - Controlli: `python3 tools/check_map.py` → `house_bh_ssh.tmj: OK`; `blackhat.tmj` ha 4 errori, gli stessi di prima (gli interni che mancano). Il cartello blocca solo la sua base e non chiude nessun passaggio.
 - Da fare / aperto: la traduzione inglese in `maptext.en.js` dovrà avere come chiavi i testi nuovi, cioè il cartello di Port22, il cartello del villaggio cambiato e la battuta di Sally (§6.4).
+
+## 2026-12-23 – Interno della banca dati Data (`house_bh_sqli`)
+- Branch: `claude/project-thread-f6gw8n` (da `blackhat/interno-ssh` unito a `main`, perché il generatore degli interni non è ancora su `main`)
+- Cosa:
+  - **Generatore degli interni** `tools/gen_blackhat_interiors.py`: nuova funzione `interior_sqli` (`python3 tools/gen_blackhat_interiors.py sqli`), con i suoi pezzi in `PIECES` e la voce `sqli` in `INTERIORS`, ora scritto una voce per riga. `shell()` e `paint_floor()` accettano anche il foglio delle pareti e la ricolorazione; con i valori predefiniti l'interno SSH rigenerato resta identico (stesso SHA-1). La stanza può scrivere anche oggetti `terminal`.
+  - **Mappa `house_bh_sqli`**, 14 × 11 tile, come Port22:
+    - proprietà `title` "Data - Banca dati", `village` blackhat, `charScale` 32, `viewHeight` 540;
+    - parete a circuiti (`Auto-tile-A4-walls-2` blocco 2,2) ricolorata verso il viola, il colore di SQLi sulla mappa esterna, con due neon viola e le telecamere;
+    - pavimento a pannelli chiari (`Tile_A2-3` blocco 7,0), corridoio in lamiera davanti all'archivio (blocco 3,1) e circuito viola davanti al terminale (blocco 3,0, con la stessa ricolorazione dello spiazzo esterno);
+    - archivio contro la parete: armadi con i cassetti e armadi con schermo, due piante e uno schermo grande con le tabelle al centro;
+    - al centro la scrivania con gli ologrammi viola, che è il terminale di `bh_sqli`; a sinistra una scrivania con i grafici e una sedia; a destra un leggio con schermo, l'ologramma di un blocco di dati e l'ologramma del logo (inventato) di Boreale Archivi; stampante, cestino e una pianta vicino all'uscita. Niente rack e niente serbatoi: la stanza è un archivio, non una seconda server farm.
+  - **Oggetti dell'interno:**
+    - `terminal` (`id = terminal`) alla base della scrivania: `bh_sqli` parte da qui (guida dei minigiochi, §8 punto 4);
+    - NPC **Iris**, responsabile dei dati di Boreale Archivi (nome dalla specifica, da confermare): `story = true`, `gender f`, `sprite = npc_segnaposto` (provvisorio), quattro battute in italiano che riprendono il tutorial della specifica (autorizzazione, solo `prova.boreale.example`, dati finti, tutto simulato);
+    - spawn `default` appena dentro l'ingresso;
+    - `exit` `exit_bh_sqli` nel varco del muro sud → `blackhat`, spawn `from_house_bh_sqli` (già davanti alla porta `door_bh_sqli`).
+  - **Mappa esterna** (`tools/gen_blackhat_map.py`, rigenerata):
+    - il terminale accanto alla porta di Data e il suo oggetto `terminal` sono tolti: il terminale ora è nell'interno, come propone la specifica `blackhat_sqli.md` (§13, punto 1);
+    - al suo posto c'è un cartello col nome dell'edificio, come per Port22: pezzo `info_tall2` in (67, 33), oggetto `sign` `sign_data` con il testo "Data - Banca dati";
+    - il cartello del villaggio non cambia ("SQL injection al terminale di Data" resta vero).
+    - Cambiano solo 4 celle (decor e above in (67–68, 33–34)) e le tile corrispondenti dell'atlante `blackhat_props.png`, che resta 3072 × 1824 con 2130 tile: le altre posizioni non si spostano.
+  - Atlante `assets/tilesets/house_bh_sqli_props.png` (768 × 240, 74 tile), in Git con la mappa (§6.1). 10 rettangoli di collisione.
+- Perché: claudio ha chiesto l'interno dell'edificio della SQL injection; ambientazione e personaggio vengono dalla specifica del minigioco.
+- File: `tools/gen_blackhat_interiors.py`, `tools/gen_blackhat_map.py`, `maps/house_bh_sqli.tmx`, `maps/house_bh_sqli.tmj`, `maps/tilesets/house_bh_sqli_props.tsx`, `assets/tilesets/house_bh_sqli_props.png`, `maps/blackhat.tmx`, `maps/blackhat.tmj`, `assets/tilesets/blackhat_props.png` (generati), `docs/STORY_BLACKHAT.md`.
+- Regole applicate:
+  - §7.3: solo pezzi di Cyberpunk City, nessun ingrandimento o riduzione (non serve l'approvazione del gruppo); pareti e pavimenti ricolorati (regola 4);
+  - §7.4: atlante entro 4096 px;
+  - §8.1: mappa e atlante generati insieme; rigenerando, atlante e `.tmj` restano identici (stesso SHA-1); la mappa esterna non era rifinita in Tiled, quindi si rigenera con `--force` (copia `.bak` non tenuta);
+  - §8.2, §8.3: livelli e tipi di oggetti ammessi (`terminal` nel livello `interactive`, `sign` come punto alla base del cartello);
+  - §8.4: `terminal` su una scrivania accanto all'NPC, `exit` che riporta davanti alla porta.
+- Controlli: `python3 tools/check_map.py` → `house_bh_sqli.tmj: OK`, `house_bh_ssh.tmj: OK`; `blackhat.tmj` passa da 4 a 3 errori, tutti attesi (porte verso `house_bh_phishing`, `house_bh_mitm`, `house_bh_dos`, che non esistono ancora). Controllo 3 saltato: `assets.config.js` non esiste ancora. `npm test` non eseguibile: su `main` `game/` contiene solo `src/minigames/`, senza `package.json`. Resa statica della stanza per le proporzioni (anteprima nella cartella del progetto).
+- Da fare / aperto:
+  - nome di Iris da confermare (specifica, §13 punto 2) e sprite definitivo (ora `npc_segnaposto`);
+  - traduzione inglese in `maptext.en.js`: titolo "Data - Banca dati", battute di Iris, cartello `sign_data` (§6.4);
+  - `house_bh_sqli` in `MAPS` e `house_bh_sqli_props` in `TILED_TILESETS` di `assets.config.js`;
+  - il §1 del CLAUDE.md dice "SQL injection (oggetto `terminal`)" senza dire dove: non serve cambiarlo, ma il gruppo deve sapere che il terminale non è più sulla mappa esterna;
+  - il thread dell'interno MITM modifica lo stesso generatore e forse la mappa esterna: chi unisce per secondo risolve i conflitti del generatore (voci separate in `PIECES`, `INTERIORS` e in questo file) e rigenera `blackhat` con il generatore unito, invece di unire a mano le mappe (§8.1);
+  - prova nel gioco, quando il motore ci sarà: movimento, collisioni, avvio di `bh_sqli` dal terminale, uscita.

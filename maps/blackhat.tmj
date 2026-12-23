@@ -10378,8 +10378,8 @@
     0,
     0,
     0,
-    860,
-    861,
+    582,
+    0,
     2186,
     2187,
     2188,
@@ -14207,8 +14207,8 @@
     0,
     0,
     0,
-    796,
-    797,
+    518,
+    0,
     0,
     0,
     0,
@@ -16825,7 +16825,7 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 96,
+     "width": 48,
      "height": 48,
      "x": 3216,
      "y": 1632
@@ -17589,7 +17589,7 @@
      ]
     },
     {
-     "id": 171,
+     "id": 172,
      "name": "coda_club_1",
      "type": "npc",
      "rotation": 0,
@@ -17623,7 +17623,7 @@
      ]
     },
     {
-     "id": 172,
+     "id": 173,
      "name": "coda_club_2",
      "type": "npc",
      "rotation": 0,
@@ -17657,7 +17657,7 @@
      ]
     },
     {
-     "id": 173,
+     "id": 174,
      "name": "coda_club_3",
      "type": "npc",
      "rotation": 0,
@@ -17691,7 +17691,7 @@
      ]
     },
     {
-     "id": 174,
+     "id": 175,
      "name": "coda_club_4",
      "type": "npc",
      "rotation": 0,
@@ -17725,7 +17725,7 @@
      ]
     },
     {
-     "id": 175,
+     "id": 176,
      "name": "coda_club_5",
      "type": "npc",
      "rotation": 0,
@@ -17759,7 +17759,7 @@
      ]
     },
     {
-     "id": 176,
+     "id": 177,
      "name": "phishingNpc",
      "type": "point",
      "rotation": 0,
@@ -17831,21 +17831,26 @@
      ]
     },
     {
-     "id": 177,
-     "name": "terminal",
-     "type": "terminal",
+     "id": 171,
+     "name": "sign_data",
+     "type": "sign",
      "rotation": 0,
      "visible": true,
      "width": 0,
      "height": 0,
-     "x": 3264,
+     "x": 3240,
      "y": 1680,
      "point": true,
      "properties": [
       {
        "name": "id",
        "type": "string",
-       "value": "terminal"
+       "value": "sign_data"
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Data - Banca dati"
       }
      ]
     },
