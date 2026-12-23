@@ -1,8 +1,9 @@
 // Finestra dell'attività. Contratto: LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §3.
-// bh_dos è una dimostrazione animata, senza parti da giocare: qui c'è solo il lettore. I disegni sono in story.js.
+// bh_dos è una dimostrazione animata: ogni scena si ferma sulla sua frase e va avanti quando lo decide il giocatore.
+// Qui ci sono solo la finestra e i comandi; le regole dei passi sono in logic.js. I disegni sono in story.js.
 import texts from './texts.js';
-import { DURATION, FPS } from './data.js';
-import { advance, captionAt, chapterAt, isOver, nextChapter, prevChapter, stillAt, STILLS } from './logic.js';
+import { FPS, STEPS } from './data.js';
+import { advance, back, forward, forwardStill, isOver, isWaiting, newShow, replay, restart, saying } from './logic.js';
 
 const ID = new URL('.', import.meta.url).pathname.split('/').at(-2);   // nome della cartella
 
@@ -64,28 +65,29 @@ function start({ root, t, nick, finish, signal }) {
   const spoken = el('p', { class: 'spoken', 'aria-live': 'polite' });
   const chapter = el('p', { class: 'chapter' });
   const fill = el('i');
-  const prev = button('', () => go(-1), t.prev);
-  const pause = button('', () => toggle(), t.pause);
-  const next = button('primary', () => go(1), t.next);
-  const again = button('', () => jump(0), t.again);
+  const prev = button('', () => jump(back(show)), t.prev);
+  const redo = button('', () => jump(replay(show)), t.replay);
+  const next = button('next', () => ahead(), t.next);
+  const again = button('', () => jump(still ? { ...newShow(), time: STEPS[0].stop } : restart(show)), t.again);
   const close = button('primary', () => { if (performance.now() - overAt > CLOSE_GUARD) finish(true); }, t.close);
-  const controls = el('footer', {}, chapter, el('div', { class: 'progress', 'aria-hidden': 'true' }, fill), el('div', { class: 'buttons' }, prev, pause, next, again, close));
+  const controls = el('footer', {}, chapter, el('div', { class: 'progress', 'aria-hidden': 'true' }, fill), el('div', { class: 'buttons' }, prev, redo, again, next, close));
   const stage = el('div', { class: 'stage' }, canvas, message, spoken);
   controls.hidden = canvas.hidden = true;
   root.append(
     el('header', {}, el('div', {}, el('small', {}, t.place), el('h2', {}, t.title)), button('exit', () => finish(false), t.exit)),
     stage, controls);
 
-  // Con "riduci movimento" niente animazione: un'immagine ferma per ogni sottotitolo.
+  // Con "riduci movimento" niente animazione: solo l'immagine finale di ogni passo.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let story, time = still ? STILLS[0] : 0, paused = still, last = 0, overAt = 0, caption = -1, request = 0;
+  let show = still ? { ...newShow(), time: STEPS[0].stop } : newShow();
+  let story, last = 0, overAt = 0, told = -1, request = 0;
   const small = el('canvas', { width: W, height: H });
   const pen = small.getContext('2d');
   const image = pen.createImageData(W, H);
   const pixels = new Uint32Array(image.data.buffer);
 
   function paint() {
-    const colours = story.render(time, !still);
+    const colours = story.render(still ? { ...show, cut: Infinity } : show);
     for (let i = 0; i < pixels.length; i++) {
       const c = colours[i];
       pixels[i] = 0xff000000 | ((c & 255) << 16) | (c & 0xff00) | (c >> 16);
@@ -106,59 +108,51 @@ function start({ root, t, nick, finish, signal }) {
   }
 
   function update() {
-    const over = isOver(time);
-    if (over && !overAt) overAt = performance.now();
+    const over = isOver(show);
+    const ended = over && !overAt;
+    if (ended) overAt = performance.now();
     if (!over) overAt = 0;
-    const i = chapterAt(time);
-    chapter.textContent = `${i + 1}/${t.chapters.length} · ${t.chapters[i]}`;
-    fill.style.width = `${(time / DURATION) * 100}%`;
-    pause.textContent = paused ? t.resume : t.pause;
-    pause.hidden = still || over;
+    chapter.textContent = `${show.step + 1}/${STEPS.length} · ${t.chapters[STEPS[show.step].chapter]}`;
+    fill.style.width = `${((show.step + 1) / STEPS.length) * 100}%`;
+    prev.disabled = show.step === 0;
+    redo.hidden = still || over;
     next.hidden = over;
+    next.classList.toggle('primary', isWaiting(show));   // si accende quando la scena aspetta il giocatore
     again.hidden = close.hidden = !over;
-    const k = captionAt(time);
-    if (k !== caption) {
-      caption = k;
-      const lines = k < 0 ? [] : [...(k === t.scene.captions.length - 1 ? t.scene.summary.flat() : []), ...t.scene.captions[k]];
-      if (lines.length) spoken.textContent = lines.join(' ').replace('{nick}', nick);
+    if (show.step !== told && saying(show) >= 0) {
+      told = show.step;
+      const lines = [...(told === STEPS.length - 1 ? t.scene.summary.flat() : []), ...t.scene.captions[told]];
+      spoken.textContent = lines.join(' ').replace('{nick}', nick);
     }
-    // Un pulsante che sparisce perde il focus: va ripreso, o i tasti arriverebbero al motore.
-    if (!root.contains(document.activeElement) || document.activeElement.hidden) (over ? close : root).focus();
+    // Un pulsante che sparisce o si spegne perde il focus: va ripreso, o i tasti arriverebbero al motore.
+    const active = document.activeElement;
+    // Alla fine il focus va su "Torna al gioco", così basta Invio.
+    if (ended || !root.contains(active) || active.hidden || active.disabled) (over ? close : root).focus();
   }
 
   function jump(to) {
     if (!story) return;
-    time = to;
-    if (!still) paused = false;
+    show = to;
     paint();
     update();
   }
-  function go(step) {
-    if (still) jump(STILLS[Math.max(0, Math.min(STILLS.length - 1, stillAt(time) + step))]);
-    else jump(step > 0 ? nextChapter(time) : prevChapter(time));
-  }
-  function toggle() {
-    if (!story || still || isOver(time)) return;
-    paused = !paused;
-    update();
-  }
+  const ahead = () => jump(still ? forwardStill(show) : forward(show));
 
   function tick(now) {
     request = requestAnimationFrame(tick);
     const dt = (now - last) / 1000;
     if (dt < 1 / FPS - 0.004) return;
     last = now;
-    if (paused || isOver(time)) return;
-    time = advance(time, Math.min(dt, MAX_STEP), paused);
+    show = advance(show, Math.min(dt, MAX_STEP));
     paint();
     update();
   }
 
-  canvas.addEventListener('click', toggle);
+  canvas.addEventListener('click', ahead);
   root.addEventListener('keydown', e => {
-    if (e.code === 'ArrowRight') { if (!isOver(time)) go(1); }
-    else if (e.code === 'ArrowLeft') go(-1);
-    else if (e.code === 'Space' && !e.repeat && e.target.tagName !== 'BUTTON') toggle();
+    const onButton = e.target.tagName === 'BUTTON';
+    if (e.code === 'ArrowRight' || (!onButton && ['Space', 'Enter', 'KeyE'].includes(e.code))) { if (!e.repeat) ahead(); }
+    else if (e.code === 'ArrowLeft') { if (!e.repeat) jump(back(show)); }
     else return;
     e.preventDefault();
   });

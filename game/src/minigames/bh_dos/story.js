@@ -1,11 +1,12 @@
 // La storia del Denial of Service: che cosa si vede in ogni istante t (secondi). Niente DOM.
 // Il server non è disegnato a mano: coda, processi e scarti vengono dalla simulazione (pixel/sim.js).
 import { W, H, FB, c, tw, rgb, hash, cl, lin, ez, ez2, back, mix, seg, AZ, AZ2, MG, MG2, AM, CR, INK, VERDE } from './pixel/base.js';
+import { dissolve } from './pixel/engine.js';
 import { creaMondo, F, comp } from './pixel/stage.js';
 import { U, bubble, label, flag, targa, phone, tok } from './pixel/ui.js';
 import { creaSim } from './pixel/sim.js';
-import { CAPTIONS, DURATION, EVENTS as EV, TYPING } from './data.js';
-import { captionAt } from './logic.js';
+import { EVENTS as EV, SERVER_END, TYPING } from './data.js';
+import { fade, isLast, isWaiting, saying, serverTime } from './logic.js';
 
 // Server in sezione | strada con il locale | casa di Marco, e il covo a parte.
 const M = creaMondo([{ room: 'server' }, { room: 'strada', facade: { sign: 'NEW CLUB', poster: 'Lena' } }, { room: 'casa' }]),
@@ -14,7 +15,7 @@ const P = { cable: M.cavo('server', 'casa'), air: M.curva(M.at('casa', 'router')
 M.cavi = [P.cable];
 // richieste al secondo: ok = visitatori veri, bad = attacco; segnate = le tre richieste di Marco
 const S = creaSim({
-  dur: DURATION,
+  dur: SERVER_END,
   cavo: P.cable,
   ok: (t) => (t < 6 ? 0 : t < 20.5 ? 1.7 : t < 30 ? 0.55 : t < 41 ? 3.6 : t < 55 ? 2.4 : t < 95 ? 1.6 : t < 101 ? 3 : t < 106 ? 1.2 : 2.2),
   bad: (t) => (t < EV.atk ? 0 : 24 * lin(t, EV.atk, EV.atk + 3.4)),
@@ -25,6 +26,9 @@ const OK = c('#33735a'),
   GR = VERDE,
   near = M.near;
 let T; // testi della lingua scelta (texts.js, voce "scene")
+// Tre orologi: t (la storia, si ferma ad aspettare il giocatore), live (non si ferma mai), server (vedi serverTime in logic.js)
+let live = 0,
+  server = 0;
 
 const rps = (t) => {
   const j = hash(Math.floor(t * 4));
@@ -54,17 +58,17 @@ const pannelli = (t) => {
     { label: 'CPU', val: Math.min(100, Math.round(s.cpu * 100)) + '%', frac: s.cpu, hot: s.cpu > 0.93 },
   ];
 };
-const world_ = (cx, s, t, x0 = 0, x1 = W) => M.draw(cx, t, { sim: S.at(t), panels: pannelli(t), ...s }, x0, x1);
+const world_ = (cx, s, x0 = 0, x1 = W) => M.draw(cx, live, { sim: S.at(server), panels: pannelli(server), ...s }, x0, x1);
 const inside = (a = 1) => {
   if (a < 1) return;
   label(T.processes, 196, 72);
   label(T.queue, 302, 72);
 };
-const seguita = (t, tag, X, max = W) => {
-  const k = S.segnata(tag, t);
+const seguita = (tag, X, max = W) => {
+  const k = S.segnata(tag, server);
   if (k && X(k.x) <= max) flag(T.marco, X(k.x), k.y);
 };
-const schermata = (x, y, scr, t, p) =>
+const schermata = (x, y, scr, p) =>
   phone(
     x,
     y,
@@ -73,7 +77,7 @@ const schermata = (x, y, scr, t, p) =>
       if (scr === 'home' || scr === 'load') {
         U.rect(X, Y + 20, ww, 74, c('#3a1a4e'));
         for (let k = 0; k < 9; k++) {
-          const hh = (6 + Math.abs(Math.sin(t * 2.6 + k * 0.9)) * 18) | 0;
+          const hh = (6 + Math.abs(Math.sin(live * 2.6 + k * 0.9)) * 18) | 0;
           U.rect(X + 7 + k * 10, Y + 94 - hh, 7, hh, k % 2 ? c('#c92a5f') : c('#7460ba'));
         }
         U.ell(X + 51, Y + 50, 16, 15, c('#1f5d63'));
@@ -87,7 +91,7 @@ const schermata = (x, y, scr, t, p) =>
         U.rect(X + 30, Y + 66, 46, 28, c('#e29545'));
         U.rect(X + 30, Y + 66, 46, 2, c('#ffc663'));
         for (let k = 0; k < 9; k++) {
-          const hh = (6 + Math.abs(Math.sin(t * 2.6 + k * 0.9)) * 18) | 0;
+          const hh = (6 + Math.abs(Math.sin(live * 2.6 + k * 0.9)) * 18) | 0;
           U.rect(X + 7 + k * 10, Y + 94 - hh, 7, hh, k % 2 ? c('#c92a5f') : c('#7460ba'));
         }
         ct('body', T.tonight, 102, INK);
@@ -134,7 +138,7 @@ const schermata = (x, y, scr, t, p) =>
         for (let i = 0; i < 30; i++) if (hash(i * 2.2) > 0.4) U.rect(X + 18 + i * 2, Y + 124, hash(i) > 0.6 ? 2 : 1, 22, INK);
       }
     },
-    t,
+    live,
   );
 // covo: schermo con il contatore, e le richieste che partono verso il cavo a sinistra
 function den(t) {
@@ -151,7 +155,7 @@ function den(t) {
       L.text('body', '×' + (n < 11 ? 1 : n < 501 ? 50 : 250), X(404), (142 - i * 12.5) | 0, i ? c('#8a1c52') : MG, 255);
     }
   };
-  D.draw(0, t, {
+  D.draw(0, live, {
     schermo,
     potenza: lin(n, 0, 5000),
     hackHx: t > 47.8 && t < 51.6 ? 5 : 0,
@@ -160,7 +164,7 @@ function den(t) {
     over: (L, F) => {
       const k0 = n < 1 ? 0 : n < 11 ? 2 : n < 501 ? 9 : 34;
       for (let k = 0; k < k0; k++) {
-        const u = (hash(k * 3.3) + t * (0.5 + 0.25 * hash(k))) % 1;
+        const u = (hash(k * 3.3) + live * (0.5 + 0.25 * hash(k))) % 1;
         const x = mix(150, -14, u),
           y = mix(150, 52, ez(u)) + (hash(k * 5.1) - 0.5) * Math.min(34, k0 * 1.4) * (1 - 0.3 * u);
         tok(L, x, y, 'a', 0, F.gl);
@@ -230,7 +234,7 @@ function title(t) {
 function apertura(t) {
   let cx = 0;
   cx = mix(478, 0, ez2(lin(t, 5.6, 8.4)));
-  world_(cx, {}, t);
+  world_(cx, {});
   if (t < 6.4) title(t);
   if (t > 8.4 && t < 13.9) {
     const a = Math.min(lin(t, 9.4, 9.7), 1 - lin(t, 13.5, 13.8));
@@ -250,9 +254,9 @@ function andata(t) {
   if (v2 > 0 && v2 < 1) pk.push({ path: P.cable, u: mix(1, S.uw, v2), col: AZ });
   if (r1 > 0 && r1 < 1 && t > 26.1) pk.push({ path: P.cable, u: mix(S.uw, 1, lin(t, 26.1, 27.5)), col: AZ });
   if (r2 > 0 && r2 < 1) pk.push({ path: P.air, u: r2, col: AZ });
-  world_(cx, { packets: pk, marcoSmile: t > 28.3 || t < 17 }, t);
+  world_(cx, { packets: pk, marcoSmile: t > 28.3 || t < 17 });
   if (t > 22 && t < 26.2) {
-    seguita(t, 'm1', (x) => x - cx);
+    seguita('m1', (x) => x - cx);
   }
   if (t > 20.6 && t < 22.2) {
     const q = P.cable.at(mix(1, S.uw, v2));
@@ -264,7 +268,7 @@ function andata(t) {
   const pp = t < 21 ? pa : pb;
   if (pp > 0 && cx > 900) {
     const y = Math.round(mix(230, 13, back(pp)));
-    schermata(300, y, t < 19.7 ? 'home' : t < 21 ? 'load' : t < 28.1 ? 'load' : 'list', t, t > 19.3 && t < 19.7);
+    schermata(300, y, t < 19.7 ? 'home' : t < 21 ? 'load' : t < 28.1 ? 'load' : 'list', t > 19.3 && t < 19.7);
     if (t > 17.6 && t < 19.8) {
       const k = ez(lin(t, 17.6, 19));
       const fx = mix(430, 356, k),
@@ -276,7 +280,7 @@ function andata(t) {
 }
 function coda(t) {
   let cx = 0;
-  world_(0, {}, t);
+  world_(0, {});
   inside(lin(t, 31.3, 31.4));
 }
 function covo(t) {
@@ -285,14 +289,14 @@ function covo(t) {
 function ondata(t) {
   let cx = 0;
   cx = mix(478, 0, ez2(lin(t, 55.9, 57.6)));
-  world_(cx, { over: flood(Math.round(110 * lin(t, 54.6, 55.8))) }, t);
+  world_(cx, { over: flood(Math.round(110 * lin(t, 54.6, 55.8))) });
   if (cx > 300)
     for (const [k, o] of [
       [0, 0],
       [1, 0.33],
       [2, 0.66],
     ]) {
-      const u = (t * 0.4 + o) % 1,
+      const u = (live * 0.4 + o) % 1,
         q = P.cable.at(1 - u * 0.93 - 0.03);
       if (q[0] < 930 && q[0] > 500) {
         const x = Math.round(q[0] - cx) - 38,
@@ -304,35 +308,35 @@ function ondata(t) {
 }
 function piena(t) {
   let cx = 0;
-  world_(0, {}, t);
+  world_(0, {});
   inside();
 }
 function scarto(t) {
   let cx = 0; // server a sinistra, Marco a destra
   const sp = 306;
-  world_(162, {}, t, 0, sp);
+  world_(162, {}, 0, sp);
   const pk = [],
     v = lin(t, 75, 75.7);
   if (v > 0 && v < 1) pk.push({ path: P.air, u: 1 - v, col: AZ });
-  world_(1142 - 393, { packets: pk, marcoOh: t > 79.6, marcoSmile: t < 75 }, t, sp, W);
+  world_(1142 - 393, { packets: pk, marcoOh: t > 79.6, marcoSmile: t < 75 }, sp, W);
   const v2 = lin(t, 75.7, 76.25);
-  if (t > 76.1) seguita(t, 'm2', (x) => x - 162, 284);
+  if (t > 76.1) seguita('m2', (x) => x - 162, 284);
   U.rect(sp - 2, 0, 4, FB, INK);
   label(T.queue, 302 - 162, 72);
   if (t < 78.6) {
     if (t > 73.6 && t < 75) bubble(338, 72, [T.marcoSays], { a: Math.min(lin(t, 73.6, 73.9), 1 - lin(t, 74.7, 75)), tail: 52 });
   }
   const pp = lin(t, 77.4, 77.8);
-  if (pp > 0) schermata(337, Math.round(mix(230, 14, back(pp))), t < 79.4 ? 'wait' : 'err', t);
+  if (pp > 0) schermata(337, Math.round(mix(230, 14, back(pp))), t < 79.4 ? 'wait' : 'err');
 }
 function registro(t) {
   log(t);
 }
 function firewall(t) {
   let cx = 0;
-  world_(0, { fw: lin(t, 93.8, 94.5) }, t);
+  world_(0, { fw: lin(t, 93.6, 94.3) });
   inside();
-  if (t > 94.6) {
+  if (t > 94.4) {
     const w = tw('body', T.firewall);
     U.rr(462 - w - 5, 53, w + 9, 16, INK, 255, 2);
     U.text('body', T.firewall, 462 - w, 56, GR);
@@ -347,12 +351,12 @@ function riprova(t) {
   const v = lin(t, 103.1, 103.5);
   if (v > 0 && v < 1) pk.push({ path: P.air, u: 1 - v, col: AZ });
   const lc = Math.round(mix(162, 95, ez(lin(t, 104.4, 105.2))) - mix(0, -67, ez(lin(t, 106.5, 107))));
-  world_(lc, { fw: 1 }, t, 0, sp);
-  world_(1142 - 393, { packets: pk, marcoSmile: true }, t, sp, W);
-  seguita(t, 'm3', (x) => x - lc, 284);
+  world_(lc, { fw: 1 }, 0, sp);
+  world_(1142 - 393, { packets: pk, marcoSmile: true }, sp, W);
+  seguita('m3', (x) => x - lc, 284);
   U.rect(sp - 2, 0, 4, FB, INK);
   const pp = lin(t, 107.5, 107.8);
-  if (pp > 0) schermata(337, Math.round(mix(230, 14, back(pp))), 'ok', t);
+  if (pp > 0) schermata(337, Math.round(mix(230, 14, back(pp))), 'ok');
 }
 function ddos(t) {
   let cx = 0; // DDoS: la citta' si accende
@@ -370,7 +374,7 @@ function ddos(t) {
           const x = (((w[0] - f2) % 1100) + 1100) % 1100;
           if (x > 470 || x < 14) continue;
           const u = (tt * 0.45 + hash(k * 2.9)) % 1;
-          if (tt - u / 0.45 < 110.3) continue;
+          if (t - u / 0.45 < 110.3) continue;
           const q = P.cable.at(mix(S.uw + 0.02, 0.8, cl(x / 470)));
           const tx = mix(x, q[0] - cx - 20, ez(u)),
             ty = mix(w[1], q[1] - 2, ez(u));
@@ -380,11 +384,10 @@ function ddos(t) {
         flood(Math.round(90 * inf))(L, F, X, tt, 0, W);
       },
     },
-    t,
   );
   if (t > 111.6)
     ['198.51.100.7', '203.0.113.140', '192.0.2.33', '198.51.100.212'].forEach((ip, k) => {
-      const u = (t * 0.4 + k * 0.25) % 1,
+      const u = (live * 0.4 + k * 0.25) % 1,
         q = P.cable.at(1 - u * 0.93 - 0.03);
       if (q[0] < 925 && q[0] > 505) {
         const w = tw('body', ip) + 14,
@@ -433,34 +436,45 @@ const SCENE = [
   [92.9, 103, firewall, 0.35, 0.35],
   [103, 109, riprova, 0.3, 0.35],
   [109, 117.5, ddos, 0.35, 1],
-  [117.5, DURATION, riepilogo, 0.35, 0],
+  [117.5, SERVER_END, riepilogo, 0.35, 0],
 ];
 
-// Disegna l'istante t e ritorna W × H colori 0xRRGGBB. typed = false: sottotitolo già intero.
-function render(t, typed = true) {
+const old = new Uint32Array(W * H);
+let lastCut = Infinity;
+
+// Disegna lo stato della dimostrazione (vedi newShow in logic.js) e ritorna W × H colori 0xRRGGBB.
+function render(show) {
+  const out = F.out,
+    t = show.time;
+  if (show.cut < lastCut) old.set(out); // un salto: l'immagine di prima sfuma in quella nuova
+  lastCut = show.cut;
+  live = show.live;
+  server = serverTime(show);
   U.clear();
-  const s = SCENE.find((q) => t >= q[0] && t < q[1]) || SCENE.at(-1);
+  const s = SCENE.find((q) => t >= q[0] && t < q[1]);
   const m = Math.min(s[3] ? lin(t, s[0], s[0] + s[3]) : 1, s[4] ? 1 - lin(t, s[1] - s[4], s[1]) : 1);
   s[2](t);
   F.finish(m);
-  const y0 = W * (FB + 4),
-    out = F.out;
+  const y0 = W * (FB + 4);
   for (let i = 0; i < y0; i++)
     if (U.c[i] >= 0) {
       const v = U.c[i];
       out[i] = m >= 1 ? v : (((v >> 16) * m) << 16) | ((((v >> 8) & 255) * m) << 8) | ((v & 255) * m);
     }
   for (let i = y0; i < W * H; i++) U.c[i] = -1;
-  const k = captionAt(t);
-  if (k >= 0) {
-    const righe = T.captions[k];
-    let n = typed ? Math.floor((t - CAPTIONS[k][0]) * TYPING) : 1e9;
-    righe.forEach((l, i) => {
-      U.text('body', l.slice(0, Math.max(0, n)), 24, righe.length > 1 ? 231 + i * 17 : 239, CR);
-      n -= l.length;
-    });
+  const righe = T.captions[show.step];
+  let n = Math.floor(saying(show) * TYPING);
+  righe.forEach((l, i) => {
+    U.text('body', l.slice(0, Math.max(0, n)), 24, righe.length > 1 ? 231 + i * 17 : 239, CR);
+    n -= l.length;
+  });
+  // freccia "tocca a te": compare quando la storia aspetta il giocatore
+  if (isWaiting(show) && !isLast(show)) {
+    const y = 252 + (Math.sin(live * 5) > 0 ? 1 : 0);
+    for (let j = 0; j < 5; j++) U.rect(452 + j, y + j, 9 - 2 * j, 1, AZ2);
   }
   for (let i = y0; i < W * H; i++) if (U.c[i] >= 0) out[i] = U.c[i];
+  dissolve(out, old, fade(show));
   return out;
 }
 
@@ -471,6 +485,7 @@ function creaStoria(texts, nick) {
     num: (n) => String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g, texts.thousands),
     captions: texts.captions.map((ls) => ls.map((l) => l.replace('{nick}', nick))),
   };
+  lastCut = Infinity;
   return { render, W, H };
 }
 export { creaStoria };

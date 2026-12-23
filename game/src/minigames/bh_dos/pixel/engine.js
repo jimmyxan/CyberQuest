@@ -382,4 +382,10 @@ class Frame {
       }
   }
 }
-export { PROBLEMI, W, H, Layer, Frame, FONT, tw, hex, PAL, LUT };
+// passaggio a retino da old a out: k = 0 solo old, 1 solo out
+function dissolve(out, old, k) {
+  if (k >= 1) return;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) if (BAY[(y & 3) * 4 + (x & 3)] + 0.47 >= k) out[y * W + x] = old[y * W + x];
+}
+export { dissolve, PROBLEMI, W, H, Layer, Frame, FONT, tw, hex, PAL, LUT };
