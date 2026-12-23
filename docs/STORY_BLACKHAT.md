@@ -456,7 +456,7 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
     - divanetti con il tavolo di vetro (un cliente al portatile), due tavolini dei clienti con le sedie, una pianta, un cestino.
   - Oggetti:
     - `activity` `bh_mitm` alla base del tavolino con lo schermo olografico e il **telefono di prova** del bar, accanto al bancone;
-    - NPC **Bruno**, gestore del Data Bar, in piedi al bancone: `story = true`, `gender m`, `sprite = npc_segnaposto` (provvisorio), quattro battute in italiano. Nome proposto dalla specifica del minigioco (`blackhat_mitm.md` §13), in attesa della conferma di claudio;
+    - NPC **Bruno**, gestore del Data Bar, in piedi al bancone: `story = true`, `gender m`, `sprite = npc_segnaposto` (provvisorio), quattro battute in italiano (l'ultima, concordata con il thread del minigioco, ricorda che si prova solo con il telefono di prova e con il collega Teo, mai con i clienti veri). Nome proposto dalla specifica del minigioco (`blackhat_mitm.md` §13), in attesa della conferma di claudio;
     - spawn `default` appena dentro l'ingresso;
     - `exit` `exit_bh_mitm` nel varco del muro sud → `blackhat`, spawn `from_house_bh_mitm` (già davanti alla porta `door_bh_mitm`).
   - Atlante `assets/tilesets/house_bh_mitm_props.png` (768 × 288, 91 tile), in Git con la mappa (§6.1). 13 rettangoli di collisione.

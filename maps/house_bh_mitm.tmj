@@ -932,7 +932,7 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Benvenuto al Data Bar! Sono Bruno, il gestore.|Il Wi-Fi qui e' gratis, ed e' proprio questo che mi preoccupa: chiunque puo' creare una rete con lo stesso nome della mia.|Ti autorizzo a provare un attacco man in the middle sulla rete di prova. Il telefono di prova e' sul tavolino accanto al bancone.|E' tutto simulato: i dati dei miei clienti non escono da qui."
+       "value": "Benvenuto al Data Bar! Sono Bruno, il gestore.|Il Wi-Fi qui e' gratis, ed e' proprio questo che mi preoccupa: chiunque puo' creare una rete con lo stesso nome della mia.|Ti autorizzo a provare un attacco man in the middle sulla rete di prova. Il telefono di prova e' sul tavolino accanto al bancone.|E' tutto simulato: si prova solo con il telefono di prova e con il mio collega Teo, mai con i clienti veri."
       }
      ]
     }

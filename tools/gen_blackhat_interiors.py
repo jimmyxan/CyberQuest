@@ -459,7 +459,8 @@ def interior_mitm():
               'stesso nome della mia.'
               '|Ti autorizzo a provare un attacco man in the middle sulla rete di prova. Il telefono di prova e\' sul '
               'tavolino accanto al bancone.'
-              '|E\' tutto simulato: i dati dei miei clienti non escono da qui.')))
+              '|E\' tutto simulato: si prova solo con il telefono di prova e con il mio collega Teo, mai con i '
+              'clienti veri.')))
     r.spawns.append(('default', 7 * T, 9 * T + T // 2))         # appena dentro, davanti all'uscita
     r.exits.append(('exit_bh_mitm', 6, 10, 2, 1, 'blackhat', 'from_house_bh_mitm'))
     return r
