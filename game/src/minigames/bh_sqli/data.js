@@ -47,3 +47,30 @@ export const LESSONS = [
     { id: 'union', code: 'UNION SELECT name, city FROM shops', sw: true }, { id: 'cut', code: '--', sw: true }, { id: 'last', code: 'AND price = 0' }],
   steps: [['cut'], ['cut', 'union']], guess: { right: 0 } },
 ];
+
+// ----- seconda parte: la difesa -----
+// La vecchia pagina del sito cerca per autore, con lo stesso difetto e lo stesso account.
+export const OLD_HEAD = 'SELECT title, author FROM documents WHERE author LIKE \'%';
+export const SAFE_QUERY = 'SELECT title, author FROM documents WHERE title LIKE ? AND public = 1;';
+export const BANNED = /union|--/i;
+export const FIXES = ['words', 'params', 'hide', 'rights'];
+export const OTHER_ATTACK = '\' OR \'a\' = \'a';       // un attacco senza le parole vietate dal filtro
+
+// Il codice della ricerca, con le correzioni accese. fixed = riga cambiata o aggiunta.
+export function source(fixes) {
+  const on = f => fixes.includes(f);
+  return [
+    { id: 'login', code: `const db = login("${on('rights') ? 'catalogue' : 'admin'}");`, fixed: on('rights') },
+    { id: 'read', code: 'const text = request.q;' },
+    ...(on('words') ? [{ id: 'words', code: `if (${BANNED}.test(text)) return page.refuse();`, fixed: true }] : []),
+    { id: 'query', code: on('params') ? `const query = "${SAFE_QUERY}";` : `const query = "${HEAD}" + text + "${TAIL}";`, fixed: on('params') },
+    { id: 'run', code: `const rows = db.run(query${on('params') ? ', ["%" + text + "%"]' : ''});`, fixed: on('params') },
+    ...(on('hide') ? [{ id: 'hide', code: 'if (rows.error) return page.show("Oops!");', fixed: true }] : []),
+    { id: 'show', code: 'page.show(rows);' },
+  ];
+}
+export const FLAW = 'query';       // la riga da trovare
+export const DEFENCE = ['line', 'close', 'check', 'limit'];
+export const GUESS = 0;            // previsione giusta su «L'isola»
+export const APOSTROPHE = 3;       // titoli (texts.js) usati nella difesa: quello con l'apostrofo e quello con la parola «Union»
+export const UNION_TITLE = 2;

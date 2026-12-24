@@ -1,8 +1,8 @@
-# Minigioco SQL injection – Interroga il server (bh_sqli)
+# Minigioco SQL injection – Interroga il server, poi chiudi il buco (bh_sqli)
 
 Specifica dell'attività `bh_sqli` del villaggio Black Hat (id da `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`).
 Autore: claudio (scritta con Claude Code). Rifatta il 2026-12-23: la versione a 4 livelli e l'introduzione animata sono nella cronologia di Git.
-**Stato: introduzione ai comandi e attacco giocabili; difesa e prova finale da fare.**
+**Stato: introduzione ai comandi, attacco e difesa giocabili; prova finale da fare.**
 
 ## 1. In breve
 
@@ -18,22 +18,26 @@ Il giocatore usa un **PC simulato**: sopra il sito di prova di **Boreale Archivi
 2. Perché un apostrofo può trasformare un testo in un comando.
 3. Che cosa può uscire da una ricerca non protetta.
 4. Che si prova solo con un'autorizzazione.
-5. (Parte 2) Che la **query parametrizzata** chiude la falla e i **permessi minimi** limitano il danno.
+5. Che la **query parametrizzata** chiude la falla, perché il testo viaggia separato dalla query.
+6. Che i **permessi minimi** limitano il danno ma non chiudono la falla.
+7. Che vietare parole e nascondere gli errori non corregge il difetto.
 
 ## 3. Le schermate
 
 1. **Messaggi di Iris:** che cosa è successo, che cosa c'è sul PC, l'autorizzazione.
 2. **Allenamento 1 di 2:** `SELECT`, `FROM`, `WHERE`, `AND`.
 3. **Allenamento 2 di 2:** `--` e `UNION`, con una **previsione** prima di accendere `--`.
-4. **Missione:** 5 obiettivi.
+4. **Parte 1, attacca:** 5 obiettivi.
 5. **Ecco come hanno fatto:** riepilogo e promemoria sull'autorizzazione.
+6. **Parte 2, difendi:** 4 obiettivi.
+7. **Il buco è chiuso:** riepilogo e ritorno al gioco.
 
-Le prime tre sono il tutorial (al massimo 3 schermate, RNF-4.5): si saltano solo se l'attività è già completata. Durante la missione *Comandi* riapre l'allenamento.
+Le prime tre sono il tutorial (al massimo 3 schermate, RNF-4.5): si saltano solo se l'attività è già completata; in quel caso si può anche andare subito alla difesa. Durante la missione *Comandi* riapre l'allenamento.
 
 ### Allenamento
 Usa un database diverso, un negozio di giochi, così si imparano i comandi senza vedere la soluzione. La query è divisa in pezzi, ognuno con la sua spiegazione. Il giocatore accende i comandi uno alla volta; la query parte subito e le righe arrivate o sparite sono segnate con «nuova» e «tolta». Anche gli errori sono quelli veri del database.
 
-### Missione
+### Parte 1: attacca
 ```
 ┌ BLACK HAT  SQL injection          📖 Comandi  💡 Aiuto  ✕ Esci ┐
 │ ┌ sito: prova.boreale.example ───────────┐ ┌ Iris: esito ─────┐ │
@@ -65,15 +69,35 @@ Query del sito: `SELECT title, author FROM documents WHERE title LIKE '%…%' AN
 - **Aiuto:** due indizi, poi la soluzione. Dopo 3 ricerche a vuoto lo propone Iris.
 - **Errori:** ogni ricerca a vuoto ha una spiegazione (testo rimasto tra le virgolette, colonne diverse, nome che non esiste…). Nessun punteggio, nessuna penalità.
 
+### Parte 2: difendi
+Stesso PC. Al posto del sito c'è il **codice della ricerca** (`search.js`, 5 righe), sotto resta il registro, a destra il **collaudo**. Le correzioni si accendono e si spengono in basso: il codice cambia davanti al giocatore e il sito si comporta davvero in quel modo.
+
+| # | Richiesta | Soluzione | Raggiunto quando |
+|---|---|---|---|
+| 1 | Trova la riga con il difetto | `const query = …` | si sceglie la riga che incolla il testo |
+| 2 | Chiudi il buco nella ricerca | *Query parametrizzata*, poi *Rilancia gli attacchi* | tutto il collaudo passa |
+| 3 | Prova una ricerca con l'apostrofo | previsione, poi `L'isola` | il sito trova «L'isola dei fari» |
+| 4 | Limita i danni della vecchia pagina | anche *Permessi minimi*, poi *Rilancia gli attacchi* | dalla vecchia pagina non escono più le email |
+
+| Correzione | Che cosa fa | Esito |
+|---|---|---|
+| Query parametrizzata | `LIKE ?` e testo mandato a parte | chiude il buco |
+| Permessi minimi | l'account del sito legge solo `documents` | ferma le email, anche dalla vecchia pagina; i riservati escono ancora |
+| Vieta parole | rifiuta i testi con `UNION` o `--` | un altro attacco passa, e «Union Jack» non si trova più |
+| Nascondi errori | il sito non mostra gli errori | i dati escono lo stesso |
+
+- **Il collaudo** rilancia **gli attacchi scritti dal giocatore** nella parte 1, un attacco che non usa le parole vietate, una ricerca normale («Union Jack») e, nell'ultimo obiettivo, la vecchia pagina. Ogni prova si vede nel registro con la sua query.
+- **La vecchia pagina** (ricerca per autore) ha lo stesso difetto e non si può correggere: serve a capire perché i permessi minimi contano anche quando la ricerca è a posto. Alla fine Iris dice che correggerà anche quella.
+- Ogni combinazione di correzioni si può provare e ha la sua spiegazione. Nessuna penalità.
+
 ## 4. Il database
 
-Legge ed esegue una `SELECT` con `WHERE`, `AND`, `OR`, `NOT`, `LIKE`, confronti, calcoli, `UNION [ALL]`, `ORDER BY`, `LIMIT` e commenti; una sola query per volta. Gli errori hanno le parole di SQLite. Confronto con SQLite 3.55.0 del 2026-12-23: 12.525 query, 12.466 risposte identiche, 57 con un messaggio d'errore diverso e 2 con un risultato diverso (`; ;` e `ORDER BY 3 OR NOT email`).
+Legge ed esegue una `SELECT` con `WHERE`, `AND`, `OR`, `NOT`, `LIKE`, confronti, calcoli, `UNION [ALL]`, `ORDER BY`, `LIMIT` e commenti; una sola query per volta. Conosce i segnaposto `?`, con il valore passato a parte, e gli account che leggono solo alcune tabelle. Gli errori hanno le parole di SQLite. Confronto con SQLite 3.55.0 del 2026-12-23: 12.525 query, 12.466 risposte identiche, 57 con un messaggio d'errore diverso e 2 con un risultato diverso (`; ;` e `ORDER BY 3 OR NOT email`). Il 2026-12-24, stessi 12.525 testi: con l'account limitato 12.462 risposte identiche (2 risultati e 61 messaggi diversi); con la query parametrizzata tutte identiche, e nessuna fa uscire un documento riservato.
 
 Le tabelle: `documents` (title, author, public; 4 pubblici e 2 riservati) e `staff` (name, email; 3 persone).
 
 ## 5. Da fare
 
-- **Parte 2, chiudi il buco**, sullo stesso PC: apri il codice della ricerca, correggilo e rilancia gli stessi attacchi. Due difese giuste su quattro (query parametrizzata e permessi minimi; sbagliate: vietare parole e nascondere gli errori), una previsione, poi la verifica con l'attacco e con la ricerca «L'isola».
 - **Prova finale**, 3 situazioni nuove: accesso di una palestra, pagina già a posto, lista ordinabile.
 
 ## 6. Regole da non perdere

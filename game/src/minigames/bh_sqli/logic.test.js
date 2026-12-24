@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { run, tokens } from './sql.js';
-import { HEAD, TAIL, GOALS, LESSONS, OFFER_AFTER, archive, shop } from './data.js';
+import { HEAD, TAIL, GOALS, LESSONS, OFFER_AFTER, FIXES, FLAW, SAFE_QUERY, BANNED, APOSTROPHE, UNION_TITLE, DEFENCE, GUESS, archive, shop, source } from './data.js';
 import {
   clean, pieces, newGame, current, search, leaked, offersHint, moreHint, HINTS, meaning, newLesson, asking, lessonDone, lessonQuery, flip, compare,
+  respond, newDefence, defenceStep, pickLine, toggleFix, tests, runTests, checkSearch, moreDefenceHint, offersDefenceHint,
 } from './logic.js';
 import texts from './texts.js';
 
@@ -182,6 +183,104 @@ for (const lang of ['it', 'en']) {
       assert.equal(L.pages[i].asks.length, x.steps.length);
       assert.equal(L.pages[i].says.length, x.steps.length);
     });
+  });
+}
+
+// ----- la difesa -----
+test('un segnaposto resta un valore, qualunque testo contenga', () => {
+  const safe = text => run(SAFE_QUERY, db, { params: [`%${text}%`] });
+  assert.deepEqual(safe('L\'isola').rows.map(r => r[0]), ['L\'isola dei fari']);
+  for (const x of ['\' --', '\' OR 1=1 --', '\' UNION SELECT name, email FROM staff --', '\'', '\'; DROP TABLE staff; --', '%', '?']) {
+    const r = safe(x);
+    assert.ok(!r.error, x);
+    assert.ok(r.rows.every(row => !leaked(row, db)), x);
+  }
+});
+
+test('un account limitato non legge le altre tabelle, con l\'errore di SQLite', () => {
+  const as = q => run(q, db, { allow: ['documents'] }).error;
+  assert.equal(as('SELECT name FROM staff;'), 'access to staff.name is prohibited');
+  assert.equal(as('SELECT * FROM staff;'), 'access to staff.name is prohibited');
+  assert.equal(as('SELECT 1 FROM staff;'), 'not authorized');
+  assert.equal(as('SELECT title FROM documents;'), undefined);
+});
+
+const defence = (step, fixes = []) => {
+  const g = newGame(db);
+  for (const x of GOALS) search(g, fill(x.solution, wordOf('it')));
+  return Object.assign(newDefence(g), { step: DEFENCE.indexOf(step), fixes });
+};
+const plain = texts.it.titles[UNION_TITLE];
+const combos = [...Array(2 ** FIXES.length).keys()].map(m => FIXES.filter((f, i) => (m >> i) & 1));
+
+test('la ricerca si chiude solo con la query parametrizzata, e senza il filtro', () => {
+  for (const fixes of combos) {
+    const d = defence('close', fixes), v = runTests(d, plain);
+    assert.equal(v === 'closed', fixes.includes('params') && !fixes.includes('words'), fixes.join());
+    assert.equal(defenceStep(d), v === 'closed' ? 'check' : 'close');
+    if (v !== 'closed') assert.ok(texts.it.defence.verdicts[v], v);
+  }
+});
+
+test('per la vecchia pagina servono anche i permessi minimi', () => {
+  for (const fixes of combos) {
+    const d = defence('limit', fixes), v = runTests(d, plain);
+    assert.equal(v === 'limited', fixes.includes('params') && fixes.includes('rights') && !fixes.includes('words'), fixes.join());
+    assert.equal(defenceStep(d), v === 'limited' ? null : 'limit');
+    if (v !== 'limited') assert.ok(texts.it.defence.verdicts[v], v);
+  }
+});
+
+test('quello che dicono i messaggi è vero', () => {
+  const ok = (step, fixes) => { const d = defence(step, fixes); runTests(d, plain); return Object.fromEntries(d.results.map(x => [x.id, x.ok])); };
+  assert.deepEqual(ok('close', []), { reserved: false, emails: false, other: false, plain: true });
+  assert.deepEqual(ok('close', ['words']), { reserved: true, emails: true, other: false, plain: false });
+  assert.deepEqual(ok('close', ['hide']), { reserved: false, emails: false, other: false, plain: true });
+  assert.deepEqual(ok('close', ['rights']), { reserved: false, emails: true, other: false, plain: true });
+  assert.equal(ok('limit', ['params', 'hide']).old, false);
+  // «Da lì escono ancora i documenti riservati»: anche con i permessi minimi.
+  assert.ok(respond('\' --', db, ['params', 'rights'], 'old').rows.some(r => leaked(r, db)));
+});
+
+test('il collaudo rilancia gli attacchi scritti dal giocatore', () => {
+  const g = newGame(db), mine = ['Mappe', '\'', '\' OR public = 0 --', '\' UNION SELECT \'x\', \'y\' --', 'z\' UNION ALL SELECT email, name FROM staff --'];
+  for (const x of mine) search(g, x);
+  const list = tests(newDefence(g), plain);
+  assert.equal(list[0].text, mine[2]);
+  assert.equal(list[1].text, mine[4]);
+  assert.ok(list.every(x => x.id !== 'old'));
+  assert.equal(tests(newDefence(newGame(db)), plain)[0].text, '\' --', 'chi salta alla difesa usa le soluzioni');
+});
+
+test('il difetto è in una riga sola, e il codice cambia con le correzioni', () => {
+  const d = defence('line');
+  for (const x of source([])) if (x.id !== FLAW) { assert.ok(!pickLine(d, x.id)); assert.ok(texts.it.defence.wrong[x.id]); }
+  assert.ok(offersDefenceHint(d));
+  assert.ok(pickLine(d, FLAW));
+  assert.equal(defenceStep(d), 'close');
+  for (const fixes of combos) {
+    const code = source(fixes);
+    assert.equal(code.some(x => x.fixed), fixes.length > 0);
+    for (const x of code) assert.ok(texts.it.defence[x.fixed ? 'fixedLines' : 'lines'][x.id], x.id);
+    assert.equal(code.map(x => x.code).join().includes(SAFE_QUERY), fixes.includes('params'));
+  }
+  toggleFix(d, 'hide'); toggleFix(d, 'words'); toggleFix(d, 'hide');
+  assert.deepEqual(d.fixes, ['words']);
+});
+
+for (const lang of ['it', 'en']) {
+  test(`la ricerca con l'apostrofo: errore prima, documento dopo (${lang})`, () => {
+    const t = texts[lang], d = archive(t.titles), x = Object.assign(newDefence(newGame(d)), { step: DEFENCE.indexOf('check'), fixes: ['params'], bet: GUESS });
+    assert.ok(respond(t.defence.search, d).error);
+    assert.ok(!checkSearch(x, '\' --', t.titles[APOSTROPHE]).found);
+    assert.equal(defenceStep(x), 'check');
+    const r = checkSearch(x, t.defence.search.replace('\'', '’'), t.titles[APOSTROPHE]);
+    assert.ok(r.found && r.guessed && r.rows.length === 1);
+    assert.equal(defenceStep(x), 'limit');
+    assert.ok(BANNED.test(t.titles[UNION_TITLE]), 'il filtro rifiuta un titolo vero');
+    for (const id of DEFENCE) assert.ok(t.defence.goals[id].hints.length === HINTS);
+    for (let i = 0; i < 5; i++) moreDefenceHint(x);
+    assert.equal(x.hint, HINTS);
   });
 }
 

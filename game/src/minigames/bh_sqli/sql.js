@@ -29,14 +29,15 @@ export function tokens(q) {
     if (m) { add('illegal', a + m[0].length); continue; }
     m = /^[A-Za-z_\u0080-\uffff][\w$\u0080-\uffff]*/.exec(q.slice(i));
     if (m) { const up = m[0].toUpperCase(); if (KEYWORDS.includes(up)) add('kw', a + m[0].length, up); else add('id', a + m[0].length); continue; }
-    m = /^(<>|!=|<=|>=|==|\|\||[=<>+\-*/%(),;])/.exec(q.slice(i));
+    m = /^(<>|!=|<=|>=|==|\|\||[=<>+\-*/%(),;?])/.exec(q.slice(i));
     if (m) add('op', a + m[0].length); else add('illegal', a + 1);
   }
   return out;
 }
 
 // ----- lettura -----
-function parse(q) {
+function parse(q, params) {
+  let bound = 0;
   const list = tokens(q).filter(t => t.t !== 'comment');
   let i = 0;
   const peek = () => { const t = list[i]; if (t?.t === 'illegal') fail(`unrecognized token: "${q.slice(t.a, t.b)}"`); return t; };
@@ -70,6 +71,7 @@ function parse(q) {
     if (take('-')) return { k: 'neg', e: unary() };
     if (take('+')) return unary();
     if (take('(')) { const e = expr(); need(')'); return e; }
+    if (take('?')) return { k: 'val', v: params[bound++] ?? null };   // segnaposto: il valore arriva a parte e resta un valore
     const t = peek();
     if (!t) bad();
     if (t.t === 'num' || t.t === 'str') { i++; return { k: 'val', v: t.v }; }
@@ -138,6 +140,7 @@ function compile(e, table) {
     case 'col': {
       const at = table ? table.cols.findIndex(c => c[0] === lower(e.name)) : -1;
       if (at < 0) { if (e.dq) return () => e.name; fail(`no such column: ${e.name}`); }
+      if (table.denied) fail(`access to ${table.denied}.${table.cols[at][0]} is prohibited`);
       return r => r[at];
     }
     case 'fn': return fail(`no such function: ${e.name}`);
@@ -174,28 +177,30 @@ function compile(e, table) {
 }
 
 // Esegue la query: { cols, rows, ast } oppure { error }.
-export function run(q, db) {
+// params: valori dei segnaposto ?. allow: tabelle che l'account può leggere (se manca, tutte).
+export function run(q, db, { params = [], allow } = {}) {
   try {
-    const ast = parse(q);
+    const ast = parse(q, params);
     if (!ast) return { cols: [], rows: [], ast };
     const parts = ast.parts.map(s => {
       const name = s.from && Object.keys(db).find(n => n === lower(s.from));
       if (s.from && !name) fail(`no such table: ${s.from}`);
-      const table = name ? db[name] : null;
+      const table = name ? { ...db[name], denied: allow && !allow.includes(name) ? name : null } : null;
       const cols = [], get = [];
       for (const e of s.items) {
-        if (e.k === 'star') { if (!table) fail('no tables specified'); table.cols.forEach((c, i) => { cols.push(c[0]); get.push(r => r[i]); }); continue; }
+        if (e.k === 'star') { if (!table) fail('no tables specified'); if (table.denied) fail(`access to ${table.denied}.${table.cols[0][0]} is prohibited`); table.cols.forEach((c, i) => { cols.push(c[0]); get.push(r => r[i]); }); continue; }
         get.push(compile(e, table));
         cols.push(e.as ?? (e.k === 'col' ? e.name : String(e.v ?? '?')));
       }
       const where = s.where && compile(s.where, table);
-      return { cols, rows: () => (table ? table.rows : [[]]).filter(r => !where || bool(where(r))).map(r => get.map(g => g(r))), all: s.all, distinct: s.distinct };
+      return { cols, rows: () => (table ? table.rows : [[]]).filter(r => !where || bool(where(r))).map(r => get.map(g => g(r))), all: s.all, distinct: s.distinct, denied: table?.denied };
     });
     const n = parts[0].cols.length;
     const uniq = rows => rows.filter((r, i) => rows.findIndex(x => x.every((v, j) => order(v, r[j]) === 0)) === i);
     const sorted = rows => [...rows].sort((a, b) => { for (let i = 0; i < n; i++) { const c = order(a[i], b[i]); if (c) return c; } return 0; });
     let rows = null;
     parts.forEach((p, i) => { if (i && p.cols.length !== n) fail(`SELECTs to the left and right of UNION${p.all ? ' ALL' : ''} do not have the same number of result columns`); });
+    if (parts.some(p => p.denied)) fail('not authorized');
     for (const p of parts) {
       const more = p.distinct ? uniq(p.rows()) : p.rows();
       rows = !rows ? more : p.all ? [...rows, ...more] : sorted(uniq([...rows, ...more]));

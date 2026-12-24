@@ -1,10 +1,11 @@
 // Finestra dell'attività. Contratto: LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §3.
 // Attività bh_sqli (SQL injection): un PC con il sito di prova e il registro del suo server. Specifica: docs/blackhat_sqli.md
 import texts from './texts.js';
-import { GOALS, LESSONS, archive, shop, HEAD, TAIL } from './data.js';
+import { GOALS, LESSONS, FIXES, DEFENCE, FLAW, APOSTROPHE, UNION_TITLE, archive, shop, source, HEAD, TAIL } from './data.js';
 import { run } from './sql.js';
 import {
   newGame, current, search, leaked, offersHint, moreHint, HINTS, meaning, newLesson, asking, lessonDone, lessonQuery, flip, compare,
+  newDefence, defenceStep, moreDefenceHint, offersDefenceHint, pickLine, toggleFix, tests, runTests, checkSearch,
 } from './logic.js';
 
 const ID = new URL('.', import.meta.url).pathname.split('/').at(-2);   // nome della cartella
@@ -58,7 +59,7 @@ function el(tag, attrs = {}, ...children) {
 // ---------- la tua attività ----------
 const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 const GUARD = 300;                                                // ms in cui si ignorano i clic dopo un cambio di schermata
-const PACE = { sent: 200, inside: 550, data: 450, out: 850, answer: 300 };   // ms: arrivo, testo tra virgolette, lettura, uscita, risposta
+const PACE = { sent: 200, inside: 550, data: 450, out: 850, answer: 300, test: 650 };   // ms: arrivo, testo tra virgolette, lettura, uscita, risposta, prova del collaudo
 const COLOR = { data: 'd', end: 'q', cmd: 'c', cut: 'x', bad: 'e' };         // pezzo della query → classe in style.css
 
 function start({ root, t, done, nick, finish, signal }) {
@@ -97,6 +98,7 @@ function start({ root, t, done, nick, finish, signal }) {
 
   // ----- schermo: sito, server, finestre sopra -----
   const game = newGame(archive(t.titles));
+  let def = null;                     // la difesa, quando comincia
   const url = el('span', { class: 'url' }, t.host + t.path);
   const input = el('input', {
     'aria-label': t.site.search, placeholder: t.site.search, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', maxlength: '160',
@@ -106,7 +108,7 @@ function start({ root, t, done, nick, finish, signal }) {
   const site = el('div', { class: 'win web' }, el('div', { class: 'tb' }, ...lights(), url),
     el('div', { class: 'page' },
       el('div', { class: 'sitehead' }, el('b', {}, t.site.name),
-        el('form', { onsubmit: e => { e.preventDefault(); send(); } }, input, el('button', {}, t.site.go))),
+        el('form', { onsubmit: e => { e.preventDefault(); if (def) check(); else send(); } }, input, el('button', {}, t.site.go))),
       out));
   const server = el('div', { class: 'win srv' }, el('div', { class: 'tb' }, ...lights(), el('span', { class: 'name' }, t.server.title),
     el('span', { class: 'leg' }, el('span', { class: 'd' }, t.server.data), el('span', { class: 'c' }, t.server.cmd), el('span', { class: 'x' }, t.server.cut))), log);
@@ -116,14 +118,16 @@ function start({ root, t, done, nick, finish, signal }) {
   const irisBox = el('div', { class: 'box iris', 'aria-live': 'polite' });
   const goals = el('ol', { class: 'goals' });
   const cmdBtn = button(t.commands, () => lessons(true), { class: 'cmds' });
-  const helpBtn = button(t.help, () => help(), { class: 'help' });
+  const helpBtn = button(t.help, () => { if (def) defenceHelp(); else help(); }, { class: 'help' });
+  const taskIcon = el('span', { role: 'img', 'aria-label': t.notes }, '📋');
+  const clearBtn = button(t.clear, () => { input.value = ''; if (mouse) input.focus(); }, { class: 'clear' });
+  const part = el('h3', {}, t.mission[0]);
+  const side = el('div', { class: 'box schema' }, el('h3', {}, t.tables.title),
+    el('p', {}, el('code', {}, 'documents'), `: ${t.tables.documents}`), el('p', {}, el('code', {}, 'staff'), `: ${t.tables.staff}`), el('p', {}, t.tables.note));
   const main = el('main', {},
     el('section', { class: 'pc', 'aria-label': t.pc }, el('div', { class: 'desk' }, site, server, over),
-      el('div', { class: 'task' }, el('span', { role: 'img', 'aria-label': t.notes }, '📋'), chips,
-        button(t.clear, () => { input.value = ''; if (mouse) input.focus(); }, { class: 'clear' }), clock)),
-    el('aside', {}, irisBox, el('div', { class: 'box' }, el('h3', {}, t.mission), goals),
-      el('div', { class: 'box schema' }, el('h3', {}, t.tables.title),
-        el('p', {}, el('code', {}, 'documents'), `: ${t.tables.documents}`), el('p', {}, el('code', {}, 'staff'), `: ${t.tables.staff}`), el('p', {}, t.tables.note))));
+      el('div', { class: 'task' }, taskIcon, chips, clearBtn, clock)),
+    el('aside', {}, irisBox, el('div', { class: 'box' }, part, goals), side));
   root.append(
     el('header', {}, el('div', { class: 'logo', 'aria-hidden': 'true' }, 'DB'), el('div', { class: 'heading' }, el('small', {}, t.place), el('h2', {}, t.title)),
       cmdBtn, helpBtn, el('button', { type: 'button', class: 'exit', onclick: () => finish(false) }, t.exit)),
@@ -147,7 +151,7 @@ function start({ root, t, done, nick, finish, signal }) {
     const go = button(t.chat.go, () => lessons(false), { class: 'go' });
     cover(el('div', { class: 'chat' }, el('div', { class: 'win' }, el('div', { class: 'tb' }, ...lights(), t.chat.title),
       el('div', { class: 'msgs' }, ...t.chat.lines.map(x => el('p', {}, say(x))),
-        el('div', { class: 'row' }, ...(done ? [button(t.chat.skip, () => cover(null))] : []), go)))), go);
+        el('div', { class: 'row' }, ...(done ? [button(t.chat.skip, () => cover(null)), button(t.chat.defend, defend)] : []), go)))), go);
   }
 
   // ----- allenamento: i comandi si accendono e si spengono, il database risponde davvero -----
@@ -245,23 +249,19 @@ function start({ root, t, done, nick, finish, signal }) {
     keepFocus();
   }
 
-  async function send() {
-    if (busy) return;
-    busy = true;
-    const r = search(game, input.value);
-    input.value = '';                 // la casella riparte vuota: ogni volta lo schema si riscrive da capo
-    if (mouse) input.focus();
-    const path = `${t.path}?q=${encodeURIComponent(r.text).replace(/%20/g, '+').replace(/'/g, '%27')}`;
-    url.textContent = t.host + path;
-    out.replaceChildren(el('p', { class: 'count' }, t.site.loading));
-    const line = el('div', { class: 'sql' });
-    const entry = el('div', { class: 'ent' }, el('div', { class: 'dim' }, `${new Date().toTimeString().slice(0, 8)}  GET ${path}`));
-    const follow = () => { log.scrollTop = entry.offsetTop - 6; };
+  // ----- registro del server -----
+  function record(title) {
+    const entry = el('div', { class: 'ent' }, el('div', { class: 'dim' }, title));
     log.append(entry);
+    const follow = () => { log.scrollTop = entry.offsetTop - 6; };
     follow();
-    await pause(PACE.sent);
+    return { entry, follow };
+  }
+  // Scrive la query: prima il testo tutto tra le virgolette, come vorrebbe il sito; poi si chiude e il resto esce.
+  async function writeQuery({ entry, follow }, r, slow) {
+    const line = el('div', { class: 'sql' });
     entry.append(line);
-    if (!r.asData && !still) {        // prima tutto tra le virgolette, come vorrebbe il sito; poi il testo si chiude e il resto esce
+    if (slow && !r.asData && !still) {
       paint(line, [['', HEAD], ['data', r.text], ['', TAIL]]);
       follow();
       await pause(PACE.inside);
@@ -269,29 +269,178 @@ function start({ root, t, done, nick, finish, signal }) {
     }
     paint(line, r.parts);
     line.querySelector('.q')?.setAttribute('data-end', t.server.end);
+    if (r.value !== null) entry.append(el('div', { class: 'sql param' }, t.defence.log.value, el('span', { class: 'd' }, r.value)));
     follow();
+  }
+  const failed = r => el('div', { class: 'bad' }, say(t.server.error, { x: r.error }));
+  const results = r => table(r.cols, r.rows.map(x => el('tr', { class: leaked(x, game.db) ? 'leak' : '' }, ...x.map(v => el('td', {}, v === null ? 'NULL' : String(v))))));
+
+  // Una ricerca dal sito, dall'indirizzo in alto alla risposta. ask: esegue la ricerca con le regole della parte in corso.
+  async function browse(ask, after) {
+    if (busy) return;
+    busy = true;
+    const r = ask(input.value);
+    input.value = '';                 // la casella riparte vuota: ogni volta lo schema si riscrive da capo
+    if (mouse) input.focus();
+    const path = `${t.path}?q=${encodeURIComponent(r.text).replace(/%20/g, '+').replace(/'/g, '%27')}`;
+    url.textContent = t.host + path;
+    out.replaceChildren(el('p', { class: 'count' }, t.site.loading));
+    const place = record(`${new Date().toTimeString().slice(0, 8)}  GET ${path}`), { entry, follow } = place;
+    await pause(PACE.sent);
+    await writeQuery(place, r, true);
     await pause(r.asData ? PACE.data : PACE.out);
-    if (r.error) entry.append(el('div', { class: 'bad' }, say(t.server.error, { x: r.error })));
-    else {
-      entry.append(means(r));
-      if (r.rows.length) entry.append(table(r.cols, r.rows.map(x => el('tr', { class: leaked(x, game.db) ? 'leak' : '' }, ...x.map(v => el('td', {}, v === null ? 'NULL' : String(v)))))));
-      entry.append(el('div', { class: 'ok' }, count(r.rows.length, t.server)));
-    }
+    if (r.error) entry.append(failed(r));
+    else entry.append(means(r), ...(r.rows.length ? [results(r)] : []), el('div', { class: 'ok' }, count(r.rows.length, t.server)));
     follow();
     await pause(PACE.answer);
-    out.replaceChildren(...(r.error ? [el('p', { class: 'err' }, el('b', {}, t.site.broken), say(t.site.said, { x: r.error }))]
+    out.replaceChildren(...(r.error ? [el('p', { class: 'err' }, el('b', {}, t.site.broken), def?.fixes.includes('hide') ? t.defence.log.oops : say(t.site.said, { x: r.error }))]
       : [el('p', { class: 'count' }, count(r.rows.length, t.site) + (r.text ? say(t.site.about, { x: r.text }) : '')),
         el('ul', { class: 'res' }, ...r.rows.map(x => el('li', {}, String(x[0] ?? ''), ...(x.length > 1 ? [el('span', {}, ` · ${x[1] ?? ''}`)] : []))))]));
     hinting = false;
-    panel(r.fresh >= 0 ? t.goals[GOALS[r.fresh].id].done : t.why[r.why], r.fresh >= 0);
+    after(r);
     busy = false;
   }
+  const send = () => browse(x => search(game, x), r => panel(r.fresh >= 0 ? t.goals[GOALS[r.fresh].id].done : t.why[r.why], r.fresh >= 0));
 
-  function ending() {
-    const close = button(t.end.close, () => finish(true), { class: 'go' });
+  function recap(w, law, label, fn) {
+    const go = button(label, fn, { class: 'go' });
     cover(el('div', { class: 'chat' }, el('div', { class: 'win' }, el('div', { class: 'tb' }, ...lights(), t.chat.title),
-      el('div', { class: 'msgs' }, el('h3', {}, t.end.title), ...t.end.lines.map(x => el('p', {}, x)), el('p', { class: 'law' }, t.end.law), el('div', { class: 'row' }, close)))), close);
+      el('div', { class: 'msgs' }, el('h3', {}, w.title), ...w.lines.map(x => el('p', {}, x)), el('p', { class: 'law' }, say(law)), el('div', { class: 'row' }, go)))), go);
   }
+  const ending = () => recap(t.end, t.end.law, t.end.go, defend);
+
+  // ----- la difesa: il codice della ricerca prende il posto del sito -----
+  const D = t.defence;
+  const lines = el('ol', { class: 'lines' });
+  const code = el('div', { class: 'win code' }, el('div', { class: 'tb' }, ...lights(), el('span', {}, D.code)), lines);
+  const plain = t.titles[UNION_TITLE];
+  let tried = null;                   // riga toccata per sbaglio
+
+  function defend() {
+    def = newDefence(game);
+    hinting = false;
+    input.value = '';
+    part.textContent = t.mission[1];
+    main.classList.add('defence');
+    side.className = 'box board';
+    cmdBtn.remove();                  // l'allenamento riguarda i comandi dell'attacco
+    log.replaceChildren(el('p', { class: 'dim' }, t.server.ready));
+    drawDefence(D.start);
+    cover(null);
+    (lines.querySelector('button') ?? root).focus();
+  }
+
+  function drawCode(finding) {
+    lines.replaceChildren(...source(def.fixes).map((x, i) => {
+      const inner = [el('i', { 'aria-hidden': 'true' }, String(i + 1)), el('span', {}, el('code', {}, x.code),
+        ...(finding ? (tried === x.id ? [el('small', {}, `✗ ${D.lines[x.id]}`)] : []) : [el('small', {}, x.fixed ? `✓ ${D.fixedLines[x.id]}` : (x.id === FLAW ? '⚠ ' : '') + D.lines[x.id])]))];
+      const kind = finding ? '' : x.fixed ? 'fixed' : x.id === FLAW ? 'flaw' : '';
+      return el('li', { class: kind }, finding ? button(inner, () => {
+        const found = pickLine(def, x.id);
+        tried = found ? null : x.id;
+        hinting = false;
+        drawDefence(found ? D.goals.line.done : D.wrong[x.id], found);
+        (found ? chips.querySelector('button') : lines.querySelectorAll('button')[i]).focus();
+      }) : el('div', {}, ...inner));
+    }));
+  }
+
+  function drawBoard() {
+    side.replaceChildren(el('h3', {}, D.board), el('ul', {}, ...tests(def, plain).map(x => {
+      const done = def.results?.find(y => y.id === x.id);
+      return el('li', { class: done ? (done.ok ? 'yes' : 'no') : '' }, D.tests[x.id], el('b', {}, !done ? D.wait : x.attack ? (done.ok ? D.stopped : D.passes) : done.ok ? D.works : D.broken));
+    })));
+  }
+
+  // Pulsanti in basso: correzioni e collaudo, oppure la previsione, oppure il pezzo pronto per la ricerca.
+  function drawTools(step) {
+    const fixing = step === 'close' || step === 'limit' || !step, betting = step === 'check' && def.bet === null;
+    taskIcon.hidden = clearBtn.hidden = step !== 'check' || betting;
+    if (step === 'line') chips.replaceChildren();
+    else if (betting) {
+      chips.replaceChildren(...D.guesses.map((x, i) => button(x, () => { def.bet = i; drawDefence(`${D.said}${x}.`); if (mouse) input.focus(); }, { class: 'opt' })));
+    } else if (!fixing) chips.replaceChildren(button([el('code', {}, D.search), el('small', {}, t.chips['{word}'])], () => insert(D.search)));
+    else {
+      chips.replaceChildren(...FIXES.map(f => {
+        const on = def.fixes.includes(f);
+        return button([el('b', {}, (on ? D.lit : D.unlit) + D.fixes[f].name), el('small', {}, D.fixes[f].off)], () => {
+          if (busy) return;
+          toggleFix(def, f);
+          hinting = false;
+          drawDefence(def.fixes.includes(f) ? D.fixes[f].on : D.off);
+          chips.querySelectorAll('button')[FIXES.indexOf(f)].focus();
+        }, { class: `fix${on ? ' on' : ''}`, 'aria-pressed': on });
+      }), button(D.run, relaunch, { class: 'go run' }));
+    }
+  }
+
+  function drawDefence(text, good) {
+    const step = defenceStep(def), betting = step === 'check' && def.bet === null, act = [];
+    const w = step && D.goals[step], how = w && (betting ? w.guess : w.how);
+    goals.replaceChildren(...DEFENCE.map((id, i) => el('li', { class: i < def.step ? 'done' : i === def.step ? 'now' : '' },
+      el('i', {}, i < def.step ? '✓' : String(i + 1)), el('span', {}, D.goals[id].text, ...(id === step ? [el('small', { class: 'how' }, how)] : [])))));
+    if (hinting && step) {
+      text = w.hints[def.hint - 1];
+      if (def.hint < w.hints.length) act.push(button(t.hint.more, () => { moreDefenceHint(def); drawDefence(); }, { class: 'use' }));
+    } else {
+      last = text ?? last;
+      text = last;
+      if (offersDefenceHint(def)) act.push(button(t.hint.offer, defenceHelp, { class: 'use' }));
+    }
+    if (!step) act.push(button(D.end.next, () => recap(D.end, D.end.bye, t.end.close, () => finish(true)), { class: 'go' }));
+    irisBox.className = `box iris${good ? ' good' : ''}`;
+    irisBox.replaceChildren(el('div', { class: 'say' }, el('p', {}, el('b', {}, t.iris), text),
+      ...(step ? [el('p', { class: 'next' }, el('b', {}, `▸ ${def.step + 1}/${DEFENCE.length} `), hinting ? `${w.text}.` : how)] : [])),
+      ...(act.length ? [el('div', { class: 'act' }, ...act)] : []));
+    helpBtn.disabled = !step;
+    // La ricerca si prova dal sito, il resto si fa sul codice.
+    const top = step === 'check' ? site : code;
+    if (!top.isConnected) (step === 'check' ? code : site).replaceWith(top);
+    main.classList.toggle('finding', step === 'line');
+    if (step !== 'check') drawCode(step === 'line');
+    drawBoard();
+    drawTools(step);
+    keepFocus();
+  }
+  function defenceHelp() { if (busy || !defenceStep(def)) return; if (!def.hint) moreDefenceHint(def); hinting = true; drawDefence(); }
+
+  // Rilancia gli attacchi: ogni prova si vede nel registro, con la sua query e il suo esito.
+  async function relaunch() {
+    if (busy) return;
+    busy = true;
+    chips.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    root.focus();
+    const step = defenceStep(def), verdict = runTests(def, plain), all = def.results;
+    log.replaceChildren();
+    let first = null;
+    for (const x of all) {
+      const place = record(say(D.log.test, { x: D.tests[x.id] })), { entry, follow } = place, r = x.r;
+      if (r.refused) entry.append(el('div', { class: 'sql' }, el('span', { class: 'd' }, r.text)), el('div', { class: 'dim' }, D.log.refused));
+      else {
+        await writeQuery(place, r, false);
+        entry.append(r.error ? failed(r) : means(r));
+      }
+      const names = [...new Set(x.out.map(row => String(x.id === 'reserved' || x.id === 'other' ? row[0] : row.find(v => /@/.test(v)) ?? row[0])))];
+      entry.append(el('div', { class: x.ok ? 'ok' : 'bad' }, x.attack ? (x.ok ? D.log.stopped : say(D.log.passes, { x: names.join(', ') })) : x.ok ? D.log.works : D.log.broken));
+      follow();
+      if (!x.ok) first ??= follow;
+      await pause(PACE.test);
+    }
+    if (first) first(); else if (step === 'close') log.scrollTop = 0;
+    hinting = false;
+    busy = false;
+    const good = verdict === 'closed' || verdict === 'limited';
+    drawDefence(good ? D.goals[verdict === 'closed' ? 'close' : 'limit'].done : D.verdicts[verdict], good);
+    (defenceStep(def) ? (chips.querySelector(good ? 'button' : '.run') ?? root) : irisBox.querySelector('.go')).focus();
+  }
+
+  const check = () => {
+    if (def.bet === null) return;     // prima la previsione
+    browse(x => checkSearch(def, x, t.titles[APOSTROPHE]), r => {
+      drawDefence(r.found ? (r.guessed ? D.right : D.wrongBet) + D.goals.check.done : D.retry, r.found);
+      if (r.found) (chips.querySelector('button') ?? root).focus();
+    });
+  };
 
   panel(t.start);
   chat();
