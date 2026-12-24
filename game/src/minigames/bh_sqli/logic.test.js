@@ -52,13 +52,13 @@ test('nessun testo blocca il database', () => {
   for (const a of bits) for (const b of bits) for (const c of ['', '\' ', 'UNION ']) {
     const text = `${c}${a} ${b}`, r = ask(text), q = HEAD + text + TAIL;
     assert.ok(typeof r.error === 'string' || Array.isArray(r.rows), text);
-    assert.equal(pieces(q, HEAD.length, HEAD.length + text.length).map(p => p[1]).join(''), q, text);
+    assert.equal(pieces(q, [HEAD.length, HEAD.length + text.length]).map(p => p[1]).join(''), q, text);
     assert.ok(tokens(q).every(t => t.b > t.a), text);
   }
 });
 
 // ----- che cosa si vede nel registro -----
-const kinds = text => { const q = HEAD + text + TAIL; return pieces(q, HEAD.length, HEAD.length + text.length).slice(1).map(([k, s]) => [k, s]); };
+const kinds = text => { const q = HEAD + text + TAIL; return pieces(q, [HEAD.length, HEAD.length + text.length]).slice(1).map(([k, s]) => [k, s]); };
 test('il testo tra le virgolette è un dato, quello che esce è un comando', () => {
   assert.deepEqual(kinds('Mappe'), [['data', 'Mappe'], ['', TAIL]]);
   assert.deepEqual(kinds('UNION --'), [['data', 'UNION --'], ['', TAIL]]);

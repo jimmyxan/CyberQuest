@@ -71,7 +71,7 @@ function parse(q, params) {
     if (take('-')) return { k: 'neg', e: unary() };
     if (take('+')) return unary();
     if (take('(')) { const e = expr(); need(')'); return e; }
-    if (take('?')) return { k: 'val', v: params[bound++] ?? null };   // segnaposto: il valore arriva a parte e resta un valore
+    if (take('?')) return { k: 'val', v: params[bound++] ?? null, bound: true };   // segnaposto: il valore arriva a parte e resta un valore
     const t = peek();
     if (!t) bad();
     if (t.t === 'num' || t.t === 'str') { i++; return { k: 'val', v: t.v }; }
@@ -193,27 +193,31 @@ export function run(q, db, { params = [], allow } = {}) {
         cols.push(e.as ?? (e.k === 'col' ? e.name : String(e.v ?? '?')));
       }
       const where = s.where && compile(s.where, table);
-      return { cols, rows: () => (table ? table.rows : [[]]).filter(r => !where || bool(where(r))).map(r => get.map(g => g(r))), all: s.all, distinct: s.distinct, denied: table?.denied };
+      return { cols, table, pick: () => (table ? table.rows : [[]]).filter(r => !where || bool(where(r))), row: r => get.map(g => g(r)), all: s.all, distinct: s.distinct, denied: table?.denied };
     });
     const n = parts[0].cols.length;
     const uniq = rows => rows.filter((r, i) => rows.findIndex(x => x.every((v, j) => order(v, r[j]) === 0)) === i);
     const sorted = rows => [...rows].sort((a, b) => { for (let i = 0; i < n; i++) { const c = order(a[i], b[i]); if (c) return c; } return 0; });
-    let rows = null;
     parts.forEach((p, i) => { if (i && p.cols.length !== n) fail(`SELECTs to the left and right of UNION${p.all ? ' ALL' : ''} do not have the same number of result columns`); });
     if (parts.some(p => p.denied)) fail('not authorized');
+    const single = parts.length === 1, from = new Map();          // riga uscita → riga della tabella: ORDER BY può usare anche colonne non mostrate
+    let rows = null;
     for (const p of parts) {
-      const more = p.distinct ? uniq(p.rows()) : p.rows();
+      const all = p.pick().map(r => { const x = p.row(r); from.set(x, r); return x; }), more = p.distinct ? uniq(all) : all;
       rows = !rows ? more : p.all ? [...rows, ...more] : sorted(uniq([...rows, ...more]));
     }
     if (ast.order.length) {
       const nth = i => `${i}${['th', 'st', 'nd', 'rd'][i % 10 > 3 || (i % 100 > 10 && i % 100 < 14) ? 0 : i % 10]}`;
       const keys = ast.order.map(({ e, down }, i) => {
-        let at = e.k === 'val' && Number.isInteger(e.v) ? e.v - 1 : e.k === 'col' ? parts[0].cols.findIndex(c => lower(c) === lower(e.name)) : -2;
-        if (e.k === 'val' && Number.isInteger(e.v) && (at < 0 || at >= n)) fail(`${nth(i + 1)} ORDER BY term out of range - should be between 1 and ${n}`);
-        if (at === -1) fail(parts.length > 1 ? `${nth(i + 1)} ORDER BY term does not match any column in the result set` : `no such column: ${e.name}`);
-        return { at, down };
-      }).filter(k => k.at >= 0);
-      rows = [...rows].sort((a, b) => { for (const { at, down } of keys) { const c = order(a[at], b[at]); if (c) return down ? -c : c; } return 0; });
+        const x = e.k === 'neg' ? { ...e.e, v: -e.e.v } : e, place = x.k === 'val' && !x.bound && Number.isInteger(x.v);
+        const at = place ? x.v - 1 : e.k === 'col' ? parts.map(p => p.cols.findIndex(c => lower(c) === lower(e.name))).find(k => k >= 0) ?? -1 : -1;
+        if (place && (at < 0 || at >= n)) fail(`${nth(i + 1)} ORDER BY term out of range - should be between 1 and ${n}`);
+        if (at >= 0) return { key: r => r[at], down };
+        if (!single) fail(`${nth(i + 1)} ORDER BY term does not match any column in the result set`);
+        const f = compile(e, parts[0].table);
+        return { key: r => f(from.get(r)), down };
+      });
+      rows = [...rows].sort((a, b) => { for (const { key, down } of keys) { const c = order(key(a), key(b)); if (c) return down ? -c : c; } return 0; });
     }
     if (ast.limit) { const l = compile(ast.limit, null)([]); if (typeof l !== 'number') fail('datatype mismatch'); if (l >= 0) rows = rows.slice(0, l); }
     return { cols: parts[0].cols, rows, ast };

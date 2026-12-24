@@ -876,3 +876,12 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (`play` e `prova.html` non modificati); CLAUDE.md §6.3, §6.4, §6.7, §6.8.
 - Controlli: 31 test superati, con tutte le 16 combinazioni di correzioni. Confronto con SQLite 3.55.0 su 12.525 testi: con l'account limitato 12.462 risposte identiche, con la query parametrizzata tutte identiche e nessun documento riservato. Con Chromium: attacco e difesa completi in italiano e inglese a 1280 × 720 e 844 × 390, solo tastiera, Esci (anche durante il collaudo), Esc, clic veloci: controlli di `prova.html` tutti superati. Nessuna mappa toccata.
 - Da fare / aperto: prova finale con 3 situazioni nuove; prova su uno smartphone vero e con chi non conosce SQL; campo `sqli` del salvataggio. Nessuna pull request senza conferma di claudio.
+
+## 2026-12-24 – Attività bh_sqli: rifacimento, passo 4, la prova finale
+- Branch: `claude/project-thread-86mz5r`
+- Cosa: terza e ultima parte, tre pagine di tre siti inventati: accesso di una palestra, ricerca di una biblioteca già a posto, elenco ordinabile di un mercatino. Per ognuna si prova la pagina, si dà un verdetto (la riga con il difetto o «La pagina è a posto») e, se serve, si sceglie una correzione su tre e si rilanciano gli attacchi. Il database ora ordina anche per colonne non mostrate, e «Il server capisce» spiega anche ordine e limite. Chi ha già completato l'attività può andare subito alla prova finale.
+- Perché: via di claudio ("si mi piace, prosegui"), con i tre casi proposti nel messaggio precedente.
+- File: `game/src/minigames/bh_sqli/` (`final.js` e `final.test.js` nuovi, `index.js`, `logic.js`, `sql.js`, `texts.js`, `style.css`, `logic.test.js`, `MANUALE.md`), `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (`play` e `prova.html` non modificati); CLAUDE.md §6.3, §6.4, §6.7, §6.8.
+- Controlli: 43 test superati. Confronto con SQLite 3.55.0: 12.467 risposte identiche su 12.525 e 9.833 su 10.603 query nuove; quasi tutte le altre cambiano solo nel messaggio d'errore. Con Chromium: partita completa in italiano e inglese a 1280 × 720 e 844 × 390, solo tastiera, Esci, Esc, clic veloci: controlli di `prova.html` tutti superati. Nessuna mappa toccata.
+- Da fare / aperto: prova su uno smartphone vero e con chi non conosce SQL; campo `sqli` del salvataggio. Nessuna pull request senza conferma di claudio.

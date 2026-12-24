@@ -8,16 +8,17 @@ export const clean = text => text.replace(/[‘’]/g, '\'').replace(/—/g, '--
 
 // Divide la query in pezzi [tipo, testo], con la stessa lettura che fa il database.
 // '' = del sito, data = testo, end = la virgoletta con cui il giocatore chiude il testo, cmd = comando, cut = ignorato, bad = illeggibile.
-export function pieces(q, a, b) {
+// spans: dove comincia e dove finisce ogni testo del giocatore.
+export function pieces(q, ...spans) {
   const list = tokens(q), out = [];
-  const closing = list.find(x => x.t === 'str' && x.a < a && x.b > a && x.b <= b);
+  const closing = spans.map(([a, b]) => list.find(x => x.t === 'str' && x.a < a && x.b > a && x.b <= b)).filter(Boolean);
   for (let i = 0; i < q.length; i++) {
-    const x = list.find(y => i >= y.a && i < y.b), mine = i >= a && i < b;
+    const x = list.find(y => i >= y.a && i < y.b), mine = spans.find(([a, b]) => i >= a && i < b);
     let kind = 'cmd';
-    if (closing && i === closing.b - 1) kind = 'end';
+    if (closing.some(c => i === c.b - 1)) kind = 'end';
     else if (x?.t === 'comment' && (!mine || i >= x.a + 2)) kind = 'cut';
     else if (!mine) kind = x?.t === 'illegal' ? 'bad' : '';
-    else if (x && x.a < a && x.t !== 'illegal') kind = 'data';
+    else if (x && x.a < mine[0] && x.t !== 'illegal') kind = 'data';
     if (out.length && out.at(-1)[0] === kind) out.at(-1)[1] += q[i]; else out.push([kind, q[i]]);
   }
   return out;
@@ -30,8 +31,9 @@ export function respond(text, db, fixes = [], page = 'search') {
   const head = page === 'old' ? OLD_HEAD : HEAD, value = on('params') ? `%${text}%` : null;
   const query = value === null ? head + text + TAIL : SAFE_QUERY;
   const r = run(query, db, { params: [value], allow: on('rights') ? ['documents'] : undefined });
-  const parts = value === null ? pieces(query, head.length, head.length + text.length) : [['', query]];
-  return Object.assign(r, { text, value, parts, asData: !parts.some(([k]) => k === 'cmd' || k === 'end'), ignored: parts.some(([k]) => k === 'cut') });
+  const parts = value === null ? pieces(query, [head.length, head.length + text.length]) : [['', query]];
+  const typed = value === null ? [['', head], ['data', text], ['', TAIL]] : parts;     // il testo prima di essere letto: tutto dato
+  return Object.assign(r, { text, values: value === null ? [] : [value], typed, parts, asData: !parts.some(([k]) => k === 'cmd' || k === 'end'), ignored: parts.some(([k]) => k === 'cut') });
 }
 
 // used: le query con cui il giocatore ha raggiunto ogni obiettivo. Nella difesa si rilanciano quelle.
@@ -88,6 +90,7 @@ export function meaning(ast, ignored, w) {
     }
     if (e.k === 'not') return fill(w.not, { x: condition(e.e) });
     if (e.k === 'null') return fill(e.no ? w.notNull : w.isNull, { a: value(e.e) });
+    if (e.k === 'cmp' && e.o === '=' && e.r.k === 'val' && e.r.v === '') return fill(w.blank, { a: value(e.l) });
     if (e.k === 'cmp') return `${value(e.l)} ${e.o} ${value(e.r)}`;
     if (e.k !== 'like') return value(e);
     const a = value(e.l);
@@ -98,7 +101,9 @@ export function meaning(ast, ignored, w) {
   };
   const text = ast.parts.map((s, i) => fill(i ? w.add : w.give, { cols: join(s.items.map(x => (x.k === 'star' ? w.all : value(x)))) })
     + (s.from ? fill(w.from, { table: s.from }) : '') + (s.where ? fill(w.where, { x: condition(s.where) }) : '') + '.').join(' ');
-  return ignored ? `${text} ${w.ignored}` : text;
+  const more = [...(ast.order.length ? [fill(w.order, { x: join(ast.order.map(o => (o.down ? fill(w.down, { x: value(o.e) }) : value(o.e)))) })] : []),
+    ...(ast.limit ? [fill(w.limit, { n: value(ast.limit) })] : []), ...(ignored ? [w.ignored] : [])];
+  return [text, ...more].join(' ');
 }
 
 // ----- allenamento -----
@@ -107,7 +112,7 @@ export const asking = l => !!LESSONS[l.page].guess && l.bet === null;           
 export const lessonDone = l => l.step === LESSONS[l.page].steps.length;
 export function lessonQuery(l, codeOf) {
   const query = `${LESSONS[l.page].cards.filter(c => l.on.includes(c.id)).map(codeOf).join(' ')};`, at = query.indexOf('--');
-  return { query, cut: at >= 0, parts: pieces(query, at, at < 0 ? at : at + 2) };
+  return { query, cut: at >= 0, parts: pieces(query, [at, at < 0 ? at : at + 2]) };
 }
 // Accende o spegne un comando. Esito: 'step' (passo riuscito), 'slip' (AND senza il suo WHERE), 'free'.
 export function flip(l, id, db, codeOf) {

@@ -189,6 +189,23 @@
 #mg-bh_sqli .board .no { border-color: #fb7185; background: #2a0f17; }
 #mg-bh_sqli .board .no b { color: #fecdd3; }
 
+/* la prova finale: pagine di altri siti */
+#mg-bh_sqli .gym .sitehead b { color: #9a3412; }
+#mg-bh_sqli .gym form button { background: #9a3412; border-color: #9a3412; }
+#mg-bh_sqli .library .sitehead b { color: #166534; }
+#mg-bh_sqli .library form button { background: #166534; border-color: #166534; }
+#mg-bh_sqli .market .sitehead b { color: #6b21a8; }
+#mg-bh_sqli .market form button { background: #6b21a8; border-color: #6b21a8; }
+#mg-bh_sqli .gym input[name=code] { flex: 0 1 130px; }
+#mg-bh_sqli .market form code { align-self: center; font-size: 15px; color: #334155; }
+#mg-bh_sqli .sorts { display: flex; gap: 8px; margin-top: 7px; }
+#mg-bh_sqli .sorts button { background: #f1f5f9; border-color: #64748b; color: #1e293b; }
+#mg-bh_sqli .page .in { color: #166534; font-size: 16px; font-weight: 700; }
+#mg-bh_sqli .chips .fine { border: 2px solid #4ade80; background: #0c2a1c; }
+#mg-bh_sqli .board .cols { font-size: 13.5px; color: #dbeafe; }
+#mg-bh_sqli .board .cols code { color: #a5f3fc; font: 600 13.5px ui-monospace, Consolas, monospace; }
+#mg-bh_sqli .board .cols + .cols { margin-top: 3px; }
+
 @media (max-height: 680px) {
   #mg-bh_sqli .lbody { padding: 9px 12px; gap: 9px; }
   #mg-bh_sqli .text { font-size: 15px; gap: 6px; }
@@ -207,6 +224,12 @@
   #mg-bh_sqli .finding .desk { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
   #mg-bh_sqli .finding .srv, #mg-bh_sqli .finding .code .tb { display: none; }
   #mg-bh_sqli .finding .lines button { min-height: 40px; margin-bottom: 1px; }
+  #mg-bh_sqli .judging .lines button { min-height: 40px; margin-bottom: 2px; }
+  #mg-bh_sqli .gym form { flex-wrap: wrap; gap: 5px; }
+  #mg-bh_sqli .gym input[name=email] { flex: 1 0 100%; }
+  #mg-bh_sqli .gym input[name=code] { flex: 1; }
+  #mg-bh_sqli .market form code { font-size: 12.5px; }
+  #mg-bh_sqli .sorts { margin-top: 4px; }
   #mg-bh_sqli .chips .fix, #mg-bh_sqli .chips .opt, #mg-bh_sqli .chips .run { font-size: 13px; }
   #mg-bh_sqli header { height: 44px; padding: 0 8px; }
   #mg-bh_sqli .logo, #mg-bh_sqli header small { display: none; }

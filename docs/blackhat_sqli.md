@@ -2,7 +2,7 @@
 
 Specifica dell'attività `bh_sqli` del villaggio Black Hat (id da `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`).
 Autore: claudio (scritta con Claude Code). Rifatta il 2026-12-23: la versione a 4 livelli e l'introduzione animata sono nella cronologia di Git.
-**Stato: introduzione ai comandi, attacco e difesa giocabili; prova finale da fare.**
+**Stato: completa: introduzione ai comandi, attacco, difesa e prova finale. Da provare su uno smartphone vero.**
 
 ## 1. In breve
 
@@ -21,6 +21,8 @@ Il giocatore usa un **PC simulato**: sopra il sito di prova di **Boreale Archivi
 5. Che la **query parametrizzata** chiude la falla, perché il testo viaggia separato dalla query.
 6. Che i **permessi minimi** limitano il danno ma non chiudono la falla.
 7. Che vietare parole e nascondere gli errori non corregge il difetto.
+8. Che va mandato a parte **ogni** valore, e che per i nomi di colonna serve un **elenco di scelte ammesse**.
+9. Che anche l'indirizzo della pagina arriva da chi usa il sito, e che un tentativo nel registro non è un attacco riuscito.
 
 ## 3. Le schermate
 
@@ -30,9 +32,11 @@ Il giocatore usa un **PC simulato**: sopra il sito di prova di **Boreale Archivi
 4. **Parte 1, attacca:** 5 obiettivi.
 5. **Ecco come hanno fatto:** riepilogo e promemoria sull'autorizzazione.
 6. **Parte 2, difendi:** 4 obiettivi.
-7. **Il buco è chiuso:** riepilogo e ritorno al gioco.
+7. **Il buco è chiuso:** riepilogo.
+8. **Parte 3, prova finale:** 3 casi.
+9. **Tre casi su tre:** riepilogo e ritorno al gioco.
 
-Le prime tre sono il tutorial (al massimo 3 schermate, RNF-4.5): si saltano solo se l'attività è già completata; in quel caso si può anche andare subito alla difesa. Durante la missione *Comandi* riapre l'allenamento.
+Le prime tre sono il tutorial (al massimo 3 schermate, RNF-4.5): si saltano solo se l'attività è già completata; in quel caso si può anche andare subito alla difesa o alla prova finale. Durante la missione *Comandi* riapre l'allenamento.
 
 ### Allenamento
 Usa un database diverso, un negozio di giochi, così si imparano i comandi senza vedere la soluzione. La query è divisa in pezzi, ognuno con la sua spiegazione. Il giocatore accende i comandi uno alla volta; la query parte subito e le righe arrivate o sparite sono segnate con «nuova» e «tolta». Anche gli errori sono quelli veri del database.
@@ -90,15 +94,34 @@ Stesso PC. Al posto del sito c'è il **codice della ricerca** (`search.js`, 5 ri
 - **La vecchia pagina** (ricerca per autore) ha lo stesso difetto e non si può correggere: serve a capire perché i permessi minimi contano anche quando la ricerca è a posto. Alla fine Iris dice che correggerà anche quella.
 - Ogni combinazione di correzioni si può provare e ha la sua spiegazione. Nessuna penalità.
 
+### Parte 3: prova finale
+Tre siti inventati, ognuno con il suo messaggio, il suo permesso e il suo database. Ogni caso ha gli stessi passi, così la richiesta non rivela quale pagina è a posto:
+1. **Prova la pagina** e guarda nel registro come arriva il testo. Poi *Guarda il codice*.
+2. **Verdetto:** la riga con il difetto, oppure *La pagina è a posto*. Si può tornare alla pagina.
+3. **Correzione**, se serve: una su tre, poi *Rilancia gli attacchi*.
+
+| Caso | La pagina | Verdetto | Correzione giusta | Le altre |
+|---|---|---|---|---|
+| Accesso della palestra | email e codice incollati in `WHERE email = '…' AND code = '…'`; bisogna aprire l'account di Sara senza il codice | `const query = …` | *Tutto a parte*: due segnaposto | *Codice a parte*: si passa dall'email. *Vieta --*: passa un attacco che non lo usa |
+| Ricerca della biblioteca | già con il segnaposto; nel registro del sito vero ci sono ricerche sospette | la pagina è a posto | nessuna | |
+| Elenco del mercatino | nessuna casella: due pulsanti scrivono una parola nell'indirizzo, incollata dopo `ORDER BY` | `const query = …` | *Solo scelte ammesse*: `title` o `price` | *A parte*: gli attacchi si fermano, ma l'elenco non si ordina più. *Vieta parole*: gli attacchi non le usano |
+
+- Il codice mostrato è ricavato dalla stessa query che viene eseguita, e ogni esito viene dal collaudo.
+- Nella palestra si entra con un codice della tessera, non con una password: come si conservano le password è un altro argomento.
+- Nel mercatino la colonna riservata `cost` non si vede mai: si vede l'elenco nell'ordine dei costi, che basta a rivelare un'informazione.
+- Soluzioni della prova: `sara@vega.example' --` · un testo con un apostrofo · `cost`. Ogni verdetto sbagliato ha una spiegazione; tre aiuti per passo.
+
 ## 4. Il database
 
-Legge ed esegue una `SELECT` con `WHERE`, `AND`, `OR`, `NOT`, `LIKE`, confronti, calcoli, `UNION [ALL]`, `ORDER BY`, `LIMIT` e commenti; una sola query per volta. Conosce i segnaposto `?`, con il valore passato a parte, e gli account che leggono solo alcune tabelle. Gli errori hanno le parole di SQLite. Confronto con SQLite 3.55.0 del 2026-12-23: 12.525 query, 12.466 risposte identiche, 57 con un messaggio d'errore diverso e 2 con un risultato diverso (`; ;` e `ORDER BY 3 OR NOT email`). Il 2026-12-24, stessi 12.525 testi: con l'account limitato 12.462 risposte identiche (2 risultati e 61 messaggi diversi); con la query parametrizzata tutte identiche, e nessuna fa uscire un documento riservato.
+Legge ed esegue una `SELECT` con `WHERE`, `AND`, `OR`, `NOT`, `LIKE`, confronti, calcoli, `UNION [ALL]`, `ORDER BY`, `LIMIT` e commenti; una sola query per volta. Conosce i segnaposto `?`, con il valore passato a parte, e gli account che leggono solo alcune tabelle. Gli errori hanno le parole di SQLite. Confronto con SQLite 3.55.0 del 2026-12-23: 12.525 query, 12.466 risposte identiche, 57 con un messaggio d'errore diverso e 2 con un risultato diverso (`; ;` e `ORDER BY 3 OR NOT email`). Il 2026-12-24, stessi 12.525 testi: con l'account limitato 12.462 risposte identiche (2 risultati e 61 messaggi diversi); con la query parametrizzata tutte identiche, e nessuna fa uscire un documento riservato. Per la prova finale `ORDER BY` usa anche colonne non mostrate ed espressioni: rifatte le 12.525 query (12.467 identiche, 1 risultato e 57 messaggi diversi) e 10.603 query nuove sulle tabelle della palestra e del mercatino (9.833 identiche, 759 con un messaggio diverso, 11 con un risultato diverso, tutte con `+` davanti a una colonna dopo una `UNION`).
 
 Le tabelle: `documents` (title, author, public; 4 pubblici e 2 riservati) e `staff` (name, email; 3 persone).
 
+Tabelle della prova finale: `members` (name, email, code), `books` (title, author) con `readers` (name, email), `items` (title, price, cost).
+
 ## 5. Da fare
 
-- **Prova finale**, 3 situazioni nuove: accesso di una palestra, pagina già a posto, lista ordinabile.
+- Prova su uno smartphone vero e con chi non conosce SQL: durata e punti in cui si ferma.
 
 ## 6. Regole da non perdere
 
