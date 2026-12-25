@@ -6,6 +6,7 @@ Le voci più recenti stanno in fondo. Le regole del gruppo restano quelle del `C
 
 **Formato di una voce**
 ```
+
 ## AAAA-MM-GG – <titolo breve>
 - Branch: <villaggio>/<argomento>   (CLAUDE.md §4)
 - Cosa: ...
@@ -394,6 +395,96 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: §5 (il `.vercelignore` esclude documenti e strumenti), §9 (`vercel deploy --dry` non deve elencare documenti).
 - Da fare / aperto: l'atlante nella cartella condivisa (§6.1) resta in sospeso per scelta.
 
+## 2026-12-22 – Attività bh_sqli: specifica e livello 1 giocabile
+- Branch: `claude/project-thread-86mz5r`
+- Cosa:
+  - `docs/blackhat_sqli.md`: specifica dell'attività SQL injection in 4 livelli. I primi tre seguono le fasi osserva, attacca, correggi, riprova; il quarto è una revisione di sola difesa.
+  - `game/src/minigames/bh_sqli/`: livello 1 (accesso) giocabile, in italiano e inglese, con test e manuale. Stesso stile di `bh_ssh`.
+- Perché: richiesta di un minigioco che spieghi la SQL injection con una parte di attacco e una di difesa, dalle query semplici a quelle parametrizzate, usando SQL come linguaggio.
+- File: `docs/blackhat_sqli.md`, `game/src/minigames/bh_sqli/*` (nuovi), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §1–§6; §6.7 (nessuna digitazione), §6.8 (attacchi simulati, colore sempre con etichetta).
+- Controlli: `node --test` → 15 su 15; prove della guida §5 in Chromium a 1280 × 720 e 844 × 390, tutte superate per il livello 1. Mappe non toccate.
+- Da fare / aperto:
+  - livelli 2, 3 e 4; fino ad allora l'attività non va integrata;
+  - il terminale è all'esterno di DATA: proposta di spostarlo nell'interno `house_bh_sqli`, ancora da creare;
+  - nome dell'NPC Iris da confermare; prova su uno smartphone vero.
+
+## 2026-12-22 – Attività bh_sqli: seconda versione del livello 1
+- Branch: `claude/project-thread-86mz5r`
+- Cosa:
+  - schermata rifatta: richiesta fissa e grande in alto, tre riquadri da sinistra a destra (sito, query, database), esito dell'ultima mossa in una riga separata in fondo;
+  - mini lezione di SQL in 4 passi da giocare, prima del livello 1;
+  - attacco diviso in 4 passi, ognuno con una sola richiesta;
+  - tabella `users` sempre in vista, con ogni condizione vera o falsa riga per riga;
+  - spiegazione al tocco per ogni pezzo della query;
+  - richieste riscritte: una sola azione, verbo all'inizio. Il tutorial non cambia.
+- Perché: nella prova di claudio la domanda spariva al primo clic, i riquadri non convincevano e l'attacco non era intuitivo per chi non conosce SQL.
+- File: `game/src/minigames/bh_sqli/*`, `docs/blackhat_sqli.md` (§3–6, §11, §12), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §1–§6 (tutorial di 3 schermate, pulsanti di almeno 44 px); §6.7, §6.8.
+- Controlli: `node --test` → 16 su 16; prove della guida §5 in Chromium a 1280 × 720 e 844 × 390, italiano e inglese. Mappe non toccate.
+- Da fare / aperto: livelli 2–4 con guida che diminuisce; prova su uno smartphone vero; i punti della voce precedente.
+
+## 2026-12-22 – Attività bh_sqli: clic più pronti
+- Branch: `claude/project-thread-86mz5r`
+- Cosa: durante il gioco i clic non si ignorano più per 300 ms dopo ogni passo. Il doppio clic e l'Invio tenuto premuto valgono comunque una volta sola; ripetere la stessa scelta sbagliata non conta come nuovo errore.
+- Perché: claudio trovava il gioco lento. Il disegno di ogni passo richiede pochi millisecondi; i clic veloci invece andavano persi.
+- File: `game/src/minigames/bh_sqli/` (`index.js`, `logic.js`, `logic.test.js`, `MANUALE.md`), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §5, prova 9 (clic veloci).
+- Controlli: `node --test` → 16 su 16; prove in Chromium a 1280 × 720 e 844 × 390.
+- Da fare / aperto: come nella voce precedente.
+
+## 2026-12-22 – Attività bh_sqli: livelli 2, 3 e 4, prova senza guida, Iris
+- Branch: `claude/project-thread-86mz5r`
+- Cosa:
+  - prova senza guida alla fine del livello 1: stessa falla su un'altra pagina, con tutte le tessere insieme;
+  - Iris interviene nei momenti chiave, tra un livello e l'altro e nel rapporto finale;
+  - livello 2 (catalogo, `UNION`), livello 3 (pagina che risponde solo sì o no), livello 4 (revisione di cinque pagine);
+  - riepilogo tra i livelli e rapporto finale; tolta la frase "Questa è una bozza";
+  - chi ha già completato l'attività sceglie il livello da cui ripartire.
+- Perché: claudio ha approvato la prova senza guida e gli interventi di Iris, e ha chiesto di continuare con il resto.
+- File: `game/src/minigames/bh_sqli/*` (nuovi `state.js` e `levels.js`), `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: guida dei minigiochi §1–§6; §6.3 (logica senza DOM), §6.7, §6.8.
+- Differenze dalla specifica precedente, ora aggiornata: nel livello 2 le tessere si compongono liberamente invece che in tre caselle; nel livello 3 non c'è la domanda iniziale senza risposta sbagliata; nel livello 4 una scheda sbagliata si riprova subito invece di tornare in fondo.
+- Controlli: `node --test` → 26 su 26; 1302 query confrontate con SQLite, nessuna differenza; prove della guida §5 in Chromium a 1280 × 720 e 844 × 390, italiano e inglese. Mappe non toccate.
+- Da fare / aperto: prova su uno smartphone vero e con chi non conosce SQL; interno `house_bh_sqli` e posizione del terminale; nome di Iris; salvataggio dei livelli superati (richiesta al motore).
+
+## 2026-12-22 – Attività bh_sqli: revisione esterna, fase 1 (incoerenze e correttezza)
+- Branch: `claude/project-thread-86mz5r`
+- Cosa:
+  - punteggio per livello; il rapporto mostra solo i livelli giocati;
+  - livello 3: con il solo limite l'attacco si ferma alla quinta richiesta senza trovare il codice; la replica ha sempre 5 richieste; Iris collega la tabella `safe` ai permessi minimi;
+  - livello 1: l'attacco ripartito si vede nel riquadro del database; dopo "bind" riparte da solo; virgoletta singola spiegata correttamente; anteprima al posto delle righe verdi quando la query non è valida; colonna `password` nascosta; l'attacco fa entrare come marta;
+  - tessere: limite a 4 in "solo" e a 5 in "union"; `A10' OR 1=1 --` e `Mappe' UNION SELECT name, email FROM staff --` riescono;
+  - livello 2: Iris dice che lo schema lo fornisce lei per il test.
+- Perché: modifiche chieste da claudio dopo la prova di un revisore esterno.
+- File: `game/src/minigames/bh_sqli/*`, `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Scelte non scritte nella richiesta:
+  - con il solo limite l'attacco riparte da zero dimezzando, perché con le domande del giocatore un codice fortunato uscirebbe prima dell'allarme;
+  - "Campo più corto" passa da 15 a 20 caratteri: con 4 tessere un attacco valido arriva a 19;
+  - la virgoletta da sola ha l'etichetta DATO finché il testo non è chiuso;
+  - accettato anche `' UNION SELECT name, email FROM staff Mappe --`: per un database vero `Mappe` è un alias;
+  - su smartphone la tabella con tre condizioni mostra solo ✓ e ✗, senza "vero" e "falso", per fare posto alla nuova colonna.
+- Controlli: `node --test` → 30 su 30; 4184 query confrontate con SQLite, nessuna differenza; in Chromium partita perfetta e partita con ogni errore in italiano e inglese, partenza da ogni livello, codici 21 e 73, solo tastiera, clic veloci, 1280 × 720 e 844 × 390. Mappe non toccate.
+- Da fare / aperto: fasi 2, 3 e 4 della revisione; fino alla fase 2 il passo "block" ripete l'attacco già ripartito dopo "bind".
+
+## 2026-12-22 – Attività bh_sqli: revisione esterna, fase 2 (ritmo e gioco)
+- Branch: `claude/project-thread-86mz5r`
+- Cosa:
+  - cinque livelli e 30 passi: la lezione diventa il livello 1, "Impara SQL", con un riepilogo; tolto il passo che ripeteva l'attacco sulla pagina di accesso; nel catalogo e nella pagina muta attacco ripetuto e uso normale sono un solo passo, con due esiti in sequenza;
+  - pagina muta: la prima domanda si compone con le tessere, le altre si scrivono da sole; il numero si sceglie con un cursore da 1 a 99, con −1 e +1;
+  - difese: "Blocca le virgolette" (ferma l'attacco ma esclude D'Angelo) al posto di "Password più lunghe"; "Controllo nella pagina" al posto di "Codice da scrivere due volte"; con il filtro si vede la ricerca "Union Jack" rifiutata;
+  - revisione: ogni consiglio mostra la sua conseguenza nel riquadro del database;
+  - le scelte si mescolano all'inizio di ogni passo.
+- Perché: modifiche chieste da claudio dopo la prova di un revisore esterno; "Controllo nella pagina" approvato da claudio.
+- File: `game/src/minigames/bh_sqli/*`, `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Scelte non scritte nella richiesta:
+  - la lezione non ha punteggio né soluzione a pagamento (anticipa in parte il punto 21): non ha errori che contano, quindi varrebbe sempre 100;
+  - nella revisione le quattro risposte restano nello stesso ordine, perché sono un menu che si ripete per cinque schede; la giusta è già in posti diversi. Si mescolano invece anche le difese a coppie;
+  - la prima domanda composta conta tra le 8; con la strategia migliore ne bastano ancora 7;
+  - la fase "Riprova" si chiama "Verifica".
+- Controlli: `node --test` → 37 su 37; 4700 query confrontate con SQLite, nessuna differenza; in Chromium partita perfetta e partita con ogni errore in italiano e inglese, partenza da ogni livello, codici 21 e 73, solo tastiera, cursore trascinato con il mouse, clic veloci, 1280 × 720 e 844 × 390. Mappe non toccate.
+- Da fare / aperto: fasi 3 e 4 della revisione; a 844 × 390 il passo con la prima domanda si scorre come "union" (fase 4); cursore da provare con il dito su un telefono vero.
+
 ## 2026-12-15 – Minigioco SSH (`bh_ssh`), prima bozza giocabile
 - Branch: `blackhat/bh_ssh` (LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §2)
 - Cosa:
@@ -434,6 +525,7 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: CLAUDE.md §6.4 (testi in italiano e inglese), §8.3 (NPC della storia con `story` e `gender`; `sign` con `text`).
 - Controlli: test 26/26.
 - Da fare / aperto: il cartello e Sally nella mappa li aggiunge chi lavora agli interni (`house_bh_ssh`).
+
 ## 2026-12-16 – Interno della server farm (`house_bh_ssh`)
 - Branch: `blackhat/interno-ssh` (da `main`)
 - Cosa:
@@ -651,6 +743,21 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Controlli: rigenerati tutti gli interni e la mappa esterna. `house_bh_ssh`, `house_bh_sqli` e i loro atlanti sono identici a `main`, come `blackhat_props.png`; `house_bh_mitm` è identico a prima. `blackhat.tmj` differisce da `main` solo per il cartello del Data Bar. `python3 tools/check_map.py` → interni OK; `blackhat.tmj` con 2 errori attesi (`house_bh_phishing`, `house_bh_dos`). 25 test di `bh_mitm` superati.
 - Registro: in `main` mancavano le voci di Port22 e dell'interno di Data, perse nell'unione della #28. Qui restano quelle di Port22 e del Data Bar, e quelle di Data sono riprese così com'erano nel suo branch (commit `de5152c`).
 
+## 2026-12-23 – Attività bh_sqli: percorso più corto, da 30 a 20 passi
+- Branch: `claude/project-thread-86mz5r`, con `main` unito (tenute tutte le voci di questo file).
+- Cosa:
+  - tolti il primo passo della lezione (un solo pulsante; `SELECT` e `FROM` si spiegano nella nota del secondo), la prova senza guida sui pacchi con la sua difesa, e due pagine della revisione (recupero account e rapporto mensile);
+  - la pagina muta diventa un livello **extra**: è fuori dal percorso, la sceglie chi ha già completato l'attività e il rapporto finale la ricorda;
+  - i livelli del percorso sono 4: Impara SQL, La porta, Il catalogo, La revisione; riepiloghi, rapporto e testi aggiornati;
+  - come si usano le tessere libere ora è spiegato nel catalogo;
+  - voce dell'Enciclopedia: tolto il controllo delle richieste, che non è più nel percorso.
+- Perché: claudio ha chiesto di ridurre il tempo di gioco e ha approvato questa versione. Le parti tolte ripetevano la porta o erano le più lunghe.
+- File: `game/src/minigames/bh_sqli/*`, `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Conseguenza: "Controllo nella pagina", approvata nella fase 2, era una difesa della prova sui pacchi e non c'è più.
+- Durata: le parole da leggere nel percorso passano da circa 2540 a circa 1760 (−31%); stima 10–12 minuti, da misurare.
+- Controlli: `node --test` → 36 su 36; 4178 query confrontate con SQLite, nessuna differenza; in Chromium percorso ed extra in italiano e inglese, partita perfetta e con ogni errore, partenza da ogni livello, codici 21 e 73, solo tastiera, clic veloci, 1280 × 720 e 844 × 390. Mappe non modificate.
+- Da fare / aperto: fasi 3 e 4 della revisione esterna; prova su uno smartphone vero; durata misurata con chi non conosce SQL.
+
 ## 2026-12-23 – Interno del New Club (`house_bh_dos`) e cartello esterno
 - Branch: `claude/project-thread-qvewfy` (branch dedicato assegnato alla sessione di Claude Code, da `main` dopo la #29)
 - Cosa:
@@ -683,6 +790,18 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
   - traduzione inglese in `maptext.en.js`: titolo "New Club", battute di Nadia, cartello `sign_newclub` (§6.4);
   - `house_bh_dos` in `MAPS` e `house_bh_dos_props` in `TILED_TILESETS` di `assets.config.js`;
   - prova nel gioco, quando il motore ci sarà: movimento, collisioni, tornelli, avvio di `bh_dos` dalla console, uscita.
+
+## 2026-12-23 – Attività bh_sqli: rifacimento, passo 1, introduzione animata
+- Branch: `claude/project-thread-86mz5r`, con `main` unito (tenute tutte le voci di questo file).
+- Cosa:
+  - piano di rifacimento approvato: una sola pagina e una sola missione, 8 passi in 2 parti al posto di 20 in 4 livelli, prova finale (specifica, §0);
+  - introduzione animata al posto delle 3 schede del tutorial: Lena cerca «Mappe», qualcuno scrive un pezzo di domanda nella stessa casella, escono le email del personale; poi autorizzazione e missione;
+  - ritratto di Iris disegnato, al posto del simbolo.
+- Perché: claudio trova il minigioco dispersivo e poco chiaro; l'introduzione segue la strada di `bh_mitm`.
+- File: `game/src/minigames/bh_sqli/` (nuovi `intro.js` e `scene.js`; `index.js`, `data.js`, `texts.js`, `style.css`, `MANUALE.md`), `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Conseguenza: finché non c'è la parte 1, dopo l'introduzione si passano i livelli vecchi, che non corrispondono alla missione annunciata.
+- Controlli: `node --test` → 36 su 36; in Chromium gli 8 momenti in italiano e inglese a 1280 × 720 e 844 × 390 (anche 1280 × 620, 740 × 360, 932 × 430 e 1920 × 1080 in italiano), solo tastiera, frecce veloci avanti e indietro, doppio clic, Esc, Esci, salto e riduci movimento. Mappe non modificate.
+- Da fare / aperto: ok di claudio sull'introduzione, poi parte 1; prova su uno smartphone vero.
 
 ## 2026-12-23 – New Club: battute di Nadia per la dimostrazione del DoS
 - Branch: `claude/project-thread-qvewfy` (ripartito da `main` dopo l'unione della #34)
@@ -739,3 +858,30 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: CLAUDE.md *Prima di iniziare* (conflitti risolti solo dopo la conferma), §4, §10.
 - Controlli: 14 test di `bh_dos` superati; `python3 tools/check_map.py` → `house_bh_dos.tmj: OK`; restano i 2 errori già presenti in `main`, su mappe non toccate (`house_bh_phishing` e `house_rh_cyberlab` non esistono ancora).
 - Da fare / aperto: prova su uno smartphone vero; audio; traduzione inglese delle battute di Nadia in `maptext.en.js`; font Jersey in `CREDITS.md`; integrazione nel motore.
+
+## 2026-12-23 – Attività bh_sqli: rifacimento, passo 2, il PC che interroga davvero un database
+- Branch: `claude/project-thread-86mz5r`
+- Cosa: tolti l'introduzione animata e i 4 livelli. Al loro posto un PC simulato: sito di prova, registro del server e un piccolo database che esegue ogni query scritta dal giocatore. Prima, due schermate di allenamento dove i comandi si accendono uno alla volta su un database diverso, con una previsione su `--`. Poi una missione in 5 obiettivi, con aiuti a gradini, pezzi pronti e spiegazione di ogni errore. La casella di ricerca si svuota dopo ogni ricerca e ogni richiesta dice che cosa deve comparire. Branch allineato a `main`: conflitto solo in questo registro, tenute tutte le voci.
+- Perché: per claudio l'introduzione animata non simulava la realtà, perché nessuno interrogava un database. Ha scelto il PC e approvato la prova giocabile, poi ha chiesto comandi spiegati, cinque miglioramenti, casella che si svuota e richieste più chiare.
+- File: `game/src/minigames/bh_sqli/` (`index.js`, `logic.js`, `data.js`, `texts.js`, `style.css`, `logic.test.js`, `MANUALE.md`; nuovo `sql.js`; tolti `levels.js`, `state.js`, `intro.js`, `scene.js`), `docs/blackhat_sqli.md` riscritta, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (solo file della cartella, `play` e `prova.html` non modificati, tutorial di 3 schermate); CLAUDE.md §6.3, §6.4, §6.7, §6.8.
+- Controlli: 22 test superati; database confrontato con SQLite 3.55.0 su 12.525 query (12.466 risposte identiche, 57 con un messaggio d'errore diverso, 2 con un risultato diverso). Con Chromium: partita completa in italiano e inglese a 1280 × 720 e 844 × 390 (solo tocco), solo tastiera, Esci, Esc, "già completata", clic veloci: controlli di `prova.html` tutti superati. Nessuna mappa toccata.
+- Da fare / aperto: la difesa sullo stesso PC e la prova finale; prova su uno smartphone vero e con chi non conosce SQL. Nessuna pull request finché manca la difesa.
+
+## 2026-12-24 – Attività bh_sqli: rifacimento, passo 3, la difesa
+- Branch: `claude/project-thread-86mz5r`
+- Cosa: seconda parte sullo stesso PC. Il giocatore trova la riga del codice con il difetto, accende le correzioni e rilancia i suoi stessi attacchi; poi prevede e prova la ricerca «L'isola»; infine limita i danni di una vecchia pagina che non si può correggere. Quattro correzioni: query parametrizzata e permessi minimi servono, vietare parole e nascondere gli errori no. Il database ora conosce i segnaposto `?` e gli account limitati, quindi ogni esito è calcolato. Chi ha già completato l'attività può andare subito alla difesa.
+- Perché: via di claudio ("procedi con la difesa"), sul piano in tre passi proposto il 2026-12-23. In più rispetto al piano: la vecchia pagina, perché con la sola ricerca corretta non si vedrebbe a che cosa servono i permessi minimi.
+- File: `game/src/minigames/bh_sqli/` (`index.js`, `logic.js`, `data.js`, `sql.js`, `texts.js`, `style.css`, `logic.test.js`, `MANUALE.md`), `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (`play` e `prova.html` non modificati); CLAUDE.md §6.3, §6.4, §6.7, §6.8.
+- Controlli: 31 test superati, con tutte le 16 combinazioni di correzioni. Confronto con SQLite 3.55.0 su 12.525 testi: con l'account limitato 12.462 risposte identiche, con la query parametrizzata tutte identiche e nessun documento riservato. Con Chromium: attacco e difesa completi in italiano e inglese a 1280 × 720 e 844 × 390, solo tastiera, Esci (anche durante il collaudo), Esc, clic veloci: controlli di `prova.html` tutti superati. Nessuna mappa toccata.
+- Da fare / aperto: prova finale con 3 situazioni nuove; prova su uno smartphone vero e con chi non conosce SQL; campo `sqli` del salvataggio. Nessuna pull request senza conferma di claudio.
+
+## 2026-12-24 – Attività bh_sqli: rifacimento, passo 4, la prova finale
+- Branch: `claude/project-thread-86mz5r`
+- Cosa: terza e ultima parte, tre pagine di tre siti inventati: accesso di una palestra, ricerca di una biblioteca già a posto, elenco ordinabile di un mercatino. Per ognuna si prova la pagina, si dà un verdetto (la riga con il difetto o «La pagina è a posto») e, se serve, si sceglie una correzione su tre e si rilanciano gli attacchi. Il database ora ordina anche per colonne non mostrate, e «Il server capisce» spiega anche ordine e limite. Chi ha già completato l'attività può andare subito alla prova finale.
+- Perché: via di claudio ("si mi piace, prosegui"), con i tre casi proposti nel messaggio precedente.
+- File: `game/src/minigames/bh_sqli/` (`final.js` e `final.test.js` nuovi, `index.js`, `logic.js`, `sql.js`, `texts.js`, `style.css`, `logic.test.js`, `MANUALE.md`), `docs/blackhat_sqli.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (`play` e `prova.html` non modificati); CLAUDE.md §6.3, §6.4, §6.7, §6.8.
+- Controlli: 43 test superati. Confronto con SQLite 3.55.0: 12.467 risposte identiche su 12.525 e 9.833 su 10.603 query nuove; quasi tutte le altre cambiano solo nel messaggio d'errore. Con Chromium: partita completa in italiano e inglese a 1280 × 720 e 844 × 390, solo tastiera, Esci, Esc, clic veloci: controlli di `prova.html` tutti superati. Nessuna mappa toccata.
+- Da fare / aperto: prova su uno smartphone vero e con chi non conosce SQL; campo `sqli` del salvataggio. Nessuna pull request senza conferma di claudio.
