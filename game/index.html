@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>CyberQuest</title>
+<style>
+  :root {
+    --bg: #0b1020; --panel: #121a2e; --panel-2: #1b2540; --line: #33415f;
+    --text: #f1f5f9; --muted: #b6c2d6; --accent: #7dd3fc; --badge: #b91c1c;
+    /* altezza della banda nera sotto il gioco (16:9, Scale.FIT): i riquadri in basso stanno dentro l'area di gioco */
+    --band: max(0px, (100dvh - 100vw * 9 / 16) / 2);
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--text); font: 16px/1.4 var(--font);
+               overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #game { position: fixed; inset: 0; }
+  /* ---------- angolo in alto a sinistra: minimappa e legenda ----------
+     --mm = larghezza della minimappa: in % dello schermo, con minimo e massimo, secondo la scelta nelle impostazioni. */
+  #corner { --mm: clamp(150px, 36vmin, 400px); position: fixed; top: 8px; left: max(8px, env(safe-area-inset-left)); z-index: 10;
+            display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+  #corner[data-minimap="small"] { --mm: clamp(120px, 26vmin, 280px); }
+  #corner[data-minimap="large"] { --mm: clamp(190px, 48vmin, 540px); }
+  #minimap { width: min(var(--mm), 34vw); aspect-ratio: 4 / 3; padding: 0; pointer-events: auto; overflow: hidden;
+             background: #0a130e; border: 3px solid #07090b; border-radius: 2px;
+             box-shadow: 0 0 0 2px #474d57, 4px 4px 0 2px rgba(0,0,0,.45); }
+  body.touch #minimap { width: min(var(--mm), 34vw, calc((100vh - 230px) * 4 / 3)); }    /* non copre il comando direzionale */
+  #minimap canvas { display: block; width: 100%; height: 100%; }
+  #legend { max-width: max(var(--mm), 220px); font-size: 14px; white-space: pre-line;
+            background: rgba(0,0,0,.7); padding: 6px 10px; border-radius: 6px; }
+  body.touch #legend { display: none; }
+
+  /* ---------- avvisi ---------- */
+  #hint { position: fixed; left: 50%; bottom: calc(var(--band) + 24px); transform: translateX(-50%); z-index: 10; pointer-events: none;
+          background: rgba(11,16,32,.88); border: 1px solid var(--line); padding: 10px 18px; border-radius: 8px; font-size: 20px; }
+  body.touch #hint { display: none; }      /* in touch c'è il fumetto d'azione, con lo stesso testo per i lettori di schermo */
+  #banner { position: fixed; left: 50%; top: 18px; transform: translate(-50%, -150%); z-index: 10; pointer-events: none;
+            background: rgba(11,16,32,.9); border: 1px solid var(--line); padding: 8px 22px; border-radius: 10px;
+            font-size: 22px; font-weight: 700; transition: transform .4s ease; }
+  #banner.show { transform: translate(-50%, 0); }
+  #toasts { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 30; display: grid; gap: 8px;
+            width: min(640px, 92vw); pointer-events: none; }
+  .toast { background: var(--panel-2); border: 1px solid var(--line); border-left: 5px solid var(--accent);
+           padding: 14px 18px; border-radius: 8px; font-size: 20px; font-weight: 600; animation: toast-in .25s ease; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } }
+
+  /* ---------- allarme di Red Hat (ui/alarm.js): sirena ogni 1,2 s, meno di 3 volte al secondo (RNF-9.1) ---------- */
+  #alarm { position: fixed; inset: 0; z-index: 9; pointer-events: none;
+           box-shadow: inset 0 0 0 6px rgba(239,68,68,.85), inset 0 0 140px 40px rgba(239,68,68,.45); animation: siren 1.2s ease-in-out infinite; }
+  @keyframes siren { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+  #countdown { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 11; pointer-events: none;
+               display: flex; align-items: center; gap: 10px; padding: 6px 14px; color: #fff; background: #2a0d10;
+               border: 3px solid #07090b; border-radius: 4px; box-shadow: inset 2px 2px 0 #6b232a, 4px 4px 0 rgba(0,0,0,.45); }
+  #countdown .tl { font-weight: 700; color: #fecaca; }
+  #countdown .tv { font: 700 24px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  #countdown.over { background: #5b0f14; }
+  #countdown.over .tv { color: #fde68a; }
+  #alarm-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  body.alarm #banner { top: 72px; }
+  body.alarm #banner:not(.show) { transform: translate(-50%, -300%); }
+  body.alarm #toasts { top: 72px; }
+
+  /* ---------- obiettivo da seguire (ui/hud.js), stile del telefono ---------- */
+  #objective { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 11; pointer-events: none;
+               display: flex; align-items: center; gap: 12px; max-width: min(620px, 46vw); padding: 8px 16px 8px 12px; color: #d6f5df;
+               background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), #0a130e;
+               border: 3px solid #07090b; border-left: 6px solid #facc15; border-radius: 2px; box-shadow: inset 2px 2px 0 #24402f, 4px 4px 0 rgba(0,0,0,.45); }
+  #objective.in { animation: objective-in .3s steps(6); }
+  @keyframes objective-in { from { transform: translate(-50%, -130%); } }
+  #objective .oi { display: grid; place-items: center; flex: none; width: 28px; height: 28px; font-weight: 800; color: #07090b; background: #facc15; border: 2px solid #07090b; }
+  #objective .oi::before { content: "!"; }
+  #objective.done { border-left-color: #8bf5a6; } #objective.done .oi { background: #8bf5a6; } #objective.done .oi::before { content: "✓"; }
+  #objective p { margin: 0; line-height: 1.25; }
+  #objective .ol { font: 700 14px/1.2 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .1em; color: #facc15; }
+  #objective.done .ol { color: #8bf5a6; }
+  #objective .ot { font-size: 20px; font-weight: 700; }
+  body.objective #banner, body.objective #toasts { top: 92px; }
+  body.objective #banner:not(.show) { transform: translate(-50%, -400%); }
+  body.alarm #objective { top: 68px; }
+  body.alarm.objective #banner, body.alarm.objective #toasts { top: 150px; }
+  body.alarm.objective #banners { top: 142px; }
+  /* attività aperta: striscia in cima, la finestra comincia sotto */
+  body.playing { --goal: 40px; }
+  body.playing > [id^="mg-"] { top: var(--goal) !important; }
+  body.playing #objective { top: 0; left: 0; right: 0; transform: none; animation: none; z-index: 46; max-width: none; height: var(--goal); box-sizing: border-box;
+               justify-content: center; padding: 0 12px; gap: 10px; border-width: 0 0 3px; box-shadow: none; }
+  body.playing #objective > div { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  body.playing #objective .oi { width: 22px; height: 22px; }
+  body.playing #objective .ot { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.playing .oskip { display: none !important; }
+
+  /* ---------- tutorial iniziale (scenes/tutorial.js): body[data-tour] = passo ----------
+     L'elemento da usare pulsa ogni 1,2 s (RNF-9.1); con «riduci movimento» resta il bordo fisso. */
+  .oskip { display: none; flex: none; pointer-events: auto; min-width: 44px; min-height: 44px; padding: 0 12px; font: 700 15px var(--font);
+           color: #d6f5df; background: #12211a; border: 2px solid #07090b; border-radius: 2px; box-shadow: inset 2px 2px 0 #24402f; }
+  body[data-tour] .oskip { display: block; }
+  body[data-tour="phone"] #phone-btn, body[data-tour="settings"] #phone-btn, body[data-tour="ency"] #phone-btn, body[data-tour="map"] #minimap,
+  body[data-tour="ada"] #phone-btn, body[data-tour="ada"] .app[data-app="ada"], body[data-tour="settings"] .app[data-app="settings"], body[data-tour="ency"] .app[data-app="ency"], body[data-tour="map"] .app[data-app="map"] {
+    outline: 4px solid #facc15; outline-offset: 2px; animation: tour-pulse 1.2s ease-in-out infinite; }
+  @keyframes tour-pulse { 50% { outline-color: rgba(250,204,21,.25); outline-offset: 7px; } }
+  body.touch[data-tour="phone"] #phone-btn, body.touch[data-tour="settings"] #phone-btn, body.touch[data-tour="ada"] #phone-btn, body.touch[data-tour="ency"] #phone-btn { opacity: 1; }
+  .wm-tour { display: none; margin: 0; padding: 8px 12px; text-align: center; font-size: 18px; font-weight: 700; color: #07090b; background: #facc15; }
+  body[data-tour="map"]:not(.touch) .wm-tour[data-for="map keyboard"], body.touch[data-tour="map"] .wm-tour[data-for="map touch"],
+  body[data-tour="mapdone"] .wm-tour[data-for="mapdone"] { display: block; }
+
+  /* ---------- icona del telefono ---------- */
+  #phone-btn { position: fixed; top: 12px; right: 12px; z-index: 15; width: 56px; height: 56px; border-radius: 2px;
+               color: #8bf5a6; background: #2a2e34; border: 3px solid #07090b; display: grid; place-items: center;
+               box-shadow: inset 3px 3px 0 #474d57, inset -3px -3px 0 #121418, 3px 3px 0 rgba(0,0,0,.45); }
+  #phone-btn svg { width: 30px; height: 30px; }
+  #phone-btn .badge { border-radius: 0; border: 2px solid #07090b; }
+  #phone-btn .badge { position: absolute; top: -6px; right: -6px; }
+  #phone-btn.ring { animation: ring .6s ease 1; }      /* un solo movimento, nessun lampeggio */
+  @keyframes ring { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+  .badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--badge); color: #fff;
+           font-size: 13px; font-weight: 700; display: inline-grid; place-items: center; }
+  .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--accent); color: #062033; }
+
+  /* ---------- banner delle notifiche (stile del telefono) ---------- */
+  /* Dimensione legata allo schermo (vh/vw) con minimo e massimo; dentro tutto è in em. */
+  #banners { position: fixed; top: 80px; right: 12px; z-index: 30; display: grid; gap: .5em;
+             font: clamp(17px, min(3vh, 1.8vw), 28px)/1.35 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+             width: clamp(340px, 22em, min(50vw, 660px)); }
+  .nbanner { display: flex; align-items: center; gap: .7em; width: 100%; min-height: max(56px, 3.6em); padding: .7em .8em;
+             text-align: left; font: inherit; color: #d6f5df;
+             background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), #0a130e;
+             border: 3px solid #07090b; border-left: 6px solid #8bf5a6; border-radius: 2px;
+             box-shadow: inset 2px 2px 0 #24402f, 4px 4px 0 rgba(0,0,0,.45); animation: banner-in .25s steps(5); }
+  .nbanner svg { width: 1.8em; height: 1.8em; flex: none; color: #8bf5a6; }
+  .nbanner:hover, .nbanner:focus-visible { background-color: #12211a; }
+  .nb-key { display: grid; justify-items: center; gap: .15em; flex: none; font-size: .8em; color: #93b9a0; }
+  .nb-key kbd { font: inherit; font-weight: 700; color: #062010; background: #8bf5a6; padding: .15em .6em; border-radius: 2px;
+                border: 2px solid #07090b; box-shadow: inset 0 -3px 0 #4fb06d; }
+  .nbanner:not(:first-child) .nb-key, body.touch .nb-key { display: none; }   /* Spazio apre solo la più recente */
+  @keyframes banner-in { from { transform: translateX(110%); } }
+
+  /* ---------- comandi touch ---------- */
+  #touch { display: none; }
+  body.touch #touch { display: block; }
+  /* joystick: a riposo nell'angolo, al tocco compare sotto il pollice (ui/input.js); non intercetta i tocchi */
+  #stick { position: fixed; left: max(24px, env(safe-area-inset-left)); bottom: max(24px, env(safe-area-inset-bottom)); z-index: 11;
+           width: calc(var(--stick-r) * 2); height: calc(var(--stick-r) * 2); display: grid; place-items: center;
+           border-radius: 50%; border: 3px solid rgba(255,255,255,.35); background: rgba(18,26,46,.35); pointer-events: none; }
+  #stick .knob { width: 46%; height: 46%; border-radius: 50%; background: rgba(125,211,252,.55); border: 2px solid rgba(255,255,255,.7); }
+  #stick.run { border-color: #8bf5a6; }                                   /* dito oltre il bordo: corsa */
+  #stick.run .knob { background: rgba(139,245,166,.8); }
+  body.lefty #stick { left: auto; right: max(24px, env(safe-area-inset-right)); }
+  body.tapmove #stick { display: none; }
+  #touch button { border: 1px solid rgba(255,255,255,.35); border-radius: 12px; background: rgba(18,26,46,.55);
+                  font-size: 22px; touch-action: none; }
+  #touch button:active { background: rgba(125,211,252,.45); }
+  /* tasti azione: compaiono solo quando l'azione è possibile, con icona e nome (ui/hud.js, actions) */
+  #acts { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); z-index: 12;
+          display: flex; gap: 12px; align-items: flex-end; }
+  body.lefty #acts { right: auto; left: max(20px, env(safe-area-inset-left)); flex-direction: row-reverse; }
+  #touch #acts .act { width: 80px; min-height: 80px; padding: 8px 4px 6px; display: grid; justify-items: center; align-content: center; gap: 4px;
+                      color: #8bf5a6; background: #2a2e34; border: 3px solid #07090b; border-radius: 2px; font: 700 15px var(--font);
+                      box-shadow: inset 3px 3px 0 #474d57, inset -3px -3px 0 #121418, 3px 3px 0 rgba(0,0,0,.45); }
+  #touch #acts .act[data-act="hit"] { color: #ffb4a8; }
+  #touch #acts .act:active { background: #3a414b; }
+  #touch #acts .act[hidden] { display: none; }
+  #acts .lb { color: #e6f7ea; line-height: 1.1; }
+  #acts .act.pop { animation: act-in .18s ease-out; }
+  @keyframes act-in { from { transform: scale(.6); opacity: 0; } }
+  #acts .act svg, #bubble svg { display: block; width: 30px; height: 30px; }
+  /* fumetto d'azione sopra ciò con cui si interagisce (ui/hud.js), stile dell'icona del telefono */
+  #touch #bubble { position: fixed; left: 0; top: 0; z-index: 11; width: 52px; height: 52px; padding: 0; display: grid; place-items: center;
+                   color: #8bf5a6; background: #2a2e34; border: 3px solid #07090b; border-radius: 2px; will-change: transform;
+                   box-shadow: inset 3px 3px 0 #474d57, inset -3px -3px 0 #121418, 3px 3px 0 rgba(0,0,0,.45); }
+  #touch #bubble::after { content: ''; position: absolute; left: 50%; bottom: -10px; margin-left: -7px;
+                          border: 7px solid transparent; border-bottom: 0; border-top-color: #07090b; }
+  #touch #bubble[hidden] { display: none; }
+  /* solo estetica, restano premibili: tasti chiari dopo un po' senza tocchi; telefono quasi trasparente mentre si cammina,
+     poi torna pian piano */
+  #stick { transition: opacity .2s; }
+  body.idle #stick:not(.on) { opacity: .3; transition: opacity 1s; }
+  body.touch #phone-btn { transition: opacity 1.6s ease-in; }
+  body.touch.moving #phone-btn { opacity: .15; transition: opacity .3s ease-out; }
+
+  /* ---------- dialogo ---------- */
+  #dialog { position: fixed; left: 50%; bottom: calc(var(--band) + 20px); transform: translateX(-50%); z-index: 20;
+            width: min(1040px, 94vw); min-height: 140px; display: flex; gap: 18px; align-items: flex-start;
+            background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 18px 22px; }
+  body.touch #dialog { bottom: calc(var(--band) + 10px); width: min(1040px, 70vw); }
+  #dialog .face { width: 104px; height: 104px; flex: none; image-rendering: pixelated; background: var(--panel-2); border-radius: 8px; }
+  #dialog .body { flex: 1; }
+  #dialog .name { margin: 0 0 6px; font-size: 20px; font-weight: 700; color: var(--accent); }
+  #dialog .text { margin: 0; font-size: 22px; line-height: 1.45; white-space: pre-line; }
+  #dialog .next { align-self: flex-end; min-width: 52px; min-height: 52px; padding: 0 16px; font-size: 20px; border-radius: 8px;
+                  border: 1px solid var(--line); background: var(--panel-2); }
+
+  /* ---------- telefono ---------- */
+  /* ---------- telefono: dispositivo "rugged" in stile pixel ----------
+     Altezza in % dello schermo, tra un minimo (smartphone in orizzontale) e un massimo; larghezza in proporzione,
+     anche lei con minimo e massimo. Dentro, tutto è in em e scala col font. */
+  #phone { --ph-h: clamp(360px, 84vh, 880px);
+           --case: #2a2e34; --case-hi: #474d57; --case-lo: #121418; --ink: #07090b;
+           --scr: #0a130e; --scr-line: #1f3a2a; --scr-text: #d6f5df; --scr-muted: #93b9a0; --ph-accent: #8bf5a6;
+           position: fixed; left: 50%; bottom: 0; z-index: 25;
+           height: var(--ph-h); width: clamp(300px, calc(var(--ph-h) * .56), min(94vw, 500px));
+           font: clamp(14px, calc(var(--ph-h) / 38), 24px)/1.4 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+           transform: translate(-50%, 105%); transition: transform .25s steps(6), visibility 0s .25s; visibility: hidden;
+           display: flex; flex-direction: column; padding: .7em .7em 0;
+           background:
+             radial-gradient(circle at .75em .75em, #6b727d 0 .18em, var(--case-lo) .2em .3em, transparent .32em),
+             radial-gradient(circle at calc(100% - .75em) .75em, #6b727d 0 .18em, var(--case-lo) .2em .3em, transparent .32em),
+             repeating-linear-gradient(90deg, transparent 0 6px, rgba(0,0,0,.08) 6px 7px),
+             var(--case);
+           border: 3px solid var(--ink); border-bottom: 0; border-radius: 6px 6px 0 0;
+           box-shadow: inset 3px 3px 0 var(--case-hi), inset -3px 0 0 var(--case-lo), 6px 0 0 rgba(0,0,0,.45); }
+  #phone.open { transform: translate(-50%, 0); visibility: visible; transition: transform .25s steps(6); }
+  #phone.open:not(.over) { transition-delay: .55s; }      /* prima si vede il personaggio che lo tira fuori */
+  #phone button { font: inherit; }
+  #phone button:focus { outline: 3px solid var(--ph-accent); outline-offset: 1px; }
+  .ph-status { display: flex; justify-content: space-between; align-items: center; gap: .5em;
+               font-size: .75em; color: #c9ced6; padding: 0 1.4em .5em; text-transform: uppercase; letter-spacing: .08em; }
+  .ph-status::before { content: ""; order: 1; flex: 1; height: .5em; margin: 0 .5em;      /* griglia dell'altoparlante */
+                       background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px); }
+  .ph-nick { order: 2; }
+  .ph-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; color: var(--scr-text);
+               background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), var(--scr);
+               border: 3px solid var(--ink); border-bottom: 0; border-radius: 2px 2px 0 0;
+               box-shadow: inset 0 0 0 2px var(--scr-line); }
+  .ph-head { display: flex; align-items: center; gap: .4em; padding: .45em; border-bottom: 2px solid var(--scr-line); }
+  .ph-title { flex: 1; margin: 0; font-size: 1em; text-align: center; text-transform: uppercase; letter-spacing: .1em; color: var(--ph-accent); }
+  .ph-head button { min-width: max(44px, 2.6em); min-height: max(44px, 2.6em); }
+  .ph-back[hidden] + .ph-title { margin-left: 3em; }
+  .ph-view { flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-color: var(--ph-accent) var(--scr); padding: .7em; touch-action: pan-y; user-select: text; -webkit-user-select: text; }
+  /* pulsanti: angoli vivi, bordo scuro, rilievo a gradini */
+  .ph-head button, #phone .app, #phone .row, #phone .notif, #phone .pill {
+    color: var(--scr-text); background: #12211a; border: 2px solid var(--ink); border-radius: 2px;
+    box-shadow: inset 2px 2px 0 #24402f, inset -2px -2px 0 #07100b; }
+  #phone button:hover, #phone button:focus { background: #1a3325; }
+  #phone button:active { box-shadow: inset 2px 2px 0 #07100b, inset -2px -2px 0 #24402f; }
+  #phone .apps { display: grid; gap: .6em; }               /* menu a voci, come i terminali rugged */
+  #phone .app { width: 100%; min-height: max(52px, 3.6em); display: flex; align-items: center; gap: .8em; padding: .5em .8em;
+         text-align: left; text-transform: uppercase; letter-spacing: .06em; }
+  #phone .app span:not(.badge) { flex: 1; }
+  @media (max-height: 450px) { #phone .apps { gap: 5px; } #phone .app { min-height: 44px; padding-block: 0; } #phone .ph-view:has(.apps) { padding-block: 6px; } }   /* 5 app senza scorrere */
+  #phone .app svg { width: 2em; height: 2em; flex: none; color: var(--ph-accent); }
+  #phone .badge { min-width: 1.6em; height: 1.6em; border-radius: 0; font-size: .75em; border: 2px solid var(--ink); }
+  #phone .tag { font-size: .7em; border-radius: 0; background: var(--ph-accent); color: #062010; text-transform: uppercase; }
+  #phone .list { list-style: none; margin: 0; padding: 0; display: grid; gap: .45em; }
+  #phone .row, #phone .notif { width: 100%; min-height: max(48px, 3em); display: flex; align-items: center; gap: .6em; text-align: left; padding: .55em .7em; }
+  #phone .notif .nt, #phone .notif .muted { display: block; }
+  .grow { flex: 1; }
+  .muted { color: var(--muted); font-size: 13px; }
+  #phone .muted { color: var(--scr-muted); font-size: .8em; }
+  #phone .empty { color: var(--scr-muted); text-align: center; margin-top: 2.5em; }
+  #phone .entry p { margin: 0; font-size: 1em; line-height: 1.6; }
+  #phone .pill { min-height: max(44px, 2.6em); padding: 0 .9em; }
+  #phone .pill[aria-pressed="true"] { background: var(--ph-accent); color: #062010; font-weight: 700; }
+  #phone .pill[aria-pressed="true"]::before { content: "► "; }
+  #phone .settings fieldset { border: 2px solid var(--scr-line); border-radius: 0; margin: .9em 0 0; }
+  #phone .settings legend { color: var(--ph-accent); text-transform: uppercase; letter-spacing: .08em; font-size: .85em; }
+  #phone .choices { display: flex; flex-wrap: wrap; gap: .5em; }
+  /* domanda di un'attività (es. «Sei stato tu?» della 2FA): notifica dell'app con due risposte */
+  #phone .ask { display: grid; gap: .6em; padding: .7em; border: 2px solid var(--ph-accent); background: #0f1c15;
+                box-shadow: 4px 4px 0 rgba(0,0,0,.45); animation: banner-in .25s steps(5); }
+  #phone .ask p { margin: 0; line-height: 1.5; }
+  #phone .ask-app { display: flex; align-items: center; gap: .5em; }
+  #phone .ask-icon svg { width: 1.6em; height: 1.6em; display: block; }
+  #phone .ask-title { font-weight: 700; color: var(--ph-accent); }
+  #phone .ask .choices .pill { flex: 1 1 8em; }
+  #phone .movepick { display: grid; gap: .2em; padding: .5em .9em; text-align: left; }
+  #phone .settings > .row { margin-top: .9em; }
+  #phone .cmds { margin: 0; }
+  #phone .cmds div { padding: .5em 0; border-bottom: 2px solid var(--scr-line); }
+  #phone .cmds dt { font-weight: 700; color: var(--ph-accent); } #phone .cmds dd { margin: 0; }
+
+  /* chat con Ada (ui/chat.js); .over = aperta sopra un minigioco (45) */
+  #phone.over { z-index: 50; }
+  #phone:has(.chat) { width: min(94vw, 480px); }
+  #phone .chat { display: flex; flex-direction: column; gap: .5em; height: 100%; }
+  #phone .log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .5em; touch-action: pan-y; scrollbar-color: var(--ph-accent) var(--scr); }
+  #phone .ainote { margin: 0; padding: .4em .6em; font-size: .85em; color: var(--scr-muted); border: 2px dashed var(--scr-line); }
+  #phone .msg { max-width: 92%; padding: .45em .6em; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; border: 2px solid var(--ink); border-radius: 2px; }
+  #phone .msg .who { display: block; font-size: .85em; color: var(--ph-accent); }
+  #phone .msg.ada { align-self: flex-start; background: #12211a; border-left: 4px solid var(--ph-accent); }
+  #phone .msg.user { align-self: flex-end; background: #1d3a4a; } #phone .msg.user .who { color: #a5e3ff; }
+  #phone .msg.wait { color: var(--scr-muted); }
+  #phone .chat .choices { gap: .35em; } #phone .chat .choices .pill { flex: 1 1 auto; padding: 0 .5em; }
+  #phone .chat form { display: flex; gap: .35em; }
+  #phone .chat input { flex: 1; min-width: 0; min-height: 44px; padding: 0 .6em; font: inherit; font-size: max(16px, 1em); color: var(--scr-text); background: #050a07;
+                       border: 2px solid var(--scr-line); border-radius: 2px; user-select: text; -webkit-user-select: text; }
+  #phone .chat input:focus { border-color: var(--ph-accent); outline: none; }
+  /* pulsante «Aiuto» che il motore mette accanto a Esci nei minigiochi (minigames/index.js);
+     !important: gli stili dei minigiochi partono dal loro id */
+  /* sempre attaccato a Esci, anche dove è Esci a spingersi a destra con margin-left: auto */
+  [id^="mg-"] button.ada-help { margin-left: auto; flex: none; min-height: 44px; padding: 0 12px; font-weight: 700; color: #062010 !important; background: #8bf5a6 !important; border: 2px solid #07090b; border-radius: 2px; cursor: pointer; }
+  [id^="mg-"] button.ada-help + .exit { margin-left: 0 !important; }
+
+  /* ---------- finestre a tutto schermo (armadio, avvio) ---------- */
+  .modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0,0,0,.75); }
+  .modal .card { width: min(560px, 92vw); max-height: 92vh; overflow-y: auto; background: var(--panel); border: 2px solid var(--line);
+          border-radius: 14px; padding: 20px; text-align: center; }
+  .modal .card h1, .modal .card h2 { margin: 0 0 14px; }
+  .modal .card .big { min-height: 52px; min-width: 160px; margin: 6px; padding: 0 20px; font-size: 18px; border-radius: 10px;
+               border: 1px solid var(--line); background: var(--panel-2); }
+  .modal .card input { font: inherit; font-size: 18px; width: 100%; min-height: 48px; padding: 0 12px; margin: 8px 0;
+                border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); user-select: text; }
+  .modal .card .err { color: #fecaca; }
+  .skins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .skin { display: grid; place-items: center; gap: 4px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); }
+  .skin canvas { width: 72px; height: 72px; image-rendering: pixelated; }
+  .skin[aria-pressed="true"] { border: 3px solid var(--accent); }
+  /* ---------- schermata iniziale: il villaggio White Hat che scorre dietro al titolo ---------- */
+  #start { position: fixed; inset: 0; z-index: 40; overflow: hidden; display: grid; place-items: center;
+           background: radial-gradient(ellipse at 50% 30%, #16324a, #070b14 70%);       /* se la mappa non si carica */
+           transition: opacity .6s; }
+  #start.out { opacity: 0; }
+  #start .st-map { position: absolute; left: 0; top: 0; transform-origin: 0 0; image-rendering: pixelated; opacity: 0; transition: opacity 1.2s; }
+  #start .st-map.on { opacity: 1; }
+  #start .st-shade { position: absolute; inset: 0; pointer-events: none;
+           background: radial-gradient(ellipse at 50% 45%, rgba(4,8,16,.25), rgba(4,8,16,.85) 80%),
+                       linear-gradient(rgba(4,8,16,.55), transparent 35%, transparent 60%, rgba(4,8,16,.75)),
+                       repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+  #start .st-stage { position: relative; display: grid; justify-items: center; gap: clamp(14px, 4vh, 40px); width: min(820px, 94vw);
+           max-height: 100dvh; padding: 12px 0; }
+  #start .st-title { margin: 0; text-align: center; font: 800 clamp(44px, min(10vw, 14vh), 112px)/1 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+           letter-spacing: .04em; color: #e8fbff;
+           text-shadow: 4px 4px 0 #07090b, 0 0 18px rgba(125,211,252,.55), 0 0 42px rgba(139,245,166,.25);
+           animation: st-drop .7s steps(7) both; }
+  #start .st-title::first-letter { color: var(--accent); }
+  #start .st-tagline { margin: 6px 0 0; text-align: center; font: 600 clamp(15px, 2.4vh, 20px)/1.3 ui-monospace, Menlo, Consolas, monospace;
+           color: #8bf5a6; letter-spacing: .12em; text-transform: uppercase; text-shadow: 2px 2px 0 #07090b; animation: st-fade .6s .5s both; }
+  /* pannello: come la scocca del telefono */
+  #start .st-panel { width: min(560px, 100%); padding: 8px; background: #2a2e34; border: 3px solid #07090b; border-radius: 6px;
+           box-shadow: inset 3px 3px 0 #474d57, inset -3px -3px 0 #121418, 8px 8px 0 rgba(0,0,0,.5); animation: st-fade .5s .8s both; }
+  #start .st-step { display: grid; gap: 10px; padding: clamp(14px, 3vh, 24px); color: #d6f5df; border: 3px solid #07090b; border-radius: 2px;
+           background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), #0a130e; box-shadow: inset 0 0 0 2px #1f3a2a; }
+  #start .st-step h2 { margin: 0 0 4px; font: 700 clamp(18px, 2.8vh, 24px)/1.3 ui-monospace, Menlo, Consolas, monospace; color: #8bf5a6;
+           text-transform: uppercase; letter-spacing: .06em; text-align: center; }
+  #start .st-step.in { animation: st-in .32s steps(6) both; }
+  #start .st-step.leave { animation: st-out .25s steps(5) both; }
+  #start label { font-weight: 700; font-size: 17px; }
+  #start input { font: 600 20px ui-monospace, Menlo, Consolas, monospace; width: 100%; min-height: 52px; padding: 0 14px; color: #e8fbff;
+           background: #050a07; border: 2px solid #1f3a2a; border-radius: 2px; user-select: text; -webkit-user-select: text; }
+  #start input:focus-visible { border-color: #8bf5a6; outline: none; }
+  #start .st-hint { margin: 0; color: #93b9a0; font-size: 15px; }
+  #start .err { margin: 0; color: #fecaca; }
+  #start .st-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #start .st-row { display: flex; gap: 10px; justify-content: space-between; margin-top: 4px; }
+  #start .st-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 18px;
+           font: 700 19px ui-monospace, Menlo, Consolas, monospace; color: #d6f5df; background: #12211a; border: 2px solid #07090b; border-radius: 2px;
+           box-shadow: inset 2px 2px 0 #24402f, inset -2px -2px 0 #07100b; }
+  #start .st-btn:hover, #start .st-btn:focus-visible { background: #1a3325; outline: 3px solid #8bf5a6; outline-offset: 1px; }
+  #start .st-btn:active { box-shadow: inset 2px 2px 0 #07100b, inset -2px -2px 0 #24402f; }
+  #start .st-code { padding: 2px 6px; font-size: .8em; color: #062010; background: #8bf5a6; }
+  #start .st-go { flex: 1; background: #8bf5a6; color: #062010; box-shadow: inset 2px 2px 0 #c9ffd6; }
+  #start .st-go:hover, #start .st-go:focus-visible { background: #a8f8bd; }
+  @keyframes st-drop { from { transform: translateY(-40px); opacity: 0; } }
+  @keyframes st-fade { from { transform: translateY(14px); opacity: 0; } }
+  @keyframes st-in { from { transform: translateX(36px); opacity: 0; } }
+  @keyframes st-out { to { transform: translateX(-36px); opacity: 0; } }
+  @media (max-height: 450px) {
+    #start .st-stage { grid-template-columns: 1fr 1fr; width: min(900px, 96vw); align-items: center; overflow-y: auto; overflow-x: hidden; }
+    #start .st-title { font-size: clamp(36px, 7vw, 64px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #start *, #start { animation: none !important; transition: none !important; }
+  }
+
+  /* ---------- mappa intera ---------- */
+  #worldmap { position: fixed; inset: 0; z-index: 26; display: flex; flex-direction: column; background: var(--bg); outline: none;
+              padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  .wm-head, .wm-legend { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--panel); }
+  .wm-title { flex: 1; margin: 0; font-size: 20px; }
+  .wm-head button { min-width: 44px; height: 44px; font-size: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+  #worldmap canvas { flex: 1; min-height: 0; width: 100%; cursor: grab; touch-action: none; }
+  #worldmap canvas:active { cursor: grabbing; }
+  .wm-legend { gap: 20px; justify-content: center; font-size: 14px; }
+  .wm-legend svg { width: 18px; height: 18px; vertical-align: -4px; margin-right: 6px; }
+
+  /* in verticale su smartphone: invito a ruotare */
+  #rotate { display: none; position: fixed; inset: 0; z-index: 100; background: var(--bg); place-items: center;
+            text-align: center; padding: 24px; font-size: 20px; }
+  /* schermi bassi (smartphone in orizzontale): dialogo e avvisi grandi ma senza coprire la scena */
+  @media (max-height: 500px) {
+    #dialog { min-height: 0; padding: 10px 14px; gap: 12px; }
+    #dialog .face { width: 64px; height: 64px; }
+    #dialog .name { font-size: 17px; margin-bottom: 2px; }
+    #dialog .text { font-size: 18px; line-height: 1.35; }
+    #hint, .toast { font-size: 17px; padding: 8px 14px; }
+    #objective { padding: 4px 10px 4px 8px; gap: 8px; }
+    #objective .ot { font-size: 16px; }
+    #objective .ol { font-size: 12px; }
+    body.playing { --goal: 30px; }
+    body.alarm.objective #banners { top: 124px; }
+    body.playing #objective .ol { display: none; }
+    body.playing #objective .ot { font-size: 16px; }
+  }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: grid; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="corner">
+  <button id="minimap" type="button" data-t-aria="map.open" hidden><canvas></canvas></button>
+  <div id="legend" data-t="legend"></div>
+</div>
+<div id="hint" role="status" hidden></div>
+<div id="banner" aria-live="polite"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="banners" aria-live="polite"></div>
+<div id="alarm" aria-hidden="true" hidden></div>
+<div id="countdown" role="timer" hidden><span aria-hidden="true">⏱</span><span class="tl"></span><span class="tv"></span></div>
+<p id="alarm-live" aria-live="polite"></p>
+<div id="objective" role="status" hidden><span class="oi" aria-hidden="true"></span><div><p class="ol" data-t="objective.label"></p><p class="ot"></p></div><button type="button" class="oskip" data-t="tour.skip"></button></div>
+
+<button id="phone-btn" type="button" data-t-aria="phone.open">
+  <svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h5v1H2zM1 1h1v7H1zM7 1h1v7H7zM2 8h5v1H2zM2 6h5v1H2zM4 7h1v1H4z"/></svg>
+  <span class="badge" hidden></span>
+</button>
+
+<div id="touch">
+  <div id="stick" aria-hidden="true"><div class="knob"></div></div>
+  <button id="bubble" type="button" data-act="action" hidden></button>
+  <div id="acts">
+    <button type="button" class="act" data-act="hit" hidden><span class="ic"></span><span class="lb"></span></button>
+    <button type="button" class="act" data-act="action" hidden><span class="ic"></span><span class="lb"></span></button>
+  </div>
+</div>
+
+<section id="dialog" role="dialog" aria-live="polite" hidden>
+  <canvas class="face" width="88" height="88" aria-hidden="true"></canvas>
+  <div class="body"><p class="name"></p><p class="text"></p></div>
+  <button type="button" class="next" data-t-aria="dialog.next">▶</button>
+</section>
+
+<section id="phone" aria-hidden="true">
+  <div class="ph-status"><span class="ph-time"></span><span class="ph-nick"></span></div>
+  <div class="ph-screen">
+    <div class="ph-head">
+      <button type="button" class="ph-back" data-t-aria="phone.back" hidden>◀</button>
+      <h2 class="ph-title"></h2>
+      <button type="button" class="ph-close" data-t-aria="phone.close">✕</button>
+    </div>
+    <div class="ph-view"></div>
+  </div>
+</section>
+
+<section id="worldmap" role="dialog" aria-modal="true" aria-labelledby="wm-title" tabindex="-1" hidden>
+  <div class="wm-head">
+    <h2 id="wm-title" class="wm-title"></h2>
+    <button type="button" class="wm-out" data-t-aria="map.out">−</button>
+    <button type="button" class="wm-in" data-t-aria="map.in">+</button>
+    <button type="button" class="wm-me" data-t-aria="map.me">➤</button>
+    <button type="button" class="wm-close" data-t-aria="phone.close">✕</button>
+  </div>
+  <p class="wm-tour" data-for="map keyboard" data-t="tour.map.how.keyboard"></p>
+  <p class="wm-tour" data-for="map touch" data-t="tour.map.how.touch"></p>
+  <p class="wm-tour" data-for="mapdone" data-t="tour.map.close"></p>
+  <canvas></canvas>
+  <div class="wm-legend">
+    <span><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#e11d74" stroke="#fff" stroke-width="2"/><path d="M9 3.5l4 9-4-2-4 2z" fill="#fff"/></svg><span data-t="map.you"></span></span>
+    <span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 17.5L4.3 10.4a5.6 5.6 0 1 1 9.4 0z" fill="#facc15" stroke="#07090b" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.1 3.9h1.8v3.8H8.1zM8.1 8.7h1.8v1.8H8.1z" fill="#07090b"/></svg><span data-t="map.todo"></span></span>
+    <span><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.6" fill="#15803d" stroke="#fff" stroke-width="1.2"/><path d="M5.4 9.2l2.6 2.8 4.8-5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="map.done"></span></span>
+    <span><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" rx="3" fill="#38bdf8" stroke="#07090b" stroke-width="1.5"/><path d="M15 9l-5-5v3H4v4h6v3z" fill="#07090b"/></svg><span data-t="map.portal"></span></span>
+  </div>
+</section>
+
+<section id="wardrobe" class="modal" role="dialog" hidden>
+  <div class="card">
+    <h2 data-t="wardrobe.title"></h2>
+    <div class="skins"></div>
+    <button type="button" class="big close" data-t="phone.close"></button>
+  </div>
+</section>
+
+<section id="offline" class="modal" role="alertdialog" aria-labelledby="offline-t" hidden>
+  <div class="card">
+    <h2 id="offline-t" data-t="offline.title"></h2>
+    <p data-t="offline.text"></p>
+    <button type="button" class="big" data-t="offline.retry"></button>
+  </div>
+</section>
+
+<section id="start" hidden>
+  <canvas class="st-map" aria-hidden="true"></canvas>
+  <div class="st-shade" aria-hidden="true"></div>
+  <div class="st-stage">
+    <header class="st-head">
+      <h1 class="st-title" data-t="start.title"></h1>
+      <p class="st-tagline" data-t="start.tagline"></p>
+    </header>
+    <div class="st-panel">
+      <p id="start-corrupt" class="err" data-t="start.corrupt" hidden></p>
+      <div id="start-lang" class="st-step" hidden>
+        <h2 data-t="start.lang"></h2>
+        <div class="st-choices">
+          <button type="button" class="st-btn" data-lang="it"><span class="st-code">IT</span><span data-t="lang.it"></span></button>
+          <button type="button" class="st-btn" data-lang="en"><span class="st-code">EN</span><span data-t="lang.en"></span></button>
+        </div>
+      </div>
+      <form id="start-nick" class="st-step" hidden novalidate>
+        <h2 data-t="start.nickTitle"></h2>
+        <label for="nick" data-t="start.nickLabel"></label>
+        <input id="nick" name="nick" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nick-hint nick-error">
+        <p id="nick-hint" class="st-hint" data-t="start.nickHint"></p>
+        <p id="nick-error" class="err" role="alert" data-t="start.nickError" hidden></p>
+        <div class="st-row">
+          <button type="button" class="st-btn st-back" data-t="start.back"></button>
+          <button type="submit" class="st-btn st-go" data-t="start.play"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div id="rotate"><p data-t="rotate"></p></div>
+
+<script src="vendor/phaser.min.js"></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

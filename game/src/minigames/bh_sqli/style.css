@@ -17,7 +17,7 @@
 #mg-bh_sqli code, #mg-bh_sqli .sql, #mg-bh_sqli .log, #mg-bh_sqli .url, #mg-bh_sqli .logo { font-family: ui-monospace,'Cascadia Mono',Consolas,monospace; }
 #mg-bh_sqli header { flex: none; height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #35325c; background: #0a0a18e6; }
 #mg-bh_sqli .logo { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #22d3ee; border-radius: 9px; background: #0b2530; color: #a5f3fc; font-weight: 800; font-size: 14px; }
-#mg-bh_sqli header small { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #93c5fd; }
+#mg-bh_sqli header small { display: block; font-size: 13.5px; letter-spacing: .12em; text-transform: uppercase; color: #93c5fd; }
 #mg-bh_sqli h2 { font-size: 19px; line-height: 1.2; flex: 1; }
 #mg-bh_sqli .help { border-color: #facc15; color: #fef08a; background: #1f1a07; }
 #mg-bh_sqli .exit { border-color: #fb7185; color: #fecdd3; background: #2a0f17; }
@@ -27,7 +27,7 @@
 #mg-bh_sqli .pc { min-height: 0; display: flex; flex-direction: column; border: 10px solid #1a1d29; border-radius: 16px; box-shadow: 0 0 0 1px #3b4157,0 14px 40px #000a,0 0 60px #7c3aed22; background: linear-gradient(160deg,#1d2b57,#40215f 60%,#5b1f56); overflow: hidden; }
 #mg-bh_sqli .desk { flex: 1; min-height: 0; position: relative; display: grid; grid-template-rows: minmax(0,46fr) minmax(0,54fr); gap: 8px; padding: 8px; }
 #mg-bh_sqli .win { min-height: 0; min-width: 0; display: flex; flex-direction: column; border-radius: 9px; overflow: hidden; box-shadow: 0 6px 18px #0008; }
-#mg-bh_sqli .tb { flex: none; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; font-size: 13px; font-weight: 600; }
+#mg-bh_sqli .tb { flex: none; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; font-size: 14px; font-weight: 600; }
 #mg-bh_sqli .tb i { width: 11px; height: 11px; border-radius: 50%; }
 #mg-bh_sqli .tb .r { background: #f87171; }
 #mg-bh_sqli .tb .y { background: #fbbf24; }
@@ -48,7 +48,7 @@
 #mg-bh_sqli .err { margin-top: 7px; padding: 8px 12px; border-radius: 7px; border: 1px solid #dc2626; background: #fef2f2; color: #7f1d1d; font-size: 15px; overflow-wrap: anywhere; }
 #mg-bh_sqli .srv { background: #04060c; }
 #mg-bh_sqli .srv .tb { background: #161b2c; color: #cbd5e1; }
-#mg-bh_sqli .leg { margin-left: auto; display: flex; gap: 10px; font-weight: 600; font-size: 12.5px; }
+#mg-bh_sqli .leg { margin-left: auto; display: flex; gap: 10px; font-weight: 600; font-size: 13.5px; }
 #mg-bh_sqli .leg span::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; }
 #mg-bh_sqli .leg .d { color: #a5f3fc; }
 #mg-bh_sqli .leg .d::before { background: #0a3440; border: 1px dashed #22d3ee; }
@@ -65,7 +65,7 @@
 #mg-bh_sqli .sql .d { background: #0a3440; color: #a5f3fc; outline: 1px dashed #22d3ee; }
 #mg-bh_sqli .sql .c, #mg-bh_sqli .sql .q { background: #6b1256; color: #ffe4f6; }
 #mg-bh_sqli .sql .q { outline: 2px solid #ff9dec; }
-#mg-bh_sqli .sql .q::after { content: attr(data-end); margin-left: 5px; font: 600 11.5px system-ui,sans-serif; color: #ffd0ee; }
+#mg-bh_sqli .sql .q::after { content: attr(data-end); margin-left: 5px; font: 600 13px system-ui,sans-serif; color: #ffd0ee; }
 #mg-bh_sqli .sql .e { text-decoration: underline wavy #f87171; text-underline-offset: 4px; color: #fecaca; }
 #mg-bh_sqli .sql .q+.c { margin-left: 4px; }
 #mg-bh_sqli .burst .q, #mg-bh_sqli .burst .c, #mg-bh_sqli .burst .x { display: inline-block; white-space: pre-wrap; }
@@ -103,16 +103,16 @@
 #mg-bh_sqli .chat h3 { font-size: 20px; }
 
 /* missione */
-#mg-bh_sqli aside { min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
-#mg-bh_sqli .box { border: 1px solid #2b3358; border-radius: 12px; background: #0b0e1ce6; padding: 9px 13px; }
-#mg-bh_sqli .box h3 { font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: #93c5fd; margin-bottom: 7px; }
+#mg-bh_sqli aside { min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+#mg-bh_sqli .box { border: 1px solid #2b3358; border-radius: 12px; background: #0b0e1ce6; padding: 7px 13px; }
+#mg-bh_sqli .box h3 { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: #93c5fd; margin-bottom: 7px; }
 #mg-bh_sqli .goals { display: grid; gap: 4px; }
-#mg-bh_sqli .goals li { display: flex; gap: 9px; padding: 3px 8px; border-radius: 8px; color: #a9b4ca; font-size: 14.5px; line-height: 1.3; }
+#mg-bh_sqli .goals li { display: flex; gap: 9px; padding: 3px 8px; border-radius: 8px; color: #a9b4ca; font-size: 15px; line-height: 1.3; }
 #mg-bh_sqli .goals .now { background: #0b2a38; box-shadow: inset 0 0 0 1px #22d3ee; color: #fff; font-weight: 700; }
 #mg-bh_sqli .goals .done { color: #86efac; }
 #mg-bh_sqli .goals i { font-style: normal; width: 18px; flex: none; text-align: center; font-weight: 800; }
-#mg-bh_sqli .schema { font-size: 13.5px; color: #dbeafe; }
-#mg-bh_sqli .schema code { color: #a5f3fc; font: 600 13.5px ui-monospace,Consolas,monospace; }
+#mg-bh_sqli .schema { font-size: 14.5px; color: #dbeafe; }
+#mg-bh_sqli .schema code { color: #a5f3fc; font: 600 14px ui-monospace,Consolas,monospace; }
 #mg-bh_sqli .schema p+p { margin-top: 3px; }
 #mg-bh_sqli .iris { border-color: #22d3ee; background: #071a26; font-size: 15px; }
 #mg-bh_sqli .iris b { color: #7dd3fc; }
@@ -124,8 +124,7 @@
 #mg-bh_sqli button:disabled { opacity: .45; cursor: default; }
 #mg-bh_sqli .cmds { border-color: #8f7bd0; background: #1b1838; }
 #mg-bh_sqli.learn main { grid-template-columns: 1fr; }
-#mg-bh_sqli.learn aside, #mg-bh_sqli.learn .task>:not(.clock) { display: none; }
-#mg-bh_sqli.learn .task .clock { margin-left: auto; }
+#mg-bh_sqli.learn aside, #mg-bh_sqli.learn .task { display: none; }
 /* i comandi si riaprono solo durante la missione: prima si salterebbe l'allenamento */
 #mg-bh_sqli.learn .help, #mg-bh_sqli.learn .cmds { display: none; }
 #mg-bh_sqli .lesson { position: absolute; inset: 0; padding: 8px; background: #0b0f1fb0; }
@@ -136,7 +135,7 @@
 #mg-bh_sqli .card { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 9px 13px; border: 1px solid #46507a; border-radius: 9px; background: #182046; text-align: left; font-weight: 500; }
 #mg-bh_sqli .card code { font: 700 16px ui-monospace,Consolas,monospace; color: #fff; white-space: nowrap; }
 #mg-bh_sqli .card span { font-size: 14px; color: #c9d4ea; }
-#mg-bh_sqli .card em { margin-top: auto; font-style: normal; font-size: 13.5px; font-weight: 700; color: #fef08a; }
+#mg-bh_sqli .card em { margin-top: auto; font-style: normal; font-size: 14px; font-weight: 700; color: #fef08a; }
 #mg-bh_sqli .sw { border: 2px dashed #facc15; background: #1f1a07; }
 #mg-bh_sqli .sw.on { border: 2px solid #4ade80; background: #0c2a1c; }
 #mg-bh_sqli .sw.on em { color: #86efac; }
@@ -156,11 +155,11 @@
 #mg-bh_sqli .nav { margin-top: auto; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 #mg-bh_sqli .chips button { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
 #mg-bh_sqli .chips code { font: inherit; }
-#mg-bh_sqli .chips small { font: 500 11.5px system-ui,sans-serif; color: #d5cdf5; }
+#mg-bh_sqli .chips small { font: 500 13px system-ui,sans-serif; color: #d5cdf5; }
 #mg-bh_sqli .next { margin-top: 6px; }
-#mg-bh_sqli .goals small { display: block; margin-top: 1px; font-size: 13px; color: #ffb8ec; font-weight: 600; }
+#mg-bh_sqli .goals small { display: block; margin-top: 1px; font-size: 14px; color: #ffb8ec; font-weight: 600; }
 #mg-bh_sqli .opt { text-align: left; }
-#mg-bh_sqli .goals .how { margin-top: 3px; font-size: 14px; font-weight: 500; color: #dbeafe; }
+#mg-bh_sqli .goals .how { margin-top: 3px; font-size: 14.5px; font-weight: 500; color: #dbeafe; }
 
 /* la difesa: codice della ricerca, correzioni, collaudo */
 #mg-bh_sqli .code { background: #0c1022; }
@@ -170,7 +169,7 @@
 #mg-bh_sqli .lines button { min-height: 44px; align-items: center; margin-bottom: 3px; border: 1px dashed #64748b; background: #131a33; font-weight: 400; }
 #mg-bh_sqli .lines i { flex: none; width: 14px; font: 13px ui-monospace, Consolas, monospace; color: #94a3b8; text-align: right; }
 #mg-bh_sqli .lines code { font-size: 14px; line-height: 1.4; color: #f1f5f9; overflow-wrap: anywhere; }
-#mg-bh_sqli .lines small { margin-left: 10px; font-size: 13.5px; color: #a9b8d4; }
+#mg-bh_sqli .lines small { margin-left: 10px; font-size: 14px; color: #a9b8d4; }
 #mg-bh_sqli .lines .flaw > * { border-left-color: #fb7185; background: #3a1020; }
 #mg-bh_sqli .lines .flaw small { color: #fecdd3; font-weight: 600; }
 #mg-bh_sqli .lines .fixed > * { border-left-color: #4ade80; background: #0c2a1c; }
@@ -178,11 +177,12 @@
 #mg-bh_sqli .chips .fix { border: 2px dashed #facc15; background: #1f1a07; font: 600 14px system-ui, sans-serif; }
 #mg-bh_sqli .chips .fix.on { border: 2px solid #4ade80; background: #0c2a1c; }
 #mg-bh_sqli .chips .opt { padding: 0 14px; font: 600 14px system-ui, sans-serif; }
-#mg-bh_sqli .chips .run { margin-left: auto; padding: 0 12px; background: #0e7490; border-color: #67e8f9; font: 700 14px system-ui, sans-serif; }
+#mg-bh_sqli .chips .run { position: sticky; right: 0; margin-left: auto; padding: 0 12px; background: #0e7490; border-color: #67e8f9; font: 700 14px system-ui, sans-serif; }
 #mg-bh_sqli .finding .desk { grid-template-rows: minmax(0, 58fr) minmax(0, 42fr); }
+#mg-bh_sqli .judging .desk { grid-template-rows: minmax(0, 54fr) minmax(0, 46fr); }
 #mg-bh_sqli .param { color: #a9b8d4; }
 #mg-bh_sqli .board ul { display: grid; gap: 5px; }
-#mg-bh_sqli .board li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 9px; border: 1px solid #334155; border-radius: 8px; font-size: 13.5px; line-height: 1.3; }
+#mg-bh_sqli .board li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 9px; border: 1px solid #334155; border-radius: 8px; font-size: 14px; line-height: 1.3; }
 #mg-bh_sqli .board b { flex: none; font-weight: 600; color: #cbd5e1; }
 #mg-bh_sqli .board .yes { border-color: #4ade80; }
 #mg-bh_sqli .board .yes b { color: #86efac; }
@@ -202,11 +202,34 @@
 #mg-bh_sqli .sorts button { background: #f1f5f9; border-color: #64748b; color: #1e293b; }
 #mg-bh_sqli .page .in { color: #166534; font-size: 16px; font-weight: 700; }
 #mg-bh_sqli .chips .fine { border: 2px solid #4ade80; background: #0c2a1c; }
-#mg-bh_sqli .board .cols { font-size: 13.5px; color: #dbeafe; }
-#mg-bh_sqli .board .cols code { color: #a5f3fc; font: 600 13.5px ui-monospace, Consolas, monospace; }
+#mg-bh_sqli .board .cols { font-size: 14.5px; color: #dbeafe; }
+#mg-bh_sqli .board .cols code { color: #a5f3fc; font: 600 14px ui-monospace, Consolas, monospace; }
 #mg-bh_sqli .board .cols + .cols { margin-top: 3px; }
 
-@media (max-height: 680px) {
+/* tre colonne di risultati: tutte le righe rubate si vedono senza scorrere */
+@media (min-width: 1200px) and (min-height: 521px) {
+  #mg-bh_sqli .res { grid-template-columns: 1fr 1fr 1fr; }
+}
+@media (max-width: 1399px) {
+  #mg-bh_sqli .clock { display: none; }        /* fa posto ai pezzi pronti */
+}
+/* tablet: c'è spazio in altezza, i pezzi pronti vanno a capo */
+@media (max-width: 1199px) and (min-height: 521px) {
+  #mg-bh_sqli .task { height: auto; min-height: 54px; }
+  #mg-bh_sqli .chips { flex-wrap: wrap; }
+}
+/* schermi grandi: tutto più grande, non più vuoto */
+@media (min-width: 1600px) and (min-height: 860px) {
+  #mg-bh_sqli > * { zoom: 1.3; }
+}
+@media (min-width: 2300px) and (min-height: 1200px) {
+  #mg-bh_sqli > * { zoom: 1.75; }
+}
+/* 720 e non 680: la striscia dell'obiettivo del motore ne occupa 40 */
+@media (max-height: 719px) {
+  #mg-bh_sqli .finding .desk { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  #mg-bh_sqli .finding .srv { display: none; }
+  #mg-bh_sqli .judging .desk { grid-template-rows: minmax(0, 66fr) minmax(0, 34fr); }
   #mg-bh_sqli .lbody { padding: 9px 12px; gap: 9px; }
   #mg-bh_sqli .text { font-size: 15px; gap: 6px; }
   #mg-bh_sqli .note { font-size: 13.5px; }
@@ -218,23 +241,23 @@
 @media (max-height: 520px) {
   #mg-bh_sqli .lines { padding: 3px 5px; }
   #mg-bh_sqli .lines li > * { gap: 6px; padding: 1px 5px; }
-  #mg-bh_sqli .lines code { display: block; font-size: 12px; line-height: 1.3; }
-  #mg-bh_sqli .lines small { display: block; margin-left: 0; font-size: 12px; line-height: 1.25; }
+  #mg-bh_sqli .lines code { display: block; font-size: 13px; line-height: 1.3; }
+  #mg-bh_sqli .lines small { display: block; margin-left: 0; font-size: 13px; line-height: 1.25; }
   #mg-bh_sqli .defence .desk { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #mg-bh_sqli .judging .desk { grid-template-rows: minmax(0, 1fr); }
   #mg-bh_sqli .finding .desk { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
-  #mg-bh_sqli .finding .srv, #mg-bh_sqli .finding .code .tb { display: none; }
-  #mg-bh_sqli .finding .lines button { min-height: 40px; margin-bottom: 1px; }
-  #mg-bh_sqli .judging .lines button { min-height: 40px; margin-bottom: 2px; }
+  #mg-bh_sqli .finding .code .tb { display: none; }
+  #mg-bh_sqli .lines button { margin-bottom: 1px; }
   #mg-bh_sqli .gym form { flex-wrap: wrap; gap: 5px; }
   #mg-bh_sqli .gym input[name=email] { flex: 1 0 100%; }
   #mg-bh_sqli .gym input[name=code] { flex: 1; }
   #mg-bh_sqli .market form code { font-size: 12.5px; }
   #mg-bh_sqli .sorts { margin-top: 4px; }
   #mg-bh_sqli .chips .fix, #mg-bh_sqli .chips .opt, #mg-bh_sqli .chips .run { font-size: 13px; }
-  #mg-bh_sqli header { height: 44px; padding: 0 8px; }
+  #mg-bh_sqli header { height: 46px; padding: 0 8px; }
   #mg-bh_sqli .logo, #mg-bh_sqli header small { display: none; }
   #mg-bh_sqli h2 { font-size: 15px; }
-  #mg-bh_sqli header button { min-height: 40px; padding: 0 10px; font-size: 14px; }
+  #mg-bh_sqli header button { min-height: 44px; padding: 0 10px; font-size: 14px; }
   #mg-bh_sqli main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0,1fr); gap: 4px; padding: 4px 8px 5px; }
   #mg-bh_sqli aside { order: -1; display: block; overflow: visible; }
   #mg-bh_sqli aside .box:not(.iris) { display: none; }
@@ -246,29 +269,28 @@
   #mg-bh_sqli .asking .nav { display: none; }
   #mg-bh_sqli .asking .text { gap: 4px; }
   #mg-bh_sqli .asking .ask { padding: 3px 8px; }
-  #mg-bh_sqli .opt { min-height: 40px; font-size: 13px; }
-  #mg-bh_sqli .sql .q::after { font-size: 10.5px; }
+  #mg-bh_sqli .opt { font-size: 13px; }
+  #mg-bh_sqli .sql .q::after { font-size: 12.5px; }
   #mg-bh_sqli.learn main { grid-template-rows: minmax(0,1fr); }
-  #mg-bh_sqli.learn .task { display: none; }
-  #mg-bh_sqli .chips button { padding: 0 9px; font-size: 13.5px; }
+  #mg-bh_sqli .chips button { padding: 0 7px; font-size: 13.5px; }
   #mg-bh_sqli .lesson { padding: 0; }
   #mg-bh_sqli .lbody { grid-template-columns: minmax(0,1fr) 300px; gap: 6px; padding: 6px 8px; }
   #mg-bh_sqli .cards { gap: 5px; }
   #mg-bh_sqli .card { padding: 4px 8px; gap: 1px; }
-  #mg-bh_sqli .card code { font-size: 12.5px; }
-  #mg-bh_sqli .card span { font-size: 12px; }
-  #mg-bh_sqli .card em { font-size: 12px; }
-  #mg-bh_sqli .answer { padding: 4px 9px; font-size: 12.5px; line-height: 1.3; }
-  #mg-bh_sqli .answer .sql { font-size: 13px; line-height: 1.4; }
+  #mg-bh_sqli .card code { font-size: 13px; }
+  #mg-bh_sqli .card span { font-size: 13px; }
+  #mg-bh_sqli .card em { font-size: 13px; }
+  #mg-bh_sqli .answer { padding: 4px 9px; font-size: 13px; line-height: 1.3; }
+  #mg-bh_sqli .answer .sql { font-size: 13.5px; line-height: 1.4; }
   #mg-bh_sqli .answer .means { font-size: 13px; margin: 3px 0; }
   #mg-bh_sqli .text { font-size: 13.5px; line-height: 1.3; gap: 5px; }
   #mg-bh_sqli .ask { padding: 5px 8px; }
-  #mg-bh_sqli .note { font-size: 12.5px; }
+  #mg-bh_sqli .note { font-size: 13px; }
   #mg-bh_sqli .nav button { font-size: 13px; padding: 0 10px; }
   #mg-bh_sqli .pc { border-width: 4px; border-radius: 9px; }
   #mg-bh_sqli .desk { grid-template: minmax(0,1fr)/minmax(0,42fr) minmax(0,58fr); gap: 5px; padding: 5px; }
-  #mg-bh_sqli .tb { height: 24px; font-size: 11.5px; padding: 0 7px; }
-  #mg-bh_sqli .leg { font-size: 11px; gap: 6px; }
+  #mg-bh_sqli .tb { height: 24px; font-size: 12.5px; padding: 0 7px; }
+  #mg-bh_sqli .leg { font-size: 12.5px; gap: 6px; }
   #mg-bh_sqli .srv .name { display: none; }
   #mg-bh_sqli .page { padding: 5px 8px; }
   #mg-bh_sqli .sitehead { display: block; }
@@ -278,9 +300,11 @@
   #mg-bh_sqli .res { grid-template-columns: 1fr; }
   #mg-bh_sqli .res li { font-size: 13px; padding: 2px 7px; }
   #mg-bh_sqli .count, #mg-bh_sqli .err { font-size: 13px; margin: 4px 0; padding-block: 2px; }
-  #mg-bh_sqli .log { font-size: 12px; padding: 5px 8px; }
-  #mg-bh_sqli .sql { font-size: 12.5px; line-height: 1.6; }
-  #mg-bh_sqli .means { font-size: 12.5px; }
+  #mg-bh_sqli .log { font-size: 13px; padding: 5px 8px; }
+  #mg-bh_sqli .sql { font-size: 13.5px; line-height: 1.6; }
+  #mg-bh_sqli .means { font-size: 13.5px; }
+  #mg-bh_sqli .chips small { font-size: 12.5px; }
+  #mg-bh_sqli .answer .mark { font-size: 13px; }
   #mg-bh_sqli .task { height: 48px; padding: 0 6px; }
   #mg-bh_sqli .task>span { display: none; }
   #mg-bh_sqli .chat { padding: 0 6px; align-items: start; }
@@ -292,4 +316,12 @@
 }
 @media (min-height: 521px) {
   #mg-bh_sqli .iris .next { display: none; }
+}
+/* telefoni stretti: nella barra solo i comandi, già spiegati nell'allenamento */
+@media (max-height: 520px) and (max-width: 760px) {
+  #mg-bh_sqli .chips small { display: none; }
+  #mg-bh_sqli .chips .fix, #mg-bh_sqli .chips .run { padding: 0 6px; }
+  /* allenamento: scorre tutto insieme, non due riquadri bassi */
+  #mg-bh_sqli .lbody { grid-template-rows: max-content max-content; align-content: start; overflow-y: auto; touch-action: pan-y; }
+  #mg-bh_sqli .lbody .answer, #mg-bh_sqli .side { overflow: visible; }
 }

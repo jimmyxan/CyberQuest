@@ -7,7 +7,15 @@ assets/tilesets/*
 modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/
+Modern tiles_Free/
 tools/preview/
+
+# Copie e anteprime con grafica dei pack
+To_Send/
+doc/
+maps/varianti/
+maps/*_preview.png
+.playwright-mcp/
 
 # File di lavoro e di sistema
 *.bak

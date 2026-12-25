@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup – Red Hat, analisi dei pacchetti</title>
+<!--
+  Mockup statico dell'attività rh_packets (specifica: docs/redhat_analisi_pacchetti.md).
+  NON è codice del gioco: un solo file, dati e testi nel codice, solo italiano.
+  Serve a far vedere al gruppo interfaccia e percorso guidato prima di implementarli.
+-->
+<style>
+  :root {
+    --bg: #0b1020; --panel: #121a2e; --panel-2: #1b2540; --line: #33415f;
+    --text: #f1f5f9; --muted: #b6c2d6; --accent: #7dd3fc; --ok: #86efac; --bad: #fecaca; --spot: #f59e0b;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --ws: #ececec; --ws-line: #c4c4c4; --ws-text: #111; --sel: #2457b8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--text); font: 14px/1.35 var(--font); }
+  body { display: flex; flex-direction: column; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .5; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+  code { font-family: var(--mono); background: rgba(125,211,252,.12); padding: 0 4px; border-radius: 4px; }
+
+  /* ---------- barra del mockup (non fa parte del gioco) ---------- */
+  #mock { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 6px 12px; font-size: 13px;
+          background: #3b0a0a; border-bottom: 2px solid #b91c1c; }
+  #mock b { color: var(--bad); }
+  #mock select, #mock button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; color: var(--text); }
+  #mock button[aria-pressed="true"] { border-color: var(--accent); }
+  #stage { flex: 1; min-height: 0; display: grid; place-items: center; background: #05070d; }
+
+  /* ---------- overlay del minigioco ---------- */
+  #rh-packets { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 320px;
+                background: var(--bg); overflow: hidden; }
+  #stage.phone #rh-packets { width: 844px; height: 390px; border-radius: 18px; outline: 10px solid #222; }
+
+  /* ---------- finestra in stile Wireshark ---------- */
+  .ws { display: grid; grid-template-rows: auto auto auto auto 1fr auto; min-width: 0; min-height: 0;
+        background: var(--ws); color: var(--ws-text); font-size: 13px; }
+  .titlebar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: #d9d9d9; border-bottom: 1px solid var(--ws-line); }
+  .titlebar svg { width: 18px; height: 18px; flex: none; }
+  .titlebar .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .titlebar button { min-height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #999; background: #fff; }
+  .titlebar .exit { background: #7f1d1d; color: #fff; border-color: #7f1d1d; }
+  .gmini { display: none; }
+
+  .menubar { display: flex; gap: 2px; padding: 1px 4px; border-bottom: 1px solid var(--ws-line); position: relative; }
+  .menubar > div { position: relative; }
+  .menubar > div > button { background: none; border: 0; padding: 4px 10px; border-radius: 4px; }
+  .menubar > div > button[aria-expanded="true"] { background: var(--sel); color: #fff; }
+  .menu { position: absolute; top: 100%; left: 0; z-index: 30; min-width: 250px; padding: 4px 0; background: #fafafa;
+          border: 1px solid #999; box-shadow: 0 4px 14px rgba(0,0,0,.3); color: var(--ws-text); }
+  .menu button { display: flex; justify-content: space-between; gap: 24px; width: 100%; min-height: 30px; padding: 4px 16px;
+                 background: none; border: 0; text-align: left; }
+  .menu button:hover:not(:disabled), .menu button:focus-visible { background: var(--sel); color: #fff; }
+  .menu .kbd { opacity: .7; }
+  .menu hr { border: 0; border-top: 1px solid #ccc; margin: 4px 0; }
+
+  .fbar { display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-bottom: 1px solid var(--ws-line); }
+  .fbar .bm { width: 20px; text-align: center; opacity: .6; }
+  .fwrap { flex: 1; display: flex; align-items: center; min-width: 0; border: 1px solid #8a8a8a; border-radius: 3px; background: #fff; }
+  .fwrap.ok { background: #afffaf; }
+  .fwrap.bad { background: #ffafaf; }
+  #filter { flex: 1; min-width: 0; height: 28px; border: 0; background: transparent; font: 13px var(--mono); padding: 0 6px; color: var(--ws-text); }
+  #filter::placeholder { color: #666; }
+  .ficon { width: 22px; text-align: center; font-weight: 700; }
+  .fbar .ib { min-width: 30px; height: 30px; border: 1px solid #aaa; background: #fff; border-radius: 3px; }
+  .fbtns { display: flex; gap: 2px; padding-left: 6px; border-left: 1px solid var(--ws-line); }
+  .fbtns button { min-height: 30px; padding: 0 10px; background: none; border: 1px solid transparent; border-radius: 3px; font-weight: 600; }
+  .fbtns button:hover { border-color: #999; background: #fff; }
+
+  .ptabs { display: none; gap: 2px; padding: 2px 6px 0; border-bottom: 1px solid var(--ws-line); }
+  .ptabs button { min-height: 36px; padding: 0 14px; background: #ddd; border: 1px solid var(--ws-line); border-bottom: 0; border-radius: 4px 4px 0 0; }
+  .ptabs button[aria-selected="true"] { background: #fff; font-weight: 700; }
+
+  .panes { display: grid; grid-template-rows: 9fr 6fr 5fr; gap: 4px; min-height: 0; background: var(--ws); padding: 0 0 2px; }
+  .panes > section { min-height: 0; overflow: auto; background: #fff; border-top: 1px solid var(--ws-line); border-bottom: 1px solid var(--ws-line); }
+
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
+  th { position: sticky; top: 0; z-index: 1; background: #f4f4f4; border-right: 1px solid #d0d0d0; border-bottom: 1px solid #bbb;
+       font-weight: 400; text-align: left; padding: 3px 6px; white-space: nowrap; overflow: hidden; cursor: pointer; }
+  th:hover { background: #e6e6e6; }
+  td { padding: 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  tbody tr { height: 22px; cursor: default; }
+  tbody tr.sel td { background: var(--sel) !important; color: #fff !important; }
+  tbody tr.marked td { background: #000; color: #fff; }
+  .c-no { width: 56px; } .c-t { width: 92px; } .c-ip { width: 128px; } .c-p { width: 70px; } .c-len { width: 64px; }
+  td.r { text-align: right; }
+
+  .tree ul { list-style: none; margin: 0; padding: 0 0 0 16px; }
+  .tree > ul { padding-left: 2px; }
+  .node { padding: 1px 4px; white-space: nowrap; font-size: 12.5px; cursor: default; }
+  .node .tw { display: inline-block; width: 14px; color: #555; }
+  .node.sel { background: var(--sel); color: #fff; }
+  .node.sel .tw { color: #fff; }
+  .node.dec { color: #0b5d1e; }
+  .empty { padding: 10px; color: #555; }
+
+  .bytes { display: grid; grid-template-rows: 1fr auto; height: 100%; }
+  .bytes pre { margin: 0; padding: 4px 8px; font: 12px/1.45 var(--mono); overflow: auto; }
+  .btabs { display: flex; gap: 2px; padding: 0 4px; border-top: 1px solid var(--ws-line); background: var(--ws); }
+  .btabs button { min-height: 26px; padding: 0 10px; background: #ddd; border: 1px solid var(--ws-line); border-top: 0; border-radius: 0 0 4px 4px; font-size: 12px; }
+  .btabs button[aria-selected="true"] { background: #fff; font-weight: 700; }
+
+  .status { display: flex; gap: 14px; align-items: center; padding: 3px 8px; border-top: 1px solid var(--ws-line); font-size: 12px; white-space: nowrap; overflow: hidden; }
+  .status .err { color: #8b0000; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .status .sp { flex: 1; }
+
+  /* ---------- guida (stile del gioco) ---------- */
+  .guide { display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow-y: auto; background: var(--panel); border-left: 2px solid var(--line); }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .face { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; font-weight: 800;
+          background: #7f1d1d; border: 2px solid #ef4444; }
+  .who small { display: block; color: var(--muted); }
+  .gclose { display: none; margin-left: auto; min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
+  ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+  ol.steps li.now { color: var(--text); font-weight: 700; }
+  ol.steps li.done { color: var(--ok); }
+  .task { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .task h3 { margin: 0 0 6px; font-size: 15px; }
+  .task p { margin: 6px 0; }
+  .opt, .gbtn { display: block; width: 100%; min-height: 44px; margin: 6px 0; padding: 6px 12px; text-align: left;
+                border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+  .opt:hover, .gbtn:hover { border-color: var(--accent); }
+  .gbtn.main { text-align: center; background: #14532d; border-color: #22c55e; font-weight: 700; }
+  .fb { border-left: 4px solid; padding: 6px 10px; border-radius: 6px; background: rgba(0,0,0,.25); margin: 8px 0 0; }
+  .fb.no { border-color: #ef4444; } .fb.yes { border-color: #22c55e; }
+  .hints p { margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--spot); color: var(--muted); }
+  details.book { font-size: 13px; color: var(--muted); }
+  details.book summary { cursor: pointer; min-height: 32px; }
+  details.book td { padding: 1px 4px; color: var(--text); }
+
+  .spot { outline: 3px solid var(--spot) !important; outline-offset: 1px; box-shadow: 0 0 0 6px rgba(245,158,11,.35) !important; position: relative; z-index: 2; }
+
+  /* ---------- finestre e menu contestuale ---------- */
+  .scrim { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(0,0,0,.45); }
+  .win { width: min(640px, 94%); max-height: 92%; display: flex; flex-direction: column; background: var(--ws); color: var(--ws-text);
+         border: 1px solid #777; border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.5); overflow: hidden; }
+  .win > header { padding: 6px 10px; background: #d9d9d9; font-weight: 600; border-bottom: 1px solid var(--ws-line); }
+  .win > .body { padding: 10px; overflow: auto; min-height: 0; }
+  .win > footer { display: flex; gap: 8px; justify-content: flex-end; align-items: center; padding: 8px 10px; border-top: 1px solid var(--ws-line); }
+  .win footer .msg { flex: 1; font-size: 12px; }
+  .win footer button { min-height: 36px; min-width: 88px; border: 1px solid #888; background: #fff; border-radius: 4px; }
+  .win footer button.def { background: var(--sel); color: #fff; border-color: var(--sel); }
+  .prefs { display: grid; grid-template-columns: 170px 1fr; gap: 10px; }
+  .prefs .ptree { background: #fff; border: 1px solid var(--ws-line); padding: 4px; font-size: 12.5px; }
+  .prefs .ptree div { padding: 2px 4px; }
+  .prefs .ptree .on { background: var(--sel); color: #fff; }
+  .prefs .ptree .off { color: #777; }
+  .prefs label { display: block; margin: 10px 0 4px; }
+  .prefs .row { display: flex; gap: 6px; }
+  .prefs input { flex: 1; min-width: 0; height: 32px; font: 12px var(--mono); border: 1px solid #8a8a8a; background: #fff; padding: 0 6px; }
+  .prefs .row button { min-height: 32px; border: 1px solid #888; background: #fff; border-radius: 4px; padding: 0 12px; }
+  .prefs .note { color: #555; font-size: 12px; }
+  .files { width: 100%; border: 1px solid var(--ws-line); background: #fff; }
+  .files td { padding: 6px 8px; cursor: pointer; }
+  .files tr.sel td { background: var(--sel); color: #fff; }
+  .preview { margin-top: 8px; height: 92px; overflow: auto; background: #fff; border: 1px solid var(--ws-line); font: 11px/1.4 var(--mono); padding: 4px 6px; white-space: pre; }
+  .err-line { color: #8b0000; font-weight: 600; }
+  .follow { font: 12px/1.45 var(--mono); background: #fff; border: 1px solid var(--ws-line); padding: 6px; white-space: pre-wrap; word-break: break-all; }
+  .follow .cli { color: #7f0000; background: #fbeded; display: block; }
+  .follow .srv { color: #00007f; background: #ededfb; display: block; }
+  .follow .lab { font-family: var(--font); font-weight: 700; font-size: 11px; display: block; margin-top: 4px; }
+  .legend { font-size: 12px; margin: 0 0 6px; }
+  .legend span { padding: 0 6px; border-radius: 3px; }
+
+  #ctx { position: fixed; z-index: 60; min-width: 240px; }
+  #ctx .sub { padding-left: 28px; }
+
+  .card { width: min(600px, 94%); max-height: 92%; overflow: auto; background: var(--panel); color: var(--text); border: 2px solid var(--line);
+          border-radius: 14px; padding: 18px 20px; }
+  .card h2 { margin: 0 0 10px; }
+  .card .nav { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .card .nav button { min-height: 44px; min-width: 110px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
+  .card .nav .main { background: #14532d; border-color: #22c55e; font-weight: 700; }
+  .card .dots { color: var(--muted); font-size: 13px; }
+  .tmini { display: grid; grid-template-rows: 3fr 2fr 1.4fr; gap: 4px; height: 150px; margin: 10px 0; padding: 4px; background: var(--ws); border-radius: 6px; }
+  .tmini div { display: grid; place-items: center; background: #fff; color: #111; font-weight: 700; border-radius: 3px; }
+  .report dt { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .report dd { margin: 0; font-weight: 600; }
+
+  /* ---------- schermi bassi (smartphone in orizzontale) ---------- */
+  #rh-packets.compact { grid-template-columns: 1fr; }
+  #rh-packets.compact .gmini { display: inline-block; }
+  #rh-packets.compact .ptabs { display: flex; }
+  #rh-packets.compact .menubar > div > button { padding: 8px 12px; }
+  #rh-packets.compact .panes { grid-template-rows: 1fr; }
+  #rh-packets.compact .panes > section:not(.on) { display: none; }
+  #rh-packets.compact .c-t, #rh-packets.compact td.t { display: none; }
+  #rh-packets.compact tbody tr { height: 44px; }
+  #rh-packets.compact .node { padding: 10px 4px; }
+  #rh-packets.compact .menu button { min-height: 44px; }
+  #rh-packets.compact .guide { position: absolute; top: 0; right: 0; bottom: 0; z-index: 35; width: min(360px, 92%);
+                               transform: translateX(105%); transition: transform .2s; box-shadow: -10px 0 30px rgba(0,0,0,.5); }
+  #rh-packets.compact .guide.open { transform: none; }
+  #rh-packets.compact .gclose { display: block; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="mock">
+  <b>MOCKUP – non è il gioco</b>
+  <label>Vai a <select id="goto">
+    <option value="tut">Tutorial</option>
+    <option value="1">Passo 1 · DNS</option>
+    <option value="2">Passo 2 · Indirizzo</option>
+    <option value="3">Passo 3 · Pacchetto sospetto</option>
+    <option value="4">Passo 4 · Decifratura</option>
+    <option value="5">Passo 5 · Flusso TLS</option>
+    <option value="report">Rapporto</option>
+  </select></label>
+  <label><input type="checkbox" id="mkeys"> Chiavi TLS caricate</label>
+  <span>Vista <button id="vpc" aria-pressed="true">PC</button> <button id="vphone" aria-pressed="false">Smartphone 844×390</button></span>
+  <span style="color:var(--muted)">Clic destro o tocco lungo su righe e campi · Ctrl+M segna · Ctrl+/ filtro</span>
+</div>
+
+<div id="stage">
+<section id="rh-packets">
+  <div class="ws">
+    <div class="titlebar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="13" height="16" rx="2" fill="#7f1d1d"/><path d="M5 8h7M5 11h7M5 14h4" stroke="#fff" stroke-width="1.6"/><circle cx="16" cy="13" r="5" fill="none" stroke="#111" stroke-width="2.2"/><path d="M19.5 16.5 23 20" stroke="#111" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span class="name">PacketScope — vellutina_ufficio.pcapng</span>
+      <button class="gmini" data-a="guide-open">Guida</button>
+      <button class="exit" data-a="exit">Esci</button>
+    </div>
+    <nav class="menubar">
+      <div><button id="m-edit" aria-expanded="false" data-menu="edit">Modifica</button>
+        <div class="menu" data-for="edit" hidden>
+          <button data-a="mark">Segna/Smarca pacchetto <span class="kbd">Ctrl+M</span></button>
+          <hr><button data-a="prefs">Preferenze…</button>
+        </div></div>
+      <div><button aria-expanded="false" data-menu="an">Analizza</button>
+        <div class="menu" data-for="an" hidden>
+          <button data-a="apply">Applica come filtro › Selezionato</button>
+          <button data-a="prepare">Prepara come filtro › Selezionato</button>
+          <hr><button data-a="follow-tcp">Segui › Flusso TCP</button>
+          <button data-a="follow-tls">Segui › Flusso TLS</button>
+        </div></div>
+      <div><button aria-expanded="false" data-menu="st">Statistiche</button>
+        <div class="menu" data-for="st" hidden>
+          <button disabled>Conversazioni (fase 4)</button>
+        </div></div>
+    </nav>
+    <div class="fbar">
+      <span class="bm" aria-hidden="true">🔖</span>
+      <div class="fwrap" id="fwrap">
+        <input id="filter" autocomplete="off" spellcheck="false" aria-label="Filtro di visualizzazione"
+               placeholder="Applica un filtro di visualizzazione … <Ctrl-/>">
+        <span class="ficon" id="ficon" aria-hidden="true"></span>
+      </div>
+      <button class="ib" data-a="fapply" aria-label="Applica il filtro">→</button>
+      <button class="ib" data-a="fclear" aria-label="Cancella il filtro">✕</button>
+      <div class="fbtns" id="fbtns">
+        <button data-f="dns">DNS</button><button data-f="http">HTTP</button><button data-f="tls">TLS</button>
+      </div>
+    </div>
+    <div class="ptabs" role="tablist">
+      <button role="tab" data-pane="pl" aria-selected="true">Elenco</button>
+      <button role="tab" data-pane="pd" aria-selected="false">Dettagli</button>
+      <button role="tab" data-pane="pb" aria-selected="false">Byte</button>
+    </div>
+    <div class="panes">
+      <section class="pl on" aria-label="Elenco dei pacchetti">
+        <table>
+          <colgroup><col class="c-no"><col class="c-t"><col class="c-ip"><col class="c-ip"><col class="c-p"><col class="c-len"><col></colgroup>
+          <thead><tr>
+            <th data-col="no">No.</th><th data-col="t" class="c-t">Time</th><th data-col="src">Source</th><th data-col="dst">Destination</th>
+            <th data-col="proto">Protocol</th><th data-col="len">Length</th><th data-col="info">Info</th>
+          </tr></thead>
+          <tbody id="rows" tabindex="0"></tbody>
+        </table>
+      </section>
+      <section class="pd tree" aria-label="Dettagli del pacchetto" id="details"></section>
+      <section class="pb" aria-label="Byte del pacchetto">
+        <div class="bytes"><pre id="hex"></pre><div class="btabs" id="btabs"></div></div>
+      </section>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <aside class="guide" id="guide" aria-live="polite"></aside>
+
+  <div class="scrim" id="dlg" hidden></div>
+  <div class="scrim" id="dlg2" hidden></div>
+  <div class="menu" id="ctx" hidden></div>
+</section>
+</div>
+
+<script>
+// ======================= dati della cattura =======================
+const H = { r: '192.168.10.1', fs: '192.168.10.5', lena: '192.168.10.15', marco: '192.168.10.22',
+            posta: '198.51.100.20', meteo: '198.51.100.80', evil: '203.0.113.66' };
+const BOOK = [[H.r, 'router (DNS)'], [H.fs, 'fs-vellutina (file server)'], [H.lena, 'PC di Lena (contabilità)'],
+              [H.marco, 'PC di Marco (vendite)'], [H.posta, 'posta.vellutina.example'], [H.meteo, 'meteo-oggi.example'], [H.evil, '?']];
+const MAC = ip => '02:1a:00:00:00:' + (ip.startsWith('192.168.10.') ? ip.split('.')[3].padStart(2, '0') : '01');
+const CSV = 'cliente;email;iban\r\nRossi Arredi;amministrazione@rossi-arredi.example;IT00X0000000000000000000001\r\n'
+  + 'Bianchi Forni;info@bianchiforni.example;IT00X0000000000000000000002\r\nStudio Verdi;segreteria@studioverdi.example;IT00X0000000000000000000003\r\n'
+  + 'Gallo Trasporti;contabilita@gallotrasporti.example;IT00X0000000000000000000004\r\nNeri Ottica;negozio@neriottica.example;IT00X0000000000000000000005\r\n';
+const http = (head, body = '') => head.join('\r\n') + (body ? `\r\nContent-Length: ${body.length}` : '') + '\r\n\r\n' + body;
+const BEACON = http(['GET /ordini?pc=PC15 HTTP/1.1', 'Host: ve1lutina-update.example']);
+const WAIT = http(['HTTP/1.1 200 OK', 'Content-Type: text/plain'], 'attendi');
+
+const PK = [];
+const p = (t, src, dst, proto, len, info, x = {}) => PK.push({ no: PK.length + 1, t, src, dst, proto, len, info, ...x });
+const tcp = (t, src, dst, sp, dp, stream, flags, len, info) =>
+  p(t, src, dst, 'TCP', len, `${sp} → ${dp} [${flags}] ${info}`, { l4: 'tcp', sp, dp, stream, flags });
+const tls = (t, src, dst, sp, dp, stream, len, info, t2) => p(t, src, dst, 'TLSv1.3', len, info, { l4: 'tcp', sp, dp, stream, tls: t2 });
+const dns = (t, src, dst, sp, dp, id, q, a) => p(t, src, dst, 'DNS', a ? 101 : 85,
+  `Standard query ${a ? 'response ' : ''}${id} A ${q}${a ? ' A ' + a : ''}`, { l4: 'udp', sp, dp, dns: { id, q, a } });
+
+// Marco apre la posta (flusso 0)
+p(0.000000, MAC(H.marco), 'Broadcast', 'ARP', 42, `Who has ${H.r}? Tell ${H.marco}`, { arp: { op: 'request', smac: MAC(H.marco), sip: H.marco, tip: H.r } });
+p(0.000412, MAC(H.r), MAC(H.marco), 'ARP', 42, `${H.r} is at ${MAC(H.r)}`, { arp: { op: 'reply', smac: MAC(H.r), sip: H.r, tip: H.marco } });
+dns(0.001203, H.marco, H.r, 53211, 53, '0x1a2b', 'posta.vellutina.example');
+dns(0.013880, H.r, H.marco, 53, 53211, '0x1a2b', 'posta.vellutina.example', H.posta);
+tcp(0.014501, H.marco, H.posta, 50112, 443, 0, 'SYN', 74, 'Seq=0 Win=64240 Len=0 MSS=1460');
+tcp(0.041220, H.posta, H.marco, 443, 50112, 0, 'SYN, ACK', 74, 'Seq=0 Ack=1 Win=65160 Len=0 MSS=1460');
+tcp(0.041390, H.marco, H.posta, 50112, 443, 0, 'ACK', 66, 'Seq=1 Ack=1 Win=64240 Len=0');
+tls(0.042010, H.marco, H.posta, 50112, 443, 0, 583, 'Client Hello (SNI=posta.vellutina.example)', { kind: 'hello', sni: 'posta.vellutina.example' });
+tls(0.070551, H.posta, H.marco, 443, 50112, 0, 1514, 'Server Hello, Change Cipher Spec, Application Data', { kind: 'server' });
+tls(0.071002, H.posta, H.marco, 443, 50112, 0, 1514, 'Application Data', { kind: 'app' });
+tcp(0.071240, H.marco, H.posta, 50112, 443, 0, 'ACK', 66, 'Seq=518 Ack=2897 Win=64128 Len=0');
+// Lena guarda il meteo, in HTTP in chiaro (flusso 1)
+dns(12.400118, H.lena, H.r, 53388, 53, '0x3c4d', 'meteo-oggi.example');
+dns(12.411902, H.r, H.lena, 53, 53388, '0x3c4d', 'meteo-oggi.example', H.meteo);
+tcp(12.412530, H.lena, H.meteo, 50340, 80, 1, 'SYN', 74, 'Seq=0 Win=64240 Len=0 MSS=1460');
+tcp(12.440117, H.meteo, H.lena, 80, 50340, 1, 'SYN, ACK', 74, 'Seq=0 Ack=1 Win=65160 Len=0 MSS=1460');
+tcp(12.440260, H.lena, H.meteo, 50340, 80, 1, 'ACK', 66, 'Seq=1 Ack=1 Win=64240 Len=0');
+p(12.441003, H.lena, H.meteo, 'HTTP', 412, 'GET /oggi HTTP/1.1', { l4: 'tcp', sp: 50340, dp: 80, stream: 1,
+  http: http(['GET /oggi HTTP/1.1', 'Host: meteo-oggi.example', 'User-Agent: Mozilla/5.0', 'Accept: text/html']) });
+p(12.468740, H.meteo, H.lena, 'HTTP', 731, 'HTTP/1.1 200 OK  (text/html)', { l4: 'tcp', sp: 80, dp: 50340, stream: 1,
+  http: http(['HTTP/1.1 200 OK', 'Content-Type: text/html'], '<h1>Bari: sole, 14 gradi</h1>') });
+tcp(12.468901, H.lena, H.meteo, 50340, 80, 1, 'ACK', 66, 'Seq=347 Ack=666 Win=64128 Len=0');
+// il malware legge clienti.csv dal file server (flusso 2)
+const smb = (t, src, dst, sp, dp, len, cmd, info, data) => p(t, src, dst, 'SMB2', len, info, { l4: 'tcp', sp, dp, stream: 2, smb: { cmd, file: 'clienti.csv', data } });
+smb(31.020044, H.lena, H.fs, 50410, 445, 182, 'Create Request', 'Create Request File: clienti.csv');
+smb(31.021390, H.fs, H.lena, 445, 50410, 210, 'Create Response', 'Create Response File: clienti.csv');
+smb(31.022011, H.lena, H.fs, 50410, 445, 171, 'Read Request', 'Read Request Len:389 Off:0 File: clienti.csv');
+smb(31.023870, H.fs, H.lena, 445, 50410, 1414, 'Read Response', 'Read Response', CSV);
+// connessione al server dell'attaccante (flusso 3)
+dns(41.200310, H.lena, H.r, 53390, 53, '0x5e6f', 've1lutina-update.example');
+dns(41.214552, H.r, H.lena, 53, 53390, '0x5e6f', 've1lutina-update.example', H.evil);
+tcp(41.215120, H.lena, H.evil, 51234, 8443, 3, 'SYN', 74, 'Seq=0 Win=64240 Len=0 MSS=1460');
+tcp(41.298634, H.evil, H.lena, 8443, 51234, 3, 'SYN, ACK', 74, 'Seq=0 Ack=1 Win=65160 Len=0 MSS=1460');
+tcp(41.298801, H.lena, H.evil, 51234, 8443, 3, 'ACK', 66, 'Seq=1 Ack=1 Win=64240 Len=0');
+tls(41.299420, H.lena, H.evil, 51234, 8443, 3, 583, 'Client Hello (SNI=ve1lutina-update.example)', { kind: 'hello', sni: 've1lutina-update.example' });
+tls(41.382115, H.evil, H.lena, 8443, 51234, 3, 1290, 'Server Hello, Change Cipher Spec, Application Data', { kind: 'server' });
+tls(42.001877, H.lena, H.evil, 51234, 8443, 3, 154, 'Application Data', { kind: 'app', plain: BEACON });
+tls(42.083120, H.evil, H.lena, 8443, 51234, 3, 112, 'Application Data', { kind: 'app', plain: WAIT });
+tls(97.481006, H.lena, H.evil, 51234, 8443, 3, 1414, 'Application Data', { kind: 'app',
+  plain: http(['POST /raccolta HTTP/1.1', 'Host: ve1lutina-update.example', 'Content-Type: text/csv'], CSV) });
+tls(97.563120, H.evil, H.lena, 8443, 51234, 3, 117, 'Application Data', { kind: 'app', plain: http(['HTTP/1.1 200 OK', 'Content-Type: text/plain'], 'ricevuto 5 righe') });
+tcp(97.563410, H.lena, H.evil, 51234, 8443, 3, 'ACK', 66, 'Seq=1916 Ack=418 Win=64128 Len=0');
+tls(98.102230, H.marco, H.posta, 50112, 443, 0, 189, 'Application Data', { kind: 'app' });
+tls(98.130874, H.posta, H.marco, 443, 50112, 0, 1514, 'Application Data', { kind: 'app' });
+tcp(98.131002, H.marco, H.posta, 50112, 443, 0, 'ACK', 66, 'Seq=641 Ack=5793 Win=64128 Len=0');
+tls(102.003114, H.lena, H.evil, 51234, 8443, 3, 154, 'Application Data', { kind: 'app', plain: BEACON });
+tls(102.085009, H.evil, H.lena, 8443, 51234, 3, 112, 'Application Data', { kind: 'app', plain: WAIT });
+p(120.400212, MAC(H.marco), 'Broadcast', 'ARP', 42, `Who has ${H.fs}? Tell ${H.marco}`, { arp: { op: 'request', smac: MAC(H.marco), sip: H.marco, tip: H.fs } });
+p(120.400631, MAC(H.fs), MAC(H.marco), 'ARP', 42, `${H.fs} is at ${MAC(H.fs)}`, { arp: { op: 'reply', smac: MAC(H.fs), sip: H.fs, tip: H.marco } });
+tls(162.004201, H.lena, H.evil, 51234, 8443, 3, 154, 'Application Data', { kind: 'app', plain: BEACON });
+tls(162.086330, H.evil, H.lena, 8443, 51234, 3, 112, 'Application Data', { kind: 'app', plain: WAIT });
+tcp(162.086512, H.lena, H.evil, 51234, 8443, 3, 'ACK', 66, 'Seq=2016 Ack=584 Win=64128 Len=0');
+
+const SUSPECT = 33;
+const KEYS_STREAM = 3;   // le chiavi recuperate valgono solo per le sessioni del PC di Lena
+
+// ======================= utilità =======================
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = $('#rh-packets');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const enc = s => new TextEncoder().encode(s);
+function rng(seed) { let s = (Math.imul(seed, 2654435761) >>> 0) || 1; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) >>> 24); }
+const hx = (r, n) => Array.from({ length: n }, () => r().toString(16).padStart(2, '0')).join('');
+
+const decrypted = k => S.keys && k.stream === KEYS_STREAM && k.tls?.plain ? k.tls.plain : null;
+const httpText = k => k.http || decrypted(k);
+
+function frameBytes(k) {
+  const r = rng(k.no), b = new Uint8Array(k.len).map(() => r());
+  const mac = m => m === 'Broadcast' ? [255, 255, 255, 255, 255, 255] : m.split(':').map(x => parseInt(x, 16));
+  const ip = a => a.split('.').map(Number);
+  if (k.arp) { b.set(mac(k.dst), 0); b.set(mac(k.src), 6); b.set([8, 6], 12); return b; }
+  b.set(mac(MAC(k.dst)), 0); b.set(mac(MAC(k.src)), 6); b.set([8, 0, 0x45, 0], 12);
+  b.set(ip(k.src), 26); b.set(ip(k.dst), 30);
+  const pay = k.http || k.smb?.data;
+  if (pay) { const e = enc(pay).slice(0, k.len - 66); b.set(e, k.len - e.length); }
+  return b;
+}
+function hexdump(bytes) {
+  let out = '';
+  for (let o = 0; o < bytes.length; o += 16) {
+    const row = [...bytes.slice(o, o + 16)], h = row.map(x => x.toString(16).padStart(2, '0'));
+    out += o.toString(16).padStart(4, '0') + '   ' + (h.slice(0, 8).join(' ') + '  ' + h.slice(8).join(' ')).padEnd(49)
+      + '  ' + row.map(x => x >= 32 && x < 127 ? String.fromCharCode(x) : '.').join('') + '\n';
+  }
+  return out;
+}
+
+// ======================= filtri (sottoinsieme di Wireshark) =======================
+const FIELDS = {
+  'frame.number': k => [k.no], 'frame.len': k => [k.len],
+  'ip.src': k => k.l4 ? [k.src] : [], 'ip.dst': k => k.l4 ? [k.dst] : [], 'ip.addr': k => k.l4 ? [k.src, k.dst] : [],
+  'tcp.srcport': k => k.l4 === 'tcp' ? [k.sp] : [], 'tcp.dstport': k => k.l4 === 'tcp' ? [k.dp] : [],
+  'tcp.port': k => k.l4 === 'tcp' ? [k.sp, k.dp] : [], 'tcp.stream': k => k.l4 === 'tcp' ? [k.stream] : [],
+  'udp.srcport': k => k.l4 === 'udp' ? [k.sp] : [], 'udp.dstport': k => k.l4 === 'udp' ? [k.dp] : [],
+  'udp.port': k => k.l4 === 'udp' ? [k.sp, k.dp] : [],
+  'dns.qry.name': k => k.dns ? [k.dns.q] : [], 'dns.a': k => k.dns?.a ? [k.dns.a] : [],
+  'http.request.method': k => { const m = httpText(k)?.match(/^(GET|POST) /); return m ? [m[1]] : []; },
+  'tls.handshake.extensions_server_name': k => k.tls?.sni ? [k.tls.sni] : [],
+  'smb2.filename': k => k.smb ? [k.smb.file] : [],
+};
+const PROTOS = { eth: () => true, arp: k => !!k.arp, ip: k => !!k.l4, tcp: k => k.l4 === 'tcp', udp: k => k.l4 === 'udp',
+  dns: k => !!k.dns, http: k => !!httpText(k), tls: k => !!k.tls, smb2: k => !!k.smb };
+const OPS = { '==': '==', eq: '==', '!=': '!=', ne: '!=', '>': '>', gt: '>', '<': '<', lt: '<', '>=': '>=', ge: '>=', '<=': '<=', le: '<=', contains: 'contains' };
+const cmp = (a, op, b) => {
+  const na = Number(a), nb = Number(b), num = String(a).trim() !== '' && !isNaN(na) && !isNaN(nb);
+  const x = num ? na : String(a), y = num ? nb : String(b);
+  return op === '==' ? x === y : op === '!=' ? x !== y : op === '>' ? x > y : op === '<' ? x < y
+       : op === '>=' ? x >= y : op === '<=' ? x <= y : String(a).includes(String(b));
+};
+function parseFilter(text) {
+  const toks = [], re = /\s*("[^"]*"|&&|\|\||==|!=|>=|<=|[()<>!]|[A-Za-z0-9_.:\-\/]+)/y;
+  let m, i = 0;
+  re.lastIndex = 0;
+  while (re.lastIndex < text.length && (m = re.exec(text))) toks.push(m[1]);
+  if (toks.join('').length !== text.replace(/\s+/g, '').length) throw `Carattere non valido nel filtro.`;
+  const peek = () => toks[i], next = () => toks[i++];
+  const or = () => { let a = and(); while (peek() === '||' || peek() === 'or') { next(); const l = a, r = and(); a = k => l(k) || r(k); } return a; };
+  const and = () => { let a = not(); while (peek() === '&&' || peek() === 'and') { next(); const l = a, r = not(); a = k => l(k) && r(k); } return a; };
+  const not = () => { if (peek() === '!' || peek() === 'not') { next(); const a = not(); return k => !a(k); } return prim(); };
+  const prim = () => {
+    const t = next();
+    if (t === undefined) throw 'Il filtro è incompleto.';
+    if (t === '(') { const a = or(); if (next() !== ')') throw 'Manca una parentesi chiusa ")".'; return a; }
+    if (!FIELDS[t] && !PROTOS[t]) throw `"${t}" non è né un campo né un nome di protocollo.`;
+    if (!OPS[peek()]) {
+      if (PROTOS[t]) return PROTOS[t];
+      return k => FIELDS[t](k).length > 0;
+    }
+    const op = OPS[next()], v = next();
+    if (v === undefined || OPS[v] || v === ')' || v === '&&' || v === '||') throw `Manca un valore dopo "${op}".`;
+    if (!FIELDS[t]) throw `"${t}" è un protocollo: non si può confrontare con un valore.`;
+    const val = v.replace(/^"|"$/g, '');
+    return k => FIELDS[t](k).some(x => cmp(x, op, val));
+  };
+  if (!toks.length) return null;
+  const fn = or();
+  if (i < toks.length) throw `Testo inatteso: "${toks[i]}".`;
+  return fn;
+}
+
+// ======================= scomposizione del pacchetto =======================
+const EXPLAIN = {
+  'frame.len': 'Quanti byte occupa il pacchetto. Un pacchetto grande porta molti dati.',
+  'ip.src': "L'indirizzo IP di chi invia il pacchetto.",
+  'ip.dst': "L'indirizzo IP di chi lo riceve.",
+  'tcp.srcport': 'La porta scelta dal PC per questa connessione: di solito un numero alto e casuale.',
+  'tcp.dstport': 'La porta del servizio contattato: 443 è il web cifrato, 80 il web in chiaro, 445 la condivisione di file. 8443 è insolita.',
+  'udp.dstport': 'La porta del servizio contattato: 53 è il DNS.',
+  'udp.srcport': 'La porta scelta dal PC per questa domanda.',
+  'tcp.stream': 'Il numero della conversazione TCP: tutti i pacchetti della stessa connessione hanno lo stesso numero.',
+  'dns.qry.name': 'Il nome che il PC chiede di tradurre in indirizzo IP.',
+  'dns.a': "L'indirizzo IP che il server DNS risponde per quel nome.",
+  'tls.handshake.extensions_server_name': 'SNI: il nome del server che il PC vuole contattare. Si legge anche nel traffico cifrato.',
+  'tls.app_data': 'Dati cifrati con TLS: senza le chiavi di sessione sono byte senza senso.',
+  'http.request.method': 'GET chiede una pagina, POST invia dati al server.',
+  'smb2.filename': 'Il nome del file letto o scritto sul file server.',
+  'arp': "ARP chiede quale scheda di rete ha un certo indirizzo IP, dentro l'ufficio.",
+};
+function httpNodes(text, dec) {
+  const [head, body = ''] = text.split('\r\n\r\n');
+  const lines = head.split('\r\n');
+  const ch = lines.map((l, i) => ({ label: l + '\\r\\n', ...(i === 0 && /^(GET|POST) /.test(l) ? { field: 'http.request.method', value: l.split(' ')[0] } : {}) }));
+  ch.push({ label: '\\r\\n' });
+  const out = [{ key: 'http', label: 'Hypertext Transfer Protocol', dec, children: ch }];
+  if (body) {
+    const type = (head.match(/Content-Type: (\S+)/) || [])[1] || 'text/plain', bl = body.split('\r\n').filter(Boolean);
+    out.push({ key: 'text', label: `Line-based text data: ${type} (${bl.length} lines)`, dec, children: bl.map(l => ({ label: l })) });
+  }
+  return out;
+}
+function dissect(k) {
+  const bits = k.len * 8, stack = ['eth', 'ethertype', k.arp ? 'arp' : 'ip', k.l4, k.dns && 'dns', k.http && 'http', k.tls && 'tls', k.smb && 'smb2'].filter(Boolean);
+  const n = [{ key: 'frame', label: `Frame ${k.no}: ${k.len} bytes on wire (${bits} bits), ${k.len} bytes captured (${bits} bits)`, children: [
+    { label: `[Time since reference or first frame: ${k.t.toFixed(6)} seconds]` },
+    { label: `Frame Number: ${k.no}`, field: 'frame.number', value: k.no },
+    { label: `Frame Length: ${k.len} bytes (${bits} bits)`, field: 'frame.len', value: k.len },
+    { label: `[Protocols in frame: ${stack.join(':')}]` }] }];
+  const es = k.arp ? k.src : MAC(k.src), ed = k.arp ? k.dst : MAC(k.dst);
+  n.push({ key: 'eth', label: `Ethernet II, Src: ${es}, Dst: ${ed}`, children: [
+    { label: `Destination: ${ed}` }, { label: `Source: ${es}` }, { label: `Type: ${k.arp ? 'ARP (0x0806)' : 'IPv4 (0x0800)'}` }] });
+  if (k.arp) {
+    n.push({ key: 'arp', label: `Address Resolution Protocol (${k.arp.op})`, explain: 'arp', children: [
+      { label: `Opcode: ${k.arp.op} (${k.arp.op === 'request' ? 1 : 2})` }, { label: `Sender MAC address: ${k.arp.smac}` },
+      { label: `Sender IP address: ${k.arp.sip}` }, { label: `Target IP address: ${k.arp.tip}` }] });
+    return n;
+  }
+  const ext = !k.src.startsWith('192.168.');
+  n.push({ key: 'ip', label: `Internet Protocol Version 4, Src: ${k.src}, Dst: ${k.dst}`, children: [
+    { label: '0100 .... = Version: 4' }, { label: '.... 0101 = Header Length: 20 bytes (5)' },
+    { label: `Total Length: ${k.len - 14}` }, { label: `Time to Live: ${ext ? 52 : 64}` },
+    { label: `Protocol: ${k.l4 === 'tcp' ? 'TCP (6)' : 'UDP (17)'}` },
+    { label: `Source Address: ${k.src}`, field: 'ip.src', value: k.src },
+    { label: `Destination Address: ${k.dst}`, field: 'ip.dst', value: k.dst }] });
+  if (k.l4 === 'udp') {
+    n.push({ key: 'udp', label: `User Datagram Protocol, Src Port: ${k.sp}, Dst Port: ${k.dp}`, children: [
+      { label: `Source Port: ${k.sp}`, field: 'udp.srcport', value: k.sp }, { label: `Destination Port: ${k.dp}`, field: 'udp.dstport', value: k.dp },
+      { label: `Length: ${k.len - 34}` }] });
+  } else {
+    const seg = Math.max(0, k.len - 66);
+    n.push({ key: 'tcp', label: `Transmission Control Protocol, Src Port: ${k.sp}, Dst Port: ${k.dp}, Len: ${seg}`, children: [
+      { label: `Source Port: ${k.sp}`, field: 'tcp.srcport', value: k.sp }, { label: `Destination Port: ${k.dp}`, field: 'tcp.dstport', value: k.dp },
+      { label: `[Stream index: ${k.stream}]`, field: 'tcp.stream', value: k.stream }, { label: `[TCP Segment Len: ${seg}]` },
+      { label: `Flags: ${k.flags ? k.flags : 'PSH, ACK'}` }] });
+  }
+  if (k.dns) {
+    const d = k.dns, rr = `${d.q}: type A, class IN`;
+    const node = { key: 'dns', label: `Domain Name System (${d.a ? 'response' : 'query'})`, children: [
+      { label: `Transaction ID: ${d.id}` }, { label: `Flags: ${d.a ? '0x8180 Standard query response, No error' : '0x0100 Standard query'}` },
+      { label: 'Questions: 1' }, { label: `Answer RRs: ${d.a ? 1 : 0}` },
+      { key: 'dns.q', label: 'Queries', children: [{ key: 'dns.qq', label: rr, children: [
+        { label: `Name: ${d.q}`, field: 'dns.qry.name', value: d.q }, { label: 'Type: A (1) (Host Address)' }, { label: 'Class: IN (0x0001)' }] }] }] };
+    if (d.a) node.children.push({ key: 'dns.an', label: 'Answers', children: [{ key: 'dns.aa', label: `${rr}, addr ${d.a}`, children: [
+      { label: `Name: ${d.q}` }, { label: 'Type: A (1) (Host Address)' }, { label: 'Time to live: 300 (5 minutes)' },
+      { label: `Address: ${d.a}`, field: 'dns.a', value: d.a }] }] });
+    n.push(node);
+  }
+  if (k.http) n.push(...httpNodes(k.http));
+  if (k.smb) {
+    n.push({ key: 'smb', label: 'SMB2 (Server Message Block Protocol version 2)', children: [
+      { label: 'SMB2 Header' }, { key: 'smb.c', label: `${k.smb.cmd} (${k.smb.cmd.startsWith('Read') ? '0x08' : '0x05'})`, children: [
+        { label: `Filename: ${k.smb.file}`, field: 'smb2.filename', value: k.smb.file },
+        ...(k.smb.data ? [{ label: `Data: ${[...enc(k.smb.data).slice(0, 16)].map(x => x.toString(16).padStart(2, '0')).join('')}…` }] : [])] }] });
+  }
+  if (k.tls) {
+    const t = k.tls, dec = decrypted(k);
+    let rec;
+    if (t.kind === 'hello') rec = { key: 'tls.r', label: 'TLSv1.3 Record Layer: Handshake Protocol: Client Hello', children: [
+      { label: 'Content Type: Handshake (22)' }, { label: 'Handshake Type: Client Hello (1)' },
+      { key: 'tls.sni', label: `Extension: server_name (len=${t.sni.length + 5}) name=${t.sni}`, children: [
+        { label: `Server Name: ${t.sni}`, field: 'tls.handshake.extensions_server_name', value: t.sni }] }] };
+    else if (t.kind === 'server') rec = { key: 'tls.r', label: 'TLSv1.3 Record Layer: Handshake Protocol: Server Hello', children: [
+      { label: 'Content Type: Handshake (22)' }, { label: 'Handshake Type: Server Hello (2)' }] };
+    else rec = { key: 'tls.r', label: `TLSv1.3 Record Layer: Application Data Protocol: ${dec ? 'Hypertext Transfer Protocol' : 'Application Data'}`, children: [
+      { label: 'Opaque Type: Application Data (23)' }, { label: 'Version: TLS 1.2 (0x0303)' }, { label: `Length: ${k.len - 71}` },
+      { label: `Encrypted Application Data […]: ${hx(rng(k.no * 7), 24)}…`, explain: 'tls.app_data' },
+      ...(dec ? [{ label: `[Application Data Protocol: Hypertext Transfer Protocol]` }] : [])] };
+    n.push({ key: 'tls', label: 'Transport Layer Security', children: [rec] });
+    if (dec) n.push(...httpNodes(dec, true));
+  }
+  return n;
+}
+
+// ======================= percorso guidato =======================
+const sameSet = (a, b) => a.length === b.length && a.every(k => b.includes(k));
+const evilTraffic = k => k.l4 && (k.src === H.evil || k.dst === H.evil);
+const STEPS = [
+  { title: 'Guarda il DNS',
+    task: 'Ogni connessione comincia con una domanda al DNS: «qual è l\'indirizzo di questo nome?». Mostra solo il traffico DNS: tocca il pulsante <b>DNS</b> a destra della barra dei filtri, oppure scrivi <code>dns</code> e premi Invio.',
+    done: () => sameSet(shown(), PK.filter(k => k.dns)),
+    q: { text: 'Ecco i nomi cercati dai PC dell\'ufficio. Quale dominio è sospetto?',
+         opts: ['posta.vellutina.example', 'meteo-oggi.example', 've1lutina-update.example', 'fs-vellutina'], ok: 2,
+         why: ['È il server di posta dell\'azienda: leggilo lettera per lettera, è scritto giusto.', 'È un sito meteo: non è dell\'azienda, ma non ha niente di strano.', '', 'fs-vellutina non compare nel DNS: è il file server interno.'] },
+    after: 'Esatto: <b>ve1lutina</b> ha un <b>1</b> al posto della <b>l</b>. È lo stesso trucco del phishing: un nome che imita quello vero.',
+    hints: ['Il DNS ha un pulsante tutto suo, accanto alla barra dei filtri.', 'Guarda in alto a destra, subito dopo la barra in cui si scrive il filtro.', 'Tocca il pulsante evidenziato.'],
+    spot: '[data-f="dns"]' },
+  { title: 'Segui l\'indirizzo',
+    task: 'Ora mostra <b>tutto</b> il traffico con l\'indirizzo del dominio sospetto.<br>1. Seleziona la <b>risposta</b> DNS del dominio sospetto («Standard query response»).<br>2. Nei dettagli apri <i>Domain Name System › Answers</i> e tieni premuto (o clic destro) su <b>Address</b> → <i>Prepara come filtro</i>.<br>3. Nella barra compare <code>dns.a == …</code>: cambia <code>dns.a</code> in <code>ip.addr</code> e premi Invio.',
+    nudge: () => {
+      const norm = x => x.trim().replace(/\s*==\s*/g, ' == ').replace(/\s+/g, ' '), t = norm($('#filter').value);
+      if (!t.includes(H.evil)) return null;
+      const good = /^ip\.addr (==|eq) 203\.0\.113\.66$/.test(t);
+      if (good && t !== norm(S.filter)) return { msg: 'Il filtro è giusto: premi <b>Invio</b> (o la freccia →) per applicarlo.' };
+      if (good) return null;
+      const why = /^dns\.a\b/.test(t) ? 'cerca l\'indirizzo solo dentro le risposte DNS, quindi mostra un pacchetto solo'
+        : /^ip\.src\b/.test(t) ? 'mostra solo i pacchetti che l\'attaccante invia, non quelli che riceve'
+        : 'non mostra tutti i pacchetti con quell\'indirizzo';
+      return { msg: `Quasi! <code>${esc(t)}</code> ${why}. Cambia il campo in <code>ip.addr</code>: vale sia per il mittente sia per il destinatario.`, fix: 'ip.addr == 203.0.113.66' };
+    },
+    done: () => { const v = shown(); return v.length > 0 && v.every(evilTraffic) && v.some(k => k.no === SUSPECT); },
+    q: { text: 'Ora vedi solo il traffico con 203.0.113.66. Quale PC dell\'ufficio ci parla? (Aiutati con la rubrica qui sotto.)',
+         opts: ['PC di Lena · 192.168.10.15', 'PC di Marco · 192.168.10.22', 'File server · 192.168.10.5', 'Router · 192.168.10.1'], ok: 0,
+         why: ['', 'Marco non compare mai in questi pacchetti: controlla le colonne Source e Destination.', 'Il file server non parla con l\'esterno in questa cattura.', 'Il router ha risposto alla domanda DNS, ma la connessione parte da un altro PC.'] },
+    after: 'Il PC di Lena è infetto: si collega al server dell\'attaccante sulla porta <b>8443</b>, insolita per il web cifrato (di solito è la 443).',
+    hints: ['L\'indirizzo è nella risposta DNS: la riga con «Standard query response … ve1lutina-update.example».', 'Pacchetto 25 → Domain Name System → Answers → Address: 203.0.113.66.', 'Puoi anche scrivere direttamente nella barra: ip.addr == 203.0.113.66 e premere Invio.'],
+    spot: '#fwrap' },
+  { title: 'Trova il pacchetto sospetto',
+    task: 'Uno di questi pacchetti porta fuori <b>molti dati</b> dal PC di Lena. Tocca l\'intestazione <b>Length</b> per ordinarli per lunghezza, poi segna il pacchetto giusto: <i>Ctrl+M</i>, oppure tieni premuto sulla riga → <i>Segna/Smarca pacchetto</i>.',
+    done: () => S.marked.has(SUSPECT),
+    after: 'Trovato! Il pacchetto 33 ha tre indizi insieme: va a un <b>dominio falso</b>, su una <b>porta insolita</b>, ed <b>esce</b> dall\'ufficio con 1414 byte, molto più dei «battiti» da 154 byte.',
+    hints: ['Cerca un pacchetto grande che va DA 192.168.10.15 VERSO 203.0.113.66.', 'Tocca due volte l\'intestazione Length: i pacchetti più grandi vanno in alto.', 'Tocca l\'intestazione evidenziata, poi segna il pacchetto più grande inviato da 192.168.10.15.'],
+    spot: 'th[data-col="len"]' },
+  { title: 'Decifralo', qFirst: true,
+    task: 'Seleziona il pacchetto 33 e apri <i>Transport Layer Security</i> nei dettagli: prova a leggerne il contenuto.',
+    q: { text: 'Riesci a leggere cosa contiene? Perché?',
+         opts: ['No: è cifrato con TLS, servono le chiavi di sessione', 'No: il pacchetto è danneggiato', 'Sì: basta un filtro diverso', 'No: è scritto in un\'altra lingua'], ok: 0,
+         why: ['', 'Il pacchetto è integro: se fosse danneggiato lo strumento lo segnalerebbe.', 'Un filtro sceglie quali pacchetti vedere, non li decifra.', 'Sono byte cifrati, non parole: senza la chiave nessuno li capisce.'] },
+    task2: 'Il team ha copiato dalla memoria del PC di Lena le <b>chiavi di sessione</b> TLS. Caricale: <i>Modifica › Preferenze… › Protocols › TLS</i>, campo <i>(Pre)-Master-Secret log filename</i> → <i>Sfoglia…</i>',
+    done: () => S.keys,
+    after: 'Chiavi caricate: ora PacketScope decifra il traffico del PC di Lena. Nei dettagli, sotto TLS, è comparso <b>Hypertext Transfer Protocol</b>, e nei byte la scheda <b>Decrypted TLS</b>.',
+    hints: ['Le preferenze stanno nel menu Modifica.', 'Modifica → Preferenze… → Protocols → TLS → Sfoglia…', 'Il file giusto è il log con i segreti delle sessioni: finisce in .log.'],
+    spot: '#m-edit' },
+  { title: 'Leggi cosa è uscito',
+    task: 'Leggi tutta la conversazione con il server: tieni premuto sul pacchetto 33 (o clic destro) → <i>Segui › Flusso TLS</i>.',
+    done: () => S.followed === 'tls:' + KEYS_STREAM,
+    q: { text: 'Cosa ha rubato il malware?',
+         opts: ['L\'elenco dei clienti, con email e IBAN', 'Le password del Wi‑Fi', 'Le foto delle vacanze', 'Niente: è un aggiornamento del programma'], ok: 0,
+         why: ['', 'Nel flusso non ci sono password: leggi il corpo della richiesta POST.', 'Il contenuto è testo diviso da punti e virgola, non un\'immagine.', 'Un aggiornamento si scarica, non si invia: qui è il PC a mandare dati fuori.'] },
+    after: 'Caso risolto. Il malware ha letto <b>clienti.csv</b> dal file server e l\'ha inviato all\'attaccante dentro una connessione cifrata. Scriviamo il rapporto.',
+    hints: ['Il menu Segui compare tenendo premuto su una riga dell\'elenco, o nel menu Analizza.', 'Seleziona il pacchetto 33, poi Analizza › Segui › Flusso TLS.', 'Tieni premuto sulla riga evidenziata.'],
+    spot: 'tr[data-no="33"]' },
+];
+function markWhy(no) {
+  const k = PK[no - 1];
+  if (k.stream === 3 && k.tls?.kind === 'app') return 'È piccolo e si ripete ogni minuto: è il malware che chiede ordini al server (un «battito»). Sospetto, ma non porta fuori i dati.';
+  if (k.stream === 0 && k.len > 1000) return 'È grande, ma arriva DA un server conosciuto: è la posta di Marco.';
+  if (k.smb) return 'È traffico interno: il file viene letto dal file server, ma non esce ancora dall\'ufficio.';
+  return 'Non è questo. Cerca un pacchetto grande che esce dal PC di Lena.';
+}
+
+// ======================= stato =======================
+const S = {};
+function reset() {
+  Object.assign(S, { err: null, sel: null, nodeId: null, field: null, filter: '', fn: null, sort: null, marked: new Set(), keys: false, keyfile: '',
+    followed: null, step: 0, phase: 'tut', hint: 0, fb: null, answers: {}, open: new Set(), btab: 'frame', pane: 'pl' });
+  $('#filter').value = '';
+}
+const shown = () => {
+  const v = PK.filter(k => !S.fn || S.fn(k));
+  if (S.sort) {
+    const { col, dir } = S.sort, num = ['no', 't', 'len'].includes(col);
+    v.sort((a, b) => (num ? a[col] - b[col] : String(a[col]).localeCompare(String(b[col]), 'en', { numeric: true })) * dir || a.no - b.no);
+  }
+  return v;
+};
+function startStep(i) { Object.assign(S, { step: i, phase: STEPS[i].qFirst ? 'ask' : 'act', hint: 0, fb: null }); $('#goto').value = String(i + 1); }
+
+function check() {
+  const st = STEPS[S.step];
+  if (S.phase === 'act' && st?.done()) { S.phase = st.q && !st.qFirst ? 'ask' : 'after'; S.fb = null; }
+}
+
+// ======================= disegno =======================
+const rowColor = k => k.arp ? '#faf0d7' : k.flags && /SYN|FIN/.test(k.flags) ? '#a0a0a0' : httpText(k) && !k.tls ? '#e4ffc7'
+  : k.smb ? '#feffd0' : k.l4 === 'udp' ? '#daeeff' : '#e7e6ff';
+function render() {
+  check();
+  const v = shown();
+  $('#rows').innerHTML = v.map(k => {
+    const m = S.marked.has(k.no);
+    return `<tr data-no="${k.no}" class="${k.no === S.sel ? 'sel ' : ''}${m ? 'marked' : ''}" style="${m ? '' : `background:${rowColor(k)}`}">
+      <td class="r">${m ? '🔖 ' : ''}${k.no}</td><td class="t">${k.t.toFixed(6)}</td><td>${esc(k.src)}</td><td>${esc(k.dst)}</td>
+      <td>${k.proto}</td><td class="r">${k.len}</td><td>${esc(k.info)}</td></tr>`;
+  }).join('');
+  $$('th', root).forEach(th => {
+    const c = th.dataset.col, base = th.textContent.replace(/ [▲▼]$/, '');
+    th.textContent = base + (S.sort?.col === c ? (S.sort.dir > 0 ? ' ▲' : ' ▼') : '');
+  });
+  renderDetails(); renderBytes();
+  const pct = (v.length / PK.length * 100).toFixed(1);
+  $('#status').innerHTML = `${S.err ? `<span class="err">✕ ${esc(S.err)}</span>` : ''}<span class="sp"></span>
+    <span>Pacchetti: ${PK.length}</span><span>Visualizzati: ${v.length} (${pct}%)</span><span>Segnati: ${S.marked.size}</span>`;
+  $$('.ptabs button', root).forEach(b => b.setAttribute('aria-selected', String(b.dataset.pane === S.pane)));
+  $$('.panes > section', root).forEach(s => s.classList.toggle('on', s.classList.contains(S.pane)));
+  $('#mkeys').checked = S.keys;
+  renderGuide();
+}
+function treeHTML(nodes, path = '') {
+  return '<ul>' + nodes.map((n, i) => {
+    const id = path + i, has = !!n.children, open = has && S.open.has(n.key);
+    return `<li><div class="node${S.nodeId === id ? ' sel' : ''}${n.dec ? ' dec' : ''}" data-id="${id}"${has ? ` data-key="${n.key}"` : ''}
+      ${n.field ? ` data-field="${n.field}" data-value="${esc(n.value)}"` : ''}${n.explain ? ` data-explain="${n.explain}"` : ''}>`
+      + `<span class="tw">${has ? (open ? '▾' : '▸') : ''}</span>${esc(n.label)}</div>${open ? treeHTML(n.children, id + '.') : ''}</li>`;
+  }).join('') + '</ul>';
+}
+function renderDetails() {
+  const k = PK[S.sel - 1];
+  $('#details').innerHTML = k ? treeHTML(dissect(k)) : '<p class="empty">Seleziona un pacchetto nell\'elenco per vederne i dettagli.</p>';
+}
+function renderBytes() {
+  const k = PK[S.sel - 1], dec = k && decrypted(k);
+  if (!dec) S.btab = 'frame';
+  $('#btabs').innerHTML = !k ? '' : `<button data-btab="frame" aria-selected="${S.btab === 'frame'}">Frame (${k.len} bytes)</button>`
+    + (dec ? `<button data-btab="dec" aria-selected="${S.btab === 'dec'}">Decrypted TLS (${enc(dec).length} bytes)</button>` : '');
+  $('#hex').textContent = !k ? '' : hexdump(S.btab === 'dec' ? enc(dec) : frameBytes(k));
+}
+function renderGuide() {
+  const g = $('#guide'), st = STEPS[S.step], open = g.classList.contains('open');
+  let h = `<div class="who"><div class="face" aria-hidden="true">A</div><div><b>Ada</b><small>analista Red Hat</small></div>
+    <button class="gclose" data-a="guide-close" aria-label="Chiudi la guida">✕</button></div>`;
+  h += '<ol class="steps">' + STEPS.map((s, i) => {
+    const done = S.phase === 'report' || i < S.step || (i === S.step && S.phase === 'after');
+    return `<li class="${done ? 'done' : i === S.step && S.phase !== 'tut' ? 'now' : ''}">${done ? '✓' : i === S.step && S.phase !== 'tut' ? '▶' : i + 1 + '.'} ${s.title}</li>`;
+  }).join('') + '</ol>';
+  if (S.phase === 'tut') h += '<div class="task"><p>Leggi le istruzioni per iniziare l\'indagine.</p></div>';
+  else if (S.phase === 'report') h += '<div class="task"><p>Indagine conclusa: leggi il rapporto.</p></div>';
+  else {
+    h += `<div class="task"><h3>Passo ${S.step + 1} di ${STEPS.length} · ${st.title}</h3>`;
+    if (S.phase === 'act') h += `<p>${st.qFirst ? st.task2 : st.task}</p>`;
+    if (S.phase === 'ask') {
+      if (st.qFirst) h += `<p>${st.task}</p>`;
+      h += `<p><b>${st.q.text}</b></p>` + st.q.opts.map((o, i) => `<button class="opt" data-ans="${i}">${esc(o)}</button>`).join('');
+    }
+    if (S.fb) h += `<p class="fb no" role="alert">✕ ${S.fb}</p>`;
+    const nudge = S.phase === 'act' && st.nudge?.();
+    if (nudge) h += `<p class="fb no" role="alert">➜ ${nudge.msg}</p>` + (nudge.fix ? `<button class="gbtn" data-a="fix" data-f="${nudge.fix}">Correggi in <code>${nudge.fix}</code></button>` : '');
+    if (S.phase === 'after') h += `<p class="fb yes">✓ ${st.after}</p><button class="gbtn main" data-a="next">${S.step < STEPS.length - 1 ? 'Avanti' : 'Scrivi il rapporto'}</button>`;
+    if (S.phase === 'act') {
+      h += `<button class="gbtn" data-a="hint" ${S.hint >= 3 ? 'disabled' : ''}>💡 Suggerimento (${S.hint}/3)</button>`;
+      h += '<div class="hints">' + st.hints.slice(0, S.hint).map(t => `<p>${t}</p>`).join('') + '</div>';
+    }
+    h += '</div>';
+  }
+  h += `<details class="book"><summary>Rubrica dell'ufficio</summary><table>${BOOK.map(([a, n]) => `<tr><td>${a}</td><td>${n}</td></tr>`).join('')}</table></details>`;
+  g.innerHTML = h;
+  g.classList.toggle('open', open);
+  $$('.spot', root).forEach(e => e.classList.remove('spot'));
+  if (S.phase === 'act' && S.hint >= 3) $$(st.spot, root).forEach(e => e.classList.add('spot'));
+  if (S.phase === 'act' && st.nudge?.()) $('#fwrap').classList.add('spot');
+  $('.gmini').textContent = S.phase === 'tut' || S.phase === 'report' ? 'Guida' : `Guida · ${S.step + 1}/${STEPS.length}`;
+}
+
+// ======================= azioni =======================
+function applyFilter(text) {
+  $('#filter').value = text;
+  try { S.fn = parseFilter(text.trim()); S.filter = text; S.err = null; }
+  catch (e) { S.err = e; }
+  validate();
+  render();
+}
+function validate() {
+  const t = $('#filter').value.trim();
+  let ok = null;
+  if (t) { try { parseFilter(t); ok = true; } catch (e) { ok = false; S.err = e; } }
+  if (ok !== false) S.err = null;
+  $('#fwrap').className = 'fwrap' + (ok === true ? ' ok' : ok === false ? ' bad' : '');
+  $('#ficon').textContent = ok === true ? '✓' : ok === false ? '✕' : '';
+}
+const fmt = v => /^[\d.]+$/.test(String(v)) ? v : `"${v}"`;
+function select(no) { if (S.sel !== no) { S.sel = no; S.nodeId = null; S.field = null; } }
+function toggleMark() {
+  if (!S.sel) return;
+  if (S.marked.has(S.sel)) S.marked.delete(S.sel);
+  else {
+    S.marked.add(S.sel);
+    if (S.phase === 'act' && S.step === 2 && S.sel !== SUSPECT) S.fb = markWhy(S.sel) + ' Puoi lasciarlo segnato: continua a cercare.';
+  }
+  render();
+}
+function act(a, el) {
+  closeMenus();
+  const k = PK[S.sel - 1];
+  switch (a) {
+    case 'mark': return toggleMark();
+    case 'apply': if (S.field) applyFilter(`${S.field.f} == ${fmt(S.field.v)}`); return;
+    case 'prepare': if (S.field) { $('#filter').value = `${S.field.f} == ${fmt(S.field.v)}`; validate(); render(); $('#filter').focus(); } return;
+    case 'explain': return explain(el?.dataset.key);
+    case 'follow-tls': case 'follow-tcp': if (k?.l4 === 'tcp') follow(a === 'follow-tls' ? 'tls' : 'tcp', k.stream); return;
+    case 'prefs': return prefs();
+    case 'fapply': return applyFilter($('#filter').value);
+    case 'fclear': return applyFilter('');
+    case 'fix': return applyFilter(el.dataset.f);
+    case 'hint': S.hint = Math.min(3, S.hint + 1); return render();
+    case 'next': if (S.step < STEPS.length - 1) startStep(S.step + 1); else report(); return render();
+    case 'exit': return confirmExit();
+    case 'guide-open': $('#guide').classList.add('open'); return;
+    case 'guide-close': $('#guide').classList.remove('open'); return;
+  }
+}
+
+// ----- menu e menu contestuale (clic destro o tocco lungo) -----
+function closeMenus() {
+  $$('.menubar .menu', root).forEach(m => m.hidden = true);
+  $$('[data-menu]', root).forEach(b => b.setAttribute('aria-expanded', 'false'));
+  $('#ctx').hidden = true;
+}
+function openCtx(target, x, y) {
+  closeMenus();
+  const items = [];
+  if (target.matches('tr[data-no]')) {
+    select(+target.dataset.no); render();
+    const k = PK[S.sel - 1];
+    items.push(['mark', `${S.marked.has(S.sel) ? 'Smarca' : 'Segna'} pacchetto`, 'Ctrl+M']);
+    if (k.l4 === 'tcp') items.push('-', ['follow-tcp', 'Segui › Flusso TCP'], ['follow-tls', 'Segui › Flusso TLS', '', !k.tls]);
+  } else {
+    S.nodeId = target.dataset.id;
+    S.field = target.dataset.field ? { f: target.dataset.field, v: target.dataset.value } : null;
+    render();
+    const ex = target.dataset.field || target.dataset.explain;
+    items.push(['apply', 'Applica come filtro › Selezionato', '', !S.field], ['prepare', 'Prepara come filtro › Selezionato', '', !S.field], '-',
+               ['explain', 'Cos\'è questo campo?', '', !EXPLAIN[ex], ex]);
+  }
+  const m = $('#ctx');
+  m.innerHTML = items.map(it => it === '-' ? '<hr>' : `<button data-a="${it[0]}" ${it[3] ? 'disabled' : ''} ${it[4] ? `data-key="${it[4]}"` : ''}>${it[1]} <span class="kbd">${it[2] || ''}</span></button>`).join('');
+  m.hidden = false;
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.min(x, innerWidth - r.width - 4) + 'px';
+  m.style.top = Math.min(y, innerHeight - r.height - 4) + 'px';
+  m.querySelector('button:not(:disabled)')?.focus();
+}
+
+// ----- finestre -----
+function win(html, layer = '#dlg') { const d = $(layer); d.innerHTML = html; d.hidden = false; d.querySelector('button.def, button')?.focus(); return d; }
+const closeWin = (layer = '#dlg') => { $(layer).hidden = true; $(layer).innerHTML = ''; };
+
+function explain(key) {
+  win(`<div class="card" role="dialog"><h2>Cos'è questo campo?</h2><p><code>${esc(key)}</code></p><p>${EXPLAIN[key]}</p>
+    <div class="nav"><button class="main" data-close>Ho capito</button></div></div>`);
+}
+function follow(kind, stream) {
+  const pk = PK.filter(k => k.stream === stream && (kind === 'tcp' ? k.len > 66 : k.tls?.kind === 'app'));
+  let body = '', bytes = 0;
+  for (const k of pk) {
+    const cli = k.src.startsWith('192.168.');
+    let text = kind === 'tls' ? decrypted(k) : k.http || k.smb?.data || null;
+    if (kind === 'tcp' && !text) text = [...frameBytes(k).slice(66, 66 + Math.min(90, k.len - 66))].map(x => x >= 32 && x < 127 ? String.fromCharCode(x) : '.').join('') + '…';
+    if (!text) continue;
+    bytes += enc(text).length;
+    body += `<span class="${cli ? 'cli' : 'srv'}"><span class="lab">${cli ? 'PC → server' : 'server → PC'} · pacchetto ${k.no}</span>${esc(text)}</span>`;
+  }
+  if (kind === 'tls' && body) S.followed = `tls:${stream}`;
+  const filt = `tcp.stream eq ${stream}`;
+  win(`<div class="win" role="dialog" style="width:min(760px,96%)"><header>Segui flusso ${kind.toUpperCase()} (${filt})</header>
+    <div class="body"><p class="legend"><span class="follow"><span class="cli" style="display:inline">PC → server</span></span>
+      <span class="follow"><span class="srv" style="display:inline">server → PC</span></span></p>
+      <div class="follow">${body || (kind === 'tls'
+        ? 'Nessun dato da mostrare: il flusso è cifrato e mancano le chiavi di sessione.'
+        : '')}</div></div>
+    <footer><span class="msg">${body ? `Conversazione completa (${bytes} bytes)` : ''}</span>
+      <button data-wa="filt" data-f="${filt}">Filtra questo flusso</button><button class="def" data-close>Chiudi</button></footer></div>`);
+  render();
+}
+const KR = rng(99), CR = hx(KR, 32);
+const KEYLOG = '# chiavi di sessione TLS del PC di Lena\n' + ['CLIENT_HANDSHAKE_TRAFFIC_SECRET', 'SERVER_HANDSHAKE_TRAFFIC_SECRET', 'CLIENT_TRAFFIC_SECRET_0', 'SERVER_TRAFFIC_SECRET_0']
+  .map(l => `${l} ${CR} ${hx(KR, 32)}`).join('\n');
+const FILES = [
+  { name: 'sslkeys_pc15.log', size: '1 KB', prev: KEYLOG, ok: true },
+  { name: 'fattura_marzo.pdf', size: '214 KB', prev: 'File binario: anteprima non disponibile.', why: 'Questo file non contiene chiavi TLS: cerca il log con i segreti delle sessioni.' },
+  { name: 'foto_gita.jpg', size: '2,3 MB', prev: 'File binario: anteprima non disponibile.', why: 'È una foto: niente chiavi TLS qui.' },
+  { name: 'note.txt', size: '1 KB', prev: 'Ricordarsi: riunione venerdì alle 10.', why: 'È solo un promemoria di Lena: niente chiavi.' },
+];
+function prefs() {
+  win(`<div class="win" role="dialog"><header>PacketScope · Preferenze</header>
+    <div class="body prefs">
+      <div class="ptree"><div class="off">▸ Aspetto</div><div>▾ Protocols</div><div class="on" style="padding-left:18px">TLS</div></div>
+      <div><b>Transport Layer Security</b>
+        <label for="kf">(Pre)-Master-Secret log filename</label>
+        <div class="row"><input id="kf" readonly value="${esc(S.keyfile)}"><button data-wa="browse">Sfoglia…</button></div>
+        <p class="note">File con le chiavi di sessione salvate dal programma che ha aperto la connessione. Con queste chiavi PacketScope decifra il traffico TLS.</p>
+      </div></div>
+    <footer><button data-close>Annulla</button><button class="def" data-wa="prefs-ok">OK</button></footer></div>`);
+}
+function browse() {
+  let pick = null;
+  const d = win(`<div class="win" role="dialog" style="width:min(520px,94%)"><header>Scegli il file delle chiavi</header>
+    <div class="body"><p style="margin:0 0 6px">Prove / PC di Lena</p>
+      <table class="files">${FILES.map((f, i) => `<tr data-file="${i}" tabindex="0"><td>${f.name.endsWith('.log') || f.name.endsWith('.txt') ? '📄' : '🗂'} ${f.name}</td><td class="r">${f.size}</td></tr>`).join('')}</table>
+      <div class="preview" id="fprev">Seleziona un file per vederne l'anteprima.</div></div>
+    <footer><span class="msg err-line" id="ferr" role="alert"></span><button data-close2>Annulla</button><button class="def" data-wa="file-ok">Apri</button></footer></div>`, '#dlg2');
+  d.onclick = e => {
+    const tr = e.target.closest('tr[data-file]');
+    if (tr) { pick = FILES[+tr.dataset.file]; $$('tr', d).forEach(x => x.classList.toggle('sel', x === tr)); $('#fprev').textContent = pick.prev; $('#ferr').textContent = ''; }
+    if (e.target.closest('[data-close2]')) closeWin('#dlg2');
+    if (e.target.closest('[data-wa="file-ok"]')) {
+      if (!pick) return;
+      if (!pick.ok) { $('#ferr').textContent = '✕ ' + pick.why; return; }
+      S.keyfile = '/prove/pc_lena/' + pick.name; $('#kf').value = S.keyfile; closeWin('#dlg2');
+    }
+  };
+}
+function report() {
+  S.phase = 'report'; $('#goto').value = 'report';
+  const a = S.answers;
+  win(`<div class="card report" role="dialog"><h2>Rapporto dell'incidente · Vellutina Srl</h2>
+    <dl><dt>PC infetto</dt><dd>${esc(a[1] || '')}</dd>
+      <dt>Server dell'attaccante</dt><dd>${esc(a[0] || '')} · 203.0.113.66, porta 8443</dd>
+      <dt>Pacchetto dell'esfiltrazione</dt><dd>n. 33 · TLS · 1414 byte verso l'esterno</dd>
+      <dt>Dati rubati</dt><dd>${esc(a[4] || '')} (file clienti.csv)</dd></dl>
+    <p><b>Cosa fare adesso</b></p>
+    <ul><li>Isolare il PC di Lena dalla rete e ripulirlo.</li><li>Bloccare il dominio e l'indirizzo dell'attaccante sul firewall.</li>
+      <li>Avvisare i clienti coinvolti e le autorità competenti.</li></ul>
+    <div class="nav"><button class="main" data-wa="done">Chiudi il caso</button></div></div>`);
+}
+function confirmExit() {
+  win(`<div class="card" role="dialog"><h2>Vuoi uscire?</h2><p>L'indagine non risulterà completata: la prossima volta ripartirai dal passo 1.</p>
+    <div class="nav"><button data-close>Resta</button><button class="main" data-wa="bye">Esci</button></div></div>`);
+}
+const TUT = [
+  ['Cos\'è un pacchetto', '<p>In rete i dati viaggiano divisi in <b>pacchetti</b>, come lettere con mittente e destinatario.</p><p><b>PacketScope</b> funziona come <b>Wireshark</b>, lo strumento usato dagli analisti veri: mostra tutti i pacchetti passati in rete, uno per riga.</p>'],
+  ['I tre riquadri', '<div class="tmini"><div>1 · Elenco: scegli un pacchetto</div><div>2 · Dettagli: i suoi livelli (indirizzi, porte, contenuto)</div><div>3 · Byte: i dati grezzi</div></div><p>Su smartphone i riquadri diventano tre schede.</p>'],
+  ['I filtri', '<p>Una cattura vera ha migliaia di pacchetti: il <b>filtro</b> mostra solo quelli che ti servono. Puoi scriverlo o usare i pulsanti accanto alla barra.</p><p>Tieni premuto (o clic destro) su una riga o su un campo per vedere cosa puoi fare. Ada ti guida passo per passo.</p>'],
+];
+function tutorial(i) {
+  win(`<div class="card" role="dialog"><p class="dots">Istruzioni ${i + 1} di 3</p><h2>${TUT[i][0]}</h2>${TUT[i][1]}
+    <div class="nav"><button data-wa="tut-skip" title="Nel gioco: solo se l'attività è già completata">Salta</button>
+      ${i ? `<button data-wa="tut" data-i="${i - 1}">Indietro</button>` : ''}
+      <button class="main" data-wa="tut" data-i="${i + 1}">${i < 2 ? 'Avanti' : 'Inizia'}</button></div></div>`);
+}
+
+// ======================= eventi =======================
+root.addEventListener('click', e => {
+  const t = e.target;
+  if (lpFired) { lpFired = false; e.preventDefault(); return; }
+  const menuBtn = t.closest('[data-menu]');
+  if (menuBtn) {
+    const m = $(`.menu[data-for="${menuBtn.dataset.menu}"]`, root), was = !m.hidden;
+    closeMenus(); m.hidden = was; menuBtn.setAttribute('aria-expanded', String(!was)); return;
+  }
+  const a = t.closest('[data-a]');
+  if (a && !a.disabled) return act(a.dataset.a, a);
+  if (!t.closest('.menu')) closeMenus();
+  const ans = t.closest('[data-ans]');
+  if (ans) {
+    const st = STEPS[S.step], i = +ans.dataset.ans;
+    if (i === st.q.ok) { S.answers[S.step] = st.q.opts[i]; S.fb = null; S.phase = st.qFirst ? 'act' : 'after'; }
+    else S.fb = st.q.why[i];
+    return render();
+  }
+  const f = t.closest('[data-f]');
+  if (f && f.closest('#fbtns')) return applyFilter(f.dataset.f);
+  const th = t.closest('th[data-col]');
+  if (th) {
+    const c = th.dataset.col;
+    S.sort = S.sort?.col !== c ? { col: c, dir: 1 } : S.sort.dir > 0 ? { col: c, dir: -1 } : null;
+    return render();
+  }
+  const tr = t.closest('tr[data-no]');
+  if (tr && tr.closest('#rows')) { select(+tr.dataset.no); return render(); }
+  const node = t.closest('.node');
+  if (node) {
+    S.nodeId = node.dataset.id;
+    S.field = node.dataset.field ? { f: node.dataset.field, v: node.dataset.value } : null;
+    if (node.dataset.key) S.open.has(node.dataset.key) ? S.open.delete(node.dataset.key) : S.open.add(node.dataset.key);
+    return render();
+  }
+  const bt = t.closest('[data-btab]');
+  if (bt) { S.btab = bt.dataset.btab; return render(); }
+  const pt = t.closest('[data-pane]');
+  if (pt) { S.pane = pt.dataset.pane; return render(); }
+  // pulsanti delle finestre
+  if (t.closest('[data-close]')) return closeWin();
+  const wa = t.closest('[data-wa]')?.dataset.wa;
+  if (wa === 'browse') return browse();
+  if (wa === 'prefs-ok') { if (S.keyfile) S.keys = true; closeWin(); return render(); }
+  if (wa === 'filt') { closeWin(); return applyFilter(t.closest('[data-f]').dataset.f); }
+  if (wa === 'tut') { const i = +t.closest('[data-wa]').dataset.i; if (i < 3) return tutorial(i); closeWin(); startStep(0); return render(); }
+  if (wa === 'tut-skip') { closeWin(); startStep(0); return render(); }
+  if (wa === 'done') return win(`<div class="card"><h2>✓ Attività completata</h2><p>Nel gioco: salvataggio, voce dell'Enciclopedia «Analisi dei pacchetti» con l'avviso, ritorno alla mappa.</p><div class="nav"><button class="main" data-wa="restart">Ricomincia il mockup</button></div></div>`);
+  if (wa === 'bye') return win(`<div class="card"><h2>Uscito</h2><p>Nel gioco: ritorno alla mappa, attività non completata.</p><div class="nav"><button class="main" data-wa="restart">Ricomincia il mockup</button></div></div>`);
+  if (wa === 'restart') return setup('tut');
+});
+
+let lp = null, lpFired = false;
+root.addEventListener('pointerdown', e => {
+  const t = e.target.closest('tr[data-no], .node');
+  lpFired = false;
+  if (!t || e.pointerType === 'mouse') return;
+  lp = setTimeout(() => { lpFired = true; openCtx(t, e.clientX, e.clientY); }, 500);
+});
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) root.addEventListener(ev, () => clearTimeout(lp));
+root.addEventListener('contextmenu', e => {
+  const t = e.target.closest('tr[data-no], .node');
+  if (!t) return;
+  e.preventDefault();
+  if (!lpFired) openCtx(t, e.clientX, e.clientY);
+});
+
+$('#filter').addEventListener('input', () => { validate(); render(); });
+$('#filter').addEventListener('keydown', e => { if (e.key === 'Enter') applyFilter(e.target.value); });
+document.addEventListener('keydown', e => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'm') { e.preventDefault(); return toggleMark(); }
+  if (mod && e.key === '/') { e.preventDefault(); return $('#filter').focus(); }
+  if (e.key === 'Escape') {
+    if (!$('#ctx').hidden || $$('.menubar .menu', root).some(m => !m.hidden)) return closeMenus();
+    if (!$('#dlg2').hidden) return closeWin('#dlg2');
+    if (!$('#dlg').hidden) { if (S.phase !== 'tut') closeWin(); return; }
+    return confirmExit();
+  }
+  if (document.activeElement === $('#rows') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    e.preventDefault();
+    const v = shown(), i = v.findIndex(k => k.no === S.sel);
+    const n = v[Math.max(0, Math.min(v.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))];
+    if (n) { select(n.no); render(); $(`tr[data-no="${n.no}"]`, root)?.scrollIntoView({ block: 'nearest' }); }
+  }
+});
+
+// ======================= controlli del mockup =======================
+function setup(v) {
+  reset(); closeWin(); closeWin('#dlg2'); closeMenus();
+  if (v === 'tut') { $('#goto').value = 'tut'; tutorial(0); return render(); }
+  const n = v === 'report' ? 6 : +v;
+  if (n >= 2) { applyFilter('dns'); S.answers[0] = STEPS[0].q.opts[2]; }
+  if (n >= 3) { applyFilter('ip.addr == 203.0.113.66'); S.answers[1] = STEPS[1].q.opts[0]; }
+  if (n >= 4) { S.sort = { col: 'len', dir: -1 }; S.marked.add(SUSPECT); S.sel = SUSPECT; S.open.add('tls').add('tls.r'); }
+  if (n >= 5) { S.keys = true; S.keyfile = '/prove/pc_lena/sslkeys_pc15.log'; S.answers[3] = STEPS[3].q.opts[0]; }
+  if (n >= 6) { S.followed = 'tls:3'; S.answers[4] = STEPS[4].q.opts[0]; report(); return render(); }
+  startStep(n - 1);
+  render();
+}
+$('#goto').addEventListener('change', e => setup(e.target.value));
+$('#mkeys').addEventListener('change', e => { S.keys = e.target.checked; S.keyfile = S.keys ? '/prove/pc_lena/sslkeys_pc15.log' : ''; render(); });
+function view(phone) {
+  $('#stage').classList.toggle('phone', phone);
+  root.classList.toggle('compact', phone || innerHeight < 500);
+  $('#vpc').setAttribute('aria-pressed', String(!phone)); $('#vphone').setAttribute('aria-pressed', String(phone));
+}
+$('#vpc').onclick = () => view(false);
+$('#vphone').onclick = () => view(true);
+view(false);
+setup('tut');
+</script>
+</body>
+</html>

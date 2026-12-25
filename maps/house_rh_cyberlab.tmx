@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="26" height="15" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="35">
+ <properties>
+  <property name="title" value="Laboratorio cyber"/>
+  <property name="village" value="redhat"/>
+  <property name="charScale" type="int" value="48"/>
+  <property name="viewHeight" type="int" value="720"/>
+ </properties>
+ <tileset firstgid="1" source="tilesets/house_rh_cyberlab.tsx"/>
+ <layer id="1" name="floor" width="26" height="15">
+  <data encoding="csv">
+0,1,1,1,1,1,1,2,3,2,3,2,3,2,3,2,3,2,3,2,3,2,3,2,3,0,
+0,1,1,1,1,1,1,4,5,4,5,4,5,4,5,4,5,4,5,4,5,4,5,4,5,0,
+0,1,1,1,1,1,1,2,3,2,3,2,3,2,3,2,3,2,3,2,3,2,3,2,3,0,
+0,6,6,6,6,6,6,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,0,
+0,1,1,1,1,1,1,2,3,2,3,2,3,2,3,2,3,2,3,2,3,2,3,2,3,0,
+0,1,1,1,1,1,1,4,5,4,5,9,10,11,12,4,5,4,13,4,5,4,5,4,5,0,
+0,1,1,1,1,1,1,2,3,14,15,16,17,18,19,20,21,22,23,24,25,24,26,2,3,0,
+0,27,28,27,28,27,28,29,30,31,32,33,34,35,36,37,38,39,40,4,5,4,5,4,5,0,
+0,2,3,41,42,43,42,43,44,45,46,47,48,49,50,51,52,2,3,2,3,2,3,2,3,0,
+0,4,5,4,5,4,5,4,53,4,54,55,56,57,58,59,5,4,5,4,5,4,5,4,5,0,
+0,2,3,2,3,2,3,2,60,2,3,2,3,61,3,2,3,2,62,63,64,65,66,67,68,0,
+0,4,5,4,5,4,5,4,69,4,5,4,5,70,5,4,5,4,71,72,73,63,64,65,66,0,
+0,2,3,2,3,2,3,2,3,2,3,2,74,75,3,2,3,2,62,76,77,72,73,63,64,0,
+0,4,5,4,5,4,5,4,5,4,5,4,5,4,5,4,5,4,71,78,67,76,77,72,73,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="2" name="rugs" width="26" height="15">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,79,80,81,82,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,83,84,85,86,87,88,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,89,90,0,0,0,0,0,91,92,93,94,95,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="3" name="walls" width="26" height="15">
+  <data encoding="csv">
+96,97,98,98,98,98,99,100,100,100,100,100,100,100,100,100,100,100,101,102,102,102,103,100,104,105,
+106,107,108,108,108,108,107,109,109,109,109,109,109,109,109,109,109,109,110,111,112,113,114,109,115,116,
+106,117,117,117,117,117,117,118,118,118,118,118,118,118,118,118,118,118,119,120,121,122,123,118,124,116,
+106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116,
+106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116,
+106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116,
+106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116,
+106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116,
+106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116,
+106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116,
+106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116,
+106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116,
+106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116,
+106,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,116,
+125,126,126,126,126,126,126,126,126,126,126,126,126,126,126,126,126,126,126,126,126,126,126,126,126,127
+</data>
+ </layer>
+ <layer id="4" name="furniture" width="26" height="15">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,128,129,130,131,132,133,134,0,0,0,0,0,0,135,136,137,0,
+0,0,0,0,0,0,0,138,0,139,140,141,142,143,144,145,0,0,146,147,148,149,150,151,152,0,
+0,0,0,0,0,0,0,153,0,154,155,156,157,158,159,160,0,161,162,163,164,165,166,167,168,0,
+0,0,0,0,0,0,0,153,0,0,0,0,0,0,0,0,0,169,170,171,172,173,174,175,176,0,
+0,177,178,179,180,181,182,153,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,183,184,185,186,187,188,153,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,189,190,191,192,193,194,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,195,196,197,198,199,200,0,0,0,0,0,0,0,0,0,0,0,0,201,202,203,204,205,206,0,
+0,0,0,0,0,0,207,208,209,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,210,211,212,213,214,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,215,216,217,218,0,0,0,
+0,219,0,0,220,0,0,0,0,0,0,0,0,0,0,0,0,221,222,0,223,224,0,225,226,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="5" name="above" width="26" height="15">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,227,228,229,230,231,232,0,0,0,0,0,0,0,0,0,233,234,0,0,0,0,0,0,0,0,
+0,235,236,237,238,239,240,0,0,0,0,0,0,0,0,0,241,242,0,0,0,0,0,0,0,0,
+0,243,244,245,246,247,248,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,249,250,251,252,253,254,0,0,0,255,256,257,258,259,260,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,261,262,263,264,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,265,266,267,268,269,270,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,271,272,273,274,275,276,277,278,0,0,0,0,0,0,0,0,0,0,279,280,281,282,283,284,0,
+0,0,0,0,0,0,285,286,287,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,288,289,0,
+0,290,0,0,291,0,0,0,0,0,0,0,0,0,0,0,0,292,293,0,294,295,296,297,298,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="6" name="collisions">
+  <object id="1" x="0" y="0" width="1248" height="144"/>
+  <object id="2" x="0" y="144" width="48" height="576"/>
+  <object id="3" x="1200" y="144" width="48" height="576"/>
+  <object id="4" x="48" y="672" width="1152" height="48"/>
+  <object id="12" x="48" y="144" width="303" height="192"/>
+  <object id="13" x="441" y="144" width="288" height="45"/>
+  <object id="15" x="849" y="144" width="240" height="72"/>
+  <object id="16" x="1101" y="144" width="96" height="60"/>
+  <object id="17" x="510" y="318" width="228" height="66"/>
+  <object id="19" x="60" y="432" width="240" height="48"/>
+  <object id="20" x="321" y="480" width="84" height="48"/>
+  <object id="21" x="54" y="624" width="36" height="45"/>
+  <object id="22" x="855" y="624" width="36" height="45"/>
+  <object id="23" x="195" y="624" width="42" height="33"/>
+  <object id="24" x="915" y="432" width="144" height="48"/>
+  <object id="25" x="1056" y="432" width="144" height="48"/>
+  <object id="26" x="927" y="546" width="72" height="42"/>
+  <object id="27" x="1038" y="546" width="72" height="42"/>
+  <object id="28" x="987" y="624" width="66" height="12"/>
+  <object id="29" x="1104" y="624" width="90" height="45"/>
+ </objectgroup>
+ <objectgroup id="7" name="spawn">
+  <object id="5" name="default" type="player" x="624" y="644">
+   <properties>
+    <property name="id" value="default"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="6" name="Nora" type="npc" x="480" y="542">
+   <properties>
+    <property name="sprite" value="npc_forense"/>
+    <property name="gender" value="f"/>
+    <property name="dir" value="up"/>
+    <property name="hp" type="int" value="3"/>
+    <property name="wander" type="int" value="600"/>
+    <property name="lines" value="Ogni pacchetto ha un mittente, un destinatario e un contenuto. Come una lettera, ma velocissima.|L’ologramma al centro mostra il traffico catturato. Quello rosa non mi convince."/>
+    <property name="angry" value="Ehi! Stai inquinando la scena!"/>
+    <property name="tip" value="Prima di analizzare un disco fanne una copia: l’originale non si tocca."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="7" name="Elio" type="npc" x="888" y="350">
+   <properties>
+    <property name="sprite" value="npc_ricercatore"/>
+    <property name="gender" value="m"/>
+    <property name="dir" value="down"/>
+    <property name="hp" type="int" value="3"/>
+    <property name="wander" type="int" value="600"/>
+    <property name="lines" value="Smonto computer da quando avevo otto anni. Adesso li rimonto, anche.|Un file cancellato spesso è ancora sul disco: sparisce solo quando qualcosa ci scrive sopra."/>
+    <property name="angry" value="Attento al saldatore!"/>
+    <property name="tip" value="Prima di regalare un vecchio computer cancella il disco in modo sicuro: svuotare il cestino non basta."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="8" name="Zoe" type="npc" x="806" y="557">
+   <properties>
+    <property name="sprite" value="npc_tirocinante"/>
+    <property name="gender" value="f"/>
+    <property name="dir" value="right"/>
+    <property name="hp" type="int" value="3"/>
+    <property name="wander" type="int" value="600"/>
+    <property name="lines" value="Sono in tirocinio. Il primo giorno ho trovato una chiavetta USB nel parcheggio.|Volevo vedere di chi era. Elio me l’ha tolta di mano: poteva essere una trappola."/>
+    <property name="angry" value="Il mio record a Caccia al bug!"/>
+    <property name="tip" value="Non collegare mai una chiavetta trovata in giro: portala a chi si occupa di sicurezza."/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="8" name="interactive">
+  <object id="9" name="rh_packets" type="activity" x="624" y="393">
+   <properties>
+    <property name="id" value="rh_packets"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="10" name="exit" type="exit" x="576" y="652.0" width="96" height="20.0">
+   <properties>
+    <property name="id" value="exit"/>
+    <property name="targetMap" value="redhat"/>
+    <property name="targetSpawn" value="from_house_rh_cyberlab"/>
+   </properties>
+  </object>
+  <object id="32" name="cyberlab_sandbox" type="sign" x="192" y="353">
+   <properties>
+    <property name="id" value="cyberlab_sandbox"/>
+    <property name="text" value="Camera isolata. Qui apriamo i file sospetti: una macchina di prova, staccata dalla rete. Se il malware fa danni, restano dietro il vetro."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="33" name="cyberlab_board" type="sign" x="586" y="199">
+   <properties>
+    <property name="id" value="cyberlab_board"/>
+    <property name="text" value="Lavagna dell’indagine. Ogni filo unisce una prova a un’altra: un’email, un computer, un indirizzo. Prima i fatti, poi le ipotesi."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="34" name="cyberlab_honeypot" type="sign" x="365" y="540">
+   <properties>
+    <property name="id" value="cyberlab_honeypot"/>
+    <property name="text" value="Honeypot, «barattolo di miele»: un finto server messo lì apposta. Chi lo attacca si scopre da solo, e noi studiamo come lavora."/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="9" name="objects">
+  <object id="11" name="samples" type="anim" x="48" y="48" width="288" height="192">
+   <properties>
+    <property name="kind" value="holo"/>
+   </properties>
+  </object>
+  <object id="14" name="neon_lens" type="anim" x="768" y="0" width="96" height="144">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+  <object id="18" name="packets" type="anim" x="480" y="192" width="288" height="144">
+   <properties>
+    <property name="kind" value="holo"/>
+   </properties>
+  </object>
+  <object id="30" name="seat" type="seat" x="965" y="588">
+   <properties>
+    <property name="dir" value="down"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="31" name="seat" type="seat" x="1075" y="588">
+   <properties>
+    <property name="dir" value="down"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+</map>

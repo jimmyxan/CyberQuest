@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 10,
- "nextobjectid": 239,
+ "nextobjectid": 273,
  "properties": [
   {
    "name": "title",
@@ -62094,6 +62094,11 @@
        "name": "lines",
        "type": "string",
        "value": "Ciao! Sono Ada, l'assistente del villaggio.|Se ti blocchi in una sfida, chiedi pure a me."
+      },
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
       }
      ]
     },
@@ -62112,7 +62117,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_cittadino"
+       "value": "npc_cittadina"
       },
       {
        "name": "gender",
@@ -62142,7 +62147,7 @@
       {
        "name": "wander",
        "type": "int",
-       "value": 144
+       "value": 1000
       }
      ]
     },
@@ -62161,7 +62166,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_cittadino"
+       "value": "npc_sportiva"
       },
       {
        "name": "gender",
@@ -62191,7 +62196,7 @@
       {
        "name": "wander",
        "type": "int",
-       "value": 120
+       "value": 1300
       }
      ]
     },
@@ -62240,7 +62245,7 @@
       {
        "name": "wander",
        "type": "int",
-       "value": 144
+       "value": 1000
       }
      ]
     },
@@ -62285,6 +62290,11 @@
        "name": "tip",
        "type": "string",
        "value": "Se un messaggio ti mette fretta, fermati e controlla chi lo manda."
+      },
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
       }
      ]
     },
@@ -62329,6 +62339,11 @@
        "name": "tip",
        "type": "string",
        "value": "Usa un gestore di password: ne ricorda tante, tu ne ricordi una sola."
+      },
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
       }
      ]
     },
@@ -62377,7 +62392,7 @@
       {
        "name": "wander",
        "type": "int",
-       "value": 96
+       "value": 900
       }
      ]
     },
@@ -62426,7 +62441,7 @@
       {
        "name": "wander",
        "type": "int",
-       "value": 96
+       "value": 900
       }
      ]
     },
@@ -62475,7 +62490,7 @@
       {
        "name": "wander",
        "type": "int",
-       "value": 96
+       "value": 520
       }
      ]
     },
@@ -62524,7 +62539,7 @@
       {
        "name": "wander",
        "type": "int",
-       "value": 96
+       "value": 1700
       }
      ]
     },
@@ -62573,7 +62588,301 @@
       {
        "name": "wander",
        "type": "int",
-       "value": 96
+       "value": 900
+      }
+     ]
+    },
+    {
+     "id": 240,
+     "name": "Irma",
+     "type": "npc",
+     "x": 2616,
+     "y": 326,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_nonna"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "f"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Mio nipote mi ha insegnato a usare il telefono.|Se mi chiama la banca, riattacco e richiamo io il numero vero."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Ai miei tempi si salutava!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Nessuna banca ti chiede il codice al telefono: se succede, riattacca."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 800
+      }
+     ]
+    },
+    {
+     "id": 241,
+     "name": "Dora",
+     "type": "npc",
+     "x": 1944,
+     "y": 2390,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_corridore"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "f"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Dieci chilometri al giorno, senza scuse.|Ho tolto la posizione pubblica dall’app: tutti vedevano dove abito."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Mi hai rovinato il tempo!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Controlla cosa mostrano le app: il percorso della corsa parte da casa tua."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 1700
+      }
+     ]
+    },
+    {
+     "id": 242,
+     "name": "Oreste",
+     "type": "npc",
+     "x": 1848,
+     "y": 1670,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_giardiniere"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "m"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Le siepi vanno curate ogni settimana.|Anche gli aggiornamenti: se li rimandi, crescono i problemi."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Le mie siepi!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Attiva gli aggiornamenti automatici: chiudono le falle già note."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 900
+      }
+     ]
+    },
+    {
+     "id": 243,
+     "name": "Mia",
+     "type": "npc",
+     "x": 2760,
+     "y": 3782,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_bambina"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "f"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Sto cercando il mio gatto, Pixel!|Non è la mia password, eh. Troppo facile da indovinare."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Uffa! Lasciami stare!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Il nome del tuo animale non è una buona password: lo sanno tutti."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 900
+      }
+     ]
+    },
+    {
+     "id": 244,
+     "name": "Aldo",
+     "type": "npc",
+     "x": 4728,
+     "y": 1526,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_professore"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "m"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Insegno storia della crittografia.|Giulio Cesare spostava le lettere di tre posti. Oggi non basterebbe più."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Bocciato!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Un cifrario è buono se resta sicuro anche quando tutti sanno come funziona."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 700
+      }
+     ]
+    },
+    {
+     "id": 245,
+     "name": "Oscar",
+     "type": "npc",
+     "x": 3192,
+     "y": 2870,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_turista"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "m"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Che bel villaggio! Faccio foto a tutto.|Le pubblico quando torno: così nessuno sa che casa mia è vuota."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "La mia macchina fotografica!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Pubblica le foto delle vacanze al ritorno, non mentre sei via."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 1100
       }
      ]
     }
@@ -62589,63 +62898,6 @@
    "opacity": 1,
    "visible": true,
    "objects": [
-    {
-     "id": 181,
-     "name": "wh_password",
-     "type": "activity",
-     "rotation": 0,
-     "visible": true,
-     "width": 0,
-     "height": 0,
-     "x": 696,
-     "y": 1320,
-     "point": true,
-     "properties": [
-      {
-       "name": "id",
-       "type": "string",
-       "value": "wh_password"
-      }
-     ]
-    },
-    {
-     "id": 182,
-     "name": "wh_crypto",
-     "type": "activity",
-     "rotation": 0,
-     "visible": true,
-     "width": 0,
-     "height": 0,
-     "x": 4992,
-     "y": 1320,
-     "point": true,
-     "properties": [
-      {
-       "name": "id",
-       "type": "string",
-       "value": "wh_crypto"
-      }
-     ]
-    },
-    {
-     "id": 183,
-     "name": "wh_protocols",
-     "type": "activity",
-     "rotation": 0,
-     "visible": true,
-     "width": 0,
-     "height": 0,
-     "x": 960,
-     "y": 4200,
-     "point": true,
-     "properties": [
-      {
-       "name": "id",
-       "type": "string",
-       "value": "wh_protocols"
-      }
-     ]
-    },
     {
      "id": 184,
      "name": "sign_wh_password",
@@ -62858,7 +63110,7 @@
       {
        "name": "text",
        "type": "string",
-       "value": "Villaggio White Hat: qui si impara a difendersi. Completa le sfide su password, crittografia e protocolli sicuri per aprire la strada verso Black Hat."
+       "value": "Villaggio White Hat: qui si impara a difendersi. Per aprire la strada verso Black Hat completa cinque sfide: password, verifica in due passaggi, crittografia, protocolli sicuri e la posta di Mirtilla."
       }
      ]
     },
@@ -62911,6 +63163,118 @@
        "name": "targetSpawn",
        "type": "string",
        "value": "entrance"
+      }
+     ]
+    },
+    {
+     "id": 269,
+     "name": "password_door",
+     "type": "door",
+     "rotation": 0,
+     "visible": true,
+     "width": 111,
+     "height": 48,
+     "x": 645,
+     "y": 1248,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "password_door"
+      },
+      {
+       "name": "targetMap",
+       "type": "string",
+       "value": "house_wh_password"
+      },
+      {
+       "name": "targetSpawn",
+       "type": "string",
+       "value": "default"
+      }
+     ]
+    },
+    {
+     "id": 270,
+     "name": "protocols_door",
+     "type": "door",
+     "rotation": 0,
+     "visible": true,
+     "width": 93,
+     "height": 48,
+     "x": 915,
+     "y": 4128,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "protocols_door"
+      },
+      {
+       "name": "targetMap",
+       "type": "string",
+       "value": "house_wh_protocols"
+      },
+      {
+       "name": "targetSpawn",
+       "type": "string",
+       "value": "default"
+      }
+     ]
+    },
+    {
+     "id": 271,
+     "name": "crypto_door_left",
+     "type": "door",
+     "rotation": 0,
+     "visible": true,
+     "width": 125,
+     "height": 48,
+     "x": 4787,
+     "y": 1104,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "crypto_door_left"
+      },
+      {
+       "name": "targetMap",
+       "type": "string",
+       "value": "house_wh_crypto"
+      },
+      {
+       "name": "targetSpawn",
+       "type": "string",
+       "value": "default"
+      }
+     ]
+    },
+    {
+     "id": 272,
+     "name": "crypto_door_right",
+     "type": "door",
+     "rotation": 0,
+     "visible": true,
+     "width": 125,
+     "height": 48,
+     "x": 5075,
+     "y": 1104,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "crypto_door_right"
+      },
+      {
+       "name": "targetMap",
+       "type": "string",
+       "value": "house_wh_crypto"
+      },
+      {
+       "name": "targetSpawn",
+       "type": "string",
+       "value": "default"
       }
      ]
     }
@@ -65597,10 +65961,15 @@
      "rotation": 0,
      "visible": true,
      "width": 96,
-     "height": 144,
+     "height": 240,
      "x": 5472,
      "y": 2160,
      "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "barrier"
+      },
       {
        "name": "layers",
        "type": "string",
@@ -65610,6 +65979,477 @@
        "name": "portal",
        "type": "string",
        "value": "portal_blackhat"
+      }
+     ]
+    },
+    {
+     "id": 239,
+     "name": "fountain",
+     "type": "anim",
+     "x": 2784,
+     "y": 2256,
+     "width": 192,
+     "height": 240,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "fountain"
+      }
+     ]
+    },
+    {
+     "id": 246,
+     "name": "seat",
+     "type": "seat",
+     "x": 2474,
+     "y": 2494,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 247,
+     "name": "seat",
+     "type": "seat",
+     "x": 3242,
+     "y": 2494,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 248,
+     "name": "seat",
+     "type": "seat",
+     "x": 2474,
+     "y": 238,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 249,
+     "name": "seat",
+     "type": "seat",
+     "x": 3194,
+     "y": 238,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 250,
+     "name": "seat",
+     "type": "seat",
+     "x": 4205,
+     "y": 1298,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 251,
+     "name": "seat",
+     "type": "seat",
+     "x": 4243,
+     "y": 1298,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 252,
+     "name": "leaf_wh_password",
+     "type": "leaf",
+     "x": 672,
+     "y": 1209,
+     "width": 51,
+     "height": 63,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "door",
+       "type": "string",
+       "value": "password_door"
+      },
+      {
+       "name": "slide",
+       "type": "string",
+       "value": "both"
+      }
+     ]
+    },
+    {
+     "id": 253,
+     "name": "leaf_wh_protocols",
+     "type": "leaf",
+     "x": 906,
+     "y": 4089,
+     "width": 42,
+     "height": 83,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "door",
+       "type": "string",
+       "value": "protocols_door"
+      },
+      {
+       "name": "slide",
+       "type": "string",
+       "value": "left"
+      }
+     ]
+    },
+    {
+     "id": 254,
+     "name": "leaf_wh_protocols",
+     "type": "leaf",
+     "x": 972,
+     "y": 4089,
+     "width": 45,
+     "height": 83,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "door",
+       "type": "string",
+       "value": "protocols_door"
+      },
+      {
+       "name": "slide",
+       "type": "string",
+       "value": "right"
+      }
+     ]
+    },
+    {
+     "id": 255,
+     "name": "leaf_wh_crypto",
+     "type": "leaf",
+     "x": 4787,
+     "y": 1059,
+     "width": 125,
+     "height": 101,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "door",
+       "type": "string",
+       "value": "crypto_door_left"
+      },
+      {
+       "name": "slide",
+       "type": "string",
+       "value": "both"
+      }
+     ]
+    },
+    {
+     "id": 256,
+     "name": "leaf_wh_crypto",
+     "type": "leaf",
+     "x": 5075,
+     "y": 1059,
+     "width": 125,
+     "height": 101,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "door",
+       "type": "string",
+       "value": "crypto_door_right"
+      },
+      {
+       "name": "slide",
+       "type": "string",
+       "value": "both"
+      }
+     ]
+    },
+    {
+     "id": 257,
+     "name": "seat",
+     "type": "seat",
+     "x": 2515,
+     "y": 2494,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 258,
+     "name": "seat",
+     "type": "seat",
+     "x": 3283,
+     "y": 2494,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 259,
+     "name": "seat",
+     "type": "seat",
+     "x": 2515,
+     "y": 238,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 260,
+     "name": "seat",
+     "type": "seat",
+     "x": 3235,
+     "y": 238,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 261,
+     "name": "seat",
+     "type": "seat",
+     "x": 2621,
+     "y": 1201,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 262,
+     "name": "seat",
+     "type": "seat",
+     "x": 2659,
+     "y": 1201,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 263,
+     "name": "seat",
+     "type": "seat",
+     "x": 3053,
+     "y": 1201,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 264,
+     "name": "seat",
+     "type": "seat",
+     "x": 3091,
+     "y": 1201,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 265,
+     "name": "flag",
+     "type": "anim",
+     "x": 4272,
+     "y": 768,
+     "width": 144,
+     "height": 432,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "flag"
+      }
+     ]
+    },
+    {
+     "id": 266,
+     "name": "pigeons",
+     "type": "fx",
+     "x": 2400,
+     "y": 2544,
+     "width": 384,
+     "height": 288,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "pigeons"
+      }
+     ]
+    },
+    {
+     "id": 267,
+     "name": "pigeons",
+     "type": "fx",
+     "x": 2976,
+     "y": 2544,
+     "width": 384,
+     "height": 288,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "pigeons"
+      }
+     ]
+    },
+    {
+     "id": 268,
+     "name": "pigeons",
+     "type": "fx",
+     "x": 2640,
+     "y": 960,
+     "width": 480,
+     "height": 336,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "pigeons"
       }
      ]
     }

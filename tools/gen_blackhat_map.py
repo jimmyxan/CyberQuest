@@ -28,6 +28,9 @@ delle attivita' e `portal` verso White Hat e Malware Groove.
 Dopo la prima generazione la fonte e' il .tmx: lo script non lo sovrascrive senza --force
 (e con --force ne salva prima una copia .bak). La mappa e il suo atlante vanno insieme (CLAUDE.md §8.1).
 
+ATTENZIONE: dopo la generazione mappa e atlante sono stati modificati a parte (veicoli x2 in fondo all'atlante, stalli da 4 tile,
+porte, ante, sedili, abitanti): con --force queste modifiche si perdono.
+
 Uso: python3 tools/gen_blackhat_map.py [--force]      Richiede Pillow e il pack "Cyberpunk City-5/" nella radice.
 """
 import json, random, shutil, sys
