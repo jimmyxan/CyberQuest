@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 9,
- "nextobjectid": 189,
+ "nextobjectid": 300,
  "properties": [
   {
    "name": "title",
@@ -39,9 +39,9 @@
    "name": "blackhat_props",
    "firstgid": 1,
    "columns": 64,
-   "tilecount": 2432,
+   "tilecount": 2560,
    "imagewidth": 3072,
-   "imageheight": 1824,
+   "imageheight": 1920,
    "image": "../assets/tilesets/blackhat_props.png",
    "tilewidth": 48,
    "tileheight": 48,
@@ -6814,13 +6814,13 @@
     1845,
     0,
     0,
-    1845,
-    0,
     0,
     1845,
     0,
     0,
+    0,
     1845,
+    0,
     0,
     0,
     1845,
@@ -6886,13 +6886,13 @@
     1851,
     1852,
     1852,
-    1851,
-    1852,
     1852,
     1851,
     1852,
     1852,
+    1852,
     1851,
+    1852,
     1852,
     1852,
     1851,
@@ -7174,16 +7174,16 @@
     1901,
     1902,
     1902,
-    1903,
+    1902,
+    1901,
     1902,
     1902,
-    1903,
+    1902,
+    1901,
     1902,
     1902,
-    1903,
     1902,
-    1902,
-    1903,
+    1901,
     0,
     0,
     0,
@@ -7246,13 +7246,13 @@
     1845,
     0,
     0,
-    1845,
-    0,
     0,
     1845,
     0,
     0,
+    0,
     1845,
+    0,
     0,
     0,
     1845,
@@ -9348,10 +9348,10 @@
     0,
     0,
     0,
-    957,
-    958,
-    0,
-    0,
+    2453,
+    2454,
+    2455,
+    2456,
     0,
     0,
     0,
@@ -9459,8 +9459,8 @@
     2169,
     2170,
     0,
-    926,
-    927,
+    2477,
+    2478,
     0,
     0,
     0,
@@ -9508,9 +9508,9 @@
     0,
     0,
     0,
-    0,
-    1127,
-    1128,
+    2460,
+    2461,
+    2462,
     0,
     0,
     0,
@@ -9771,8 +9771,8 @@
     0,
     0,
     0,
-    924,
-    925,
+    2473,
+    2474,
     0,
     834,
     0,
@@ -10114,10 +10114,10 @@
     0,
     0,
     0,
-    961,
-    962,
-    0,
-    0,
+    2437,
+    2438,
+    2439,
+    2440,
     0,
     0,
     0,
@@ -10264,10 +10264,10 @@
     0,
     0,
     0,
-    0,
-    0,
-    1081,
-    1082,
+    2445,
+    2446,
+    2447,
+    2448,
     0,
     0,
     0,
@@ -10784,19 +10784,19 @@
     0,
     0,
     0,
-    0,
-    850,
-    851,
-    0,
-    842,
-    843,
-    0,
-    0,
-    0,
-    0,
-    840,
-    841,
-    0,
+    2493,
+    2494,
+    2495,
+    2496,
+    2497,
+    2506,
+    2507,
+    2508,
+    2509,
+    2518,
+    2519,
+    2520,
+    2521,
     451,
     452,
     0,
@@ -11144,19 +11144,19 @@
     0,
     0,
     0,
-    0,
-    852,
-    853,
-    0,
-    0,
-    0,
-    0,
-    844,
-    845,
+    2531,
+    2532,
+    2533,
+    2534,
+    2535,
     0,
     0,
     0,
-    0,
+    2543,
+    2544,
+    2545,
+    2546,
+    2547,
     0,
     0,
     0,
@@ -11251,13 +11251,11 @@
     2272,
     2273,
     0,
-    928,
+    2481,
+    2482,
     0,
-    929,
-    0,
-    0,
-    0,
-    0,
+    2477,
+    2478,
     0,
     0,
     0,
@@ -11277,10 +11275,12 @@
     0,
     0,
     0,
-    959,
-    960,
     0,
     0,
+    2467,
+    2468,
+    2469,
+    2470,
     0,
     0,
     0,
@@ -13177,10 +13177,10 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
+    2449,
+    2450,
+    2451,
+    2452,
     0,
     0,
     0,
@@ -13288,8 +13288,8 @@
     2364,
     2365,
     0,
-    0,
-    0,
+    2475,
+    2476,
     0,
     0,
     0,
@@ -13337,9 +13337,9 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
+    2457,
+    2458,
+    2459,
     0,
     0,
     0,
@@ -13600,8 +13600,8 @@
     0,
     0,
     0,
-    0,
-    0,
+    2471,
+    2472,
     0,
     770,
     0,
@@ -13943,10 +13943,10 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
+    2433,
+    2434,
+    2435,
+    2436,
     0,
     0,
     0,
@@ -14093,10 +14093,10 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
+    2441,
+    2442,
+    2443,
+    2444,
     0,
     0,
     0,
@@ -14541,19 +14541,19 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    2483,
+    2484,
+    2485,
+    2486,
+    2487,
+    2498,
+    2499,
+    2500,
+    2501,
+    2510,
+    2511,
+    2512,
+    2513,
     0,
     0,
     0,
@@ -14613,19 +14613,19 @@
     0,
     0,
     0,
-    0,
-    786,
-    787,
-    0,
-    778,
-    779,
-    0,
-    0,
-    0,
-    0,
-    776,
-    777,
-    0,
+    2488,
+    2489,
+    2490,
+    2491,
+    2492,
+    2502,
+    2503,
+    2504,
+    2505,
+    2514,
+    2515,
+    2516,
+    2517,
     387,
     388,
     0,
@@ -14902,17 +14902,17 @@
     0,
     0,
     0,
+    2522,
+    2523,
+    2524,
+    2525,
     0,
     0,
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    2536,
+    2537,
     0,
     0,
     0,
@@ -14973,19 +14973,19 @@
     0,
     0,
     0,
-    0,
-    788,
-    789,
-    0,
-    0,
-    0,
-    0,
-    780,
-    781,
+    2526,
+    2527,
+    2528,
+    2529,
+    2530,
     0,
     0,
     0,
-    0,
+    2538,
+    2539,
+    2540,
+    2541,
+    2542,
     0,
     0,
     0,
@@ -15080,6 +15080,11 @@
     0,
     0,
     0,
+    2479,
+    2480,
+    0,
+    2475,
+    2476,
     0,
     0,
     0,
@@ -15101,15 +15106,10 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    2463,
+    2464,
+    2465,
+    2466,
     0,
     0,
     0,
@@ -16325,17 +16325,6 @@
      "y": 960
     },
     {
-     "id": 61,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 2160,
-     "y": 960
-    },
-    {
      "id": 62,
      "name": "",
      "type": "",
@@ -16369,17 +16358,6 @@
      "y": 1056
     },
     {
-     "id": 65,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 576,
-     "y": 1056
-    },
-    {
      "id": 66,
      "name": "",
      "type": "",
@@ -16388,17 +16366,6 @@
      "width": 48,
      "height": 48,
      "x": 1440,
-     "y": 1056
-    },
-    {
-     "id": 67,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 2976,
      "y": 1056
     },
     {
@@ -16542,17 +16509,6 @@
      "width": 48,
      "height": 48,
      "x": 1344,
-     "y": 1248
-    },
-    {
-     "id": 81,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 1728,
      "y": 1248
     },
     {
@@ -16754,17 +16710,6 @@
      "y": 1440
     },
     {
-     "id": 100,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 912,
-     "y": 1488
-    },
-    {
      "id": 101,
      "name": "",
      "type": "",
@@ -16774,17 +16719,6 @@
      "height": 48,
      "x": 2640,
      "y": 1488
-    },
-    {
-     "id": 102,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 1296,
-     "y": 1584
     },
     {
      "id": 103,
@@ -17062,39 +16996,6 @@
      "y": 1920
     },
     {
-     "id": 128,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 2016,
-     "y": 1920
-    },
-    {
-     "id": 129,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 2160,
-     "y": 1920
-    },
-    {
-     "id": 130,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 2448,
-     "y": 1920
-    },
-    {
      "id": 131,
      "name": "",
      "type": "",
@@ -17326,28 +17227,6 @@
      "y": 2160
     },
     {
-     "id": 152,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 2016,
-     "y": 2160
-    },
-    {
-     "id": 153,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 2304,
-     "y": 2160
-    },
-    {
      "id": 154,
      "name": "",
      "type": "",
@@ -17392,39 +17271,6 @@
      "y": 2208
     },
     {
-     "id": 158,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 192,
-     "y": 2256
-    },
-    {
-     "id": 159,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 288,
-     "y": 2256
-    },
-    {
-     "id": 160,
-     "name": "",
-     "type": "",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 48,
-     "x": 1440,
-     "y": 2256
-    },
-    {
      "id": 161,
      "name": "",
      "type": "",
@@ -17445,6 +17291,160 @@
      "height": 192,
      "x": 144,
      "y": 2400
+    },
+    {
+     "id": 209,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 186,
+     "height": 48,
+     "x": 914,
+     "y": 1488
+    },
+    {
+     "id": 210,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 168,
+     "height": 48,
+     "x": 1212,
+     "y": 1584
+    },
+    {
+     "id": 211,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 186,
+     "height": 48,
+     "x": 2162,
+     "y": 960
+    },
+    {
+     "id": 212,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 140,
+     "height": 48,
+     "x": 2930,
+     "y": 1056
+    },
+    {
+     "id": 213,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 168,
+     "height": 48,
+     "x": 1452,
+     "y": 2256
+    },
+    {
+     "id": 214,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 96,
+     "height": 48,
+     "x": 1728,
+     "y": 1248
+    },
+    {
+     "id": 215,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 96,
+     "height": 48,
+     "x": 576,
+     "y": 1056
+    },
+    {
+     "id": 216,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 96,
+     "height": 48,
+     "x": 192,
+     "y": 2256
+    },
+    {
+     "id": 217,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 96,
+     "height": 48,
+     "x": 336,
+     "y": 2256
+    },
+    {
+     "id": 218,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 192,
+     "height": 48,
+     "x": 1992,
+     "y": 1920
+    },
+    {
+     "id": 219,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 192,
+     "height": 48,
+     "x": 2184,
+     "y": 1920
+    },
+    {
+     "id": 220,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 192,
+     "height": 48,
+     "x": 2376,
+     "y": 1920
+    },
+    {
+     "id": 221,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 192,
+     "height": 48,
+     "x": 1992,
+     "y": 2160
+    },
+    {
+     "id": 222,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 192,
+     "height": 48,
+     "x": 2376,
+     "y": 2160
     }
    ]
   },
@@ -17466,7 +17466,7 @@
      "visible": true,
      "width": 0,
      "height": 0,
-     "x": 360,
+     "x": 336,
      "y": 1416,
      "point": true,
      "properties": [
@@ -17485,7 +17485,7 @@
      "visible": true,
      "width": 0,
      "height": 0,
-     "x": 1128,
+     "x": 1129,
      "y": 600,
      "point": true,
      "properties": [
@@ -17504,7 +17504,7 @@
      "visible": true,
      "width": 0,
      "height": 0,
-     "x": 2904,
+     "x": 2880,
      "y": 696,
      "point": true,
      "properties": [
@@ -17523,7 +17523,7 @@
      "visible": true,
      "width": 0,
      "height": 0,
-     "x": 2328,
+     "x": 2287,
      "y": 1608,
      "point": true,
      "properties": [
@@ -17542,7 +17542,7 @@
      "visible": true,
      "width": 0,
      "height": 0,
-     "x": 3144,
+     "x": 3101,
      "y": 1608,
      "point": true,
      "properties": [
@@ -17625,7 +17625,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_segnaposto"
+       "value": "npc_club1"
       },
       {
        "name": "lines",
@@ -17641,6 +17641,16 @@
        "name": "hp",
        "type": "int",
        "value": 2
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Lia"
+      },
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "left"
       }
      ]
     },
@@ -17659,7 +17669,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_segnaposto"
+       "value": "npc_club2"
       },
       {
        "name": "lines",
@@ -17675,6 +17685,16 @@
        "name": "hp",
        "type": "int",
        "value": 2
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Dario"
+      },
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "left"
       }
      ]
     },
@@ -17693,7 +17713,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_segnaposto"
+       "value": "npc_club3"
       },
       {
        "name": "lines",
@@ -17709,6 +17729,16 @@
        "name": "hp",
        "type": "int",
        "value": 2
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Mina"
+      },
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "left"
       }
      ]
     },
@@ -17727,7 +17757,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_segnaposto"
+       "value": "npc_club4"
       },
       {
        "name": "lines",
@@ -17743,6 +17773,16 @@
        "name": "hp",
        "type": "int",
        "value": 2
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Otto"
+      },
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "left"
       }
      ]
     },
@@ -17761,7 +17801,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_segnaposto"
+       "value": "npc_analista"
       },
       {
        "name": "lines",
@@ -17777,6 +17817,16 @@
        "name": "hp",
        "type": "int",
        "value": 2
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Zoe"
+      },
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "left"
       }
      ]
     },
@@ -17791,6 +17841,452 @@
      "x": 408,
      "y": 1464,
      "point": true
+    },
+    {
+     "id": 190,
+     "name": "Milo",
+     "type": "npc",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 1368,
+     "y": 1192,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_runner"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "m"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Qui il Wi-Fi gratis è ovunque.|Io però non ci entro mai in banca: non so chi c’è in mezzo."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Ehi, giù le mani!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Sulle reti Wi-Fi pubbliche evita gli accessi importanti, o usa una VPN."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 1100
+      }
+     ]
+    },
+    {
+     "id": 191,
+     "name": "Dante",
+     "type": "npc",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 2808,
+     "y": 856,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_tecnico"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "m"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Riparo le insegne al neon del quartiere.|Ogni apparecchio nuovo arriva con la password di fabbrica: la prima cosa che faccio è cambiarla."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Attento, ho gli attrezzi in mano!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Cambia sempre le password di fabbrica: sono pubbliche."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 800
+      }
+     ]
+    },
+    {
+     "id": 192,
+     "name": "Cleo",
+     "type": "npc",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 1656,
+     "y": 2056,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_venditrice"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "f"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Ramen, spiedini, caricabatterie: ho tutto.|Una chiavetta trovata per terra? Quella no, non la tocco."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Mi rovesci il ramen!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Non collegare mai una chiavetta USB trovata in giro."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 700
+      }
+     ]
+    },
+    {
+     "id": 193,
+     "name": "Ivo",
+     "type": "npc",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 696,
+     "y": 1672,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_segnaposto"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "m"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Di notte questo quartiere non dorme mai.|Trovare una falla è divertente. Usarla senza permesso è un reato."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Sei fuori di testa?"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Si prova la sicurezza di un sistema solo con l’autorizzazione scritta di chi lo possiede."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 1000
+      }
+     ]
+    },
+    {
+     "id": 194,
+     "name": "Remo",
+     "type": "npc",
+     "x": 1848,
+     "y": 1478,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_fattorino"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "m"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Consegno a tutte le ore, il traffico qui non finisce mai.|Un codice QR attaccato sopra un altro? Io non lo inquadro."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Ho i minuti contati!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Prima di aprire il link di un codice QR, leggi dove porta."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 1300
+      }
+     ]
+    },
+    {
+     "id": 195,
+     "name": "Kira",
+     "type": "npc",
+     "x": 1320,
+     "y": 1430,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_gamer"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "f"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Ho il record in tutte le sale giochi del quartiere.|Mi avevano rubato l’account: usavo la stessa password dappertutto."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Mi fai perdere la partita!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Una password diversa per ogni sito: se ne rubano una, le altre reggono."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 600
+      }
+     ]
+    },
+    {
+     "id": 196,
+     "name": "Zeno",
+     "type": "npc",
+     "x": 984,
+     "y": 1094,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_artista"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "m"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Disegno insegne che si vedono da tre isolati.|Copiare un logo è facilissimo. Per questo un logo non dimostra niente."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "La vernice è fresca!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Un logo giusto non rende vero un messaggio: guarda l’indirizzo."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 800
+      }
+     ]
+    },
+    {
+     "id": 197,
+     "name": "Vanda",
+     "type": "npc",
+     "x": 2040,
+     "y": 1862,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_musicista"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "f"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Suono al New Club, quando la porta non è bloccata dalla folla.|Metà di quella fila non esiste: sono macchine."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Attento alle mani, ci suono!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "In un attacco DoS le richieste false tolgono il posto a quelle vere."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 800
+      },
+      {
+       "name": "emote",
+       "type": "string",
+       "value": "music"
+      }
+     ]
+    },
+    {
+     "id": 198,
+     "name": "Tullio",
+     "type": "npc",
+     "x": 2952,
+     "y": 998,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_guardianotte"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "m"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Faccio il turno di notte alla server farm.|Una porta chiusa male si trova sempre: basta provarle tutte."
+      },
+      {
+       "name": "hp",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "angry",
+       "type": "string",
+       "value": "Ti tengo d’occhio!"
+      },
+      {
+       "name": "tip",
+       "type": "string",
+       "value": "Limita i tentativi di accesso: chi prova mille password si ferma alla quinta."
+      },
+      {
+       "name": "wander",
+       "type": "int",
+       "value": 700
+      }
+     ]
     }
    ]
   },
@@ -17824,7 +18320,7 @@
       {
        "name": "text",
        "type": "string",
-       "value": "Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera le cinque sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove."
+       "value": "Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera sei sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al New Club, SQL injection al terminale di Data e la posta di Mirtilla. Poi si apre il passaggio verso Malware Groove."
       }
      ]
     },
@@ -17930,9 +18426,9 @@
      "type": "door",
      "rotation": 0,
      "visible": true,
-     "width": 48,
+     "width": 35,
      "height": 48,
-     "x": 336,
+     "x": 319,
      "y": 1344,
      "properties": [
       {
@@ -17958,9 +18454,9 @@
      "type": "door",
      "rotation": 0,
      "visible": true,
-     "width": 48,
+     "width": 22,
      "height": 48,
-     "x": 1104,
+     "x": 1118,
      "y": 528,
      "properties": [
       {
@@ -17986,9 +18482,9 @@
      "type": "door",
      "rotation": 0,
      "visible": true,
-     "width": 48,
+     "width": 31,
      "height": 48,
-     "x": 2880,
+     "x": 2865,
      "y": 624,
      "properties": [
       {
@@ -18014,10 +18510,10 @@
      "type": "door",
      "rotation": 0,
      "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 2304,
-     "y": 1536,
+     "width": 27,
+     "height": 41,
+     "x": 2274,
+     "y": 1543,
      "properties": [
       {
        "name": "id",
@@ -18042,10 +18538,10 @@
      "type": "door",
      "rotation": 0,
      "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 3120,
-     "y": 1536,
+     "width": 25,
+     "height": 43,
+     "x": 3089,
+     "y": 1541,
      "properties": [
       {
        "name": "id",
@@ -18131,7 +18627,1596 @@
    "y": 0,
    "opacity": 1,
    "visible": true,
-   "objects": []
+   "objects": [
+    {
+     "id": 199,
+     "name": "seat",
+     "type": "seat",
+     "x": 1176,
+     "y": 1332,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 200,
+     "name": "seat",
+     "type": "seat",
+     "x": 1272,
+     "y": 1332,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 201,
+     "name": "seat",
+     "type": "seat",
+     "x": 1320,
+     "y": 612,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 202,
+     "name": "seat",
+     "type": "seat",
+     "x": 1368,
+     "y": 612,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 203,
+     "name": "seat",
+     "type": "seat",
+     "x": 840,
+     "y": 708,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 204,
+     "name": "seat",
+     "type": "seat",
+     "x": 1066,
+     "y": 1140,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 205,
+     "name": "seat",
+     "type": "seat",
+     "x": 1133,
+     "y": 1140,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "down"
+      }
+     ]
+    },
+    {
+     "id": 206,
+     "name": "leaf_door_bh_phishing",
+     "type": "leaf",
+     "x": 319,
+     "y": 1343,
+     "width": 35,
+     "height": 46,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "door",
+       "type": "string",
+       "value": "door_bh_phishing"
+      },
+      {
+       "name": "slide",
+       "type": "string",
+       "value": "both"
+      }
+     ]
+    },
+    {
+     "id": 207,
+     "name": "leaf_door_bh_mitm",
+     "type": "leaf",
+     "x": 1118,
+     "y": 533,
+     "width": 22,
+     "height": 42,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "door",
+       "type": "string",
+       "value": "door_bh_mitm"
+      },
+      {
+       "name": "slide",
+       "type": "string",
+       "value": "right"
+      }
+     ]
+    },
+    {
+     "id": 208,
+     "name": "leaf_door_bh_ssh",
+     "type": "leaf",
+     "x": 2865,
+     "y": 624,
+     "width": 31,
+     "height": 45,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "door",
+       "type": "string",
+       "value": "door_bh_ssh"
+      },
+      {
+       "name": "slide",
+       "type": "string",
+       "value": "both"
+      }
+     ]
+    },
+    {
+     "id": 223,
+     "name": "neon",
+     "type": "anim",
+     "x": 48,
+     "y": 96,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 224,
+     "name": "neon",
+     "type": "anim",
+     "x": 384,
+     "y": 96,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 225,
+     "name": "neon",
+     "type": "anim",
+     "x": 672,
+     "y": 48,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 226,
+     "name": "neon",
+     "type": "anim",
+     "x": 1536,
+     "y": 96,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 227,
+     "name": "neon",
+     "type": "anim",
+     "x": 1776,
+     "y": 96,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 228,
+     "name": "neon",
+     "type": "anim",
+     "x": 2016,
+     "y": 144,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 229,
+     "name": "neon",
+     "type": "anim",
+     "x": 2400,
+     "y": 144,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 230,
+     "name": "neon",
+     "type": "anim",
+     "x": 2784,
+     "y": 96,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 231,
+     "name": "neon",
+     "type": "anim",
+     "x": 2976,
+     "y": 96,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 232,
+     "name": "neon",
+     "type": "anim",
+     "x": 3360,
+     "y": 96,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 233,
+     "name": "neon",
+     "type": "anim",
+     "x": 3216,
+     "y": 144,
+     "width": 48,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 234,
+     "name": "neon",
+     "type": "anim",
+     "x": 192,
+     "y": 432,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 235,
+     "name": "neon",
+     "type": "anim",
+     "x": 480,
+     "y": 432,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 236,
+     "name": "neon",
+     "type": "anim",
+     "x": 288,
+     "y": 864,
+     "width": 48,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 237,
+     "name": "neon",
+     "type": "anim",
+     "x": 144,
+     "y": 1152,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 238,
+     "name": "neon",
+     "type": "anim",
+     "x": 432,
+     "y": 1152,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 239,
+     "name": "neon",
+     "type": "anim",
+     "x": 288,
+     "y": 1104,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 240,
+     "name": "neon",
+     "type": "anim",
+     "x": 192,
+     "y": 1104,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 241,
+     "name": "neon",
+     "type": "anim",
+     "x": 384,
+     "y": 1104,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 242,
+     "name": "neon",
+     "type": "anim",
+     "x": 0,
+     "y": 1536,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 243,
+     "name": "neon",
+     "type": "anim",
+     "x": 960,
+     "y": 384,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 244,
+     "name": "neon",
+     "type": "anim",
+     "x": 1152,
+     "y": 384,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 245,
+     "name": "neon",
+     "type": "anim",
+     "x": 1392,
+     "y": 384,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 246,
+     "name": "neon",
+     "type": "anim",
+     "x": 1056,
+     "y": 336,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 247,
+     "name": "neon",
+     "type": "anim",
+     "x": 960,
+     "y": 336,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 248,
+     "name": "neon",
+     "type": "anim",
+     "x": 1152,
+     "y": 336,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 249,
+     "name": "neon",
+     "type": "anim",
+     "x": 960,
+     "y": 768,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 250,
+     "name": "neon",
+     "type": "anim",
+     "x": 1488,
+     "y": 720,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 251,
+     "name": "neon",
+     "type": "anim",
+     "x": 1440,
+     "y": 1008,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 252,
+     "name": "hologram",
+     "type": "anim",
+     "x": 1536,
+     "y": 864,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "holo"
+      }
+     ]
+    },
+    {
+     "id": 253,
+     "name": "hologram",
+     "type": "anim",
+     "x": 1392,
+     "y": 1248,
+     "width": 96,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "holo"
+      }
+     ]
+    },
+    {
+     "id": 254,
+     "name": "hologram",
+     "type": "anim",
+     "x": 1584,
+     "y": 1152,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "holo"
+      }
+     ]
+    },
+    {
+     "id": 255,
+     "name": "neon",
+     "type": "anim",
+     "x": 720,
+     "y": 432,
+     "width": 48,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 256,
+     "name": "neon",
+     "type": "anim",
+     "x": 1536,
+     "y": 432,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 257,
+     "name": "neon",
+     "type": "anim",
+     "x": 768,
+     "y": 1248,
+     "width": 48,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 258,
+     "name": "neon",
+     "type": "anim",
+     "x": 1104,
+     "y": 1248,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 259,
+     "name": "neon",
+     "type": "anim",
+     "x": 1872,
+     "y": 432,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 260,
+     "name": "neon",
+     "type": "anim",
+     "x": 2112,
+     "y": 528,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 261,
+     "name": "neon",
+     "type": "anim",
+     "x": 2352,
+     "y": 528,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 262,
+     "name": "hologram",
+     "type": "anim",
+     "x": 1776,
+     "y": 672,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "holo"
+      }
+     ]
+    },
+    {
+     "id": 263,
+     "name": "hologram",
+     "type": "anim",
+     "x": 1824,
+     "y": 720,
+     "width": 96,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "holo"
+      }
+     ]
+    },
+    {
+     "id": 264,
+     "name": "neon",
+     "type": "anim",
+     "x": 2688,
+     "y": 432,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 265,
+     "name": "neon",
+     "type": "anim",
+     "x": 3024,
+     "y": 432,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 266,
+     "name": "neon",
+     "type": "anim",
+     "x": 2880,
+     "y": 384,
+     "width": 48,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 267,
+     "name": "neon",
+     "type": "anim",
+     "x": 2784,
+     "y": 384,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 268,
+     "name": "neon",
+     "type": "anim",
+     "x": 2928,
+     "y": 384,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 269,
+     "name": "neon",
+     "type": "anim",
+     "x": 2016,
+     "y": 1344,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 270,
+     "name": "neon",
+     "type": "anim",
+     "x": 2496,
+     "y": 1344,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 271,
+     "name": "neon",
+     "type": "anim",
+     "x": 2160,
+     "y": 1344,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 272,
+     "name": "neon",
+     "type": "anim",
+     "x": 2352,
+     "y": 1344,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 273,
+     "name": "neon",
+     "type": "anim",
+     "x": 2016,
+     "y": 1392,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 274,
+     "name": "neon",
+     "type": "anim",
+     "x": 2496,
+     "y": 1392,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 275,
+     "name": "neon",
+     "type": "anim",
+     "x": 2256,
+     "y": 1296,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 276,
+     "name": "neon",
+     "type": "anim",
+     "x": 2160,
+     "y": 1296,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 277,
+     "name": "neon",
+     "type": "anim",
+     "x": 2352,
+     "y": 1296,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 278,
+     "name": "neon",
+     "type": "anim",
+     "x": 1968,
+     "y": 1584,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 279,
+     "name": "neon",
+     "type": "anim",
+     "x": 2592,
+     "y": 1584,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 280,
+     "name": "hologram",
+     "type": "anim",
+     "x": 1968,
+     "y": 1728,
+     "width": 96,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "holo"
+      }
+     ]
+    },
+    {
+     "id": 281,
+     "name": "neon",
+     "type": "anim",
+     "x": 1392,
+     "y": 1824,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 282,
+     "name": "neon",
+     "type": "anim",
+     "x": 1872,
+     "y": 1968,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 283,
+     "name": "neon",
+     "type": "anim",
+     "x": 144,
+     "y": 1824,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 284,
+     "name": "neon",
+     "type": "anim",
+     "x": 528,
+     "y": 1824,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 285,
+     "name": "neon",
+     "type": "anim",
+     "x": 912,
+     "y": 1968,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 286,
+     "name": "hologram",
+     "type": "anim",
+     "x": 336,
+     "y": 2160,
+     "width": 48,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "holo"
+      }
+     ]
+    },
+    {
+     "id": 287,
+     "name": "hologram",
+     "type": "anim",
+     "x": 672,
+     "y": 2160,
+     "width": 48,
+     "height": 96,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "holo"
+      }
+     ]
+    },
+    {
+     "id": 288,
+     "name": "neon",
+     "type": "anim",
+     "x": 2928,
+     "y": 1344,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 289,
+     "name": "neon",
+     "type": "anim",
+     "x": 3216,
+     "y": 1344,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 290,
+     "name": "neon",
+     "type": "anim",
+     "x": 3072,
+     "y": 1296,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 291,
+     "name": "neon",
+     "type": "anim",
+     "x": 2976,
+     "y": 1296,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 292,
+     "name": "neon",
+     "type": "anim",
+     "x": 3168,
+     "y": 1296,
+     "width": 96,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "neon"
+      }
+     ]
+    },
+    {
+     "id": 293,
+     "name": "drone",
+     "type": "anim",
+     "x": 432,
+     "y": 960,
+     "width": 48,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "drone"
+      }
+     ]
+    },
+    {
+     "id": 294,
+     "name": "drone",
+     "type": "anim",
+     "x": 1248,
+     "y": 1392,
+     "width": 48,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "drone"
+      }
+     ]
+    },
+    {
+     "id": 295,
+     "name": "drone",
+     "type": "anim",
+     "x": 2112,
+     "y": 576,
+     "width": 48,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "drone"
+      }
+     ]
+    },
+    {
+     "id": 296,
+     "name": "drone",
+     "type": "anim",
+     "x": 2352,
+     "y": 2016,
+     "width": 48,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "drone"
+      }
+     ]
+    },
+    {
+     "id": 297,
+     "name": "drone",
+     "type": "anim",
+     "x": 672,
+     "y": 2112,
+     "width": 48,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "drone"
+      }
+     ]
+    },
+    {
+     "id": 298,
+     "name": "drone",
+     "type": "anim",
+     "x": 3072,
+     "y": 2112,
+     "width": 48,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "drone"
+      }
+     ]
+    },
+    {
+     "id": 299,
+     "name": "hologram",
+     "type": "anim",
+     "x": 1152,
+     "y": 768,
+     "width": 192,
+     "height": 192,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "holo"
+      }
+     ]
+    }
+   ]
   }
  ]
 }

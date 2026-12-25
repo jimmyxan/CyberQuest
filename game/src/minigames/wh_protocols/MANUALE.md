@@ -43,7 +43,7 @@ Ogni scena restituisce `{ view, controls(i), enter(i) }`. `section()` la ricostr
 - **Voce dell'Enciclopedia** (dalla spec, già in `texts.js` → `summary`):
   - IT: HTTP manda i dati in chiaro, HTTPS li cifra: cerca sempre il lucchetto. TCP controlla che i pacchetti arrivino tutti e in ordine, ed è usato per web e mail; UDP è più veloce ma non garantisce la consegna, ed è usato per videochiamate e giochi online. Il DHCP assegna automaticamente un indirizzo IP a ogni dispositivo della rete.
   - EN: HTTP sends data in clear text, HTTPS encrypts it: always look for the padlock. TCP checks that packets all arrive and in order, and is used for web and mail; UDP is faster but does not guarantee delivery, and is used for video calls and online games. DHCP automatically assigns an IP address to every device on the network.
-- **Dove metterla nella mappa:** un "centro reti" di White Hat, `activity` vicino a un router o a un armadio di rete.
+- **Dove è nella mappa:** dentro l'Ufficio Protocolli, l'ufficio postale (`house_wh_protocols`, sud-ovest di White Hat).
 - **Richieste al motore:** nessuna.
 - **Crediti:** nessun materiale di terzi. Le icone sono emoji di sistema.
 

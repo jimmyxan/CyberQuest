@@ -59,7 +59,7 @@ Ogni risposta sbagliata mostra una spiegazione e si riprova. *Suggerimento* dà 
 - **Voce dell'Enciclopedia** (dalla specifica §5.5):
   - IT: Strumenti come Wireshark mostrano i pacchetti che passano in rete, campo per campo. Con i filtri isoli il traffico utile: un dominio contraffatto, un server esterno sconosciuto, un grande invio di dati verso l'esterno. Il traffico TLS è cifrato: per leggerlo servono le chiavi di sessione.
   - EN: Tools like Wireshark show the packets crossing a network, field by field. Filters isolate the traffic that matters: a spoofed domain, an unknown external server, a large upload leaving the network. TLS traffic is encrypted: reading it requires the session keys.
-- **Dove è nella mappa:** `house_rh_cyberlab`, punto `activity` davanti al computer in alto a destra (576, 112). È collegata al gioco (`MINIGAMES`, `ACTIVITIES.redhat`, testi in `it.js` ed `en.js`) e, completata, fa partire l'allarme di Red Hat (CLAUDE.md §6.7). La posizione è provvisoria (CLAUDE.md §11). Manca ancora Ada come NPC accanto al computer.
+- **Dove è nella mappa:** `house_rh_cyberlab`, punto `activity` davanti all'isola con l'ologramma, al centro (624, 393). È collegata al gioco (`MINIGAMES`, `ACTIVITIES.redhat`, testi in `it.js` ed `en.js`) e, completata, fa partire l'allarme di Red Hat (CLAUDE.md §6.7). La posizione è provvisoria (CLAUDE.md §11). Manca ancora Ada come NPC accanto al computer.
 - **Richieste al motore:** nessuna. Nota: lo `z-index` della finestra è 45 come nel modello; il telefono del gioco è a 25, quindi resta sotto.
 - **Crediti:** nessun materiale di terzi (icona disegnata in SVG). Wireshark è citato solo nei testi, come esempio (specifica §2).
 

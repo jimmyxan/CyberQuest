@@ -94,4 +94,11 @@ if __name__ == '__main__':
         print(f'{Path(f).name}: ' + ('OK' if not e else f'{len(e)} errori'))
         for x in e: print('  -', x)
         bad |= bool(e)
-    sys.exit(1 if bad else 0)
+    try:                                     # fogli compatti dei villaggi (§7.4)
+        from compact_tilesets import problems
+        old = problems()
+    except ImportError:                      # senza Pillow il resto dei controlli vale lo stesso
+        old = []
+        print('fogli compatti: non controllati, manca Pillow')
+    for x in old: print(f'{x}: lancia python3 tools/compact_tilesets.py')
+    sys.exit(1 if bad or old else 0)

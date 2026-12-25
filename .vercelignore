@@ -7,9 +7,18 @@ maps/varianti/
 modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/
+Modern tiles_Free/
+To_Send/
+doc/
+maps/*_preview.png
+.playwright-mcp/
 *.bak
 CLAUDE.md
 LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md
 CREDITS.md
 serve.py
 .env*
+STORY_MOTORE.md
+game/src/minigames/*/prova.html
+game/src/minigames/*/MANUALE.md
+game/src/minigames/*/*.test.js

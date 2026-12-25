@@ -739,3 +739,15 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: CLAUDE.md *Prima di iniziare* (conflitti risolti solo dopo la conferma), §4, §10.
 - Controlli: 14 test di `bh_dos` superati; `python3 tools/check_map.py` → `house_bh_dos.tmj: OK`; restano i 2 errori già presenti in `main`, su mappe non toccate (`house_bh_phishing` e `house_rh_cyberlab` non esistono ancora).
 - Da fare / aperto: prova su uno smartphone vero; audio; traduzione inglese delle battute di Nadia in `maptext.en.js`; font Jersey in `CREDITS.md`; integrazione nel motore.
+
+## 2026-12-23 – Interno della Cybernetics Clinic e porte attraversabili
+- Branch: nessuno, solo in locale (valx)
+- Cosa: `house_bh_phishing` (18 × 12 tile), clinica di facciata e laboratorio delle esche di Vera; il punto di `bh_phishing` passa dalla strada alla scrivania; cartello del villaggio con sei sfide; `coda_club_5` ha il nome mostrato Zoe. Il motore apre un varco nelle collisioni davanti a ogni `door`: prima nessuna porta del villaggio si poteva attraversare.
+- Perché: mancava l'interno; la storia di `bh_phishing` si svolge lì.
+- File: `maps/house_bh_phishing.*`, `maps/blackhat.*`, `assets/tilesets/house_bh_phishing_props.png`, `tools/gen_blackhat_interiors.py`, `tools/own_art.py`, `game/src/logic/tiled.js`.
+- Regole applicate: CLAUDE.md §7.3 (pack principale; oggetti mancanti disegnati a grana 1 px, da approvare), §8.3, §8.4.
+- Controlli: `check_map.py` senza errori; cinque porte provate in entrata e in uscita.
+
+## 2026-12-25 – Interni ingranditi e animati
+- Branch: nessuno, solo in locale (valx)
+- Cosa: nuove misure, personaggi e animazioni dei cinque interni; dettagli in `STORY_MOTORE.md`, stessa data.

@@ -1,0 +1,21 @@
+CyberQuest è un gioco educativo sulla sicurezza informatica, visto dall'alto. Chi gioca esplora quattro villaggi, supera le sfide e impara a riconoscere gli attacchi e a difendersi. Tutti gli attacchi sono simulati; siti, aziende e servizi sono inventati.
+
+**Villaggi**, in ordine. La strada verso il successivo si apre quando tutte le sfide del villaggio sono completate; tornare indietro si può sempre.
+1. White Hat: difesa e buone pratiche. Quartiere moderno e ordinato.
+2. Black Hat: attacchi simulati, per capire come ragiona chi attacca. Quartiere notturno al neon.
+3. Malware Groove: i tipi di malware. Una foresta che ha inghiottito la città.
+4. Red Hat: indagini e risposta agli incidenti.
+
+**Personaggi**
+- Ada: l'assistente, un'intelligenza artificiale. Si trova nella piazza di White Hat e risponde dal telefono e dal pulsante Aiuto dentro le sfide. In Red Hat guida le indagini.
+- Mirtilla: riceve messaggi sospetti e chiede una mano. Raggiunge lei chi gioca, all'aperto, dopo un po' di esplorazione: una sfida di phishing per villaggio, obbligatoria. Dopo la sfida resta nel villaggio e fa ripassare.
+
+**Trovare le sfide.** Sulla mappa intera (tasto M, o un tocco sulla minimappa) il segnaposto giallo con il punto esclamativo è una sfida da fare, il bollino verde con la spunta una completata. Il quadrato azzurro è il passaggio verso un altro villaggio. Una sfida interrotta con Esci non è completata e riparte da capo. Una sfida completata si può rifare.
+
+**Telefono** (tasto T, o l'icona in alto a destra): Ada, Enciclopedia (una voce per ogni sfida completata), Notifiche, Mappa, Impostazioni (lingua, controlli, minimappa, elenco dei comandi).
+
+**Domande frequenti**
+- «La strada è chiusa»: mancano delle sfide in questo villaggio. L'elenco compare avvicinandosi al passaggio.
+- «Mirtilla non arriva»: arriva solo all'aperto, senza finestre aperte, dopo 20–60 secondi, e non durante il tutorial o l'allarme.
+- «Non trovo la verifica in due passaggi»: non è sulla mappa, arriva come notifica sul telefono dopo la sfida sulle password.
+- «Dove salvo?»: il gioco salva da solo, in questo browser, a ogni sfida completata.

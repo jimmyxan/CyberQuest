@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="140" height="120" tilewidth="48" tileheight="48" infinite="0" nextlayerid="9" nextobjectid="242">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="140" height="120" tilewidth="48" tileheight="48" infinite="0" nextlayerid="9" nextobjectid="289">
  <properties>
   <property name="charScale" type="int" value="48"/>
   <property name="title" value="Red Hat"/>
@@ -519,7 +519,9 @@
   <object id="11" x="6432" y="576" width="144" height="96"/>
   <object id="12" x="5904" y="624" width="192" height="96"/>
   <object id="13" x="240" y="672" width="96" height="96"/>
-  <object id="14" x="3600" y="720" width="1296" height="672"/>
+  <object id="14" x="3600" y="720" width="1296" height="528"/>
+  <object id="269" x="3606" y="1355" width="36" height="30"/>
+  <object id="270" x="3994" y="1337" width="466" height="44"/>
   <object id="15" x="672" y="768" width="576" height="624"/>
   <object id="16" x="5904" y="768" width="192" height="96"/>
   <object id="17" x="6336" y="816" width="48" height="48"/>
@@ -566,7 +568,7 @@
   <object id="58" x="6336" y="2256" width="48" height="48"/>
   <object id="59" x="624" y="2304" width="336" height="288"/>
   <object id="60" x="240" y="2400" width="96" height="96"/>
-  <object id="61" x="2928" y="2400" width="912" height="768"/>
+  <object id="61" x="2928" y="2400" width="684" height="768"/>
   <object id="62" x="4752" y="2400" width="384" height="240"/>
   <object id="63" x="6000" y="2400" width="144" height="96"/>
   <object id="64" x="6336" y="2544" width="48" height="48"/>
@@ -694,7 +696,9 @@
   <object id="186" x="1296" y="4608" width="96" height="96"/>
   <object id="187" x="960" y="4656" width="96" height="48"/>
   <object id="188" x="1104" y="4656" width="96" height="48"/>
-  <object id="189" x="4176" y="4656" width="768" height="480"/>
+  <object id="189" x="4188" y="4656" width="741" height="330"/>
+  <object id="271" x="4197" y="4986" width="246" height="51"/>
+  <object id="272" x="4248" y="5037" width="144" height="65"/>
   <object id="190" x="2016" y="4704" width="144" height="192"/>
   <object id="191" x="3456" y="4704" width="144" height="144"/>
   <object id="192" x="3648" y="4704" width="144" height="144"/>
@@ -740,6 +744,11 @@
   <object id="232" x="144" y="5616" width="3024" height="144"/>
   <object id="233" x="3456" y="5616" width="3120" height="144"/>
   <object id="234" x="3264" y="5712" width="192" height="48"/>
+  <object id="273" x="3707" y="1248" width="28" height="92"/>
+  <object id="274" x="3850" y="1248" width="28" height="92"/>
+  <object id="275" x="3967" y="1248" width="493" height="45"/>
+  <object id="276" x="3981" y="1293" width="479" height="44"/>
+  <object id="277" x="3612" y="2400" width="228" height="720"/>
  </objectgroup>
  <objectgroup id="6" name="spawn">
   <object id="235" name="default" type="player" x="3360" y="5496">
@@ -760,14 +769,286 @@
    </properties>
    <point/>
   </object>
+  <object id="242" name="Dini" type="npc" x="3528" y="5464">
+   <properties>
+    <property name="sprite" value="npc_soldato1"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Alt! Ah, sei tu. Passa pure.|Controllo chi entra, sempre. Anche chi conosco."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Allarme! Mi attaccano!"/>
+    <property name="tip" value="Fidarsi è bene, verificare ogni accesso è meglio."/>
+    <property name="dir" value="left"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="243" name="Ruth" type="npc" x="3576" y="5224">
+   <properties>
+    <property name="sprite" value="npc_soldato2"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="Faccio la ronda del campo, avanti e indietro.|I registri dicono tutto, se qualcuno li legge."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Fermo, è un ordine!"/>
+    <property name="tip" value="Conserva i log in un posto diverso dal server: chi attacca prova a cancellarli."/>
+    <property name="wander" type="int" value="1200"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="244" name="Colonnello Ferri" type="npc" x="3384" y="4264">
+   <properties>
+    <property name="sprite" value="npc_generale"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Una squadra senza un piano perde minuti preziosi.|Prima si contiene, poi si indaga, poi si ricostruisce. In quest’ordine."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Questa finisce sul rapporto!"/>
+    <property name="tip" value="Prepara il piano di risposta prima dell’incidente, non durante."/>
+    <property name="wander" type="int" value="1000"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="245" name="Elsa" type="npc" x="2232" y="4264">
+   <properties>
+    <property name="sprite" value="npc_meccanica"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="Rimetto in moto quello che gli altri rompono.|Prima di riaccendere un server, chiediti come sono entrati."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Ho una chiave inglese, eh!"/>
+    <property name="tip" value="Se ripristini un server senza chiudere la falla, chi attacca rientra."/>
+    <property name="wander" type="int" value="1300"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="246" name="Samir" type="npc" x="2760" y="2920">
+   <properties>
+    <property name="sprite" value="npc_operaio"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Stendo cavi da stamattina.|Una rete divisa in zone è come una nave con le paratie: se entra acqua, non affonda tutta."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Attento ai cavi!"/>
+    <property name="tip" value="Dividi la rete in zone: un computer infetto non deve vedere tutti gli altri."/>
+    <property name="wander" type="int" value="1300"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="247" name="Livia" type="npc" x="1464" y="1528">
+   <properties>
+    <property name="sprite" value="npc_analista"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="Lavoro al laboratorio cyber: analizziamo i pacchetti sospetti.|Una richiesta DNS strana è spesso la prima traccia."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Il mio caffè!"/>
+    <property name="tip" value="Un computer che parla di notte con un indirizzo sconosciuto va controllato."/>
+    <property name="wander" type="int" value="1100"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="248" name="Amara" type="npc" x="4056" y="1480">
+   <properties>
+    <property name="sprite" value="npc_medico"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="In ospedale un server fermo vuol dire visite rimandate.|Per questo abbiamo sempre un piano su carta."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Sono un medico, non un bersaglio!"/>
+    <property name="tip" value="Decidi prima quali servizi devono ripartire per primi."/>
+    <property name="wander" type="int" value="1200"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="249" name="Ciro" type="npc" x="5256" y="3784">
+   <properties>
+    <property name="sprite" value="npc_soldato3"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Sorveglio la zona dei server.|Se scatta l’allarme, corri: ogni minuto conta."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Rinforzi! Qui!"/>
+    <property name="tip" value="Durante un incidente scrivi l’ora di ogni azione: servirà dopo."/>
+    <property name="wander" type="int" value="900"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="257" name="Nadir" type="npc" x="3480" y="2246">
+   <properties>
+    <property name="sprite" value="npc_pilota"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Prima di ogni volo seguo la lista dei controlli.|Anche quando ho fretta. Soprattutto quando ho fretta."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Mayday, mayday!"/>
+    <property name="tip" value="Durante un incidente segui una lista scritta: con la fretta si salta un passo."/>
+    <property name="wander" type="int" value="1200"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="258" name="Gaia" type="npc" x="3000" y="4742">
+   <properties>
+    <property name="sprite" value="npc_cadetta"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="È la mia prima settimana al campo.|Ci fanno provare l’allarme ogni mese: così, quando è vero, sappiamo cosa fare."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Lo dico al colonnello!"/>
+    <property name="tip" value="Prova il piano di emergenza: scoprirai cosa manca prima che serva."/>
+    <property name="wander" type="int" value="1300"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="259" name="Omar" type="npc" x="4728" y="2918">
+   <properties>
+    <property name="sprite" value="npc_elettricista"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Tengo accesi i gruppi elettrogeni.|Se salta la corrente, i server hanno dieci minuti per spegnersi bene."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Occhio, qui c’è la corrente!"/>
+    <property name="tip" value="Un backup va provato: se non si ripristina, non è un backup."/>
+    <property name="wander" type="int" value="1100"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="260" name="Irene" type="npc" x="1368" y="1958">
+   <properties>
+    <property name="sprite" value="npc_scienziata"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="Studio il codice dei malware in una stanza isolata.|Non lo apro mai sul mio computer: solo in una macchina di prova."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Il mio esperimento!"/>
+    <property name="tip" value="Conserva una copia delle prove prima di ripulire un computer infetto."/>
+    <property name="wander" type="int" value="1000"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="261" name="Gino" type="npc" x="4248" y="4358">
+   <properties>
+    <property name="sprite" value="npc_cuoco"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Cucino per tutto il campo.|Una volta un tizio è entrato dicendo di essere il fornitore. Nessuno aveva controllato."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Il soufflé!"/>
+    <property name="tip" value="Chi si presenta come tecnico o fornitore va verificato prima di farlo entrare."/>
+    <property name="wander" type="int" value="900"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="264" name="from_house_rh_serverdepot" type="player" x="5424" y="3312">
+   <properties>
+    <property name="id" value="from_house_rh_serverdepot"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="265" name="from_house_rh_hospital" type="player" x="3792" y="1440">
+   <properties>
+    <property name="id" value="from_house_rh_hospital"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="278" name="from_house_rh_hq" type="player" x="3241" y="3240">
+   <properties>
+    <property name="id" value="from_house_rh_hq"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="281" name="Nina" type="npc" x="528" y="1800">
+   <properties>
+    <property name="sprite" value="npc_soldato4"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="Giro completo del campo, poi ricomincio.|Cambio sempre strada: chi osserva non deve imparare le mie abitudini."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Ferma! Mani in vista!"/>
+    <property name="tip" value="Gli attaccanti studiano le abitudini: varia orari e percorsi dei controlli."/>
+    <property name="wander" type="int" value="1600"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="282" name="Hugo" type="npc" x="2400" y="340">
+   <properties>
+    <property name="sprite" value="npc_soldato5"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Pattuglia nord. Tutto tranquillo, per ora.|Una porta aperta che ieri era chiusa: è così che si trovano i guai."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Pattuglia nord sotto attacco!"/>
+    <property name="tip" value="Una porta di rete aperta senza motivo va chiusa, come quella di casa."/>
+    <property name="wander" type="int" value="1600"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="283" name="Lara" type="npc" x="5600" y="340">
+   <properties>
+    <property name="sprite" value="npc_soldato6"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="Controllo la recinzione, palo per palo.|Il buco lo trova sempre chi ha più pazienza. Meglio che sia io."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Ti tengo d’occhio!"/>
+    <property name="tip" value="Cerca i punti deboli del tuo sistema prima che lo faccia qualcun altro."/>
+    <property name="wander" type="int" value="1500"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="284" name="Diego" type="npc" x="5232" y="2400">
+   <properties>
+    <property name="sprite" value="npc_soldato7"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Porto un messaggio al deposito. A voce: le radio si ascoltano.|Se un messaggio è importante, prima lo cifro."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Ehi! Sono in servizio!"/>
+    <property name="tip" value="Senza cifratura, chi sta in mezzo legge tutto."/>
+    <property name="wander" type="int" value="1500"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="285" name="Tessa" type="npc" x="528" y="4800">
+   <properties>
+    <property name="sprite" value="npc_soldato8"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="Qui dietro ci sono solo rovine. Ma controllo lo stesso.|I computer dimenticati sono i primi a essere attaccati."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Allarme a sud-ovest!"/>
+    <property name="tip" value="Spegni i vecchi server che non usi più: nessuno li aggiorna."/>
+    <property name="wander" type="int" value="1600"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="286" name="Yuri" type="npc" x="6192" y="4270">
+   <properties>
+    <property name="sprite" value="npc_soldato9"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Conto i mezzi a ogni turno. Se ne manca uno, lo so subito.|Vale anche per i computer: non puoi difendere quello che non sai di avere."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Giù le mani!"/>
+    <property name="tip" value="Tieni un elenco aggiornato dei dispositivi collegati alla rete."/>
+    <property name="wander" type="int" value="1500"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="287" name="Sergente Bassi" type="npc" x="3500" y="3280">
+   <properties>
+    <property name="sprite" value="npc_soldato10"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Nella base operativa entra solo chi è autorizzato. Tu sì, vai pure.|Il tesserino si mostra ogni volta. Anche il mio."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Questa la paghi, recluta!"/>
+    <property name="tip" value="Dai a ognuno solo gli accessi che gli servono: si chiama privilegio minimo."/>
+    <property name="wander" type="int" value="1000"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="288" name="Dana" type="npc" x="2400" y="5232">
+   <properties>
+    <property name="sprite" value="npc_soldato11"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="Faccio la spola tra il cancello e i depositi.|Uno è arrivato con il furgone e la divisa giusta, ma senza ordine scritto. Non è entrato."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="angry" value="Indietro! Subito!"/>
+    <property name="tip" value="Una divisa si compra: verifica sempre chi dice di essere un tecnico."/>
+    <property name="wander" type="int" value="1600"/>
+   </properties>
+   <point/>
+  </object>
  </objectgroup>
  <objectgroup id="7" name="interactive">
-  <object id="237" name="redhat_village_sign" type="sign" x="3456" y="5328" width="96" height="48">
+  <object id="237" name="redhat_village_sign" type="sign" x="3504" y="5376">
    <properties>
     <property name="id" value="redhat_village_sign"/>
+    <property name="text" value="Base Red Hat: qui si indaga sugli attacchi e si risponde agli incidenti. Per completarla supera tre sfide: analizza i pacchetti nel laboratorio cyber, rispondi all’incidente al deposito server e aiuta Mirtilla con la posta."/>
    </properties>
+   <point/>
   </object>
-  <object id="238" name="cyberlab_door" type="door" x="912" y="1392" width="144" height="28">
+  <object id="238" name="cyberlab_door" type="door" x="960" y="1344" width="48" height="48">
    <properties>
     <property name="id" value="cyberlab_door"/>
     <property name="targetMap" value="house_rh_cyberlab"/>
@@ -781,12 +1062,86 @@
     <property name="targetSpawn" value="from_redhat"/>
    </properties>
   </object>
-  <object id="241" name="rh_incident" type="activity" x="5424" y="3300">
+  <object id="266" name="serverdepot_door" type="door" x="5376" y="3216" width="96" height="48">
    <properties>
-    <property name="id" value="rh_incident"/>
+    <property name="id" value="serverdepot_door"/>
+    <property name="targetMap" value="house_rh_serverdepot"/>
+    <property name="targetSpawn" value="default"/>
    </properties>
-   <point/>
+  </object>
+  <object id="267" name="hospital_door" type="door" x="3744" y="1248" width="96" height="48">
+   <properties>
+    <property name="id" value="hospital_door"/>
+    <property name="targetMap" value="house_rh_hospital"/>
+    <property name="targetSpawn" value="default"/>
+   </properties>
+  </object>
+  <object id="279" name="hq_door" type="door" x="3186" y="3120" width="111" height="48">
+   <properties>
+    <property name="id" value="hq_door"/>
+    <property name="targetMap" value="house_rh_hq"/>
+    <property name="targetSpawn" value="default"/>
+   </properties>
   </object>
  </objectgroup>
- <objectgroup id="8" name="objects"/>
+ <objectgroup id="8" name="objects">
+  <object id="250" name="turbine" type="anim" x="144" y="288" width="288" height="480">
+   <properties>
+    <property name="kind" value="turbine"/>
+   </properties>
+  </object>
+  <object id="251" name="turbine" type="anim" x="144" y="1152" width="288" height="480">
+   <properties>
+    <property name="kind" value="turbine"/>
+   </properties>
+  </object>
+  <object id="252" name="turbine" type="anim" x="144" y="2016" width="288" height="480">
+   <properties>
+    <property name="kind" value="turbine"/>
+   </properties>
+  </object>
+  <object id="253" name="turbine" type="anim" x="144" y="2880" width="288" height="480">
+   <properties>
+    <property name="kind" value="turbine"/>
+   </properties>
+  </object>
+  <object id="254" name="turbine" type="anim" x="144" y="3744" width="288" height="480">
+   <properties>
+    <property name="kind" value="turbine"/>
+   </properties>
+  </object>
+  <object id="255" name="turbine" type="anim" x="144" y="4608" width="288" height="480">
+   <properties>
+    <property name="kind" value="turbine"/>
+   </properties>
+  </object>
+  <object id="256" name="turbine" type="anim" x="5712" y="1536" width="288" height="480">
+   <properties>
+    <property name="kind" value="turbine"/>
+   </properties>
+  </object>
+  <object id="262" name="leaf_cyberlab_door" type="leaf" x="954" y="1305" width="57" height="63">
+   <properties>
+    <property name="door" value="cyberlab_door"/>
+    <property name="slide" value="both"/>
+   </properties>
+  </object>
+  <object id="263" name="windmill" type="anim" x="1248" y="4320" width="192" height="384">
+   <properties>
+    <property name="kind" value="windmill"/>
+   </properties>
+  </object>
+  <object id="268" name="leaf_serverdepot_door" type="leaf" x="5376" y="3129" width="96" height="84">
+   <properties>
+    <property name="door" value="serverdepot_door"/>
+    <property name="slide" value="both"/>
+   </properties>
+  </object>
+  <object id="280" name="leaf_hq_door" type="leaf" x="3213" y="3078" width="57" height="72">
+   <properties>
+    <property name="door" value="hq_door"/>
+    <property name="slide" value="both"/>
+   </properties>
+  </object>
+ </objectgroup>
 </map>

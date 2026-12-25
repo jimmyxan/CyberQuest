@@ -246,7 +246,7 @@
 /* ----- cortile degli uffici (schema della rete) ----- */
 #mg-mg_worm .play { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 16px; align-items: start; }
 #mg-mg_worm .board-wrap { display: grid; gap: 10px; }
-#mg-mg_worm .board { position: relative; width: 100%; max-width: calc(58vh * var(--ratio)); margin: 0 auto; overflow: hidden;
+#mg-mg_worm .board { position: relative; width: 100%; max-width: calc((58vh - var(--goal, 0px)) * var(--ratio)); margin: 0 auto; overflow: hidden;
                      background: #4b5440; border: 3px solid #2c3823; border-radius: 12px;
                      box-shadow: 0 0 0 2px #4f7a2e, 0 6px 18px rgba(0, 0, 0, .45); }
 #mg-mg_worm .board > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -347,7 +347,7 @@
   #mg-mg_worm .terminal:has(> .play) > * { max-width: none; }
   #mg-mg_worm .terminal > .play, #mg-mg_worm .terminal:has(> .play) > .termbar { grid-column: 1 / -1; }
   #mg-mg_worm .play { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  #mg-mg_worm .play .board { max-width: calc(52vh * var(--ratio)); }
+  #mg-mg_worm .play .board { max-width: calc((52vh - var(--goal, 0px)) * var(--ratio)); }
   /* turno e Avanza turno affiancati; Applica la patch accanto al nome dell'ufficio */
   #mg-mg_worm .panel { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   #mg-mg_worm .panel > *, #mg-mg_worm .detail > * { grid-column: 1 / -1; }
@@ -356,20 +356,20 @@
   #mg-mg_worm .detail { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   #mg-mg_worm .detail > .selected { grid-area: 1 / 1; }
   #mg-mg_worm .detail > .tool { grid-area: 1 / 2; }
-  #mg-mg_worm .log { max-height: max(6.4em, calc(100vh - 640px)); }
+  #mg-mg_worm .log { max-height: max(6.4em, calc(100vh - 640px - var(--goal, 0px))); }
   /* risultato: testo a sinistra, schema a destra */
   #mg-mg_worm .terminal:has(> .board-small) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 20px; padding-inline: max(16px, calc(50% - 500px)); }
   #mg-mg_worm .terminal:has(> .board-small) > * { grid-column: 1; }
   #mg-mg_worm .terminal:has(> .board-small) > .termbar { grid-column: 1 / -1; }
   #mg-mg_worm .terminal > .board-small { grid-area: 2 / 2 / span 7; }
-  #mg-mg_worm .board-small .board { max-width: min(100%, calc(48vh * var(--ratio))); }
+  #mg-mg_worm .board-small .board { max-width: min(100%, calc((48vh - var(--goal, 0px)) * var(--ratio))); }
 }
 
 /* ----- smartphone in orizzontale ----- */
 @media (max-height: 499px), (max-width: 899px) {
   #mg-mg_worm .terminal { padding: 10px 10px 12px; align-content: start; }
   #mg-mg_worm .play { grid-template-columns: minmax(0, 1.25fr) minmax(220px, 1fr); gap: 10px; }
-  #mg-mg_worm .board { max-width: calc(72vh * var(--ratio)); }
+  #mg-mg_worm .board { max-width: calc((72vh - var(--goal, 0px)) * var(--ratio)); }
   #mg-mg_worm .node { min-width: 46px; min-height: 46px; font-size: 12px; padding: 3px 4px 1px; }
   #mg-mg_worm .node .ico { width: 30px; height: 20px; }
   #mg-mg_worm .icon { width: 16px; height: 16px; }

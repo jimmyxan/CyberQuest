@@ -1,0 +1,193 @@
+/* Ogni regola comincia con #mg-phishing: non deve cambiare nulla fuori dalla finestra.
+   Base comune alle attività, ripresa da rh_packets: palette scura del gioco, cornice "rugged" del telefono,
+   monospace per i dati tecnici, nessun effetto pixel. Il testo si adatta allo schermo (1280 × 720 … 844 × 390). */
+#mg-phishing {
+  --bg: #0b1020; --panel: #121a2e; --panel-2: #1b2540; --line: #33415f;
+  --text: #f1f5f9; --muted: #b6c2d6; --accent: #7dd3fc; --green: #8bf5a6; --bad: #fca5a5; --warn: #fde68a;
+  --case: #2a2e34; --case-hi: #474d57; --case-lo: #121418; --ink: #07090b;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  position: fixed; inset: 0; z-index: 45; outline: none;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: grid; place-items: center;
+  background: rgba(3, 5, 10, .6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: var(--text);
+  font: clamp(16px, min(1.35vw + 9px, 2vh + 4px), 22px)/1.5 var(--font);
+}
+#mg-phishing, #mg-phishing * { box-sizing: border-box; }
+#mg-phishing [hidden] { display: none !important; }
+#mg-phishing :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#mg-phishing h3:focus { outline: none; }
+#mg-phishing h3, #mg-phishing p { margin: 0; }
+#mg-phishing h3 { font-size: 1.15em; }
+#mg-phishing ul, #mg-phishing ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+#mg-phishing code, #mg-phishing .mono { font-family: var(--mono); }
+#mg-phishing .muted { color: var(--muted); }
+#mg-phishing .good { color: var(--green); font-weight: 700; }
+#mg-phishing .bad { color: var(--bad); font-weight: 700; }
+#mg-phishing .warn { color: var(--warn); }
+#mg-phishing input { min-height: 44px; min-width: 0; padding: 0 10px; font: inherit; color: var(--text); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 3px; user-select: text; -webkit-user-select: text; }
+#mg-phishing input:focus-visible { border-color: var(--accent); }
+
+/* cornice: come la scocca del telefono */
+#mg-phishing .app { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; gap: 6px; padding: 6px;
+  background: var(--case); border: 3px solid var(--ink); border-radius: 6px;
+  box-shadow: inset 3px 3px 0 var(--case-hi), inset -3px -3px 0 var(--case-lo), 6px 6px 0 rgba(0,0,0,.45); }
+#mg-phishing .titlebar { display: flex; align-items: center; gap: 8px; padding: 3px 4px 3px 10px; background: var(--case-lo);
+  border: 2px solid var(--ink); border-radius: 2px; }
+#mg-phishing .titlebar svg { width: 22px; height: 22px; flex: none; }
+#mg-phishing .titlebar h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 700 1em var(--mono); letter-spacing: .04em; color: var(--green); }
+#mg-phishing .body { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
+  padding: clamp(8px, 2vh, 20px) clamp(10px, 2vw, 24px);
+  background: var(--panel); border: 3px solid var(--ink); border-radius: 2px; box-shadow: inset 0 0 0 1px var(--line); }
+#mg-phishing .page { max-width: 1040px; margin: 0 auto; display: grid; gap: 12px; }
+
+/* blocchi */
+#mg-phishing .card { display: grid; gap: 10px; align-content: start; min-width: 0; padding: 12px 14px;
+  background: var(--bg); border: 2px solid var(--line); border-radius: 4px; }
+#mg-phishing .split { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+#mg-phishing .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#mg-phishing .row.end { justify-content: flex-end; }
+#mg-phishing .note { padding: 8px 12px; background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 0 3px 3px 0; }
+#mg-phishing .note.ok { border-color: var(--green); }
+#mg-phishing .note.ko { border-color: var(--bad); }
+#mg-phishing .pager { color: var(--muted); font-size: .9em; }
+
+/* pulsanti: almeno 44 × 44 px */
+#mg-phishing button { min-height: 44px; min-width: 44px; padding: 0 16px; font: inherit; font-weight: 700; color: var(--text); cursor: pointer;
+  background: var(--panel-2); border: 2px solid var(--ink); border-radius: 3px; box-shadow: inset 2px 2px 0 var(--case-hi); }
+#mg-phishing button:hover:not(:disabled) { background: #24305a; }
+#mg-phishing button:disabled { cursor: default; opacity: .5; }
+#mg-phishing button.main, #mg-phishing button[aria-pressed="true"] { background: var(--accent); color: var(--ink); box-shadow: inset 2px 2px 0 #c7ecfd; }
+#mg-phishing button.main:hover:not(:disabled), #mg-phishing button[aria-pressed="true"]:hover { background: #a5e1fb; }
+#mg-phishing button.exit { background: #7f1d1d; color: #fff; box-shadow: inset 2px 2px 0 #b94a4a; }
+#mg-phishing button.exit:hover { background: #991b1b; }
+
+/* indicatore di avanzamento (parti, schede) */
+#mg-phishing .steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+#mg-phishing .steps li { flex: 1 1 0; min-width: max-content; }
+#mg-phishing .steps button, #mg-phishing .steps span { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px;
+  padding: 0 12px; border-radius: 3px; border: 2px solid var(--line); background: var(--bg); color: var(--muted); font-weight: 700; box-shadow: none; }
+#mg-phishing .steps [aria-current="step"], #mg-phishing .steps [aria-selected="true"] { border-color: var(--accent); color: var(--text); background: var(--panel-2); }
+
+/* computer: finestra al centro, alta quanto serve; il gioco resta visibile dietro, sfocato.
+   Larghezza in em (1120 px a 1280 × 720): cresce con il testo, così i messaggi non si allungano sugli schermi grandi. */
+@media (min-width: 900px) and (min-height: 500px) {
+  #mg-phishing { padding: 3vh 4vw; }
+  #mg-phishing .app { width: min(100%, 61em); height: auto; max-height: 100%; }
+}
+
+/* schermi bassi (smartphone in orizzontale) */
+@media (max-height: 450px) {
+  #mg-phishing { padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); }
+  #mg-phishing .app { padding: 4px; gap: 4px; }
+  #mg-phishing .page { gap: 8px; }
+  #mg-phishing .card { padding: 8px 10px; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mg-phishing *, #mg-phishing *::before, #mg-phishing *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- sfida: programma di posta, cornice scura del gioco e messaggi su carta chiara ---------- */
+#mg-phishing .body { padding: 0; }
+#mg-phishing .page { max-width: none; gap: 0; }
+#mg-phishing svg { display: block; width: 1.3em; height: 1.3em; flex: none; }
+#mg-phishing .avatar { display: grid; place-items: center; flex: none; width: 2.2em; height: 2.2em; border-radius: 50%; color: #fff; font-weight: 700; }
+#mg-phishing .avatar.me { background: #a21caf; }
+#mg-phishing .row.between { justify-content: space-between; }
+
+/* istruzioni */
+#mg-phishing .intro { display: grid; gap: 16px; padding: clamp(12px, 3vh, 28px) clamp(12px, 3vw, 36px); }
+#mg-phishing .intro h3 { font-size: 1.4em; color: var(--green); }
+#mg-phishing .intro h3:focus, #mg-phishing .side [tabindex="-1"]:focus { outline: none; }
+#mg-phishing .how { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+#mg-phishing .how li { display: grid; gap: 6px; align-content: start; padding: 12px; background: var(--bg); border: 2px solid var(--line); border-radius: 4px; }
+#mg-phishing .how b { color: var(--accent); }
+#mg-phishing .sample { display: flex; gap: 10px; align-items: center; justify-content: center; min-height: 3em; border-radius: 3px; background: var(--panel-2); }
+#mg-phishing .sample.status { font: .95em var(--mono); color: var(--warn); }
+#mg-phishing .paper-bit { background: #fff; color: #1e293b; }
+#mg-phishing mark { background: #fde047; color: #1e293b; padding: 0 4px; border-radius: 2px; }
+#mg-phishing .dot { display: grid; place-items: center; width: 2.2em; height: 2.2em; border-radius: 4px; color: #fff; }
+#mg-phishing .dot.ko { background: #b91c1c; } #mg-phishing .dot.ok { background: #15803d; }
+
+/* tre colonne: elenco, messaggio, Mirtilla */
+#mg-phishing .mail { display: grid; grid-template-columns: 13.5em minmax(0, 1fr) 15em; }
+#mg-phishing .mail.wide { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+#mg-phishing .mail.wide .list { display: none; }
+#mg-phishing .list { display: grid; align-content: start; border-right: 2px solid var(--line); background: var(--panel); min-width: 0; }
+#mg-phishing .folder { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; font-weight: 700; border-bottom: 2px solid var(--line); }
+#mg-phishing .pillnum { min-width: 1.6em; padding: 0 6px; text-align: center; border-radius: 1em; background: var(--accent); color: var(--ink); font-size: .9em; }
+#mg-phishing .item { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px; text-align: left; font-weight: 400;
+  background: none; border: 0; border-left: 5px solid transparent; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+#mg-phishing .item:focus-visible { outline-offset: -3px; }
+#mg-phishing .item[aria-current] { background: var(--panel-2); border-left-color: var(--accent); }
+#mg-phishing .it { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; min-width: 0; line-height: 1.35; }
+#mg-phishing .ifrom { display: flex; gap: 6px; justify-content: space-between; }
+#mg-phishing .ifrom b { min-width: 0; }
+#mg-phishing .ifrom b, #mg-phishing .isub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#mg-phishing .ifrom time { color: var(--muted); font-size: .9em; }
+#mg-phishing .isub { color: var(--muted); font-size: .95em; }
+#mg-phishing .istate { color: var(--accent); font-size: .9em; font-weight: 700; }
+#mg-phishing .seen.phish .istate { color: var(--bad); } #mg-phishing .seen.ok .istate { color: var(--green); }
+
+/* messaggio: carta chiara, come in un vero programma di posta */
+#mg-phishing .reader { display: flex; flex-direction: column; min-width: 0; background: #e2e8f0; }
+#mg-phishing .paper { flex: 1; padding: 12px 18px; background: #fff; color: #1e293b; }
+#mg-phishing .paper :focus-visible { outline-color: #0369a1; }
+#mg-phishing .subject { font-size: 1.25em; line-height: 1.3; }
+#mg-phishing .mhead { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #cbd5e1; }
+#mg-phishing .who { flex: 1 1 12em; min-width: 0; line-height: 1.35; }
+#mg-phishing .addr { color: #475569; overflow-wrap: anywhere; }
+#mg-phishing .to, #mg-phishing .mhead time { color: #475569; font-size: .9em; }
+#mg-phishing .det { min-height: 44px; padding: 0 10px; background: #f1f5f9; color: #0f172a; border: 1px solid #64748b; box-shadow: none; font-weight: 600; font-size: .9em; }
+#mg-phishing .det:hover { background: #e2e8f0 !important; }
+#mg-phishing .details { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; padding: 8px 10px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; font-size: .92em; }
+#mg-phishing .details dt { color: #475569; } #mg-phishing .details dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+#mg-phishing .mbody { display: grid; gap: .55em; padding-top: 10px; line-height: 1.45; }
+#mg-phishing .brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px; color: #fff; background: var(--brand); font-weight: 700; border-radius: 4px; }
+#mg-phishing .brand span { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 4px; background: #fff; color: var(--brand); }
+#mg-phishing .part { cursor: pointer; border-radius: 2px; padding: 1px 2px; margin: 0 -2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+#mg-phishing .part:hover { background: #e0f2fe; }
+#mg-phishing .part[aria-pressed="true"] { background: #fde047; color: #1e293b; box-shadow: 0 2px 0 #a16207; }
+#mg-phishing .link { color: #1d4ed8; text-decoration: underline; }
+#mg-phishing .cta { display: inline-block; padding: 8px 18px; margin: 0; border-radius: 6px; background: #1d4ed8; color: #fff; font-weight: 700; }
+#mg-phishing .cta:hover { background: #1e40af; }
+#mg-phishing .file { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px 6px 8px; margin: 0; border: 1px solid #94a3b8; border-radius: 6px; background: #f8fafc; }
+#mg-phishing .fico svg { width: 2.1em; height: 2.1em; }
+#mg-phishing .fname { display: grid; line-height: 1.25; } #mg-phishing .fname small { font-size: .9em; color: #475569; }
+#mg-phishing .mbody .clue, #mg-phishing .paper .clue { outline: 2px solid #b91c1c; background: #fee2e2; color: #1e293b; }
+#mg-phishing .num { display: inline-grid; place-items: center; flex: none; min-width: 1.5em; height: 1.5em; margin-left: 4px; border-radius: 50%; background: #b91c1c; color: #fff; font: 700 .9em/1 var(--font); vertical-align: baseline; }
+#mg-phishing .judged .part { cursor: default; }
+/* barra in basso, come quella dei browser: destinazione dei link e tipo degli allegati */
+#mg-phishing .reader > .status { padding: 6px 12px; min-height: 2.4em; background: #1b2540; color: var(--muted); font: .92em/1.5 var(--mono); overflow-wrap: anywhere; border-top: 2px solid var(--ink); }
+#mg-phishing .reader > .status.on { color: var(--warn); }
+
+/* Mirtilla e giudizio */
+#mg-phishing .side { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px; border-left: 2px solid var(--line); background: var(--panel); min-width: 0; }
+#mg-phishing .says { display: flex; gap: 10px; align-items: flex-start; }
+#mg-phishing .speaker { font-weight: 700; color: var(--accent); }
+#mg-phishing .clear { padding: 0 12px; font-size: .92em; }
+#mg-phishing .verdict { display: grid; gap: 10px; }
+#mg-phishing .v { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; color: #fff; }
+#mg-phishing .v.ko { background: #b91c1c; box-shadow: inset 2px 2px 0 #e06a6a; } #mg-phishing .v.ko:hover { background: #991b1b !important; }
+#mg-phishing .v.ok { background: #15803d; box-shadow: inset 2px 2px 0 #5bb37c; } #mg-phishing .v.ok:hover { background: #166534 !important; }
+#mg-phishing .clues { list-style: none; padding: 0; gap: 7px; line-height: 1.35; }
+#mg-phishing .clues li { display: flex; gap: 8px; } #mg-phishing .clues .num { margin: 0; }
+#mg-phishing .clues .found b { color: var(--green); } #mg-phishing .clues .missed b { color: var(--warn); }
+#mg-phishing .wide .side { gap: 8px; } #mg-phishing .wide .note { line-height: 1.35; }
+
+/* smartphone in orizzontale: elenco in una riga sopra, messaggio e giudizio affiancati */
+@media (max-width: 899px), (max-height: 499px) {
+  #mg-phishing .mail { grid-template-columns: minmax(0, 1fr) 15em; }
+  #mg-phishing .mail.wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #mg-phishing .list { grid-column: 1 / -1; display: flex; border-right: 0; border-bottom: 2px solid var(--line); overflow-x: auto; touch-action: pan-x pan-y; }
+  #mg-phishing .folder { display: none; }
+  #mg-phishing .item { flex: 1 0 12em; min-width: 0; padding: 6px 8px; border-bottom: 0; }
+  #mg-phishing .isub { display: none; }
+  #mg-phishing .side { align-self: start; position: sticky; top: 0; padding: 8px 10px; gap: 8px; }
+  #mg-phishing .wide .side { position: static; }
+  #mg-phishing .verdict { order: -1; gap: 6px; } #mg-phishing .v { min-height: 46px; }      /* sempre a portata di dito */
+  #mg-phishing .reader > .status { position: sticky; bottom: 0; }                  /* visibile anche scorrendo */
+  #mg-phishing .paper { padding: 8px 12px; }
+}

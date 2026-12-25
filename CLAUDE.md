@@ -45,12 +45,12 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 |---|---|---|---|---|
 | White Hat | `whitehat` | difesa e buone pratiche | quartiere moderno, chiaro e ordinato | `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` (notifica sul telefono, non sulla mappa) |
 | Black Hat | `blackhat` | attacchi simulati | quartiere notturno, cyberpunk, neon | `bh_ssh`, `bh_mitm`, `bh_dos`, `bh_phishing`, SQL injection (oggetto `terminal`) |
-| Malware Groove | `malwaregroove` | tipi di malware | foresta | trojan, adware, ransomware, botnet, worm (id da definire). Il podio dei malware è una visita facoltativa, non un'attività |
+| Malware Groove | `malwaregroove` | tipi di malware | foresta | `mg_trojan`, `mg_adware`, `mg_ransomware`, `mg_botnet`, `mg_worm`. Il podio dei malware (`house_mg_podio`) è una visita facoltativa, non un'attività |
 | Red Hat | `redhat` | investigazione e risposta agli incidenti | centro investigativo | `rh_packets` (analisi dei pacchetti), analisi dei log (id da definire), `rh_incident` (risposta all'incidente, con l'allarme) |
 
 **Elementi presenti in tutto il gioco**
-- **Mirtilla, l'NPC del phishing:** propone sfide di riconoscimento del phishing (RF-7). Nel codice è `phishingNpc`.
-- **NPC assistente:** apre una chat con un chatbot che dà suggerimenti (RF-8).
+- **Mirtilla, l'NPC del phishing:** propone una sfida di riconoscimento del phishing per villaggio, obbligatoria (RF-7): `ph_whitehat`, `ph_blackhat`, `ph_malwaregroove`, `ph_redhat`. Non sta in un punto della mappa: raggiunge lei il giocatore (§6.7). Nel codice è `phishingNpc`; specifica in `docs/phishing_mirtilla.md`.
+- **Ada, l'assistente AI:** chat che dà suggerimenti (RF-8), nel telefono, dentro i minigiochi (*Aiuto*) e parlando con lei a White Hat (§6.7). Specifica in `docs/chatbot_ada.md`.
 - **Telefono simulato:** sale dal basso (tasto T o icona touch). Contiene l'**Enciclopedia**, con una voce per ogni attività completata, divisa in capitoli per villaggio più il capitolo Phishing, e riceve le **notifiche** degli eventi di gioco.
 - **Combattimento semplice:** il giocatore può colpire alcuni NPC e la vegetazione. Gli NPC importanti per la storia non si possono colpire. Per ora non ci sono mostri.
 - **Armadio:** permette di cambiare l'aspetto del personaggio.
@@ -83,7 +83,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 | Asset del gioco (`assets/`: tileset, personaggi, audio) | **no** (licenze), tranne gli atlanti delle mappe (§6.1) | sì, copiati dalla cartella condivisa | sì, caricati da chi pubblica |
 | Atlanti delle mappe (`assets/tilesets/*.png`) | sì, insieme alla mappa (§6.1) | sì, con `git pull` | sì |
 | Pack originali, come scaricati (servono solo agli script di `tools/`) | **no** (licenze) | sì, copiati dalla cartella condivisa | **no** |
-| Chiave dell'API di Gemini | **mai** | **mai** | solo nelle variabili d'ambiente |
+| Segreti della chat (contatori Upstash; il modello non ha chiavi) | **mai** | **mai** | solo nelle variabili d'ambiente |
 
 **Cartella condivisa degli asset:** una cartella privata (es. Google Drive) con esattamente il contenuto di `assets/` e, a parte, i pack originali. La gestisce il responsabile degli asset.
 
@@ -119,14 +119,14 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 6. **Carica il branch e apri una pull request:** `git push -u origin <nome del branch>`. Un compagno la rivede; poi si unisce a `main`. Non si fa push diretto su `main`.
 7. Se il branch dura più di qualche giorno, porta dentro le novità di `main` (`git pull origin main`) per evitare conflitti grossi alla fine.
 
-**Chatbot in locale.** La funzione in `api/` e la chiave di Gemini vivono su Vercel: con `python3 serve.py` l'NPC assistente funziona nella modalità di riserva (suggerimenti predefiniti). È normale. Chi lavora sul chatbot lo prova con `vercel dev` o sulla versione pubblicata.
+**Chatbot in locale.** La funzione in `api/` vive su Vercel: con `python3 serve.py` i pulsanti di Ada (aiuti già scritti) funzionano, alle domande scritte risponde che non può (e la console mostra un errore 501). È normale. Chi lavora sul chatbot lo prova con `vercel dev` o sulla versione pubblicata.
 
 ---
 
 ## 5. Tecnologia e struttura
 
 - **Phaser 3.80.1**, caricato come script classico (`game/vendor/phaser.min.js`, variabile globale `Phaser`), più **moduli ES** per tutto il resto. Nessun bundler e nessuna build.
-- **Nessun backend**, tranne la funzione serverless del chatbot (`api/`). La chiave dell'API sta solo nelle variabili d'ambiente di Vercel: mai nel codice, nel repository o nei log (RNF-6.1).
+- **Nessun backend**, tranne la funzione serverless del chatbot (`api/`). Il modello (Gemini, tramite Vercel AI Gateway) usa il token del progetto, senza chiavi; gli altri segreti stanno solo nelle variabili d'ambiente di Vercel: mai nel codice, nel repository o nei log (RNF-6.1).
 - **Test:** `npm test` dentro `game/` (nessun pacchetto da installare) e `python3 tools/check_map.py` per le mappe.
 - I percorsi distinguono maiuscole e minuscole, perché il server di Vercel è Linux.
 
@@ -141,10 +141,11 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 ├── api/                funzione serverless del chatbot
 ├── assets/             asset del gioco (fuori da Git, dalla cartella condivisa, tranne gli atlanti: §6.1)
 │   ├── tilesets/       immagini dei tileset, con il nome del tileset di Tiled
-│   └── characters/     personaggi, in versione 48 e 32 (§7.2)
+│   ├── characters/     personaggi, in versione 48 e 32 (§7.2)
+│   └── objects/        oggetti animati delle mappe (§8.3, `anim`)
 ├── maps/               mappe: <nome>.tmj (letto dal gioco), <nome>.tmx (da aprire in Tiled)
 │   └── tilesets/       tileset esterni .tsx usati dai .tmx
-├── tools/              script Python: check_map.py (controllo delle mappe), gen_<villaggio>_map.py (generatori)
+├── tools/              script Python: check_map.py (controllo delle mappe), gen_<villaggio>_map.py e gen_<villaggio>_interiors.py (generatori), gen_characters.py (NPC), gen_objects.py (oggetti animati e uccelli), own_art.py, cyberlab_art.py, hq_art.py, temple_art.py e ruins_art.py (oggetti disegnati da noi), compact_tilesets.py (fogli compatti, §7.4)
 ├── <pack originali>/   come scaricati (fuori da Git e da Vercel): li usano solo gli script
 ├── docs/               requisiti, specifiche dei minigiochi
 └── game/
@@ -176,6 +177,13 @@ Cyberpunk City-5/
 Modern tiles_Free/
 tools/preview/
 
+# Copie e anteprime con grafica dei pack
+To_Send/
+doc/
+maps/varianti/
+maps/*_preview.png
+.playwright-mcp/
+
 # File di lavoro e di sistema
 *.bak
 __pycache__/
@@ -200,6 +208,10 @@ modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/
 Modern tiles_Free/
+To_Send/
+doc/
+maps/*_preview.png
+.playwright-mcp/
 *.bak
 CLAUDE.md
 CREDITS.md
@@ -247,7 +259,7 @@ Posizioni di NPC, effetti, punti speciali e aree vanno nelle mappe, come oggetti
 - **Non rinominare né togliere campi** senza una migrazione: aumenta `SAVE_VERSION` in `src/logic/save.js`, aggiungi il passaggio in `migrate()` e un test.
 - Un salvataggio corrotto o non riconosciuto non blocca il gioco: si propone una nuova partita (RNF-5.4).
 - Si salva al completamento di ogni attività (RF-9.1).
-- Campi principali: `v`, `lang`, `nick`, `skin`, `ctrl` (modalità dei controlli: `auto`, `touch`, `keyboard`), `minimap` (minimappa: `off`, `small`, `medium`, `large`), stato di ogni attività (`act`, per id, §1), avanzamento della SQL injection (`sqli`), avviso etico del Black Hat già visto (`bhEthics`), NPC con cui si è già parlato (`talked`, chiave `<mappa>:<nome NPC>`), voci dell'Enciclopedia sbloccate e lette (`ency`), notifiche ricevute e lette (`notif`, chiave `<key>:<ref>`, vedi `src/logic/notifications.js`). Prima di aggiungere un campo, controlla che non esista già.
+- Campi principali: `v`, `lang`, `nick`, `skin`, `ctrl` (modalità dei controlli: `auto`, `touch`, `keyboard`), `minimap` (minimappa: `off`, `small`, `medium`, `large`), `move` (movimento touch: `stick` joystick, `tap` tocca e vai), `hand` (comandi touch: `right`, `left` per i mancini), stato di ogni attività (`act`, per id, §1), avanzamento della SQL injection (`sqli`), ultima mappa e punto di arrivo, da cui riprende la partita (`place`), tutorial iniziale finito o saltato (`tour`), avviso etico del Black Hat già visto (`bhEthics`), NPC con cui si è già parlato (`talked`, chiave `<mappa>:<nome NPC>`), voci dell'Enciclopedia sbloccate e lette (`ency`), notifiche ricevute e lette (`notif`, chiave `<key>:<ref>`, vedi `src/logic/notifications.js`). Prima di aggiungere un campo, controlla che non esista già.
 
 ### 6.6 Minigiochi
 Ogni minigioco segue la sua specifica in `docs/` e queste regole comuni:
@@ -260,9 +272,19 @@ Ogni minigioco segue la sua specifica in `docs/` e queste regole comuni:
 7. La logica di valutazione ha test automatici, con copertura di almeno il 70% (RNF-7.2).
 
 ### 6.7 Controlli e dispositivi
-- Tastiera: frecce o WASD per muoversi, Shift per correre, E (o Spazio, Invio) per interagire, F per colpire, T per il telefono, M per la mappa, Esc per chiudere. I tasti sono in `KEYS` di `src/config/game.config.js`. A telefono aperto frecce o WASD spostano il focus tra i pulsanti, Invio o Spazio li premono. In alto a sinistra c'è la minimappa (dimensione o disattivazione nelle impostazioni del telefono) e sotto la legenda dei comandi (solo in modalità tastiera). La mappa intera si apre con M, toccando la minimappa o dall'app Mappa del telefono; si sposta con frecce, WASD o trascinando e si ingrandisce con + e −, rotella o due dita. Segna le attività da fare e quelle completate, anche dentro gli edifici: sulla porta compare l'attività dell'interno oppure, se l'interno non esiste ancora, quella del nome `house_<id attività>`. Segna anche i passaggi verso gli altri villaggi (`portal`, quadrato azzurro con la freccia verso il bordo da cui si esce): nella mappa intera sempre, con il nome del villaggio; nella minimappa solo entro `MINIMAP.portalNear` tile dal giocatore. Quando arriva una notifica compare un banner in alto a destra: Spazio, un clic o un tocco apre il telefono su quella notifica; senza risposta sparisce dopo qualche secondo e resta nell'app Notifiche. Le notifiche che avviano un'attività (es. `wh_2fa`) restano a schermo finché l'attività non è completata, ma solo se l'attività ha un minigioco registrato. Se il minigioco va in errore, l'attività resta non completata, compare un avviso e per il resto della sessione non si riavvia; la notifica smette di restare a schermo.
-- **Allarme di Red Hat** (`ALARM` in `src/config/game.config.js`, `src/ui/alarm.js`): 20 s dopo il completamento di `rh_packets` (se c'è una finestra aperta, appena si chiude) il bordo dello schermo pulsa in rosso come una sirena (ogni 1,2 s; fermo con *riduci movimento*), in alto al centro parte un countdown di 10 minuti, arriva una notifica e Ada dice di correre al deposito server. Durante l'allarme minimappa e mappa intera mostrano in fucsia il percorso fino all'oggetto `activity` di `rh_incident`, ricalcolato mentre il giocatore si muove (`src/logic/route.js`): segue le tile del livello `path` ed evita le collisioni. `rh_incident` parte da sola quando il giocatore arriva sul suo punto; se la si chiude senza completarla, riparte solo dopo essersi allontanati (o con il tasto azione). Il countdown continua dentro `rh_incident` (parametro `timer` di `play`): ogni errore toglie 15 s, a zero si passa al tempo supplementare (countdown negativo). Completata `rh_incident`, l'allarme si spegne. Lo stato è solo in memoria: dopo una ricarica l'allarme riparte da 10:00 entrando in una mappa di Red Hat, se `rh_incident` non è ancora completata.
-- Touch: comando direzionale in basso a sinistra, tasti azione in basso a destra (A interagisci, B colpisci), icona del telefono in alto a destra. Modalità scelta in automatico, con un interruttore nelle impostazioni (automatica, touch, tastiera).
+- Tastiera: frecce o WASD per muoversi, Shift per correre, E (o Spazio, Invio) per interagire, F per colpire, T per il telefono, M per la mappa, Esc per chiudere. I tasti sono in `KEYS` di `src/config/game.config.js`. A telefono aperto frecce o WASD spostano il focus tra i pulsanti, Invio o Spazio li premono. In alto a sinistra c'è la minimappa (dimensione o disattivazione nelle impostazioni del telefono; negli interni non c'è) e sotto la legenda dei comandi (solo in modalità tastiera). La mappa intera si apre con M, toccando la minimappa o dall'app Mappa del telefono; si sposta con frecce, WASD o trascinando e si ingrandisce con + e −, rotella o due dita. Segna le attività da fare (segnaposto giallo con «!»; quella dell'obiettivo attuale è più grande, con un alone) e quelle completate (bollino verde con la spunta); nella minimappa quelle da fare fuori dal riquadro stanno sul bordo, con la punta verso la direzione. Vale anche per le attività dentro gli edifici: sulla porta compare l'attività dell'interno oppure, se l'interno non esiste ancora, quella del nome `house_<id attività>`. Segna anche i passaggi verso gli altri villaggi (`portal`, quadrato azzurro con la freccia verso il bordo da cui si esce): nella mappa intera sempre, con il nome del villaggio; nella minimappa solo entro `MINIMAP.portalNear` tile dal giocatore. Quando arriva una notifica compare un banner in alto a destra: Spazio, un clic o un tocco apre il telefono su quella notifica; senza risposta sparisce dopo qualche secondo e resta nell'app Notifiche. Le notifiche che avviano un'attività (es. `wh_2fa`) restano a schermo finché l'attività non è completata, ma solo se l'attività ha un minigioco registrato. Se il minigioco va in errore, l'attività resta non completata, compare un avviso e per il resto della sessione non si riavvia; la notifica smette di restare a schermo. Un'attività registrata in `PROMPTS` (`src/minigames/index.js`, oggi `wh_2fa`) comincia con una domanda nel telefono: alla notifica il telefono si apre da solo sulla domanda (appena non ci sono altre finestre aperte) e non si chiude finché non si risponde; la risposta avvia il minigioco, e se l'attività non risulta completata la domanda torna.
+- **Segnaposto nel mondo** (`src/scenes/pins.js`): sopra ogni attività da fare (o sulla porta dell'edificio che la contiene) c'è un segnaposto giallo con «!» che ondeggia, con la punta appena dentro la porta disegnata; lo stesso sopra Mirtilla e Ada quando aspettano il giocatore. Completata l'attività sparisce: la spunta resta solo nella minimappa e nella mappa. In touch lascia il posto al fumetto d'azione.
+- **Telefono in mano:** quando si apre il telefono il giocatore lo tira fuori; la finestra sale dopo circa mezzo secondo e la visuale si sposta, così si vede.
+- **Tutorial iniziale** (`TOUR` in `src/config/game.config.js`, `src/scenes/tutorial.js`; specifica in `docs/tutorial_iniziale.md`): a White Hat il telefono squilla ed è Ada. Nove passi nel riquadro Obiettivo, ognuno completato facendo la cosa: rispondere (in touch si sceglie qui tra joystick e tocca e vai), raggiungere Ada, parlarle, mappa intera con zoom, impostazioni, fare una domanda ad Ada nella chat, avviare `wh_password`, leggere la voce nell'Enciclopedia. L'elemento da usare pulsa in giallo e il percorso compare in giallo sulla minimappa. Si vede una volta sola per salvataggio: chi lo finisce, lo salta (*Salta*) o ha già completato un'attività non lo rivede; chi ricarica a metà ricomincia dall'inizio. Fuori da White Hat è in pausa; negli edifici di White Hat valgono solo i passi della sfida e dell'Enciclopedia. Finché dura, Mirtilla non arriva; la domanda della 2FA aspetta la fine del tutorial. I comandi della modalità in uso si rileggono in *Impostazioni → Comandi* del telefono (`cmd.*` nei testi: se cambi un tasto, aggiornali).
+- **Chat con Ada** (`src/ui/chat.js`, `api/chat.mjs`; specifica in `docs/chatbot_ada.md`): app *Ada* del telefono, pulsante *Aiuto* che il motore mette accanto a *Esci* (`.exit`) in ogni minigioco, dialogo con Ada a White Hat. Sopra un minigioco si apre solo la chat; il minigioco (e il countdown di `rh_incident`) continua. I pulsanti danno aiuti già scritti (`src/data/hints.js`): cosa fare, due indizi e, solo dopo un indizio, la soluzione. Le domande scritte vanno all'AI; senza risposta Ada lo dice e i pulsanti restano. È sempre indicato che Ada è un'AI. La conversazione sta solo in memoria. **Se aggiungi o cambi un minigioco** (`MANUALE.md`, `hints.js`), il testo di un cartello o un comando: `node tools/gen_chat_knowledge.mjs`, altrimenti `npm test` fallisce.
+- **Allarme di Red Hat** (`ALARM` in `src/config/game.config.js`, `src/ui/alarm.js`): 20 s dopo il completamento di `rh_packets` (se c'è una finestra aperta, appena si chiude) il bordo dello schermo pulsa in rosso come una sirena (ogni 1,2 s; fermo con *riduci movimento*), in alto al centro parte un countdown di 10 minuti, arriva una notifica e Ada dice di correre al deposito server. Durante l'allarme minimappa e mappa intera mostrano in fucsia il percorso fino alla porta del deposito server, dove sta l'oggetto `activity` di `rh_incident` (`house_rh_serverdepot`), ricalcolato mentre il giocatore si muove (`src/logic/route.js`): segue le tile del livello `path` ed evita le collisioni. `rh_incident` parte da sola quando il giocatore arriva sul suo punto; se la si chiude senza completarla, riparte solo dopo essersi allontanati (o con il tasto azione). Il countdown continua dentro `rh_incident` (parametro `timer` di `play`): ogni errore toglie 15 s, a zero si passa al tempo supplementare (countdown negativo). Completata `rh_incident`, l'allarme si spegne. Lo stato è solo in memoria: dopo una ricarica l'allarme riparte da 10:00 entrando in una mappa di Red Hat, se `rh_incident` non è ancora completata.
+- **Obiettivo** (`objective(chiave, fatto, livello)` in `src/ui/hud.js`): riquadro in alto al centro, sempre presente finché resta qualcosa da fare; raggiunto, mostra la spunta per 4 s. Tre livelli, vince il primo che c'è: `activity` = attività aperta (testo `goal.<id>`), `step` = tutorial e Mirtilla, `next` = prossima sfida (`src/ui/quest.js`, testo `quest.<id>`: dove andare; dentro un edificio `goal.<id>` della sua sfida). Durante un'attività è una striscia in cima (`body.playing`, alta `--goal`) e la finestra `#mg-<id>` comincia sotto: se un minigioco usa `vh` per riempire lo schermo, deve togliere `var(--goal, 0px)`. **Un'attività nuova ha bisogno di `quest.<id>` e `goal.<id>`** in `it.js` ed `en.js`, al massimo 64 caratteri. Titolo della mappa e avvisi si spostano più in basso.
+- **Mirtilla** (`MIRTILLA` in `src/config/game.config.js`, `src/scenes/mirtilla.js`): in ogni villaggio, finché la sua sfida non è completata, compare da fuori schermo dopo 20–60 s di esplorazione libera all'aperto e raggiunge il giocatore. Il tempo non scorre con finestre aperte, negli interni o con l'allarme di Red Hat; se l'allarme parte mentre c'è, va via e torna dopo. Gli obiettivi sono: aspettala, ascoltala (tasto azione), aiutala con la posta. Chi esce dalla sfida la ritrova dove l'ha lasciata, segnata nella minimappa e nella mappa; chi cambia mappa la rivede arrivare dopo pochi secondi. Superata la sfida resta nel villaggio (punto `phishingNpc`, o vicino all'ingresso se manca) e fa ripassare. Nessun campo nel salvataggio oltre a `act`.
+- Touch (`TOUCH` in `src/config/game.config.js`, `src/ui/input.js`): icona del telefono in alto a destra; in basso a destra i **tasti azione**, che compaiono solo quando l'azione è possibile, con icona e nome: *Parla*, *Avvia*, *Usa*, *Armadio*, *Leggi* (la cosa più vicina con cui si interagisce) e *Colpisci* (NPC che si possono colpire o vegetazione entro `HIT_REACH`, in qualunque direzione: il personaggio si gira verso il bersaglio). Lontano da tutto non c'è nessun tasto. Il telefono si apre con l'icona o da solo dove lo prevedono le attività: nessun gesto. Movimento a scelta nelle impostazioni del telefono:
+  - **joystick** (`stick`): compare dove si appoggia il pollice nella metà sinistra dello schermo; con il dito oltre il bordo si corre;
+  - **tocca e vai** (`tap`): si tocca un punto della mappa e il personaggio ci cammina lungo il percorso di `src/logic/route.js`, segnato a puntini; se ci sono più di `tapRunTiles` tile, corre. Toccando un personaggio o un oggetto ci va e interagisce; toccando un ostacolo si ferma davanti. Se il punto successivo non arriva in tempo (per esempio c'è qualcuno in mezzo), si ferma.
+  
+  Sopra la cosa più vicina con cui si interagisce compare un **fumetto d'azione** con un'icona (parla, attività, armadio, cartello): toccarlo fa l'azione. In touch fumetto e tasti azione sostituiscono il suggerimento di testo. **Mancini** (`hand`): joystick a destra, tasti a sinistra. Dopo qualche secondo senza tocchi il joystick a riposo si schiarisce; mentre il personaggio si muove l'icona del telefono diventa quasi trasparente e torna piano quando si ferma. È solo estetica: restano sempre premibili. **Vibrazione** su urti, colpi, corsa, notifiche e tasti: Android con `navigator.vibrate`; su iPhone, dove `vibrate` non esiste, dà un colpetto un interruttore `<input switch>` premuto dallo script (iOS 18 o successivo, solo subito dopo un tocco); altrove non succede niente, senza errori. La modalità touch è scelta in automatico, con un interruttore nelle impostazioni (automatica, touch, tastiera). **Tutto questo vale solo in modalità touch.** In modalità tastiera (PC) il gioco si usa come sempre: suggerimento di testo, F colpisce solo davanti, nessuna vibrazione, telefono sempre opaco, nessuna opzione touch nelle impostazioni. In più un clic sinistro (o un tocco) sulla mappa porta il personaggio in quel punto, come tocca e vai, ma senza la traccia a puntini.
 - Pulsanti touch di almeno 44 × 44 px (RNF-4.2). Nessuna azione funziona solo con l'hover: ogni azione si fa anche con un tocco (tocco lungo al posto dell'hover).
 - Dove basta una scelta, usa pulsanti invece della digitazione.
 - Il gioco si usa in orizzontale; in verticale compare un avviso per ruotare il dispositivo.
@@ -275,7 +297,7 @@ Ogni minigioco segue la sua specifica in `docs/` e queste regole comuni:
 - Marchi, siti e servizi nei minigiochi sono inventati (per esempio il social *Snapmatic*): niente nomi, loghi o colori di aziende reali, tranne dove una specifica li cita come esempio nei testi.
 
 ### 6.9 Debug
-Parametri nell'URL, solo per lo sviluppo: `?reset` (cancella il salvataggio), `?lang=it|en`, `?map=<nome>` (parte da quella mappa, nello spawn `default`), `?debug` (tasto N: notifica di prova; Shift+N: notifica di prova che avvia un'attività e resta a schermo; Alt+N: notifica che avvia un'attività che va in errore), `?alarm` (fa partire subito l'allarme di Red Hat, §6.7). Se ne aggiungi uno, documentalo qui.
+Parametri nell'URL, solo per lo sviluppo: `?reset` (cancella il salvataggio), `?lang=it|en`, `?map=<nome>` (parte da quella mappa, nello spawn `default`), `?debug` (tasto N: notifica di prova; Shift+N: notifica di prova che avvia un'attività e resta a schermo; Alt+N: notifica che avvia un'attività che va in errore), `?alarm` (fa partire subito l'allarme di Red Hat, §6.7), `?mirtilla` (Mirtilla arriva dopo un secondo in ogni villaggio, §6.7). `?full` (fogli completi al posto di quelli compatti, §7.4). Se ne aggiungi uno, documentalo qui.
 
 ---
 
@@ -317,6 +339,7 @@ I pack usati hanno la stessa griglia ma proporzioni diverse: un personaggio che 
 Le righe "previsto" vanno confermate prima di iniziare la mappa.
 
 - **Stesso personaggio, due file.** Giocatore e NPC si esportano dal Character Generator di LimeZu **a 48 e a 32**, con le stesse scelte (corpo, capelli, vestiti, accessori) e la stessa disposizione dei fotogrammi: `assets/characters/<nome>_48.png` e `<nome>_32.png`. La versione 32 è ridisegnata dall'autore, quindi resta nitida.
+- **NPC delle mappe:** li disegna `tools/gen_characters.py` da Modern Interiors free e Modern Exteriors (persone ricolorate, divise, cappelli), finché non c'è il Character Generator. Un NPC nuovo è una riga in `PEOPLE` più il nome in `assets.config.js`. I fogli hanno solo i fotogrammi che servono (`NPC_SHEET` in `assets.config.js`), per la memoria degli smartphone: niente animazione `hit`, quindi non vanno bene per il giocatore.
 - **In `assets.config.js`** ogni personaggio di `CHARACTERS` ha le due versioni, ognuna con fotogramma e corpo per le collisioni. La proprietà `sprite` degli NPC nomina il personaggio, non la versione: il codice sceglie la versione da `charScale`. Se `charScale` manca, si usa 48.
 - **Animazioni** definite una volta in `animations.config.js` con gli stessi indici di fotogramma e registrate per le due versioni (`walk_down_48`, `walk_down_32`, …).
 - **Origine ai piedi:** gli sprite dei personaggi hanno origine `(0.5, 1)`, così il punto della mappa indica i piedi in entrambe le versioni.
@@ -338,6 +361,7 @@ Regole:
 2. **Pezzi di altri pack sono ammessi**, ma con taglia e proporzioni coerenti con il personaggio e con gli altri pezzi della mappa (un'auto non più grande di un carro armato, una porta alta almeno quanto il personaggio):
    - oggetti senza una taglia riconoscibile (insegne, ologrammi, cartelli, vegetazione, oggetti piccoli) si usano come sono;
    - pezzi RPG Maker con una taglia riconoscibile (veicoli, edifici) in una mappa a 48 si ingrandiscono **×3** (stessa grana del Modern Exteriors, preferibile) o **×2**, se ×3 è troppo grande;
+   - i veicoli di Cyberpunk City in una mappa a 32 si ingrandiscono **×2** (Black Hat): rispetto al personaggio è la stessa taglia del ×3 di Red Hat;
    - pezzi Modern Exteriors 48 troppo grandi rispetto al resto si prendono dalla **versione 32** dello stesso pack (es. i furgoni di Red Hat);
    - in una mappa a 32 i pezzi Modern Exteriors si prendono dalla **versione 32**, fatta per personaggi 32 × 64. Restano comunque più grandi dei pezzi RPG Maker: usali poco, e solo dove la taglia non stona.
 3. **Solo fattori interi**, con ricampionamento "nearest" (pixel ripetuti, nessuna sfumatura), fatti dallo script che costruisce l'atlante. Mai `setScale` nel gioco, mai uno zoom diverso per mappa: un fattore non intero rende i pixel irregolari.
@@ -345,14 +369,16 @@ Regole:
 5. **Strade e sentieri si leggono sul terreno:** se non c'è un marciapiede, la distanza di colore (luce + tinta) tra terreno e asfalto deve essere almeno ~25. Sotto quel valore si confondono.
 6. **Niente griglia visibile:** su grandi superfici alterna varianti della stessa tile (es. prato con e senza ciuffi) o specchiale a caso, ma solo le texture senza una direzione. Il bordo tra due tile uguali non deve vedersi.
 7. **Approvazione:** ogni pezzo ingrandito, ridotto o preso da un pack diverso dal principale va approvato dal gruppo. Nella pull request metti un'immagine del pezzo nella mappa, accanto al personaggio.
-8. Ogni pack usato è in `CREDITS.md`. Modern Exteriors richiede il credito a https://limezu.itch.io/.
+8. **Se nessun pack ha il pezzo**, si disegna: una funzione in `tools/own_art.py`, con la grana della mappa e misure multiple di 48 px. Vale la stessa approvazione del punto 7.
+9. Ogni pack usato è in `CREDITS.md`. Modern Exteriors richiede il credito a https://limezu.itch.io/.
 
 ### 7.4 Visibilità su PC e smartphone
 - Ogni immagine di tileset misura **al massimo 8192 px per lato**: oltre questa misura molti smartphone non caricano la texture e la mappa appare vuota. Gli atlanti nuovi stanno **entro 4096 px per lato**, per avere margine anche sui dispositivi più vecchi.
 - I fogli dei pack che superano questi limiti non si copiano interi: lo script della mappa costruisce un **atlante** con i soli pezzi usati, presi dai PNG "Singles" del pack.
 - Le mappe esistenti non si modificano per questo: rispettano già il limite di 8192 px.
+- **Fogli compatti** (le quattro mappe dei villaggi; gli interni no, perché i loro atlanti contengono già solo le tile usate): il gioco non carica i fogli completi, ma `assets/tilesets/<mappa>_compact.png`, con le sole tile usate, creato da `tools/compact_tilesets.py`. Mappe e fogli originali non cambiano e in Tiled si lavora come sempre. **Dopo aver modificato le tile di quelle mappe o i loro fogli: `python3 tools/compact_tilesets.py`** (altrimenti `check_map.py` e `npm test` falliscono; il gioco intanto usa i fogli completi). I fogli compatti e `game/src/data/compact.js` vanno in Git insieme alla mappa. Si disattivano con `LIGHT` in `assets.config.js`, che riporta anche Mirtilla al foglio completo (`postman2` invece di `npc_mirtilla`).
 - Al cambio di mappa il codice rimuove dalla memoria le texture dei tileset che la nuova mappa non usa: gli smartphone hanno poca memoria video.
-- Le mappe grandi sono ammesse: Phaser disegna solo le tile visibili. Per orientarsi ci sono una mappa completa consultabile nel gioco e una minimappa sempre presente (§6.7).
+- Le mappe grandi sono ammesse: Phaser disegna solo le tile visibili. Per orientarsi ci sono una mappa completa consultabile nel gioco e una minimappa sempre presente all'aperto (§6.7).
 
 ---
 
@@ -419,7 +445,7 @@ Quattro livelli, con questi nomi esatti. Il **tipo** di un oggetto (in Tiled si 
 | `collisions` | rettangoli senza tipo |
 | `spawn` | `player`, `npc`, `point` |
 | `interactive` | `activity`, `terminal`, `wardrobe`, `sign`, `door`, `exit`, `portal` |
-| `objects` | `breakable`, `anim`, `fx`, `gate` |
+| `objects` | `breakable`, `anim`, `fx`, `gate`, `leaf`, `seat` |
 
 Le coordinate dei **punti** sono quelle del punto; per i personaggi il punto indica **i piedi**.
 
@@ -430,7 +456,7 @@ Le coordinate dei **punti** sono quelle del punto; per i personaggi il punto ind
 |---|---|---|
 | `player` | proprietà **`id`** (string); il nome dell'oggetto si mette uguale, per leggerlo in Tiled | dove compare il giocatore. **`default` è obbligatorio in ogni mappa**: è il punto usato quando non ne viene indicato un altro (inizio del gioco in `whitehat`, `?map=`), e da lì `check_map.py` controlla che tutto sia raggiungibile. `entrance` = arrivo dal villaggio precedente. `from_<mappa>` = arrivo da un interno o dal villaggio successivo, davanti alla porta o al passaggio (es. `from_house_wh_password`) |
 | `npc` | nome dell'oggetto | personaggio con dialogo. Il nome compare nel dialogo ed è la chiave salvata di "ci hai già parlato": **non rinominare** un NPC esistente |
-| `point` | nome dell'oggetto | punto di riferimento usato dal codice. `phishingNpc` = posizione di Mirtilla |
+| `point` | nome dell'oggetto | punto di riferimento usato dal codice. `phishingNpc` = dove sta Mirtilla dopo la sua sfida (facoltativo, §6.7) |
 
 **Proprietà degli NPC:**
 | Proprietà | Obbligatoria | Significato |
@@ -442,8 +468,17 @@ Le coordinate dei **punti** sono quelle del punto; per i personaggi il punto ind
 | `hp` | se non è `story` | colpi necessari per sconfiggerlo |
 | `angry` | no | battute dopo essere stato colpito |
 | `done` | no | battute dopo che il giocatore ha completato il villaggio |
-| `wander` | no | raggio in pixel entro cui passeggia attorno al punto (0 o assente = fermo) |
+| `wander` | no | raggio in pixel entro cui gira attorno al punto (0 o assente = resta lì). Per chi va in giro per il villaggio: 500–1700 |
+| `sit` | no | `true` = sta sempre seduto nel `seat` più vicino, entro 3 tile; `false` = con `wander`, gira e non si siede mai (es. le infermiere dell'ospedale) |
+| `dir` | no | da che parte guarda all'inizio e, se resta fermo, di solito: `up`, `down`, `left`, `right` |
+| `label` | no | nome mostrato al posto del nome dell'oggetto (es. `coda_club_1` → «Lia») |
 | `tip` | no | consiglio mostrato quando viene sconfitto |
+| `emote` | no | fumetto che mostra ogni tanto, tra quelli di `EMOTES` in `animations.config.js` (es. `music` per chi suona) |
+| `dance` | no | `true` = balla sul posto, girandosi a tempo; senza `wander` (es. chi sta sulla pista del New Club) |
+
+**Come si comportano** (`src/logic/npclife.js` decide, `src/scenes/npcs.js` li muove, durate in `NPC` di `game.config.js`): ognuno ha un carattere ricavato dal nome (passo, voglia di camminare, di parlare, di guardare il telefono, curiosità). Chi ha `wander` sceglie mete sempre diverse, preferendo cartelli, laghetti (`pond`) e alberi (`tree`), e ci va tagliando le curve e fermandosi ogni tanto; tutti si guardano attorno, usano il telefono, leggono, si siedono (`seat`), chiacchierano con chi è vicino (fumetto con i puntini), si voltano verso il giocatore, si spostano se li si spinge e scappano se colpiti. Chiacchierando a volte mostrano un cuore o una goccia; chi è seduto senza libro può addormentarsi («Zz»). Con l'allarme di Red Hat (§6.7) smettono quello che fanno e corrono con il «!» finché non finisce. Non si fermano entro 2 tile da porte, passaggi, attività e punti di arrivo. Il codice non contiene posizioni: basta mettere l'NPC nella mappa.
+
+**Due NPC uguali non stanno mai nello stesso villaggio**, interni compresi (lo controlla `npm test`): ogni `sprite` una volta sola. Un aspetto nuovo è una riga in `tools/gen_characters.py`.
 
 Sono NPC della storia (`story = true`) Mirtilla, l'NPC assistente, gli NPC che avviano un'attività e quelli citati dalle specifiche.
 
@@ -454,8 +489,8 @@ Sono NPC della storia (`story = true`) Mirtilla, l'NPC assistente, gli NPC che a
 | `terminal` | punto | `terminal` | — | terminale della SQL injection |
 | `wardrobe` | punto | `wardrobe` | — | armadio per cambiare aspetto |
 | `sign` | punto, alla base del cartello | libero | `text` (in italiano) | cartello: il tasto azione vicino al punto mostra il testo |
-| `door` | rettangolo | libero | `targetMap` (mappa), `targetSpawn` (`id` dello spawn di arrivo) | ingresso di un edificio: si attraversa camminandoci sopra |
-| `exit` | rettangolo | libero | `targetMap`, `targetSpawn` | uscita di un interno |
+| `door` | rettangolo | libero | `targetMap` (mappa), `targetSpawn` (`id` dello spawn di arrivo) | ingresso di un edificio. Il rettangolo coincide con la **porta disegnata** (centro e larghezza), con la base sul bordo del muro: si entra andando verso l'alto lì davanti, con mezza tile di margine ai lati e sotto (`DOOR_SLACK`). Può stare sopra la collisione della facciata: il gioco apre lì un varco (`openDoors` in `src/logic/tiled.js`) |
+| `exit` | rettangolo | libero | `targetMap`, `targetSpawn` | uscita di un interno. Andando verso il basso si esce anche accanto, fino a una tile ai lati (`EXIT_SLACK`), pure camminando contro il muro |
 | `portal` | rettangolo, al bordo della mappa | libero | `targetMap`, `targetSpawn` | passaggio verso un altro villaggio (strada, ponte, cancello). Il passaggio verso il villaggio **successivo** resta chiuso finché il villaggio corrente non è completato e in quel caso mostra le sfide mancanti (RF-2.3); quello verso il villaggio **precedente** è sempre aperto. Il gioco ricava la direzione dall'ordine dei villaggi (§1) |
 
 Ogni id di attività compare **una volta sola** in tutte le mappe.
@@ -464,9 +499,11 @@ Ogni id di attività compare **una volta sola** in tutte le mappe.
 | Tipo | Forma | Proprietà | Significato |
 |---|---|---|---|
 | `breakable` | rettangolo (area delle tile) | `hp`, `layers`, `tx`, `ty`, `tw`, `th`, `cx`, `cy`, `cw`, `ch` | si rompe dopo `hp` colpi: cancella le tile del rettangolo `tx, ty, tw, th` (in tile) dai livelli in `layers` (es. `decor,above`) e toglie la collisione `cx, cy, cw, ch` (in px; `cw` = 0 se non blocca). **Solo vegetazione:** alberi, cespugli e simili. Mai edifici, veicoli o altri oggetti. Nome `tree` = albero (gli NPC ci si riposano sotto) |
-| `anim` | punto | `kind` | oggetto animato; i tipi disponibili sono definiti in `animations.config.js` |
-| `fx` | rettangolo | `kind` | effetto in un'area (es. `sparkle` = scintille sull'acqua) |
-| `gate` | rettangolo (area delle tile) | `portal`, `layers` | sbarra di un passaggio: le tile del rettangolo nei livelli in `layers` (es. `above`) restano disegnate finché il `portal` con quell'`id` è chiuso; quando si apre (anche durante il gioco, al completamento del villaggio) si cancellano. Non blocca il passaggio: lo blocca il `portal`. Es. la sbarra all'uscita di White Hat |
+| `anim` | rettangolo (area delle tile) | `kind` | oggetto animato: `turbine` (pala eolica), `fountain` (fontana), `flag` (bandiera), `windmill` (mulino), `campfire` (falò), `brazier` (fiamma di un braciere); i tipi sono in `MAP_ANIMS` di `animations.config.js`. Nella mappa il pezzo si disegna fermo, con le tile, come sempre: il gioco le nasconde e mette al loro posto il disegno animato (`src/scenes/objects.js`). Senza l'immagine, o con *riduci movimento*, resta fermo. Quattro tipi (`TILE_ANIMS`) non hanno bisogno di immagini, perché il gioco copia le tile: `drone` (fluttua), `holo` e `neon` (ologrammi e insegne: i colori accesi si attenuano e tornano pieni, piano; livelli `decor`, `walls`, `furniture`, `above`) e `dancefloor` (come `neon`, ma sul livello `floor`: piastrelle della pista da ballo). Il rettangolo copre tile intere |
+| `fx` | rettangolo | `kind` | effetto in un'area: `sparkle` = scintille sull'acqua; `pigeons` e `crows` = uccelli sparsi sulle tile libere, che volano via tutti insieme se il giocatore si avvicina e tornano quando è lontano (`FX` in `animations.config.js`, `src/logic/birds.js`, `src/scenes/birds.js`) |
+| `gate` | rettangolo (area delle tile) | `portal`, `layers` | sbarra di un passaggio: le tile del rettangolo nei livelli in `layers` (es. `above`) restano disegnate finché il `portal` con quell'`id` è chiuso; quando si apre (anche durante il gioco, al completamento del villaggio) si cancellano. Non blocca il passaggio: lo blocca il `portal`. Con `kind` (facoltativa, es. `barrier`) la sbarra è animata: se il `portal` è aperto si alza quando il giocatore è vicino e si richiude dietro di lui, senza cancellare tile; il rettangolo copre tutto il disegno. Es. la sbarra all'uscita di White Hat |
+| `leaf` | rettangolo in px, grande esattamente quanto le ante disegnate | `door` (`id` di una `door` o di un'`activity`), `slide` | ante di una porta: scorrono quando si entra (o quando l'attività comincia, se l'edificio non ha un interno) e si richiudono. `slide`: `both` (due ante, il valore se manca), `left` o `right` (un'anta sola, da che parte va). Una porta può avere più `leaf`. Non servono immagini: il gioco copia le tile (`src/scenes/doors.js`). Gli ingressi già aperti non ne hanno bisogno. Un'`activity` con le ante si avvia anche da davanti a ognuna delle sue porte |
+| `seat` | punto (piedi di chi è seduto) | `dir` (`down`, `left`, `right`) | posto a sedere: gli NPC che passeggiano ci vanno, si siedono e spesso leggono (solo con `dir` = `down`); entrando nella mappa una parte dei posti è già occupata (`seated`, `sitRead` in `NPC` di `game.config.js`). Una panchina può avere più `seat`. Serve una tile libera accanto |
 
 ### 8.4 Come costruire un villaggio
 - **Dimensioni:** libere. Le mappe grandi sono ammesse (Red Hat misura 140 × 120 tile), perché ci sono mappa completa e minimappa (§7.4); quindi la mappa deve leggersi anche vista dall'alto in piccolo: strade, piazze ed edifici delle attività riconoscibili. Interni di circa 12 × 9 tile.
@@ -474,7 +511,7 @@ Ogni id di attività compare **una volta sola** in tutte le mappe.
 - **Disposizione:** un punto centrale riconoscibile (una piazza o un edificio principale); ingresso da un bordo (`portal` verso il villaggio precedente, spawn `entrance` subito dentro) e `portal` verso il villaggio successivo sul bordo opposto. Il primo villaggio (White Hat) ha solo il passaggio verso il successivo. Nell'ultimo (Red Hat) la strada d'ingresso fa anche da uscita (§11).
 - **Attività dentro gli edifici:** `door` verso un interno `house_…`; nell'interno l'oggetto `activity` (su un computer, un tavolo o accanto a un NPC) e un'`exit` che riporta davanti alla porta. Davanti a ogni porta c'è uno spawn `from_house_…` per il ritorno.
 - **Leggibilità:** gli edifici delle attività si distinguono dalle case decorative e il percorso per raggiungerli si capisce a colpo d'occhio.
-- **Vita:** 2–3 NPC che passeggiano (`wander`), lontani dalle porte, e un cartello con il nome del villaggio e cosa serve per completarlo.
+- **Vita:** almeno 4–5 NPC che girano per il villaggio (`wander`), con aspetti diversi e lontani dalle porte, e un cartello con il nome del villaggio e cosa serve per completarlo.
 - **Pack:** pack principale e pezzi di altri pack secondo il §7.3.
 
 ### 8.5 Controlli dopo ogni modifica a una mappa
@@ -515,7 +552,7 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 **Una volta sola:**
 1. Installa lo strumento di Vercel (versione 54.17.2 o successiva, necessaria per `--dry`) e accedi: `npm install -g vercel`, poi `vercel login`.
 2. Dalla radice collega la cartella al progetto: `vercel link`.
-3. Nelle impostazioni del progetto su vercel.com aggiungi la chiave di Gemini tra le **variabili d'ambiente**.
+3. Attiva la chat con Ada: i passaggi sono in `docs/chatbot_ada.md`, §9.
 4. **Non collegare il progetto Vercel alla repository GitHub:** Vercel pubblicherebbe da solo a ogni push, senza asset.
 
 **Ogni pubblicazione:**
@@ -545,7 +582,8 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 
 ## 11. Punti ancora da definire
 
-- Id delle attività di Malware Groove e dell'analisi dei log di Red Hat: arriveranno con le rispettive specifiche.
+- Malware Groove: la mappa non ha il passaggio di ritorno verso Black Hat.
+- Id dell'analisi dei log di Red Hat: arriverà con la specifica.
 - Red Hat: la mappa attuale è un campo militare con 6 edifici per le attività, mentre il §1 prevede un centro investigativo con 3 attività. Va deciso come allinearli.
 - Asset pack definitivo: nomi dei tileset e dei personaggi in `assets.config.js`; conferma del pack principale di White Hat, Black Hat e Malware Groove (§7.2).
 - Character Generator di LimeZu: è un prodotto separato (nel progetto ci sono solo gli add-on) e serve per esportare i personaggi a 48 e a 32.
@@ -553,3 +591,4 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 - Primo e ultimo villaggio: cosa c'è prima di White Hat e dopo Red Hat. Per ora in Red Hat la strada d'ingresso fa anche da uscita (`portal` verso `malwaregroove`).
 - Licenze: verificare per ogni pack acquistato se un solo acquisto permette di condividere i file tra i membri del gruppo tramite la cartella condivisa. Se la licenza non è chiara, chiedere all'autore o far acquistare il pack a ciascun membro. Per Green Apocalypse e Cyberpunk City nel progetto manca il file di licenza: va recuperato. L'eccezione dei tileset di Red Hat in Git (§6.1) va confermata con le licenze: Modern Exteriors vieta di distribuire gli asset e `redhat_props.png` contiene anche pezzi di Green Apocalypse e Cyberpunk City. Intanto la repository resta privata.
 - Nomi nella tabella dei ruoli (§2.1).
+- Chat con Ada: manca l'attivazione su Vercel e la prova con il modello vero (`docs/chatbot_ada.md`, §9). Gemini non ammette app usate da minorenni: se il pubblico cambia, va cambiato il modello.

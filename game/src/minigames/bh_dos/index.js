@@ -125,9 +125,10 @@ function start({ root, t, finish, signal }) {
       spoken.textContent = lines.join(' ');
     }
     // Un pulsante che sparisce o si spegne perde il focus: va ripreso, o i tasti arriverebbero al motore.
+    // Se invece è in un'altra finestra (la chat di aiuto), va lasciato lì.
     const active = document.activeElement;
     // Alla fine il focus va su "Torna al gioco", così basta Invio.
-    if (ended || !root.contains(active) || active.hidden || active.disabled) (over ? close : root).focus();
+    if (ended || active === document.body || (root.contains(active) && (active.hidden || active.disabled))) (over ? close : root).focus();
   }
 
   function jump(to) {

@@ -44,7 +44,7 @@ Per cambiare un profilo: informazioni e spazi in `data.js`, testi in `targets.js
 - **Voce dell'Enciclopedia**, massimo 60 parole per lingua:
   - IT: Il phishing è un messaggio falso che ti spinge a cliccare o a dare i tuoi dati. Funziona perché usa ciò che racconti in pubblico, chi ti sembra affidabile e la fretta. Difese: controlla l'indirizzo, raggiungi il sito da solo e non dal link, usa password diverse, segnala i messaggi sospetti.
   - EN: Phishing is a fake message that pushes you to click or hand over your data. It works by using what you share in public, people you trust and hurry. Defences: check the address, go to the site yourself instead of using the link, use different passwords, report suspicious messages.
-- **Dove metterla nella mappa:** Black Hat, Cybernetics Clinic (interno `house_bh_phishing`, non ancora esistente), accanto a Vera
+- **Dove metterla nella mappa:** Black Hat, Cybernetics Clinic (interno `house_bh_phishing`), alla scrivania accanto a Vera
 - **Richieste al motore:** nessuna indispensabile. Se il motore ricordasse i profili riusciti, si potrebbero segnare anche nelle partite successive.
 - **Crediti:** nessun materiale di terzi; disegni originali
 

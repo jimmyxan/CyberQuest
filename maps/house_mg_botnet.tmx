@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="24" height="14" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="34">
+ <properties>
+  <property name="title" value="Centrale elettrica"/>
+  <property name="village" value="malwaregroove"/>
+  <property name="charScale" type="int" value="32"/>
+  <property name="viewHeight" type="int" value="540"/>
+ </properties>
+ <tileset firstgid="1" source="tilesets/house_mg_botnet_props.tsx"/>
+ <layer id="1" name="floor" width="24" height="14">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,6,17,18,19,2,20,0,
+0,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,26,37,38,39,22,40,0,
+0,41,42,43,44,45,26,26,26,46,47,48,49,50,51,52,26,26,53,54,55,42,56,0,
+0,57,58,59,60,26,26,26,61,62,63,64,65,66,67,68,26,26,26,69,70,71,72,0,
+0,73,74,26,26,26,26,26,75,76,77,78,79,80,81,82,26,26,26,26,26,26,83,0,
+0,84,85,26,26,26,26,26,86,87,88,89,90,91,92,93,26,26,26,26,26,26,83,0,
+0,94,26,26,95,96,26,26,26,97,98,99,100,101,102,26,26,103,104,105,26,26,83,0,
+0,94,26,106,107,108,109,110,26,111,112,113,114,115,116,26,26,117,118,119,120,26,83,0,
+0,121,122,123,124,125,126,127,122,128,129,130,131,132,133,122,122,134,135,136,122,122,137,0,
+0,0,0,0,0,0,0,0,0,0,0,138,139,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="2" name="rugs" width="24" height="14">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,140,141,142,0,0,0,0,0,0,0,0,0,0,0,0,143,144,145,0,0,0,
+0,0,0,0,146,147,148,149,0,0,0,0,0,0,0,0,0,148,150,151,0,0,0,0,
+0,0,0,0,0,0,0,0,0,152,153,154,0,155,156,157,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,158,159,0,0,0,0,0,
+0,0,0,0,0,0,160,161,0,0,0,0,0,0,0,0,0,162,163,0,0,0,0,0,
+0,0,0,0,0,0,164,165,0,0,0,0,0,166,167,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,168,169,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="3" name="walls" width="24" height="14">
+  <data encoding="csv">
+170,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,171,172,
+173,174,175,176,176,176,176,177,178,179,180,181,182,183,184,185,186,176,176,176,176,187,188,189,
+173,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,189,
+212,213,214,215,216,217,217,218,219,220,221,222,223,224,225,226,227,217,217,228,229,214,230,231,
+232,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,233,
+234,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,235,
+236,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,237,
+238,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,239,
+173,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,189,
+173,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,189,
+173,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,189,
+173,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,189,
+173,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,189,
+240,241,241,241,241,241,241,241,241,242,243,0,0,244,245,241,241,241,241,241,241,241,241,246
+</data>
+ </layer>
+ <layer id="4" name="furniture" width="24" height="14">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,247,248,249,250,0,0,0,0,0,0,251,252,253,254,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,255,256,257,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,256,257,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,258,259,0,0,260,261,0,0,262,263,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,264,0,0,
+0,265,266,0,267,268,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,269,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,270,271,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,272,273,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="5" name="above" width="24" height="14">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,274,275,276,277,278,279,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,280,281,282,283,284,285,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,286,287,288,289,290,291,292,293,294,295,296,297,298,299,0,0,0,0,0,
+0,300,301,302,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,300,301,302,0,
+0,303,304,305,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,303,304,305,0,
+0,0,0,0,0,0,0,306,307,0,0,308,309,0,0,310,311,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,312,313,0,0,314,315,0,0,316,317,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,318,319,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,321,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,322,323,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="6" name="collisions">
+  <object id="1" x="0" y="0" width="1152" height="192"/>
+  <object id="2" x="0" y="192" width="48" height="480"/>
+  <object id="3" x="1104" y="192" width="48" height="480"/>
+  <object id="4" x="48" y="624" width="480" height="48"/>
+  <object id="5" x="624" y="624" width="480" height="48"/>
+  <object id="13" x="61" y="274" width="125" height="56"/>
+  <object id="15" x="973" y="274" width="125" height="56"/>
+  <object id="17" x="243" y="180" width="90" height="56"/>
+  <object id="18" x="339" y="180" width="90" height="56"/>
+  <object id="19" x="723" y="180" width="90" height="56"/>
+  <object id="20" x="819" y="180" width="90" height="56"/>
+  <object id="21" x="342" y="386" width="84" height="40"/>
+  <object id="23" x="534" y="386" width="84" height="40"/>
+  <object id="25" x="726" y="386" width="84" height="40"/>
+  <object id="27" x="51" y="491" width="42" height="26"/>
+  <object id="28" x="99" y="498" width="35" height="26"/>
+  <object id="29" x="58" y="546" width="28" height="26"/>
+  <object id="30" x="1018" y="450" width="28" height="26"/>
+  <object id="31" x="963" y="530" width="90" height="42"/>
+  <object id="32" x="196" y="478" width="86" height="42"/>
+  <object id="33" x="723" y="602" width="90" height="18"/>
+ </objectgroup>
+ <objectgroup id="7" name="spawn">
+  <object id="6" name="default" type="player" x="576" y="600">
+   <properties>
+    <property name="id" value="default"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="7" name="Corrado" type="npc" x="682" y="442">
+   <properties>
+    <property name="sprite" value="npc_mg_responsabile"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Sono Corrado, tengo in piedi la centrale. Se cade, il villaggio resta al buio.|Vedi la mappa? Ogni casa manda ancora richieste, tutte insieme. Chi dava gli ordini non c’è più, ma i dispositivi non si sono mai fermati.|Parti dalla postazione: dobbiamo capire quali sono infetti."/>
+    <property name="story" type="bool" value="true"/>
+    <property name="dir" value="down"/>
+    <property name="done" value="Linee tranquille, finalmente. Stanotte dormo, dopo non so quanti anni."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="8" name="Gemma" type="npc" x="312" y="509">
+   <properties>
+    <property name="sprite" value="npc_mg_elettricista"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="I generatori vanno, i cavi tengono. È la rete che non respira.|Il mio frigorifero mandava richieste di notte. Il frigorifero!"/>
+    <property name="hp" type="int" value="3"/>
+    <property name="wander" type="int" value="900"/>
+    <property name="sit" type="bool" value="false"/>
+    <property name="angry" value="Occhio, ho le mani sui fili!"/>
+    <property name="tip" value="Cambia la password di fabbrica di router e telecamere: sono le prime che una botnet prova."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="9" name="Elia" type="npc" x="888" y="413">
+   <properties>
+    <property name="sprite" value="npc_mg_radioamatore"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Ascolto il traffico come una volta ascoltavo la radio. Tante voci uguali, tutte insieme: brutto segno.|Una casa sola non fa danni. Diecimila sì."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="wander" type="int" value="900"/>
+    <property name="sit" type="bool" value="false"/>
+    <property name="angry" value="Mi hai fatto perdere la frequenza!"/>
+    <property name="tip" value="Spegni l’accesso da remoto dei dispositivi di casa se non lo usi."/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="8" name="interactive">
+  <object id="10" name="mg_botnet" type="activity" x="576" y="442">
+   <properties>
+    <property name="id" value="mg_botnet"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="11" name="exit_mg_botnet" type="exit" x="528" y="624" width="96" height="48">
+   <properties>
+    <property name="id" value="exit_mg_botnet"/>
+    <property name="targetMap" value="malwaregroove"/>
+    <property name="targetSpawn" value="from_house_mg_botnet"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="9" name="objects">
+  <object id="12" name="neon" type="anim" x="432" y="48" width="288" height="144">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+  <object id="14" name="holo" type="anim" x="48" y="192" width="144" height="144">
+   <properties>
+    <property name="kind" value="holo"/>
+   </properties>
+  </object>
+  <object id="16" name="holo" type="anim" x="960" y="192" width="144" height="144">
+   <properties>
+    <property name="kind" value="holo"/>
+   </properties>
+  </object>
+  <object id="22" name="neon" type="anim" x="336" y="288" width="96" height="48">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+  <object id="24" name="neon" type="anim" x="528" y="288" width="96" height="48">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+  <object id="26" name="neon" type="anim" x="720" y="288" width="96" height="48">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="22" height="14" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="25">
+ <properties>
+  <property name="title" value="Agenzia pubblicitaria"/>
+  <property name="village" value="malwaregroove"/>
+  <property name="charScale" type="int" value="32"/>
+  <property name="viewHeight" type="int" value="540"/>
+ </properties>
+ <tileset firstgid="1" source="tilesets/house_mg_adware_props.tsx"/>
+ <layer id="1" name="floor" width="22" height="14">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,16,16,16,17,0,
+0,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,33,33,33,34,0,
+0,35,36,37,38,33,33,39,40,41,42,43,44,45,46,33,33,33,33,33,34,0,
+0,47,33,33,33,33,33,33,33,33,33,33,33,33,33,33,33,33,48,49,50,0,
+0,47,33,33,33,33,33,33,33,33,33,33,33,33,33,33,33,51,52,53,54,0,
+0,47,33,33,33,33,33,33,33,33,33,33,33,33,33,33,33,55,56,57,58,0,
+0,47,33,33,33,33,33,33,33,33,33,33,33,33,33,33,33,59,60,61,62,0,
+0,47,33,33,33,63,64,65,66,67,68,69,70,71,33,33,33,33,33,33,34,0,
+0,72,73,73,74,75,76,77,78,79,80,81,82,83,73,73,73,73,73,73,84,0,
+0,0,0,0,0,0,0,0,0,0,85,86,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="2" name="rugs" width="22" height="14">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,87,88,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,89,90,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,91,92,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,93,94,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,95,96,0,0,0,0,0,0,0,0,97,98,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,99,100,101,102,103,104,105,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,106,107,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="3" name="walls" width="22" height="14">
+  <data encoding="csv">
+108,109,109,109,109,109,109,109,109,109,109,109,109,109,109,109,109,109,109,109,109,110,
+111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,
+133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,132,
+154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,170,170,170,171,132,
+172,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,132,
+173,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,132,
+111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,132,
+111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,132,
+111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,132,
+111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,132,
+111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,132,
+111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,132,
+111,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,132,
+174,175,175,175,175,175,175,175,176,177,0,0,178,179,175,175,175,175,175,175,175,180
+</data>
+ </layer>
+ <layer id="4" name="furniture" width="22" height="14">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,181,182,0,183,0,0,0,0,0,0,183,0,0,0,0,183,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,184,185,0,0,0,0,
+0,186,187,0,0,0,0,0,0,188,189,190,191,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,192,0,0,0,0,
+0,0,0,0,0,193,194,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,195,196,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,197,198,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="5" name="above" width="22" height="14">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,199,200,201,202,203,204,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,205,206,207,208,209,210,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,211,212,213,214,215,216,0,0,0,0,0,0,0,0,
+0,0,0,0,217,218,0,219,0,0,0,0,0,0,219,0,0,0,0,219,0,0,
+0,0,0,0,0,0,0,0,0,220,221,222,223,0,0,0,0,0,0,0,0,0,
+0,224,225,0,0,0,0,0,0,226,227,228,229,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,230,231,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,232,233,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,234,235,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="6" name="collisions">
+  <object id="1" x="0" y="0" width="1056" height="192"/>
+  <object id="2" x="0" y="192" width="48" height="480"/>
+  <object id="3" x="1008" y="192" width="48" height="480"/>
+  <object id="4" x="48" y="624" width="432" height="48"/>
+  <object id="5" x="576" y="624" width="432" height="48"/>
+  <object id="12" x="51" y="602" width="90" height="18"/>
+  <object id="13" x="915" y="602" width="90" height="18"/>
+  <object id="14" x="441" y="338" width="175" height="40"/>
+  <object id="16" x="51" y="338" width="90" height="42"/>
+  <object id="17" x="195" y="242" width="90" height="42"/>
+  <object id="18" x="243" y="434" width="90" height="42"/>
+  <object id="19" x="771" y="305" width="42" height="26"/>
+  <object id="20" x="819" y="306" width="42" height="26"/>
+  <object id="21" x="819" y="402" width="42" height="26"/>
+  <object id="22" x="347" y="267" width="32" height="16"/>
+  <object id="23" x="683" y="267" width="32" height="16"/>
+  <object id="24" x="923" y="267" width="32" height="16"/>
+ </objectgroup>
+ <objectgroup id="7" name="spawn">
+  <object id="6" name="default" type="player" x="528" y="600">
+   <properties>
+    <property name="id" value="default"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="7" name="Fulvia" type="npc" x="360" y="365">
+   <properties>
+    <property name="sprite" value="npc_mg_pubblicitaria"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="Qui dentro inventavamo gli slogan di tutta la città. Poi le pubblicità hanno cominciato a farsi da sole.|Ho provato a spegnere quei televisori. Si riaccendono, e ce n’è sempre uno in più."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="wander" type="int" value="900"/>
+    <property name="sit" type="bool" value="false"/>
+    <property name="angry" value="Ehi! Neanche il mio vecchio capo era così maleducato!"/>
+    <property name="tip" value="Se installi un programma gratuito, leggi ogni schermata: la pubblicità in più è spesso già spuntata."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="8" name="Ivano" type="npc" x="744" y="461">
+   <properties>
+    <property name="sprite" value="npc_mg_custode"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Chiudi una finestra e se ne aprono due. Lo dico da anni!|La X grande è finta: quella vera è piccola, in alto. Me l’ha insegnato quel computer là."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="wander" type="int" value="900"/>
+    <property name="sit" type="bool" value="false"/>
+    <property name="angry" value="Attento alla schiena, ragazzi!"/>
+    <property name="tip" value="Non cliccare mai sulla pubblicità che dice di aver trovato un virus: il virus è lei."/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="8" name="interactive">
+  <object id="9" name="mg_adware" type="activity" x="528" y="394">
+   <properties>
+    <property name="id" value="mg_adware"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="10" name="exit_mg_adware" type="exit" x="480" y="624" width="96" height="48">
+   <properties>
+    <property name="id" value="exit_mg_adware"/>
+    <property name="targetMap" value="malwaregroove"/>
+    <property name="targetSpawn" value="from_house_mg_adware"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="9" name="objects">
+  <object id="11" name="neon" type="anim" x="384" y="48" width="288" height="144">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+  <object id="15" name="holo" type="anim" x="432" y="240" width="192" height="96">
+   <properties>
+    <property name="kind" value="holo"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>
