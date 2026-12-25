@@ -37,12 +37,12 @@
 /* smartphone in orizzontale: comandi in colonna a destra, il disegno prende tutta l'altezza */
 @media (max-height: 500px) and (orientation: landscape) {
   #mg-bh_dos { grid-template: "stage header" auto "stage controls" 1fr / 1fr 148px; }
-  #mg-bh_dos header { flex-direction: column-reverse; align-items: stretch; gap: 8px; padding: 8px 8px 0; }
-  #mg-bh_dos header small { font-size: 11px; letter-spacing: .04em; }
+  #mg-bh_dos header { flex-direction: column-reverse; align-items: stretch; gap: 6px; padding: 6px 8px 0; }
+  #mg-bh_dos header small { display: none; }        /* lo spazio serve ai pulsanti, sotto la striscia dell'obiettivo */
   #mg-bh_dos h2 { font-size: 15px; }
-  #mg-bh_dos footer { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; }
+  #mg-bh_dos footer { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 6px 8px; }
   #mg-bh_dos .chapter { font-size: 14px; line-height: 1.3; }
   #mg-bh_dos .progress { flex: none; }
-  #mg-bh_dos .buttons { flex-direction: column; margin-top: auto; }
+  #mg-bh_dos .buttons { flex-direction: column; gap: 6px; margin-top: auto; }
   #mg-bh_dos button { padding: 0 8px; }
 }

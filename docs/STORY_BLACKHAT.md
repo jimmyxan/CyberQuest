@@ -885,3 +885,19 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (`play` e `prova.html` non modificati); CLAUDE.md §6.3, §6.4, §6.7, §6.8.
 - Controlli: 43 test superati. Confronto con SQLite 3.55.0: 12.467 risposte identiche su 12.525 e 9.833 su 10.603 query nuove; quasi tutte le altre cambiano solo nel messaggio d'errore. Con Chromium: partita completa in italiano e inglese a 1280 × 720 e 844 × 390, solo tastiera, Esci, Esc, clic veloci: controlli di `prova.html` tutti superati. Nessuna mappa toccata.
 - Da fare / aperto: prova su uno smartphone vero e con chi non conosce SQL; campo `sqli` del salvataggio. Nessuna pull request senza conferma di claudio.
+
+## 2026-12-23 – Interno della Cybernetics Clinic e porte attraversabili
+- Branch: nessuno, solo in locale (valx)
+- Cosa: `house_bh_phishing` (18 × 12 tile), clinica di facciata e laboratorio delle esche di Vera; il punto di `bh_phishing` passa dalla strada alla scrivania; cartello del villaggio con sei sfide; `coda_club_5` ha il nome mostrato Zoe. Il motore apre un varco nelle collisioni davanti a ogni `door`: prima nessuna porta del villaggio si poteva attraversare.
+- Perché: mancava l'interno; la storia di `bh_phishing` si svolge lì.
+- File: `maps/house_bh_phishing.*`, `maps/blackhat.*`, `assets/tilesets/house_bh_phishing_props.png`, `tools/gen_blackhat_interiors.py`, `tools/own_art.py`, `game/src/logic/tiled.js`.
+- Regole applicate: CLAUDE.md §7.3 (pack principale; oggetti mancanti disegnati a grana 1 px, da approvare), §8.3, §8.4.
+- Controlli: `check_map.py` senza errori; cinque porte provate in entrata e in uscita.
+
+## 2026-12-25 – Interni ingranditi e animati
+- Branch: nessuno, solo in locale (valx)
+- Cosa: nuove misure, personaggi e animazioni dei cinque interni; dettagli in `STORY_MOTORE.md`, stessa data.
+
+## 2026-12-25 – `bh_sqli` collegata al gioco
+- Branch: `motore/gioco-completo-sqli` (valx)
+- Cosa: l'attività parte dal terminale della banca dati DATA; dettagli in `STORY_MOTORE.md`, stessa data.

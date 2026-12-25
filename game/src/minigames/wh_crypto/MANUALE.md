@@ -49,7 +49,7 @@ L'indicatore delle parti permette di tornare alle parti già raggiunte (tutte, s
 - **Voce dell'Enciclopedia** (dalla spec, già in `texts.js` → `summary`, diversa da quella attuale di `it.js`/`en.js`):
   - IT: Cifrare significa trasformare un messaggio con una chiave, così che solo chi la conosce possa leggerlo. Il cifrario di Cesare sposta le lettere di un numero fisso e ha solo 25 chiavi. Vigenère usa una parola chiave ed è più robusto, ma oggi si viola. Le app di messaggistica usano la cifratura end-to-end: solo mittente e destinatario possono leggere.
   - EN: Encrypting means transforming a message with a key, so that only those who know it can read it. The Caesar cipher shifts letters by a fixed number and has only 25 keys. Vigenère uses a keyword and is stronger, but today it can be broken. Messaging apps use end-to-end encryption: only sender and recipient can read.
-- **Dove metterla nella mappa:** un laboratorio di White Hat, `activity` su una scrivania.
+- **Dove è nella mappa:** dentro l'Accademia di Crittografia (`house_wh_crypto`, nord-est di White Hat).
 - **Richieste al motore:** nessuna.
 - **Crediti:** nessun materiale di terzi. Le icone sono emoji di sistema.
 

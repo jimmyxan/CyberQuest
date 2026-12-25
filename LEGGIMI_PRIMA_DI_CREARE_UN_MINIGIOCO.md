@@ -38,16 +38,17 @@ dove differisce dal CLAUDE.md, per le attività vale la guida. Prima di scrivere
 |---|---|
 | White Hat | `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` |
 | Black Hat | `bh_ssh`, `bh_mitm`, `bh_dos`, `bh_phishing`, `bh_sqli` |
-| Malware Groove (provvisori) | `mg_trojan`, `mg_ransomware`, `mg_botnet`, `mg_worm`, `mg_podio` |
+| Malware Groove (il podio non è un'attività) | `mg_adware`, `mg_trojan`, `mg_ransomware`, `mg_botnet`, `mg_worm` |
 | Red Hat (provvisori) | `rh_packets`, `rh_logs`, `rh_incident` |
+| Phishing di Mirtilla (già fatte, un modulo solo: `phishing/`) | `ph_whitehat`, `ph_blackhat`, `ph_malwaregroove`, `ph_redhat` |
 
 Non inventarne altri e non rinominarli: se ne serve uno nuovo, chiedi.
 
 **Casi particolari.** Scrivi comunque l'attività come le altre e annota nel manuale cosa manca:
 - `wh_2fa` parte da una notifica del telefono: simulala dentro la finestra.
-- `bh_sqli` dovrebbe ricordare i livelli superati: per ora si riparte dall'inizio.
+- `bh_sqli` ricorda l'ultima parte raggiunta (campo `sqli` del salvataggio).
 - `mg_botnet`: i cartelli della mappa parlano di tre postazioni; mettile nella stessa finestra.
-- Mirtilla (sfide di phishing) e il chatbot non seguono questa guida: chiedi prima.
+- Le sfide di Mirtilla esistono già: per cambiare o aggiungere messaggi basta `phishing/mails.js`, vedi il suo `MANUALE.md`. Il chatbot non segue questa guida: chiedi prima.
 
 ---
 
@@ -94,6 +95,8 @@ Salvataggio, voce dell'Enciclopedia, notifiche e ritorno alla mappa **li fa il m
 - **Italiano e inglese**, con le stesse chiavi. Nessun testo visibile dentro `index.js`.
 - Si gioca **con il solo mouse, con il solo tocco e con la tastiera**. Niente che funzioni solo passando sopra col mouse. Pulsanti di almeno 44 × 44 px.
 - Si vede bene a **1280 × 720** e a **844 × 390** (smartphone in orizzontale); se il contenuto è più alto, scorre.
+- **Su computer la finestra non copre tutto lo schermo**, se il contenuto non lo richiede. Il contenuto sta in un riquadro al centro, largo al massimo circa 1120 px e alto quanto serve (al massimo lo schermo, poi scorre). Dietro si vede il gioco, bloccato, scurito e sfocato poco (`backdrop-filter: blur(3px)`). Su smartphone in orizzontale il riquadro usa tutto lo schermo. **Su computer, da 1280 × 720 in su, nessuna schermata deve far scorrere:** usa le due colonne (testo, comandi e dettagli accanto alla scena, non sotto), scene alte quanto lo spazio libero (es. `height: clamp(220px, calc(100dvh - 330px), 460px)`), campo e pulsanti sulla stessa riga. Sullo smartphone lo scorrimento è ammesso. L'elemento `#mg-<id>` resta comunque a schermo intero, così copre e blocca il gioco: il riquadro è un elemento al suo interno. Esempio: `.app` nello `style.css` delle attività di White Hat (`wh_password`, …), con `@media (min-width: 900px) and (min-height: 500px)`.
+- **Testo grande:** almeno 16 px, meglio fino a 22 px su computer; nessuna etichetta sotto 0,9 volte il testo base. Un testo piccolo affatica: piuttosto fai scorrere la finestra.
 - Contrasto del testo almeno **4,5:1**; il colore non è mai l'unico segnale (aggiungi testo o icona).
 - Nessun lampeggio oltre 3 volte al secondo.
 - Attacchi **solo simulati**; marchi, siti e persone **inventati** (domini `.example`).
@@ -496,8 +499,9 @@ Da fare a mano, quando l'attività è pronta:
    ```js
    wh_password: ctx => play({ lang: ctx.language, done: !!ctx.save.act.wh_password, nick: ctx.save.nick }),
    ```
-2. `src/data/it.js` ed `en.js`: `act.<id>`, `ency.<id>.title`, `ency.<id>.body` (dal manuale, §5). Per White Hat e Black Hat esistono già.
+2. `src/data/it.js` ed `en.js`: `act.<id>`, `ency.<id>.title`, `ency.<id>.body` (dal manuale, §5); `quest.<id>` (dove andare) e `goal.<id>` (cosa fare), al massimo 64 caratteri: sono l'obiettivo a schermo. Per White Hat e Black Hat esistono già.
 3. `src/logic/progress.js`: per Malware Groove e Red Hat aggiungi l'id ad `ACTIVITIES`. Solo ora: un id senza minigioco blocca il villaggio.
 4. Mappa: oggetto `activity` con quell'`id` (`bh_sqli` usa `terminal`).
 5. Leggi le sezioni 6 e 7 del manuale e prova l'attività dentro il gioco.
 6. `.vercelignore`: escludi `game/src/minigames/*/prova.html`, `MANUALE.md` e i test.
+7. Ada, l'assistente AI: aggiungi i cinque aiuti dell'attività, in italiano e inglese, in `src/data/hints.js`, poi dalla radice `node tools/gen_chat_knowledge.mjs`. Lo script legge le sezioni 1 e 2 del manuale: devono essere aggiornate.

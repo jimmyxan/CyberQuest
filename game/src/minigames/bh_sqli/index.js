@@ -12,7 +12,7 @@ import { CASES, newFinal, nextCase, attempt, openCode, backToPage, judge, choose
 const ID = new URL('.', import.meta.url).pathname.split('/').at(-2);   // nome della cartella
 
 // ---------- non modificare ----------
-export async function play({ lang, done, nick }) {
+export async function play({ lang, done, nick, part = 0, reach = () => {} }) {   // part, reach: aggiunti dal motore
   const root = document.createElement('section');
   root.id = `mg-${ID}`;
   root.tabIndex = -1;
@@ -37,7 +37,7 @@ export async function play({ lang, done, nick }) {
     root.focus();
     return await new Promise((resolve, reject) => {
       finish = resolve;
-      try { start({ root, t: texts[lang], done, nick, finish, signal: end.signal }); } catch (e) { reject(e); }
+      try { start({ root, t: texts[lang], done, nick, part, reach, finish, signal: end.signal }); } catch (e) { reject(e); }
     });
   } finally {
     end.abort();
@@ -63,7 +63,7 @@ const GUARD = 300;                                                // ms in cui s
 const PACE = { sent: 200, inside: 550, data: 450, out: 850, answer: 300, test: 650 };   // ms: arrivo, testo tra virgolette, lettura, uscita, risposta, prova del collaudo
 const COLOR = { data: 'd', end: 'q', cmd: 'c', cut: 'x', bad: 'e' };         // pezzo della query → classe in style.css
 
-function start({ root, t, done, nick, finish, signal }) {
+function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mouse = matchMedia('(hover: hover)').matches;   // con il tocco il focus aprirebbe la tastiera sopra il gioco
   const words = { nick, word: t.word, luna: t.lesson.luna };
@@ -88,7 +88,10 @@ function start({ root, t, done, nick, finish, signal }) {
     if (e.shiftKey ? at <= 0 : at === all.length - 1) { e.preventDefault(); all.at(e.shiftKey ? -1 : 0)?.focus(); }
   });
   // Un pulsante appena tolto si porta via il focus: lo riprende la finestra.
-  const keepFocus = () => { if (!root.contains(document.activeElement)) root.focus(); };
+  // Se invece è in un'altra finestra (la chat di aiuto), va lasciato lì.
+  const away = () => document.activeElement !== document.body && !root.contains(document.activeElement);
+  const focusOn = e => { if (!away()) (e ?? root).focus(); };
+  const keepFocus = () => { if (!root.contains(document.activeElement)) focusOn(); };
 
   // ----- pezzi comuni -----
   const paint = (line, parts) => line.replaceChildren(...parts.map(([k, s]) => (k ? el('span', { class: COLOR[k] }, s) : s)));
@@ -155,7 +158,7 @@ function start({ root, t, done, nick, finish, signal }) {
       el('div', { class: 'msgs' }, ...nodes, el('div', { class: 'row' }, ...buttons)))), buttons.at(-1));
   }
   const chat = () => message(t.chat.title, t.chat.lines.map(x => el('p', {}, say(x))),
-    ...(done ? [button(t.chat.skip, () => cover(null)), button(t.chat.defend, defend), button(t.chat.final, finale)] : []), button(t.chat.go, () => lessons(false), { class: 'go' }));
+    ...(done ? [button(t.chat.skip, () => cover(null))] : []), ...(done || saved >= 1 ? [button(t.chat.defend, defend)] : []), ...(done || saved >= 2 ? [button(t.chat.final, finale)] : []), button(t.chat.go, () => lessons(false), { class: 'go' }));
   const recap = (w, law, label, fn) => message(t.chat.title, [el('h3', {}, w.title), ...w.lines.map(x => el('p', {}, x)), el('p', { class: 'law' }, say(law))], button(label, fn, { class: 'go' }));
 
   // Il riquadro di Iris: che cosa è successo, la richiesta (su smartphone la missione non ci sta) e i pulsanti.
@@ -340,6 +343,7 @@ function start({ root, t, done, nick, finish, signal }) {
   const showTop = w => { if (!w.isConnected) { desk.firstElementChild.replaceWith(w); w.inert = false; } };
 
   function defend() {
+    if (!(saved >= 1)) reach(saved = 1);
     def = newDefence(game);
     setOut(1);
     drawDefence(D.start);
@@ -361,7 +365,7 @@ function start({ root, t, done, nick, finish, signal }) {
 
   function drawCode(finding) {
     const list = source(def.fixes);
-    if (!finding) { drawLines(list.map(x => marked({ ...x, flaw: x.id === FLAW }, (x.fixed ? D.fixedLines : D.lines)[x.id]))); return; }
+    if (!finding) { drawLines(list.map(x => marked({ ...x, flaw: x.id === FLAW }, (x.fixed ? D.fixedLines : D.lines)[x.id]))); lines.scrollTop = (lines.querySelector('.flaw, .fixed')?.offsetTop ?? 0) - lines.offsetTop - 4; return; }
     drawLines(list.map(x => ({ code: x.code, note: tried === x.id && `✗ ${D.lines[x.id]}` })), i => {
       const { id } = list[i], right = pickLine(def, id);
       tried = right ? null : id;
@@ -459,14 +463,14 @@ function start({ root, t, done, nick, finish, signal }) {
     });
     if (good && closing) log.scrollTop = 0;
     drawDefence(good ? D.goals[verdict === 'closed' ? 'close' : 'limit'].done : D.verdicts[verdict], good);
-    (defenceStep(def) ? (chips.querySelector(good ? 'button' : '.run') ?? root) : irisBox.querySelector('.go')).focus();
+    focusOn(defenceStep(def) ? chips.querySelector(good ? 'button' : '.run') : irisBox.querySelector('.go'));
   }
 
   const check = () => {
     if (def.bet === null) return;     // prima la previsione
     browse(x => checkSearch(def, x, t.titles[APOSTROPHE]), r => {
       drawDefence(r.found ? (r.guessed ? D.right : D.wrongBet) + D.goals.check.done : D.retry, r.found);
-      if (r.found) (chips.querySelector('button') ?? root).focus();
+      if (r.found) focusOn(chips.querySelector('button'));
     });
   };
 
@@ -475,6 +479,7 @@ function start({ root, t, done, nick, finish, signal }) {
   let shopfront = null;               // la pagina del caso in corso
 
   function finale() {
+    if (!(saved >= 2)) reach(saved = 2);
     fin = newFinal(Object.fromEntries(CASES.map(c => [c.id, F.cases[c.id].titles])));
     openCase();
   }
@@ -582,7 +587,7 @@ function start({ root, t, done, nick, finish, signal }) {
     const w = F.cases[fin.c.id], good = runCase(fin);
     await replay(fin.results, x => w.tests[x.id].name, x => (x.ok ? '✓ ' : '✗ ') + w.tests[x.id][x.hit ? 'hit' : 'miss']);
     drawFinal(good ? w.solved : fin.fix ? w.fixes[fin.fix].bad : F.none, good);
-    (good ? irisBox.querySelector('.go') : chips.querySelector('.run')).focus();
+    focusOn(good ? irisBox.querySelector('.go') : chips.querySelector('.run'));
   }
   function finalHelp() { if (busy || !F.cases[fin.c.id].hints[fin.step]) return; if (!fin.hint) moreFinalHint(fin); hinting = true; drawFinal(); }
 

@@ -67,7 +67,7 @@ Ogni scelta sbagliata mostra una spiegazione, toglie 15 s (compare «−15 s» a
 - **Nome:** Risposta all'incidente / Incident response
 - **Voce dell'Enciclopedia:**
   - già in `src/data/it.js` ed `en.js`, chiavi `ency.rh_incident.*` (al massimo 60 parole).
-- **Dove è nella mappa:** `redhat`, punto `activity` davanti all'edificio dei generatori a est (5424, 3300), il «deposito server». È lontano dal laboratorio di `rh_packets`, così la corsa con l'allarme ha senso. La posizione è provvisoria (CLAUDE.md §11).
+- **Dove è nella mappa:** `house_rh_serverdepot`, l'interno del «deposito server» (l'edificio a est di `redhat`): punto `activity` davanti al banco di controllo, in fondo alla sala. È lontano dal laboratorio di `rh_packets`, così la corsa con l'allarme ha senso.
 - **Motore:** il parametro `timer` è il countdown dell'allarme (`src/ui/alarm.js`, `alarmTimer()`), così errori e tempo valgono anche fuori dalla finestra. Sirena, countdown sulla mappa e spegnimento li fa il motore. Senza timer l'attività funziona da sola.
 - **Crediti:** nessun materiale di terzi. Lo scudo dell'icona è disegnato in SVG.
 

@@ -1,8 +1,8 @@
 # Manuale: SQL injection (`bh_sqli`)
 
 - **Autore:** modugnoclaudio (scritto con Claude Code)
-- **Stato:** completa: attacco, difesa e prova finale. Non ancora provata su uno smartphone vero
-- **Aggiornato il:** 2026-12-24
+- **Stato:** completa e collegata al gioco: attacco, difesa e prova finale. Non ancora provata su uno smartphone vero
+- **Aggiornato il:** 2026-12-25
 - **Specifica:** `docs/blackhat_sqli.md`
 
 ## 1. In breve
@@ -18,7 +18,7 @@ Il giocatore impara i comandi principali di SQL accendendoli uno alla volta, poi
 7. **Parte 3, prova finale**, 3 casi: prova la pagina, *Guarda il codice*, scegli la riga con il difetto o *La pagina è a posto*, poi, se serve, una correzione su tre e *Rilancia gli attacchi*.
 8. *Avanti* → riepilogo → *Torna al gioco*: `play` restituisce `true`.
 
-Una ricerca sbagliata ha sempre una spiegazione e non costa nulla. *Aiuto* dà due indizi e poi la soluzione.
+Una ricerca sbagliata ha sempre una spiegazione e non costa nulla. *Indizio* dà due indizi e poi la soluzione. Chi esce dalla difesa o dalla prova finale, quando torna può riprendere da lì.
 
 **Soluzione completa**. Parte 1: `Mappe` · `'` · `' --` · `' UNION SELECT 1, 2 --` · `' UNION SELECT name, email FROM staff --`. In inglese la prima è `Maps`. L'ultima, da sola, completa tutta la parte 1. Parte 2: riga 3 (`const query`) · *Query parametrizzata*, *Rilancia gli attacchi* · una previsione qualsiasi, poi `L'isola` (in inglese `sailor's`) · *Permessi minimi*, *Rilancia gli attacchi*. Parte 3: palestra, `sara@vega.example' --` nel campo Email, riga 2, *Tutto a parte* · biblioteca, `' --`, *La pagina è a posto* · mercatino, `cost`, riga 2, *Solo scelte ammesse*.
 
@@ -52,17 +52,16 @@ Per aggiungere un obiettivo: una voce in `GOALS` (la funzione `ok` guarda le rig
   - IT: Succede quando un sito incolla il testo dell'utente dentro una query: un dato può diventare un comando e aprire accessi o tabelle riservate. La difesa principale è la query parametrizzata, che tiene separati comandi e dati. I permessi minimi limitano i danni. Si prova solo con un'autorizzazione.
   - EN: It happens when a site pastes user text into a query: data can become a command and open up accounts or private tables. The main defence is the parameterised query, which keeps commands and data apart. Least privilege limits the damage. Only test with permission.
 - **Dove metterla nella mappa:** interno `house_bh_sqli`, già su `main`: Iris e il terminale (oggetto `terminal`) sono lì.
-- **Richieste al motore:** facoltativa: usare il campo `sqli` del salvataggio per ricordare che l'attacco è finito. Per ora chi esce prima della fine riparte dall'inizio.
+- **Dal motore:** `part` (ultima parte raggiunta: 1 = difesa, 2 = prova finale) e `reach(part)`, che la salva nel campo `sqli` (`{ part }`). Sono facoltativi: senza, si riparte dall'inizio.
 - **Crediti:** nessun materiale di terzi.
 
 ## 6. ⚠️ Attenzione
 | Gravità | Problema | Dove | Come riprodurlo | Idea per risolverlo |
 |---|---|---|---|---|
-| media | Chi esce durante la difesa o la prova finale ricomincia dall'inizio | motore | uscire nella parte 2 o 3 | campo `sqli` (§5) |
 | bassa | Su smartphone il codice della ricerca supera la finestra di 10–60 px e scorre | `style.css` | 844 × 390, parti 2 e 3 | accorciare le spiegazioni delle righe |
 | media | In orizzontale la tastiera dello smartphone può coprire quasi tutto lo schermo | casella del sito | toccare la casella su un telefono | i pezzi pronti bastano per ogni obiettivo; da vedere su un telefono vero |
 | media | A 390 × 844 (telefono in verticale) il PC non ci sta | `style.css` | finestra 390 × 844 | il gioco in verticale chiede di ruotare il telefono |
-| bassa | Su finestre basse (sotto circa 680 px) la colonna della missione può scorrere | `style.css` | 1280 × 620 | accorciare le richieste |
+| bassa | Su finestre da computer basse (sotto circa 700 px) la colonna della missione può scorrere | `style.css` | 1280 × 600 | accorciare le richieste |
 | bassa | Alcuni errori rari hanno parole diverse da SQLite | `sql.js` | vedi specifica, §4 | non incide sul gioco |
 
 ## 7. Da completare
@@ -95,3 +94,4 @@ Prove fatte con Chromium, in automatico, il 2026-12-24 da Claude Code.
 | 7. Solo tastiera | ✅ | dall'inizio alla fine |
 | 8. 844 × 390 | ✅ | solo tocco, con i pezzi pronti; emulato, non su un telefono vero |
 | 9. Clic veloci | ✅ | clic doppi casuali per 14 s dall'inizio, dalla difesa e dalla prova finale, nessun errore |
+| 10. Nel gioco vero (2026-12-25) | ✅ | dal terminale alla fine, 12 misure da 667 × 375 a 2560 × 1440, touch e mouse, italiano o inglese; uscita e ripresa; chat di Ada aperta sopra |

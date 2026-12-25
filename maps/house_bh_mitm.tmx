@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="14" height="11" tilewidth="48" tileheight="48" infinite="0" nextlayerid="9" nextobjectid="18">
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="24" height="13" tilewidth="48" tileheight="48" infinite="0" nextlayerid="9" nextobjectid="40">
  <properties>
   <property name="title" value="Data Bar"/>
   <property name="village" value="blackhat"/>
@@ -7,106 +7,158 @@
   <property name="viewHeight" type="int" value="540"/>
  </properties>
  <tileset firstgid="1" source="tilesets/house_bh_mitm_props.tsx"/>
- <layer id="1" name="floor" width="14" height="11">
+ <layer id="1" name="floor" width="24" height="13">
   <data encoding="csv">
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,1,2,2,2,2,2,3,4,4,4,4,5,0,
-0,6,7,7,7,7,7,7,7,7,7,7,8,0,
-0,6,7,7,7,7,7,7,7,7,7,7,8,0,
-0,6,7,9,10,10,11,7,7,7,7,7,8,0,
-0,6,7,12,13,13,14,7,7,7,7,7,8,0,
-0,6,7,15,16,16,17,7,7,7,7,7,8,0,
-0,18,19,19,19,19,20,21,19,19,19,19,22,0,
-0,0,0,0,0,0,6,8,0,0,0,0,0,0
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,1,2,2,2,2,2,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,5,0,
+0,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,0,
+0,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,0,
+0,6,7,7,9,10,10,11,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,0,
+0,6,7,7,12,13,13,14,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,0,
+0,6,7,7,15,16,16,17,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,0,
+0,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,0,
+0,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,0,
+0,18,19,19,19,19,19,19,19,19,19,20,21,19,19,19,19,19,19,19,19,19,22,0,
+0,0,0,0,0,0,0,0,0,0,0,6,8,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <layer id="2" name="walls" width="14" height="11">
+ <layer id="2" name="walls" width="24" height="13">
   <data encoding="csv">
-23,24,24,24,24,24,24,24,24,24,24,24,24,25,
-26,27,28,29,30,31,32,32,32,33,34,35,36,37,
-26,38,39,40,41,42,43,44,45,46,44,44,47,37,
-26,0,0,0,0,0,0,0,0,0,0,0,0,37,
-26,0,0,0,0,0,0,0,0,0,0,0,0,37,
-26,0,0,0,0,0,0,0,0,0,0,0,0,37,
-26,0,0,0,0,0,0,0,0,0,0,0,0,37,
-26,0,0,0,0,0,0,0,0,0,0,0,0,37,
-26,0,0,0,0,0,0,0,0,0,0,0,0,37,
-26,0,0,0,0,0,0,0,0,0,0,0,0,37,
-48,49,49,49,49,50,0,0,51,49,49,49,49,52
+23,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,25,
+26,27,28,29,30,31,32,32,32,32,33,32,32,34,35,32,32,36,37,38,32,39,40,41,
+26,42,43,44,45,46,47,48,49,48,50,48,48,48,48,48,48,51,48,48,48,52,53,41,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,41,
+54,55,55,55,55,55,55,55,55,55,56,0,0,57,55,55,55,55,55,55,55,55,55,58
 </data>
  </layer>
- <layer id="3" name="furniture" width="14" height="11">
+ <layer id="3" name="furniture" width="24" height="13">
   <data encoding="csv">
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,53,54,55,56,57,0,
-0,58,59,60,61,62,63,0,64,65,66,67,68,0,
-0,0,0,0,0,0,0,0,0,69,70,71,72,0,
-0,73,74,0,75,76,0,0,0,77,78,0,0,0,
-0,79,80,0,81,82,0,0,0,83,84,0,0,0,
-0,85,86,0,0,0,0,0,0,87,88,0,89,0,
-0,90,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,59,0,0,0,60,61,62,63,0,0,64,65,66,67,0,0,
+0,68,69,70,71,72,73,0,74,0,0,0,75,76,77,78,0,0,79,80,81,82,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,83,84,85,86,0,0,87,88,89,90,0,0,
+0,0,0,0,0,91,92,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,93,0,
+0,0,0,0,0,94,95,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,96,97,0,0,0,0,0,0,0,0,0,0,0,98,99,0,0,0,97,98,0,0,0,
+0,100,101,0,0,0,0,0,0,0,0,0,0,0,102,103,0,0,0,104,105,0,0,0,
+0,106,107,0,0,0,0,0,0,0,0,0,0,0,108,109,0,0,0,110,111,0,0,0,
+0,112,0,0,0,0,0,0,0,113,0,0,0,0,0,0,0,0,0,0,0,0,114,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
- <layer id="4" name="above" width="14" height="11">
+ <layer id="4" name="above" width="24" height="13">
   <data encoding="csv">
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,91,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,115,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,116,0,0,0,0,0,0,0,0,0,0,0,0,117,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
  <objectgroup id="5" name="collisions">
-  <object id="1" x="0" y="0" width="672" height="144"/>
-  <object id="2" x="0" y="144" width="48" height="384"/>
-  <object id="3" x="384" y="144" width="288" height="96"/>
-  <object id="4" x="48" y="192" width="288" height="48"/>
-  <object id="5" x="432" y="240" width="240" height="48"/>
-  <object id="6" x="48" y="288" width="96" height="144"/>
-  <object id="7" x="192" y="288" width="96" height="96"/>
-  <object id="8" x="432" y="288" width="96" height="144"/>
-  <object id="9" x="624" y="288" width="48" height="240"/>
-  <object id="10" x="576" y="384" width="48" height="48"/>
-  <object id="11" x="48" y="432" width="48" height="96"/>
-  <object id="12" x="96" y="480" width="192" height="48"/>
-  <object id="13" x="384" y="480" width="240" height="48"/>
+  <object id="1" x="0" y="0" width="1152" height="144"/>
+  <object id="2" x="0" y="144" width="48" height="480"/>
+  <object id="3" x="1104" y="144" width="48" height="480"/>
+  <object id="4" x="48" y="576" width="480" height="48"/>
+  <object id="5" x="624" y="576" width="480" height="48"/>
+  <object id="18" x="51" y="200" width="90" height="22"/>
+  <object id="19" x="147" y="200" width="90" height="22"/>
+  <object id="20" x="243" y="200" width="90" height="22"/>
+  <object id="21" x="387" y="144" width="42" height="92"/>
+  <object id="22" x="583" y="144" width="178" height="118"/>
+  <object id="23" x="871" y="144" width="178" height="118"/>
+  <object id="24" x="243" y="318" width="90" height="60"/>
+  <object id="27" x="51" y="450" width="90" height="70"/>
+  <object id="30" x="675" y="450" width="90" height="70"/>
+  <object id="33" x="915" y="450" width="90" height="70"/>
+  <object id="36" x="1059" y="297" width="42" height="35"/>
+  <object id="37" x="1059" y="537" width="42" height="35"/>
+  <object id="38" x="435" y="537" width="42" height="35"/>
+  <object id="39" x="52" y="537" width="39" height="35"/>
  </objectgroup>
  <objectgroup id="6" name="spawn">
-  <object id="14" name="default" type="player" x="336" y="456">
+  <object id="6" name="default" type="player" x="576" y="552">
    <properties>
     <property name="id" value="default"/>
    </properties>
    <point/>
   </object>
-  <object id="15" name="Bruno" type="npc" x="360" y="168">
+  <object id="7" name="Bruno" type="npc" x="192" y="188">
    <properties>
-    <property name="sprite" value="npc_segnaposto"/>
+    <property name="sprite" value="npc_barista"/>
     <property name="gender" value="m"/>
-    <property name="story" type="bool" value="True"/>
+    <property name="story" type="bool" value="true"/>
+    <property name="dir" value="down"/>
     <property name="lines" value="Benvenuto al Data Bar! Sono Bruno, il gestore.|Il Wi-Fi qui e' gratis, ed e' proprio questo che mi preoccupa: chiunque puo' creare una rete con lo stesso nome della mia.|Ti autorizzo a provare un attacco man in the middle sulla rete di prova. Il telefono di prova e' sul tavolino accanto al bancone.|E' tutto simulato: si prova solo con il telefono di prova e con il mio collega Teo, mai con i clienti veri."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="8" name="Gaia" type="npc" x="552" y="360">
+   <properties>
+    <property name="sprite" value="npc_bh_cliente1"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="Vengo qui per il Wi-Fi gratis. Il caffè è una scusa.|Oggi vedo due reti con lo stesso nome. Strano, no?"/>
+    <property name="hp" type="int" value="3"/>
+    <property name="wander" type="int" value="900"/>
+    <property name="angry" value="Ma sei fuori? Mi hai fatto cadere il telefono!"/>
+    <property name="tip" value="Sulle reti pubbliche non entrare in banca e non scrivere password importanti."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="9" name="Olmo" type="npc" x="840" y="355">
+   <properties>
+    <property name="sprite" value="npc_bh_cliente2"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Il panino digitale non sazia, ma almeno è bello da vedere.|Bruno mi ha detto il nome giusto della rete. Conviene sempre chiederlo."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="wander" type="int" value="900"/>
+    <property name="angry" value="Giù le mani dal mio panino!"/>
+    <property name="tip" value="Prima di collegarti, chiedi al personale il nome esatto della rete."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="10" name="Tilde" type="npc" x="408" y="312">
+   <properties>
+    <property name="sprite" value="npc_bh_cliente3"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="Cerco un tavolo con una presa. Missione impossibile.|Il mio telefono si collega da solo a ogni rete che ha già visto. L’ho appena disattivato."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="wander" type="int" value="900"/>
+    <property name="sit" type="bool" value="false"/>
+    <property name="angry" value="Guarda dove vai!"/>
+    <property name="tip" value="Disattiva la connessione automatica al Wi-Fi: il telefono potrebbe fidarsi di una rete finta."/>
    </properties>
    <point/>
   </object>
  </objectgroup>
  <objectgroup id="7" name="interactive">
-  <object id="16" name="bh_mitm" type="activity" x="240" y="384">
+  <object id="11" name="bh_mitm" type="activity" x="288" y="384">
    <properties>
     <property name="id" value="bh_mitm"/>
    </properties>
    <point/>
   </object>
-  <object id="17" name="exit_bh_mitm" type="exit" x="288" y="480" width="96" height="48">
+  <object id="12" name="exit_bh_mitm" type="exit" x="528" y="576" width="96" height="48">
    <properties>
     <property name="id" value="exit_bh_mitm"/>
     <property name="targetMap" value="blackhat"/>
@@ -115,5 +167,76 @@
   </object>
  </objectgroup>
  <objectgroup id="8" name="objects">
+  <object id="13" name="neon" type="anim" x="96" y="48" width="192" height="48">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+  <object id="14" name="neon" type="anim" x="480" y="48" width="48" height="96">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+  <object id="15" name="neon" type="anim" x="816" y="48" width="48" height="96">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+  <object id="16" name="neon" type="anim" x="1008" y="48" width="48" height="96">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+  <object id="17" name="holo" type="anim" x="240" y="96" width="96" height="48">
+   <properties>
+    <property name="kind" value="holo"/>
+   </properties>
+  </object>
+  <object id="25" name="seat" type="seat" x="72" y="429">
+   <properties>
+    <property name="dir" value="down"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="26" name="seat" type="seat" x="120" y="429">
+   <properties>
+    <property name="dir" value="down"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="28" name="seat" type="seat" x="696" y="429">
+   <properties>
+    <property name="dir" value="down"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="29" name="seat" type="seat" x="744" y="429">
+   <properties>
+    <property name="dir" value="down"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="31" name="seat" type="seat" x="936" y="429">
+   <properties>
+    <property name="dir" value="down"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="32" name="seat" type="seat" x="984" y="429">
+   <properties>
+    <property name="dir" value="down"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="34" name="holo" type="anim" x="48" y="432" width="96" height="48">
+   <properties>
+    <property name="kind" value="holo"/>
+   </properties>
+  </object>
+  <object id="35" name="holo" type="anim" x="912" y="432" width="96" height="48">
+   <properties>
+    <property name="kind" value="holo"/>
+   </properties>
+  </object>
  </objectgroup>
 </map>

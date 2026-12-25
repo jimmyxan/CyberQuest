@@ -98,7 +98,7 @@
 
 /* scena: posizioni in %, si adatta alla larghezza */
 #mg-wh_protocols .scene { position: relative; width: 100%; overflow: hidden;   /* alta quanto lo spazio libero: niente scorrimento su computer */
-  height: clamp(220px, calc(100dvh - 330px), 460px);
+  height: clamp(220px, calc(100dvh - 330px - var(--goal, 0px)), 460px);
   background: var(--bg); border: 2px solid var(--line); border-radius: 4px; font-size: .95em; }
 #mg-wh_protocols .wire { position: absolute; border-top: 3px dashed var(--line); }
 #mg-wh_protocols .wire.diag { transform-origin: left; transform: rotate(17deg); width: 66%; }

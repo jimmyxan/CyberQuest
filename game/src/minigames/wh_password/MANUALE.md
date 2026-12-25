@@ -46,7 +46,7 @@ Si sbaglia scrivendo una password debole o media: si ricevono consigli e si ripr
 - **Voce dell'Enciclopedia** (testo della spec, già usato come riepilogo in `texts.js` → `summary`). Diverso da quello attuale di `it.js`/`en.js`: da sostituire.
   - IT: Un attaccante può provare miliardi di password al secondo. Ogni carattere in più moltiplica le combinazioni da provare: per questo conta soprattutto la lunghezza, insieme a maiuscole, cifre e simboli. Le password comuni e le sequenze come 1234 si violano subito. Usa almeno 12 caratteri o una passphrase, una password diversa per ogni servizio e un password manager.
   - EN: An attacker can try billions of passwords per second. Every extra character multiplies the combinations to try: that is why length matters most, together with uppercase letters, digits and symbols. Common passwords and sequences like 1234 are cracked at once. Use at least 12 characters or a passphrase, a different password for every service and a password manager.
-- **Dove metterla nella mappa:** un edificio "portale/sportello" di White Hat, `activity` su un computer.
+- **Dove è nella mappa:** dentro il Centro Password (`house_wh_password`, nord-ovest di White Hat), `activity` davanti al computer.
 - **Richieste al motore:** nessuna.
 - **Crediti:** nessun materiale di terzi.
 

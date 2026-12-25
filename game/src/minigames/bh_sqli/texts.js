@@ -5,7 +5,7 @@ export default {
     place: 'Black Hat · Banca dati DATA',
     exit: '✕ Esci',
     commands: '📖 Comandi',
-    help: '💡 Aiuto',
+    help: '💡 Indizio',
     iris: 'Iris: ',
     pc: 'Il PC',
     chat: {
@@ -256,7 +256,7 @@ export default {
     place: 'Black Hat · DATA database',
     exit: '✕ Exit',
     commands: '📖 Commands',
-    help: '💡 Help',
+    help: '💡 Hint',
     iris: 'Iris: ',
     pc: 'The PC',
     chat: {
