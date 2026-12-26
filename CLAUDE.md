@@ -46,7 +46,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 | White Hat | `whitehat` | difesa e buone pratiche | quartiere moderno, chiaro e ordinato | `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` (notifica sul telefono, non sulla mappa) |
 | Black Hat | `blackhat` | attacchi simulati | quartiere notturno, cyberpunk, neon | `bh_ssh`, `bh_mitm`, `bh_dos`, `bh_phishing`, `bh_sqli` (SQL injection, oggetto `terminal`) |
 | Malware Groove | `malwaregroove` | tipi di malware | foresta | `mg_trojan`, `mg_adware`, `mg_ransomware`, `mg_botnet`, `mg_worm`. Il podio dei malware (`house_mg_podio`) è una visita facoltativa, non un'attività |
-| Red Hat | `redhat` | investigazione e risposta agli incidenti | centro investigativo | `rh_packets` (analisi dei pacchetti), analisi dei log (id da definire), `rh_incident` (risposta all'incidente, con l'allarme) |
+| Red Hat | `redhat` | investigazione e risposta agli incidenti | centro investigativo | `rh_osint` (indagine OSINT), `rh_packets` (analisi dei pacchetti), analisi dei log (id da definire), `rh_incident` (risposta all'incidente, con l'allarme) |
 
 **Elementi presenti in tutto il gioco**
 - **Mirtilla, l'NPC del phishing:** propone una sfida di riconoscimento del phishing per villaggio, obbligatoria (RF-7): `ph_whitehat`, `ph_blackhat`, `ph_malwaregroove`, `ph_redhat`. Non sta in un punto della mappa: raggiunge lei il giocatore (§6.7). Nel codice è `phishingNpc`; specifica in `docs/phishing_mirtilla.md`.
@@ -142,10 +142,11 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 ├── assets/             asset del gioco (fuori da Git, dalla cartella condivisa, tranne gli atlanti: §6.1)
 │   ├── tilesets/       immagini dei tileset, con il nome del tileset di Tiled
 │   ├── characters/     personaggi, in versione 48 e 32 (§7.2)
-│   └── objects/        oggetti animati delle mappe (§8.3, `anim`)
+│   ├── objects/        oggetti animati delle mappe (§8.3, `anim`)
+│   └── osint/          foto e video di `rh_osint`, ridotti da `foto_OSINT/`
 ├── maps/               mappe: <nome>.tmj (letto dal gioco), <nome>.tmx (da aprire in Tiled)
 │   └── tilesets/       tileset esterni .tsx usati dai .tmx
-├── tools/              script Python: check_map.py (controllo delle mappe), gen_<villaggio>_map.py e gen_<villaggio>_interiors.py (generatori), gen_characters.py (NPC), gen_objects.py (oggetti animati e uccelli), own_art.py, cyberlab_art.py, hq_art.py, temple_art.py e ruins_art.py (oggetti disegnati da noi), compact_tilesets.py (fogli compatti, §7.4)
+├── tools/              script Python: check_map.py (controllo delle mappe), gen_<villaggio>_map.py e gen_<villaggio>_interiors.py (generatori), gen_characters.py (NPC), gen_objects.py (oggetti animati e uccelli), own_art.py, cyberlab_art.py, hq_art.py, temple_art.py e ruins_art.py (oggetti disegnati da noi), compact_tilesets.py (fogli compatti, §7.4), gen_osint_photos.py (foto e video di `rh_osint`)
 ├── <pack originali>/   come scaricati (fuori da Git e da Vercel): li usano solo gli script
 ├── docs/               requisiti, specifiche dei minigiochi
 └── game/
@@ -175,6 +176,7 @@ modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/
 Modern tiles_Free/
+foto_OSINT/
 tools/preview/
 
 # Copie e anteprime con grafica dei pack
@@ -208,6 +210,7 @@ modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/
 Modern tiles_Free/
+foto_OSINT/
 To_Send/
 doc/
 maps/*_preview.png
@@ -490,7 +493,7 @@ Sono NPC della storia (`story = true`) Mirtilla, l'NPC assistente, gli NPC che a
 | `wardrobe` | punto | `wardrobe` | — | armadio per cambiare aspetto |
 | `sign` | punto, alla base del cartello | libero | `text` (in italiano) | cartello: il tasto azione vicino al punto mostra il testo |
 | `door` | rettangolo | libero | `targetMap` (mappa), `targetSpawn` (`id` dello spawn di arrivo) | ingresso di un edificio. Il rettangolo coincide con la **porta disegnata** (centro e larghezza), con la base sul bordo del muro: si entra andando verso l'alto lì davanti, con mezza tile di margine ai lati e sotto (`DOOR_SLACK`). Può stare sopra la collisione della facciata: il gioco apre lì un varco (`openDoors` in `src/logic/tiled.js`) |
-| `exit` | rettangolo | libero | `targetMap`, `targetSpawn` | uscita di un interno. Andando verso il basso si esce anche accanto, fino a una tile ai lati (`EXIT_SLACK`), pure camminando contro il muro |
+| `exit` | rettangolo | libero | `targetMap`, `targetSpawn` | uscita di un interno. Andando verso il basso si esce anche accanto, fino a una tile ai lati (`EXIT_SLACK`), pure camminando contro il muro. Con tocca e vai si esce solo se si tocca l'uscita |
 | `portal` | rettangolo, al bordo della mappa | libero | `targetMap`, `targetSpawn` | passaggio verso un altro villaggio (strada, ponte, cancello). Il passaggio verso il villaggio **successivo** resta chiuso finché il villaggio corrente non è completato e in quel caso mostra le sfide mancanti (RF-2.3); quello verso il villaggio **precedente** è sempre aperto. Il gioco ricava la direzione dall'ordine dei villaggi (§1) |
 
 Ogni id di attività compare **una volta sola** in tutte le mappe.
@@ -584,7 +587,7 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 
 - Malware Groove: la mappa non ha il passaggio di ritorno verso Black Hat.
 - Id dell'analisi dei log di Red Hat: arriverà con la specifica.
-- Red Hat: la mappa attuale è un campo militare con 6 edifici per le attività, mentre il §1 prevede un centro investigativo con 3 attività. Va deciso come allinearli.
+- Red Hat: la mappa attuale è un campo militare con 6 edifici per le attività, mentre il §1 prevede un centro investigativo con 4 attività. Va deciso come allinearli.
 - Asset pack definitivo: nomi dei tileset e dei personaggi in `assets.config.js`; conferma del pack principale di White Hat, Black Hat e Malware Groove (§7.2).
 - Character Generator di LimeZu: è un prodotto separato (nel progetto ci sono solo gli add-on) e serve per esportare i personaggi a 48 e a 32.
 - Velocità del personaggio nelle mappe a 32: uguale in tile al secondo (stessi tempi di percorrenza) oppure ridotta in proporzione. Da decidere dopo una prova.

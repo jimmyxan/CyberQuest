@@ -11,6 +11,7 @@ const TS = '../assets/tilesets/';
 const CH = '../assets/characters/';
 
 // Immagini (tileset e sfondi), per nome logico.
+const OS = '../assets/osint/';
 export const ASSETS = {
   tileset_me_terrains: TS + 'me_terrains.png',
   tileset_me_city_terrains: TS + 'me_city_terrains.png',
@@ -50,6 +51,30 @@ export const ASSETS = {
   anim_brazier: '../assets/objects/brazier.png',
   anim_crow: '../assets/objects/crow.png',
   anim_pigeon: '../assets/objects/pigeon.png',
+  // foto e video dell'indagine rh_osint (tools/gen_osint_photos.py): quelli che mancano restano disegni
+  osint_avatar_bar: OS + 'avatar_bar.jpg',
+  osint_avatar_dax: OS + 'avatar_dax.jpg',
+  osint_avatar_giada: OS + 'avatar_giada.jpg',
+  osint_avatar_leo: OS + 'avatar_leo.jpg',
+  osint_avatar_marti: OS + 'avatar_marti.jpg',
+  osint_avatar_sosia1: OS + 'avatar_sosia1.jpg',
+  osint_avatar_sosia2: OS + 'avatar_sosia2.jpg',
+  osint_cctv: OS + 'cctv.mp4',
+  osint_dax_compleanno: OS + 'dax_compleanno.jpg',
+  osint_frame: OS + 'frame.jpg',
+  osint_post_cocktail: OS + 'post_cocktail.jpg',
+  osint_post_counter: OS + 'post_counter.jpg',
+  osint_post_gig: OS + 'post_gig.jpg',
+  osint_post_gruppo: OS + 'post_gruppo.jpg',
+  osint_post_jacket: OS + 'post_jacket.jpg',
+  osint_post_night: OS + 'post_night.jpg',
+  osint_post_old: OS + 'post_old.jpg',
+  osint_post_open: OS + 'post_open.jpg',
+  osint_post_plate: OS + 'post_plate.jpg',
+  osint_post_sea: OS + 'post_sea.jpg',
+  osint_post_selfie: OS + 'post_selfie.jpg',
+  osint_post_s_music: OS + 'storia_musica.jpg',
+  osint_post_band: OS + 'storia_musica.jpg',             // stessa serata, stessa foto
   wallpaper_adware: '../assets/wallpapers/bliss.jpg',     // sfondo del desktop in mg_adware e mg_ransomware
 };
 

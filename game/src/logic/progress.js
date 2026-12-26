@@ -12,7 +12,7 @@ export const ACTIVITIES = {
   whitehat: ['wh_password', 'wh_crypto', 'wh_protocols', 'wh_2fa', phishingOf('whitehat')],
   blackhat: ['bh_ssh', 'bh_mitm', 'bh_dos', 'bh_phishing', 'bh_sqli', phishingOf('blackhat')],
   malwaregroove: ['mg_trojan', 'mg_adware', 'mg_ransomware', 'mg_botnet', 'mg_worm', phishingOf('malwaregroove')],
-  redhat: ['rh_packets', 'rh_incident', phishingOf('redhat')],
+  redhat: ['rh_osint', 'rh_packets', 'rh_incident', phishingOf('redhat')],
 };
 
 // Attività avviata dall'oggetto `terminal` (SQL injection).

@@ -36,6 +36,7 @@ export function startAlarm(force = false) {
   $('alarm').hidden = $('countdown').hidden = false;
   tick();
   interval = setInterval(tick, TICK_MS);
+  ctx.emit('alarm');                                      // l'obiettivo cambia (ui/quest.js)
   ctx.notify({ key: 'alarm', ref: ALARM.activity });
   say({ name: ctx.t('alarm.who'), lines: ctx.t('alarm.lines').split('|') });
 }

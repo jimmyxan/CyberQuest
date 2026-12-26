@@ -123,6 +123,18 @@ export const HINTS = {
       'Look for a process that uses a lot of CPU and has an unverified publisher.',
       'In Task Manager choose svcupdate.exe, press End process and then End. Open the antivirus, run the Full scan and press Remove all.'],
   },
+  rh_osint: {
+    it: ['A Red Hat, nel laboratorio cyber: alla postazione con il grande schermo, a sinistra.',
+      'Segui i 6 passi della Guida sul telefono: identikit, foto della serata, profilo, nome utente, email, rapporto.',
+      'Tre tratti lo distinguono anche con altri vestiti: capelli ossigenati, orecchino e neo sulla guancia. Cercali nelle foto dei clienti che hanno taggato il bar, sabato 12 dicembre prima delle 23:41.',
+      'Un nome utente e un\'email ripetuti su più siti portano alla stessa persona. Attenzione agli omonimi: conta ciò che torna più volte.',
+      'Su Snapmatic: profilo del bar, scheda delle foto taggate, foto di gruppo di Giada; poi i suoi seguiti: nottambulo_dax. In Peregram /search user nottambulo_dax, email dax.notturno@postalibera.example; /search email con quell\'indirizzo, poi dario.velmonti14. Conferma: il post del 14 marzo. Nel Rapporto scrivi Dario Velmonti e scegli Consegnarlo alla polizia.'],
+    en: ['In Red Hat, in the cyber lab: at the desk with the wide screen, on the left.',
+      'Follow the 6 steps in the Guide on the phone: description, photo of the evening, profile, username, email, report.',
+      'Three features set him apart even in other clothes: bleached hair, earring and a mole on his cheek. Look for them in the photos by customers who tagged the bar, Saturday 12 December before 23:41.',
+      'A username and an email reused on several sites lead to the same person. Beware of namesakes: what repeats is what counts.',
+      'On Snapmatic: the bar\'s profile, tagged photos tab, Giada\'s group photo; then the accounts she follows: nottambulo_dax. In Peregram /search user nottambulo_dax, email dax.notturno@postalibera.example; /search email with that address, then dario.velmonti14. Confirmation: the 14 March post. In the Report write Dario Velmonti and choose Hand it to the police.'],
+  },
   rh_packets: {
     it: ['A Red Hat, nel laboratorio cyber.',
       'Segui i 5 passi della Guida: dal DNS al pacchetto sospetto, poi decifralo e leggi cosa è uscito.',

@@ -1,5 +1,7 @@
 # Piano: indagine OSINT per Red Hat (`rh_osint`)
 
+> **Realizzato il 2026-12-26.** Fanno fede `docs/redhat_osint.md` e il `MANUALE.md` in `game/src/minigames/rh_osint/`. Restano da fare le foto e il video (§7).
+
 **In breve:** da un video di sorveglianza a un nome e cognome, usando solo fonti pubbliche. Tutto si svolge sul telefono del gioco, mostrato in grande. 6 passi guidati da Ada, circa 8–10 minuti, senza tempo limite né penalità.
 
 > **`rh_osint` è un'attività a sé:** sta nella sua cartella, separata da `mg_trojan`, e si prova per intero con `prova.html`, senza il motore. L'integrazione (§8, punto 5) viene dopo. Istruzioni e autotest con Playwright: `INIZIA_DA_QUI_OSINT.md`.
@@ -117,6 +119,8 @@ Ogni passo ha un obiettivo, 3 suggerimenti gratuiti (il terzo evidenzia l'elemen
 - *Esci* sempre visibile. Esc chiude prima la foto aperta, poi l'attività.
 
 ## 7. File che prepari tu (in `assets/osint/`)
+> **Superato:** l'aspetto del ragazzo e i nomi dei file sono cambiati. Usa `docs/prompt_immagini_osint.md`.
+
 **Aspetto fisso del ragazzo, da ripetere in ogni prompt**
 > Fictional 22-year-old Italian man, short bleached blond hair with dark roots, small silver hoop earring in left ear, olive green bomber jacket with a yellow lightning bolt patch on the chest.
 

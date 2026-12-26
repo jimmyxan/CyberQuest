@@ -319,12 +319,36 @@ Stato del motore all'inizio del diario.
 - **File:** `src/minigames/bh_mitm/` (`index.js`, `style.css`, `texts.js`, `logic.js`, test, manuale), `index.html`, `src/scenes/mirtilla.js`, `src/logic/mirtilla.js`, `game.config.js`, `it.js`, `en.js`, `docs/phishing_mirtilla.md`, `docs/chatbot_base.md`, `api/_knowledge.mjs`; CLAUDE.md §6.7 e §8.3.
 - **Aperto:** la sfida di Mirtilla non si può più rigiocare; mai provato su smartphone vero.
 
+## 2026-12-26 – Indagine OSINT (`rh_osint`)
+- **Cosa:** realizzata e collegata al gioco l'attività del piano `docs/piano_rh_osint.md`: dal video di una telecamera a un nome, con un telefono come quello del gioco (Fascicolo, Snapmatic, Peregram con il bot Sherlock). Si avvia dalla postazione degli analisti in `house_rh_cyberlab`. Foto e video sono disegni, finché non arrivano i file veri.
+- **Red Hat ora richiede anche `rh_osint`:** chi aveva già finito il villaggio deve farla.
+- **Motore:** con l'allarme acceso l'obiettivo indica il deposito server anche dentro il laboratorio (`ui/quest.js`, `ui/alarm.js`).
+- **Differenze dal piano:** la titolare del bar si chiama Marina, perché Nora è già un NPC del laboratorio. Le altre sono nel manuale, §8.
+- **File:** `game/src/minigames/rh_osint/` (nuova), `docs/redhat_osint.md` (nuova), `minigames/index.js`, `progress.js`, `it.js`, `en.js`, `hints.js`, `api/_knowledge.mjs`, `house_rh_cyberlab` (.tmj e .tmx, solo un oggetto), `tools/gen_house_rh_cyberlab.py`, CLAUDE.md §1 e §11, LEGGIMI §1.
+- **Controlli:** `npm test` e `check_map.py` superati. Playwright: partita completa a 1280 × 720 e 844 × 390, in italiano e inglese, sola tastiera, errori, uscita; nel gioco da PC e in touch.
+- **Aperto:** foto e video (piano §7), approvazione del gruppo, prova su smartphone vero.
+
+## 2026-12-26 – `rh_osint`: Snapmatic rifatto
+- **Snapmatic** ora ha home con storie e post, Cerca, Reel, storie a schermo intero, attività e profili a schede, più alcune sorprese (elenco nel manuale, §3). Like, follow e messaggi fanno intervenire Ada: chi indaga non lascia tracce.
+- **Riconoscimento:** nel profilo il ragazzo è vestito in un altro modo. I tratti dell'identikit sono capelli, orecchino e neo sulla guancia; il bomber vale solo per quella sera.
+- **File:** `game/src/minigames/rh_osint/`, `hints.js`, `api/_knowledge.mjs`, `docs/redhat_osint.md`, `docs/prompt_immagini_osint.md` (nuovo: un prompt per immagine).
+
+## 2026-12-26 – Negli interni tocca e vai non fa più uscire per sbaglio
+- **Difetto:** appena entrati, un clic o un tocco lontano dalla porta poteva far uscire subito. Il percorso comincia dal centro della tile di partenza, un po' più in basso della soglia, e quel passetto contava come uscita.
+- **Correzione:** con tocca e vai si esce solo se la destinazione è l'uscita (`atExit` in `logic/tiled.js`, chiamata da `WorldScene.js`). Con tastiera e joystick non cambia niente.
+- **Controlli:** un test nuovo in `route.test.js`; nel browser, in tutti i 17 interni: clic lontano si resta, clic sull'uscita e freccia giù si esce. In touch provati `house_rh_cyberlab` e `house_wh_password`.
+
+## 2026-12-26 – `rh_osint`: foto e video veri
+- **Cosa:** le foto e il video di valx (`foto_OSINT/`, generati con ChatGPT e Gemini) sostituiscono i disegni. `tools/gen_osint_photos.py` li riduce da 53 a 4,6 MB in `assets/osint/`, toglie l'audio al video e ricava da foto già pronte gli avatar di Leo, Marti e del sosia biondo.
+- **Testo:** il ragazzo passa dietro il bancone, non ci sale sopra: così si vede nel video. Nel confronto «È lui» il viso del fotogramma è ingrandito, per vedere il neo.
+- **Asset nuovi:** `assets/osint/` è nella repository (deciso da valx), con `git add -f` come gli altri asset. Gli originali in `foto_OSINT/` restano fuori: la cartella è in `.gitignore` e `.vercelignore`.
+
 ## Stato attuale
 
 - **Test:** `npm test` tutti superati (2026-12-25).
 - **`check_map.py`:** nessun errore.
 - **Interruttore provvisorio da spegnere:** `FREE_TRAVEL = true`.
-- **Minigiochi:** `rh_packets` e `rh_incident` collegati al gioco, con l'allarme di Red Hat; Red Hat ora richiede queste due attività. `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` collegate al gioco (`wh_2fa` parte dalla domanda nel telefono). `bh_phishing`, `bh_mitm`, `bh_ssh`, `bh_dos`, `mg_trojan`, `mg_adware`, `mg_ransomware`, `mg_botnet`, `mg_worm` e `bh_sqli` collegate al gioco: ci sono tutte.
+- **Minigiochi:** `rh_osint`, `rh_packets` e `rh_incident` collegati al gioco, con l'allarme di Red Hat; Red Hat richiede queste tre attività. `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` collegate al gioco (`wh_2fa` parte dalla domanda nel telefono). `bh_phishing`, `bh_mitm`, `bh_ssh`, `bh_dos`, `mg_trojan`, `mg_adware`, `mg_ransomware`, `mg_botnet`, `mg_worm` e `bh_sqli` collegate al gioco: ci sono tutte.
 - **Mai provato** su uno smartphone vero.
 
 ### #TODO (dall'analisi del motore del 2026-12-23; nel codice: `grep -rn "#TODO" game/src`)
@@ -346,6 +370,7 @@ Stato del motore all'inizio del diario.
 
 **Da rifinire**
 - [ ] #TODO Prova su uno smartphone vero.
+- [ ] #TODO `rh_osint`: le foto che mancano (elenco in cima a `docs/prompt_immagini_osint.md`); poi `python3 tools/gen_osint_photos.py`.
 
 ## 2026-12-14 – Atlante di Malware Groove su GitHub (PR #10, da unire)
 - **Cosa:** caricato `assets/tilesets/malwaregroove_props.png`, mancante dopo la #5. Solo l'atlante: le modifiche locali alla mappa (strada a ovest, laghetto, `viewHeight`) restano non su GitHub.
