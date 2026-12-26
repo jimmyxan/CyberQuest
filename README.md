@@ -15,22 +15,13 @@ Prima di iniziare leggi **[CLAUDE.md](CLAUDE.md)**: regole per codice, mappe, as
    git clone https://github.com/jimmyxan/CyberQuest.git
    cd CyberQuest
    ```
-2. **Aggiungi gli asset.** Personaggi, oggetti e sfondi non sono su GitHub per via delle licenze: senza, il gioco non funziona. Prendi `CyberQuest_asset_<data>.zip` dalla cartella condivisa del gruppo ed estrailo nella cartella `CyberQuest`: i file vanno da soli dentro `assets/`. Alla fine devi avere:
-   ```
-   CyberQuest/
-   └── assets/
-       ├── characters/     dallo zip
-       ├── objects/        dallo zip
-       ├── tilesets/       già nella repository
-       └── wallpapers/     dallo zip
-   ```
-   Se trovi `assets/assets/`, hai estratto lo zip un livello troppo in basso: sposta le tre cartelle.
-3. **Avvia il server** dalla cartella `CyberQuest` e lascia aperto il terminale:
+   Scarica anche gli asset (personaggi, oggetti, sfondi e tileset, circa 30 MB): non c'è niente da copiare a mano.
+2. **Avvia il server** dalla cartella `CyberQuest` e lascia aperto il terminale:
    ```bash
    python3 serve.py
    ```
    Su Windows: `py serve.py`.
-4. **Apri il gioco:** http://localhost:8000/game/. Non aprire `index.html` con un doppio clic: il gioco funziona solo dal server. Per fermare il server: Ctrl+C.
+3. **Apri il gioco:** http://localhost:8000/game/. Non aprire `index.html` con un doppio clic: il gioco funziona solo dal server. Per fermare il server: Ctrl+C.
 
 **Controllare che ci sia tutto** (facoltativo):
 ```bash
@@ -42,12 +33,18 @@ npm test
 
 | Problema | Cosa fare |
 |---|---|
-| Mancano i personaggi, il gioco non parte, o `npm test` segnala file mancanti | Gli asset non ci sono o non sono nel posto giusto: ripeti il passo 2 |
+| Mancano i personaggi, il gioco non parte, o `npm test` segnala file mancanti | La copia non è completa o aggiornata: `git checkout main`, poi `git pull`. Se un file di `assets/` risulta cancellato in `git status`, recuperalo con `git restore <file>` |
 | `Address already in use` all'avvio | Il server è già acceso in un altro terminale: usa quello o chiudilo |
 | Ada non risponde alle domande scritte (errore 501 in console) | È normale in locale: la chat con l'AI funziona solo online. I pulsanti con gli aiuti funzionano |
 | Vuoi ricominciare da capo | Apri http://localhost:8000/game/?reset (cancella il salvataggio) |
 
 Comandi principali: frecce o WASD per muoversi, Shift per correre, E per interagire, T per il telefono, M per la mappa.
+
+## Asset e licenze
+
+Gli asset usati dal gioco sono nella repository come **eccezione, per i test**. Sono di terze parti e hanno licenze proprie, elencate in [CREDITS.md](CREDITS.md): non si possono riusare o ridistribuire fuori dal progetto.
+
+La regola per i file nuovi non cambia (CLAUDE.md §6.1): il `.gitignore` esclude ancora `assets/characters/`, `assets/objects/` e `assets/wallpapers/`, quindi un file nuovo in queste cartelle non viene proposto da Git.
 
 ## File utili
 
