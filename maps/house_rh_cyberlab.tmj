@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 10,
- "nextobjectid": 35,
+ "nextobjectid": 36,
  "properties": [
   {
    "name": "title",
@@ -2516,6 +2516,25 @@
    "opacity": 1,
    "visible": true,
    "objects": [
+    {
+     "id": 35,
+     "name": "rh_osint",
+     "type": "activity",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 182,
+     "y": 492,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "rh_osint"
+      }
+     ]
+    },
     {
      "id": 9,
      "name": "rh_packets",

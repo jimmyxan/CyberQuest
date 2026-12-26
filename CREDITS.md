@@ -9,6 +9,7 @@ Elenco ufficiale degli asset di terze parti (CLAUDE.md §6.1). La schermata dei 
 | Green Apocalypse | da completare | da completare | da recuperare (§11) | pezzi in `redhat_props.png` |
 | Cyberpunk City | da completare | da completare | da recuperare (§11) | pezzi in `redhat_props.png`, i cinque `house_bh_*_props.png`, rack e colonnine in `house_rh_serverdepot_props.png` |
 | Foto «Bliss» (sfondo di Windows XP) | Charles O'Rear, © Microsoft | https://archive.org/details/bliss-600dpi_202006 | **nessuna licenza libera**: eccezione decisa da valx per uso didattico | sfondo del desktop in `mg_adware`, `mg_ransomware` e `mg_trojan` (`assets/wallpapers/bliss.jpg`) |
+| Foto e video di `rh_osint` | generati da valx con ChatGPT (OpenAI) e Gemini (Google) | https://chatgpt.com, https://gemini.google.com | immagini generate dall'AI, persone inventate; condizioni d'uso dei due servizi | `assets/osint/`: foto dei profili di Snapmatic e video della telecamera |
 | Jersey 10, 15 e 25 (font) | The Soft Type Project Authors | https://github.com/scfried/soft-type-jersey | SIL Open Font License 1.1 (`game/src/minigames/bh_dos/pixel/OFL-Jersey.txt`) | scritte nei disegni di `bh_dos` |
 | Phaser 3.80.1 | Phaser Studio | https://phaser.io | MIT | motore (`game/vendor/phaser.min.js`) |
 

@@ -4,13 +4,15 @@ import { VILLAGES, missing, villageOf } from '../logic/progress.js';
 import { isPlayable } from '../minigames/index.js';
 import { tourStep } from '../scenes/tutorial.js';
 import { objective } from './hud.js';
+import { alarmOn } from './alarm.js';
+import { ALARM } from '../config/game.config.js';
 
 const todo = id => !ctx.save.act[id] && isPlayable(id);
 // Dentro un edificio: la sfida che è lì, se è ancora da fare.
 const here = () => (ctx.scene && ctx.scene.mapName !== ctx.scene.village ? ctx.scene.points?.find(p => p.type === 'activity' && todo(p.id))?.id : undefined);
 
-// Sfida da fare adesso: quella dell'edificio in cui si è, poi quelle del villaggio, poi degli altri villaggi in ordine.
-export const nextUp = () => here() ?? [ctx.scene?.village, ...VILLAGES].filter(Boolean).flatMap(v => missing(ctx.save, v)).find(isPlayable);
+// Sfida da fare adesso: con l'allarme di Red Hat quella che lo spegne; altrimenti quella dell'edificio in cui si è, poi quelle del villaggio, poi degli altri villaggi in ordine.
+export const nextUp = () => (alarmOn() && todo(ALARM.activity) ? ALARM.activity : null) ?? here() ?? [ctx.scene?.village, ...VILLAGES].filter(Boolean).flatMap(v => missing(ctx.save, v)).find(isPlayable);
 
 // Chiamata dalla scena quando una mappa è pronta, e quando cambia ciò che resta da fare.
 export function refreshQuest() {
@@ -20,4 +22,4 @@ export function refreshQuest() {
   const village = villageOf(id);
   objective(village === ctx.scene.village ? `quest.${id}` : `quest.travel.${village}`, false, 'next');
 }
-for (const e of ['activity', 'activityError', 'tour']) ctx.on(e, refreshQuest);
+for (const e of ['alarm', 'activity', 'activityError', 'tour']) ctx.on(e, refreshQuest);

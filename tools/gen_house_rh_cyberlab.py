@@ -115,6 +115,7 @@ def lab():
     r.activities.append(('rh_packets', 13 * T, 8 * T + 9))
 
     # postazione degli analisti e honeypot
+    r.activities.insert(0, ('rh_osint', 182, 492))             # prima di rh_packets: l'obiettivo propone la prima da fare
     r.stand(art.analyst_desk(), 3.8, 10); r.stand(art.honeypot(), 7.6, 11)
     r.stand(art.plant(), 1.5, 14); r.stand(art.plant(), 18.2, 14); r.stand(art.robot(), 4.5, 13.7)
 

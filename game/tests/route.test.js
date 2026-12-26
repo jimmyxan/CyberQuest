@@ -81,6 +81,14 @@ test('atExit: si esce anche accanto allo zerbino e contro il muro, ma solo andan
   assert.ok(!atExit(r, 336, 700, 1, 48));
 });
 
+test('atExit con tocca e vai: decide la destinazione, non il passo in basso per mettersi al centro della tile', () => {
+  const r = { x: 576, y: 652, w: 96, h: 20 };          // house_rh_cyberlab, dallo spawn sulla soglia
+  assert.ok(atExit(r, 624, 646, 1, 48), 'camminando in basso si esce');
+  assert.ok(!atExit(r, 624, 646, 1, 48, { x: 168, y: 500 }), 'si va alla scrivania');
+  assert.ok(!atExit(r, 624, 660, 1, 48, { x: 168, y: 500 }), 'anche passando sullo zerbino');
+  assert.ok(atExit(r, 624, 646, 1, 48, { x: 648, y: 660 }), 'toccata l\'uscita');
+});
+
 test('openDoors: ogni porta delle mappe si raggiunge a piedi e ci si entra', () => {
   const dir = new URL('../../maps/', import.meta.url);
   for (const f of readdirSync(dir).filter(n => n.endsWith('.tmj'))) {

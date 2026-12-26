@@ -11,6 +11,7 @@ import { toast, objective } from '../ui/hud.js';
 import { alarmTimer } from '../ui/alarm.js';
 import { el } from '../ui/dom.js';
 import { play as rhPackets } from './rh_packets/index.js';
+import { play as rhOsint } from './rh_osint/index.js';
 import { play as rhIncident } from './rh_incident/index.js';
 import { play as whPassword } from './wh_password/index.js';
 import { play as whCrypto } from './wh_crypto/index.js';
@@ -32,6 +33,8 @@ import { play as wh2fa, prompt as wh2faPrompt } from './wh_2fa/index.js';
 const args = (c, id) => ({ lang: c.language, done: !!c.save.act[id], nick: c.save.nick });
 
 export const MINIGAMES = {
+  // media: video e foto dell'indagine, cioè gli ASSETS che cominciano con osint_ (osint_cctv -> cctv); quelli che mancano restano disegni
+  rh_osint: c => rhOsint({ ...args(c, 'rh_osint'), media: Object.fromEntries(Object.entries(ASSETS).filter(([k]) => k.startsWith('osint_')).map(([k, v]) => [k.slice(6), v])) }),
   rh_packets: c => rhPackets(args(c, 'rh_packets')),
   // timer: il countdown dell'allarme partito sulla mappa (ui/alarm.js); senza allarme l'attività ne usa uno suo
   rh_incident: c => rhIncident({ ...args(c, 'rh_incident'), timer: alarmTimer() }),

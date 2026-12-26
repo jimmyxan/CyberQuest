@@ -39,7 +39,7 @@ dove differisce dal CLAUDE.md, per le attività vale la guida. Prima di scrivere
 | White Hat | `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` |
 | Black Hat | `bh_ssh`, `bh_mitm`, `bh_dos`, `bh_phishing`, `bh_sqli` |
 | Malware Groove (il podio non è un'attività) | `mg_adware`, `mg_trojan`, `mg_ransomware`, `mg_botnet`, `mg_worm` |
-| Red Hat (provvisori) | `rh_packets`, `rh_logs`, `rh_incident` |
+| Red Hat (provvisori) | `rh_osint`, `rh_packets`, `rh_logs`, `rh_incident` |
 | Phishing di Mirtilla (già fatte, un modulo solo: `phishing/`) | `ph_whitehat`, `ph_blackhat`, `ph_malwaregroove`, `ph_redhat` |
 
 Non inventarne altri e non rinominarli: se ne serve uno nuovo, chiedi.

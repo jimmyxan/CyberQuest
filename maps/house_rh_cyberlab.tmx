@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="26" height="15" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="35">
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="26" height="15" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="36">
  <properties>
   <property name="title" value="Laboratorio cyber"/>
   <property name="village" value="redhat"/>
@@ -172,6 +172,12 @@
   </object>
  </objectgroup>
  <objectgroup id="8" name="interactive">
+  <object id="35" name="rh_osint" type="activity" x="182" y="492">
+   <properties>
+    <property name="id" value="rh_osint"/>
+   </properties>
+   <point/>
+  </object>
   <object id="9" name="rh_packets" type="activity" x="624" y="393">
    <properties>
     <property name="id" value="rh_packets"/>
