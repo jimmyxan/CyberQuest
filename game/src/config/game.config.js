@@ -54,7 +54,7 @@ export const ALARM = { activity: 'rh_incident', village: 'redhat', after: ['rh_p
 // Mirtilla e la sfida di phishing del villaggio (CLAUDE.md §6.7, scenes/mirtilla.js). Arriva dopo `firstMs` (minimo e
 // massimo, a caso) di esplorazione libera in una mappa di villaggio: il tempo non scorre con finestre aperte o con l'allarme.
 // Se il giocatore cambia mappa prima di ascoltarla, torna dopo `againMs`. Velocità in tile/s: `far` quando è lontana.
-export const MIRTILLA = { firstMs: [20_000, 60_000], againMs: [3000, 6000], speed: 5, far: 8, farTiles: 8, lostTiles: 40, homeTiles: 3 };
+export const MIRTILLA = { firstMs: [20_000, 60_000], againMs: [3000, 6000], speed: 5, far: 8, farTiles: 8, lostTiles: 40, vanishMs: 900 };
 
 // Tutorial iniziale (CLAUDE.md §6.7, scenes/tutorial.js): `npc` guida il giocatore in `village` fino ad `activity`.
 // `route`: colore del percorso sulla minimappa.

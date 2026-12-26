@@ -44,7 +44,7 @@ export default {
   'phone.unread': '{n} non lette',
   'app.ada': 'Ada · Assistente AI',
   'ada.name': 'Ada (AI)',
-  'ada.help': '? Aiuto',
+  'ada.help': 'Chiedi ad Ada',
   'ada.help.aria': 'Chiedi aiuto ad Ada, l\'assistente AI',
   'ada.note': 'Alle domande scritte risponde un\'intelligenza artificiale esterna: può sbagliare. Non scrivere password o dati personali.',
   'ada.hello': 'Ciao, sono Ada, la tua assistente AI. Tocca una domanda o scrivimi la tua.',
@@ -214,7 +214,6 @@ export default {
   'mirtilla.thanks.blackhat': 'Grazie! Il capo lo chiamo io, altro che carte regalo.|Ora so che conta la fine del dominio, non l\'inizio.',
   'mirtilla.thanks.malwaregroove': 'Grazie! Niente macro e niente antivirus spento, promesso.|E i turni di Irene posso aprirli tranquilla.',
   'mirtilla.thanks.redhat': 'Grazie! Telefono subito alla vetreria, con il numero che ho già.|Ormai il phishing lo riconosco anch\'io: ho imparato da te.',
-  'mirtilla.again': 'Ciao {nick}! Vuoi ripassare? Ecco di nuovo la mia posta.',
 
   'settings.commands': 'Comandi',
   'cmd.keyboard': 'Frecce o WASD=Muoviti|Clic sulla mappa=Vai in quel punto|Shift=Corri|E, Spazio o Invio=Parla, leggi, avvia|F=Colpisci piante e alcuni personaggi|T=Apri o chiudi il telefono|M=Apri o chiudi la mappa|+ e −, rotella=Ingrandisci la mappa|Esc=Chiudi la finestra',
@@ -246,7 +245,7 @@ export default {
   'tour.ency.touch': 'Apri il telefono e leggi la nuova voce nell\'Enciclopedia',
   'tour.say.intro': 'Eccoti, {nick}! Qui a White Hat si impara a difendersi dagli attacchi informatici.|Ci sono quattro villaggi, ognuno con le sue sfide. Completale tutte e si apre la strada verso il villaggio successivo.|Dove sono le sfide? Te lo dice la mappa. Dai un\'occhiata!',
   'tour.say.settings': 'Ora sistema il telefono come piace a te: nelle Impostazioni trovi lingua, controlli, minimappa e l\'elenco dei comandi.',
-  'tour.say.ada': 'Un segreto: sono un\'intelligenza artificiale. Se ti blocchi o hai un dubbio, puoi scrivermi quando vuoi dal telefono.|Dentro le sfide mi trovi con il pulsante Aiuto. Prova: apri Ada nel telefono e fammi una domanda!',
+  'tour.say.ada': 'Un segreto: sono un\'intelligenza artificiale. Se ti blocchi o hai un dubbio, puoi scrivermi quando vuoi dal telefono.|Dentro le sfide mi trovi con il pulsante «Chiedi ad Ada». Prova: apri Ada nel telefono e fammi una domanda!',
   'tour.say.activity': 'Tocca a te! La prima sfida è al Centro Password. Ti ho segnato la strada sulla minimappa.',
   'tour.say.end': 'Ecco come funziona: ogni sfida superata aggiunge una voce all\'Enciclopedia.|Completa le altre sfide di White Hat e la strada per Black Hat si aprirà. Buona fortuna, {nick}!',
 

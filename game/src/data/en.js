@@ -44,7 +44,7 @@ export default {
   'phone.unread': '{n} unread',
   'app.ada': 'Ada · AI assistant',
   'ada.name': 'Ada (AI)',
-  'ada.help': '? Help',
+  'ada.help': 'Ask Ada',
   'ada.help.aria': 'Ask Ada, the AI assistant, for help',
   'ada.note': 'Typed questions are answered by an external artificial intelligence: it can make mistakes. Do not write passwords or personal data.',
   'ada.hello': 'Hi, I\'m Ada, your AI assistant. Tap a question or type your own.',
@@ -213,7 +213,6 @@ export default {
   'mirtilla.thanks.blackhat': 'Thanks! I\'ll call my boss myself, never mind the gift cards.|Now I know it\'s the end of the domain that counts, not the start.',
   'mirtilla.thanks.malwaregroove': 'Thanks! No macros and no switching off the antivirus, I promise.|And I can safely open Irene\'s shifts.',
   'mirtilla.thanks.redhat': 'Thanks! I\'ll phone the glassworks right away, using the number I already have.|Now I can spot phishing too: I learned from you.',
-  'mirtilla.again': 'Hi {nick}! Fancy a refresher? Here is my mail again.',
 
   'settings.commands': 'Commands',
   'cmd.keyboard': 'Arrows or WASD=Move|Click on the map=Go to that spot|Shift=Run|E, Space or Enter=Talk, read, start|F=Hit plants and some characters|T=Open or close the phone|M=Open or close the map|+ and −, wheel=Zoom the map|Esc=Close the window',
@@ -245,7 +244,7 @@ export default {
   'tour.ency.touch': 'Open the phone and read the new Encyclopedia entry',
   'tour.say.intro': 'There you are, {nick}! Here in White Hat you learn to defend yourself from cyber attacks.|There are four villages, each with its own challenges. Complete them all to open the road to the next village.|Where are the challenges? The map will tell you. Take a look!',
   'tour.say.settings': 'Now set up the phone the way you like: in Settings you\'ll find language, controls, minimap and the list of commands.',
-  'tour.say.ada': 'A secret: I\'m an artificial intelligence. If you get stuck or have a question, you can write to me from your phone whenever you like.|Inside the challenges you\'ll find me behind the Help button. Try it: open Ada in the phone and ask me something!',
+  'tour.say.ada': 'A secret: I\'m an artificial intelligence. If you get stuck or have a question, you can write to me from your phone whenever you like.|Inside the challenges you\'ll find me behind the “Ask Ada” button. Try it: open Ada in the phone and ask me something!',
   'tour.say.activity': 'Your turn! The first challenge is at the Password Centre. I marked the way on the minimap.',
   'tour.say.end': 'That\'s how it works: every challenge you beat adds an entry to the Encyclopedia.|Complete the other White Hat challenges and the road to Black Hat will open. Good luck, {nick}!',
 

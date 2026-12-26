@@ -16,7 +16,7 @@ Il giocatore scopre che cos'è un man in the middle e come ci si difende. Prima 
 2. *Il terzo incomodo*: un hacker accende una rete con lo stesso nome e il segnale più forte; il portatile di Lena ci passa da solo.
 3. *Legge, cambia, inventa*: l'hacker legge il codice del lucchetto e cambia l'orario (8 → 10); vignette delle 20:00 e delle 22:00. Bruno autorizza la prova solo con il telefono di prova e con Teo.
 
-**Livello 1 – La rete gemella.** In alto la richiesta del passo (resta finché il passo non è completato), sotto tre riquadri: 1 il telefono di Teo, 2 quello che fai tu, 3 la rete e lo scontrino. Sotto, il percorso dei dati e la riga dell'esito. Chi sbaglia legge una spiegazione e riprova: non si resta mai bloccati. Il pulsante *Aiuto* mostra un primo suggerimento; dopo 2 errori nel passo si può vedere la soluzione (−10 punti, tranne nella fase Attacca).
+**Livello 1 – La rete gemella.** In alto la richiesta del passo (resta finché il passo non è completato), sotto tre riquadri: 1 il telefono di Teo, 2 quello che fai tu, 3 la rete e lo scontrino. Sotto, il percorso dei dati e la riga dell'esito. Chi sbaglia legge una spiegazione e riprova: non si resta mai bloccati. Il pulsante *Indizio* mostra un primo suggerimento; dopo 2 errori nel passo si può vedere la soluzione (−10 punti, tranne nella fase Attacca).
 
 **Soluzione completa:**
 1. *Osserva 1*: tocca `DataBar_Ospiti` nel telefono.
@@ -38,7 +38,7 @@ Il giocatore scopre che cos'è un man in the middle e come ci si difende. Prima 
 4. *Attacca 3 – previsione*: *La stessa pagina, ma con il tuo conto*.
 5. *Attacca 4*: *Sostituisci con DATABAR-07*: il conto di prova ha un codice quasi uguale a quello del bar (`DATABAR-01`), come fanno i truffatori. I 10 € della ricarica arrivano lì.
 6. *Correggi*: spunta *Il bar porta il sito della tessera su HTTPS* e *Teo non prosegue quando il browser avvisa*, poi *Applica* (anche qui *Prova −1*).
-7. *Verifica 1 – previsione*: *Né leggere la password né cambiare la pagina*.
+7. *Verifica 1 – previsione*: *Niente: né la password né i 10 €*. Finché non si risponde, *Che cosa ottieni* segna «non ancora» per la tessera e i 10 €.
 8. *Verifica 2*: *Riprova l'attacco*; dopo 2 secondi la ricarica arriva a `DATABAR-01`.
 9. Riepilogo del livello 2, poi *Prova finale*.
 
@@ -127,3 +127,6 @@ Ogni mossa restituisce `{ out: 'right' | 'wrong' | 'info', why }` e `index.js` s
 | 8. 844 × 390 | ✅ | Claude Code, 2026-12-23 | Playwright, solo clic, IT e EN; la finestra si scorre |
 | 9. Clic veloci | ✅ | Claude Code, 2026-12-23 | clic a raffica nella storia, doppio clic su una rete sbagliata (conta un errore), raffica su *Avanti* (nessun passo saltato), uscita durante l'attesa dei 2 s |
 | Smartphone vero | non provato | | |
+
+## 10. Modifiche
+- 2026-12-26 (richiesta di valx): riscritta la previsione della Verifica del livello 2, poco chiara; nuovo titolo del riquadro delle previsioni; *Che cosa ottieni* non svela più la risposta. Su computer nessun riquadro scorre più (da 1280 × 720 in su): nella fase Correggi la colonna centrale è più larga e i pacchetti stanno nel riquadro 3, una riga ciascuno (nel livello 2 al posto dei conti); con la finestra bassa (fino a 800 px) gli spazi sono più stretti.

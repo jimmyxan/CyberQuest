@@ -124,9 +124,9 @@
   /* ---------- banner delle notifiche (stile del telefono) ---------- */
   /* Dimensione legata allo schermo (vh/vw) con minimo e massimo; dentro tutto è in em. */
   #banners { position: fixed; top: 80px; right: 12px; z-index: 30; display: grid; gap: .5em;
-             font: clamp(17px, min(3vh, 1.8vw), 28px)/1.35 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
-             width: clamp(340px, 22em, min(50vw, 660px)); }
-  .nbanner { display: flex; align-items: center; gap: .7em; width: 100%; min-height: max(56px, 3.6em); padding: .7em .8em;
+             font: clamp(16px, min(2.4vh, 1.4vw), 21px)/1.35 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+             width: clamp(320px, 22em, min(50vw, 480px)); }
+  .nbanner { display: flex; align-items: center; gap: .7em; width: 100%; min-height: max(48px, 3.2em); padding: .5em .7em;
              text-align: left; font: inherit; color: #d6f5df;
              background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), #0a130e;
              border: 3px solid #07090b; border-left: 6px solid #8bf5a6; border-radius: 2px;
@@ -289,7 +289,7 @@
   #phone .chat input { flex: 1; min-width: 0; min-height: 44px; padding: 0 .6em; font: inherit; font-size: max(16px, 1em); color: var(--scr-text); background: #050a07;
                        border: 2px solid var(--scr-line); border-radius: 2px; user-select: text; -webkit-user-select: text; }
   #phone .chat input:focus { border-color: var(--ph-accent); outline: none; }
-  /* pulsante «Aiuto» che il motore mette accanto a Esci nei minigiochi (minigames/index.js);
+  /* pulsante «Chiedi ad Ada» che il motore mette accanto a Esci nei minigiochi (minigames/index.js);
      !important: gli stili dei minigiochi partono dal loro id */
   /* sempre attaccato a Esci, anche dove è Esci a spingersi a destra con margin-left: auto */
   [id^="mg-"] button.ada-help { margin-left: auto; flex: none; min-height: 44px; padding: 0 12px; font-weight: 700; color: #062010 !important; background: #8bf5a6 !important; border: 2px solid #07090b; border-radius: 2px; cursor: pointer; }

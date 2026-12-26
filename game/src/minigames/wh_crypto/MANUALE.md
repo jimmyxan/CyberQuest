@@ -2,7 +2,7 @@
 
 - **Autore:** Claude Code (sessione di valx)
 - **Stato:** pronta
-- **Aggiornato il:** 2026-12-14
+- **Aggiornato il:** 2026-12-26
 - **Specifica:** `docs/whitehat_attivita.md` §2
 
 ## 1. In breve
@@ -39,6 +39,7 @@ L'indicatore delle parti permette di tornare alle parti già raggiunte (tutte, s
 |---|---|---|---|
 | Suggerimento di Cesare | `logic.js`, `CAESAR_HINT_AT` | 5 errori | quando compare |
 | Lettere rivelate di Vigenère | `logic.js`, `VIG_REVEAL_AT` | 3 e 6 errori | quando si rivelano |
+| Tentativi di Vigenère in elenco | `logic.js`, `VIG_TRIES_MAX` | 12 | oltre, i più vecchi escono dall'elenco |
 | Passo automatico end-to-end | `logic.js`, `AUTO_MS` | 6000 ms | velocità di *Automatico* |
 | Lunghezze nelle prove libere | `logic.js`, `WORD_MAX`, `KEYWORD_MAX` | 12, 8 | limiti dei campi |
 | Velocità delle animazioni | `index.js`, `aIntro`/`bIntro`/`e2e` (`wait`) | 500–1500 ms | ritmo |
@@ -68,6 +69,7 @@ L'indicatore delle parti permette di tornare alle parti già raggiunte (tutte, s
 - Testi aggiunti: `exCaesar`, `exVig`, `abcPlain`, `abcCipher`, `revealed`, `wrongKey`, `e2e.pub`, `e2e.priv`, `e2e.step`, `summary`.
 - Riepilogo = voce dell'Enciclopedia della spec (≤ 60 parole).
 - La stessa chiave provata due volte non conta come errore.
+- `attemptLine` è `{k} → {w}` e non «chiave {k} → {w}»: la spiegazione sta nel titolo, «Tentativi (chiave → risultato)», così l'elenco sta su due colonne.
 - Con *riduci movimento* le animazioni mostrano subito lo stato finale. *Automatico* aspetta comunque 6 s a passo, per lasciare il tempo di leggere.
 
 ## 9. Verifiche
@@ -88,4 +90,4 @@ L'indicatore delle parti permette di tornare alle parti già raggiunte (tutte, s
 - 2026-12-14: testo più grande su richiesta della persona (base `clamp(16px, …, 22px)`, nessuna etichetta sotto .9em). Controllato a 1280 × 720 e 844 × 390: nessun elemento esce dallo schermo.
 - 2026-12-14: su computer (almeno 900 × 500) la finestra è un riquadro al centro, alto quanto serve, con il gioco dietro scurito e sfocato (blur 3 px). Su smartphone resta a tutto schermo.
 - 2026-12-14: nessuno scorrimento su computer (misurato su ogni schermata a 1280 × 720, 1366 × 768, 1440 × 900, 1920 × 1080): tabelle dei risultati delle sfide nella colonna destra, sopra i tentativi (al massimo 24vh, poi scorrono solo loro); campo della chiave di Vigenère e pulsanti sulla stessa riga; introduzione di Vigenère su due colonne. Margine esterno 3vh/4vw; testo `min(1.35vw + 9px, 2.2vh + 5px)`, massimo 22 px.
-
+- 2026-12-26: nelle sfide niente più riquadri che scorrono su computer (segnalato da valx). Finestra più larga (fino a 1280 px), tabella intera nella colonna destra, tentativi su due colonne a .9em: i 24 possibili di Cesare si vedono tutti, di Vigenère restano gli ultimi 12. Tolto dalle sfide il titolo che ripeteva la scheda; spazi più stretti se la finestra è bassa. Misurato su ogni schermata, in italiano e inglese, con la striscia dell'obiettivo del gioco (40 px): 1280 × 640, 1280 × 720, 1366 × 768, 1440 × 900, 1920 × 1080. A 844 × 390 scorre la pagina, non più l'elenco dei tentativi.

@@ -390,6 +390,10 @@ test('riquadro 3 del livello 2: che cosa ottiene chi sta in mezzo, passo per pas
   assert.deepEqual(view(g).loot, { bank: false, card: false, money: false });
   tryDefence(g, 'stars');
   assert.equal(view(g).loot.card, true);
+  goTo(g, 'guessVerify2');
+  assert.deepEqual(view(g).loot, { bank: false, card: null, money: null }, 'la previsione non è già svelata');
+  choose(g, 'nothing');
+  assert.deepEqual(view(g).loot, { bank: false, card: false, money: false });
 });
 
 test('prova finale: tre situazioni nuove, si conta chi risponde giusto al primo tentativo', () => {

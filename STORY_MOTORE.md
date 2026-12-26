@@ -304,6 +304,21 @@ Stato del motore all'inizio del diario.
 - **File:** `README.md` (tolto il passo dello zip, aggiunta la sezione *Asset e licenze*).
 - **Aperto:** licenze da chiarire (CLAUDE.md §11).
 
+## 2026-12-26 – `wh_crypto`: sfide senza riquadri che scorrono (richiesta di valx)
+- **Cosa:** su computer tabella e tentativi si vedono per intero. Finestra più larga (fino a 1280 px), tentativi su due colonne con testo a .9em. I 24 tentativi possibili di Cesare ci stanno tutti; di Vigenère, che non ha un limite, restano gli ultimi 12.
+- **Perché era sfuggito:** le misure del 2026-12-14 non contavano la striscia dell'obiettivo (40 px) e l'elenco aveva uno scorrimento suo.
+- **File:** `src/minigames/wh_crypto/` (`index.js`, `logic.js`, `texts.js`, `style.css`, `MANUALE.md`).
+- **Controlli:** ogni schermata, in italiano e inglese, da 1280 × 640 a 1920 × 1080: nessuno scorrimento. `npm test` superato.
+- **Aperto:** mai provata su smartphone vero.
+
+## 2026-12-26 – Previsione di `bh_mitm`, notifiche più piccole, Mirtilla che se ne va (richieste di valx)
+- **`bh_mitm`, livello 2, Verifica:** domanda e risposte riscritte: «Se riprovi l'attacco, che cosa ottieni?» → niente, solo la password, solo i 10 €. Il titolo del riquadro delle previsioni (tutte e quattro) è «Fai la tua previsione: scegli una risposta». *Che cosa ottieni* non mostra più i «no» prima della risposta, perché la svelava. Su computer nessun riquadro scorre più: in Correggi la colonna centrale è più larga e i pacchetti sono nel riquadro 3.
+- **Notifiche:** banner in alto a destra più piccolo (testo 16–21 px invece di 17–28, larghezza massima 480 px invece di 660, meno spazio interno).
+- **Mirtilla:** superata la sfida ringrazia e svanisce (`MIRTILLA.vanishMs`), e in quel villaggio non torna più. Prima restava per far ripassare: tolti quella parte, il testo `mirtilla.again` e `nearTile`. Il punto `phishingNpc` delle mappe non serve più (le mappe non sono state toccate).
+- **Pulsanti di aiuto:** in tutti i minigiochi quello che apre la chat è «Chiedi ad Ada» (prima «? Aiuto»); quello degli indizi di `bh_mitm` è «Indizio», come in `bh_sqli`: prima erano due «Aiuto» vicini.
+- **File:** `src/minigames/bh_mitm/` (`index.js`, `style.css`, `texts.js`, `logic.js`, test, manuale), `index.html`, `src/scenes/mirtilla.js`, `src/logic/mirtilla.js`, `game.config.js`, `it.js`, `en.js`, `docs/phishing_mirtilla.md`, `docs/chatbot_base.md`, `api/_knowledge.mjs`; CLAUDE.md §6.7 e §8.3.
+- **Aperto:** la sfida di Mirtilla non si può più rigiocare; mai provato su smartphone vero.
+
 ## Stato attuale
 
 - **Test:** `npm test` tutti superati (2026-12-25).

@@ -53,7 +53,7 @@ Un messaggio con almeno un indizio è phishing, senza indizi è legittimo: non c
 ## 5. Per l'integrazione
 - **Già integrata:** `MINIGAMES` (una riga per villaggio) e `ACTIVITIES` in `src/logic/progress.js` (obbligatoria).
 - **Nomi e voci dell'Enciclopedia:** in `it.js` ed `en.js`, chiavi `act.ph_*` ed `ency.ph_*`.
-- **Dove sta nella mappa:** nessun oggetto `activity`: la porta Mirtilla. Il punto `phishingNpc` (facoltativo) dice dove resta dopo la sfida; c'è in White Hat e Black Hat.
+- **Dove sta nella mappa:** nessun oggetto `activity`: la porta Mirtilla. Dopo la sfida svanisce: il punto `phishingNpc` di White Hat e Black Hat non serve più.
 - **Cartelli delle mappe:** quello di Black Hat parla ancora di «cinque sfide», ora sono sei con Mirtilla.
 - **Provarla in fretta:** `?map=<villaggio>&mirtilla`. `prova.html` mostra solo White Hat, perché la pagina comune non passa `village`.
 - **Richieste al motore:** nessuna.
@@ -64,7 +64,7 @@ Un messaggio con almeno un indizio è phishing, senza indizi è legittimo: non c
 |---|---|---|---|---|
 | media | Mai provata su uno smartphone vero | tutta | aprire il gioco da telefono | provare il tocco sulle frasi e lo scorrimento |
 | bassa | Mirtilla ha uno sprite segnaposto (`npc_mirtilla`, cioè `postman2` ridotto) | `assets.config.js`, `PHISHING_NPC` | — | personaggio del Character Generator |
-| bassa | Dopo la sfida, in Malware Groove e Red Hat Mirtilla sta vicino all'ingresso | mappe senza `phishingNpc` | rientrare nel villaggio | aggiungere il punto nelle mappe |
+| bassa | Superata la sfida non si può rigiocare: Mirtilla svanisce (scelta di valx, 2026-12-26) | `src/scenes/mirtilla.js` | finire la sfida | la voce resta nell'Enciclopedia |
 
 ## 7. Da completare
 - [ ] Prova su smartphone vero.
@@ -86,7 +86,7 @@ Fatte da Claude Code il 2026-12-15 con Playwright, quattro villaggi.
 | 3. Esci e riavvia | ✅ | nel gioco Mirtilla aspetta e la sfida riparte |
 | 4. Esc | ✅ | |
 | 5. Errori | ✅ | due errori per messaggio: spiegazione e suggerimento |
-| 6. Già completata | non applicabile | una sola schermata di istruzioni; il ripasso non salva nulla di nuovo |
+| 6. Già completata | non applicabile | dopo la sfida Mirtilla svanisce |
 | 7. Solo tastiera | ✅ | segni e giudizi con Spazio e Invio; il pulsante Dettagli di Red Hat provato con il mouse |
 | 8. 844 × 390 | ✅ | finestra ridotta, non un telefono vero |
 | 9. Clic veloci | ✅ | |

@@ -8,7 +8,7 @@ Specifica delle quattro sfide di phishing, una per villaggio, **obbligatorie** p
 1. Il giocatore esplora un villaggio e non è impegnato in nessuna attività. Dopo 20–60 s Mirtilla entra da fuori schermo e lo raggiunge. In alto compare l'obiettivo *Mirtilla ti sta cercando: aspettala*.
 2. Quando è accanto: *Ascolta cosa Mirtilla ha da dirti*. Il giocatore le parla con il tasto azione.
 3. Dopo il dialogo: *Aiuta Mirtilla a controllare la sua posta*, e si apre la sua posta.
-4. Sfida superata: *Obiettivo completato* e Mirtilla ringrazia. Se il giocatore esce prima, lei aspetta lì: *Torna da Mirtilla e controlla la sua posta*.
+4. Sfida superata: *Obiettivo completato*, Mirtilla ringrazia e svanisce: in quel villaggio non torna più. Se il giocatore esce prima, lei aspetta lì: *Torna da Mirtilla e controlla la sua posta*.
 
 ## La sfida
 Un programma di posta con 2 o 3 messaggi, da giudicare in qualsiasi ordine. Il giocatore:

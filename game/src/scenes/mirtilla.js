@@ -1,15 +1,14 @@
 // Mirtilla e la sfida di phishing del villaggio (CLAUDE.md §6.7, docs/phishing_mirtilla.md).
 // Arriva correndo da fuori schermo dopo un po' di esplorazione libera, segue il giocatore finché non le parla e gli apre
-// la sua posta. Chi esce dalla sfida la ritrova dove l'ha lasciata; superata la sfida resta nel villaggio per ripassare.
+// la sua posta. Chi esce dalla sfida la ritrova dove l'ha lasciata; superata la sfida ringrazia e scompare.
 // Nessun campo nel salvataggio, oltre all'attività completata: dopo una ricarica arriva di nuovo.
 import { ctx } from '../context.js';
 import { TILE, PHISHING_NPC } from '../config/assets.config.js';
 import { MIRTILLA, REACH, charDepth } from '../config/game.config.js';
-import { prop, typeOf, objectLayer } from '../logic/tiled.js';
 import { splitLines } from '../logic/i18n.js';
 import { phishingOf } from '../logic/progress.js';
 import { routeGrid, findRoute } from '../logic/route.js';
-import { approachTile, nearTile, delay } from '../logic/mirtilla.js';
+import { approachTile, delay } from '../logic/mirtilla.js';
 import { startActivity, isPlayable } from '../minigames/index.js';
 import { alarmOn } from '../ui/alarm.js';
 import { say } from '../ui/dialog.js';
@@ -29,24 +28,15 @@ export class Mirtilla {
     this.scene = scene;
     this.village = scene.village;
     this.id = phishingOf(this.village);
-    this.state = 'away';                                       // away, coming, waiting (uscito dalla sfida), done
+    this.state = 'away';                                       // away, coming, waiting (uscito dalla sfida), done (se n'è andata)
     this.outdoor = scene.mapName === this.village;             // negli interni non entra
     wait[this.village] ??= hurry ? 1000 : delay(MIRTILLA.firstMs);
     objective(null);
-    if (this.outdoor && ctx.save.act[this.id]) { this.state = 'done'; this.appear(this.home()); }
+    if (ctx.save.act[this.id]) this.state = 'done';
     scene.events.once('shutdown', () => objective(null));
   }
 
   get grid() { return (this._grid ??= routeGrid(this.scene.mapData, 1)); }
-
-  // Dove sta a sfida superata: il punto `phishingNpc` della mappa, o qualche passo dentro l'ingresso.
-  home() {
-    const spawns = objectLayer(this.scene.mapData, 'spawn');
-    const point = spawns.find(o => typeOf(o) === 'point' && o.name === 'phishingNpc');
-    if (point) return { x: point.x, y: point.y };
-    const at = id => spawns.find(o => typeOf(o) === 'player' && prop(o, 'id') === id);
-    return feet(nearTile(this.grid, tileOf(at('entrance') ?? at('default')), MIRTILLA.homeTiles));
-  }
 
   appear({ x, y }) {
     this.npc = this.scene.addNpc({ key: 'phishingNpc', name: ctx.t('mirtilla.name'), sprite: PHISHING_NPC.sprite, x, y,
@@ -56,13 +46,12 @@ export class Mirtilla {
   }
 
   // Per la mappa: dov'è, finché ha bisogno del giocatore.
-  marker() { return this.npc && this.state !== 'done' ? { x: this.npc.s.x, y: this.npc.s.y, name: this.npc.name } : null; }
+  marker() { return this.npc ? { x: this.npc.s.x, y: this.npc.s.y, name: this.npc.name } : null; }
 
   update(dt) {
-    if (!this.outdoor || !this.village) return;
+    if (!this.outdoor || !this.village || this.state === 'done') return;
     const s = this.npc?.s;
-    if (this.state === 'done' || this.state === 'waiting') this.stand();
-    if (this.state === 'done') return;
+    if (this.state === 'waiting') this.stand();
     if (alarmOn()) return this.leave();                        // l'allarme ha la precedenza: torna dopo
     if (ctx.busy()) { if (s) this.stand(); return; }
     if (this.state === 'coming') return this.follow(dt);
@@ -85,12 +74,17 @@ export class Mirtilla {
     objective('objective.mirtilla.coming');
   }
 
-  leave() {
-    if (!this.npc) return;
+  // Svanisce sul posto. Fuori da scene.npcs, durante la dissolvenza non le si può più parlare.
+  vanish(duration) {
     const { npc, scene } = this;
     scene.npcs.splice(scene.npcs.indexOf(npc), 1);
-    scene.tweens.add({ targets: npc.s, alpha: 0, duration: 300, onComplete: () => npc.s.destroy() });
+    scene.tweens.add({ targets: npc.s, alpha: 0, duration, onComplete: () => npc.s.destroy() });
     this.npc = null;
+  }
+
+  leave() {
+    if (!this.npc) return;
+    this.vanish(300);
     this.state = 'away';
     objective(null);
   }
@@ -138,17 +132,16 @@ export class Mirtilla {
 
   // Dialogo, sfida, ringraziamenti. 'quest' tiene occupato il gioco anche tra una finestra e l'altra.
   async talk() {
-    const { scene, npc } = this, first = !ctx.save.act[this.id];
+    const { scene, npc } = this;
     const speak = (key, vars) => say({ name: npc.name, lines: splitLines(ctx.t(key, vars)), face: scene.face(npc.s.charName) });
     const nick = ctx.save.nick;
     ctx.open('quest');
     try {
       scene.greet(npc);
-      if (first) objective('objective.mirtilla.listen');
-      await speak(first ? `mirtilla.ask.${this.village}` : 'mirtilla.again', { nick });
-      if (first) objective('objective.mirtilla.help');
+      objective('objective.mirtilla.listen');
+      await speak(`mirtilla.ask.${this.village}`, { nick });
+      objective('objective.mirtilla.help');
       const ok = await startActivity(this.id);
-      if (!first) return;
       if (!ok) {
         this.state = 'waiting';
         await speak('mirtilla.wait');
@@ -158,6 +151,7 @@ export class Mirtilla {
       this.state = 'done';
       objective('objective.mirtilla.help', true);
       await speak(`mirtilla.thanks.${this.village}`);
+      this.vanish(MIRTILLA.vanishMs);
     } finally { ctx.close('quest'); }
   }
 }

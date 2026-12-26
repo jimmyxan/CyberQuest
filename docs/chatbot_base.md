@@ -7,8 +7,8 @@ CyberQuest è un gioco educativo sulla sicurezza informatica, visto dall'alto. C
 4. Red Hat: indagini e risposta agli incidenti.
 
 **Personaggi**
-- Ada: l'assistente, un'intelligenza artificiale. Si trova nella piazza di White Hat e risponde dal telefono e dal pulsante Aiuto dentro le sfide. In Red Hat guida le indagini.
-- Mirtilla: riceve messaggi sospetti e chiede una mano. Raggiunge lei chi gioca, all'aperto, dopo un po' di esplorazione: una sfida di phishing per villaggio, obbligatoria. Dopo la sfida resta nel villaggio e fa ripassare.
+- Ada: l'assistente, un'intelligenza artificiale. Si trova nella piazza di White Hat e risponde dal telefono e dal pulsante "Chiedi ad Ada" dentro le sfide. In Red Hat guida le indagini.
+- Mirtilla: riceve messaggi sospetti e chiede una mano. Raggiunge lei chi gioca, all'aperto, dopo un po' di esplorazione: una sfida di phishing per villaggio, obbligatoria. Dopo la sfida ringrazia e se ne va: in quel villaggio non torna più.
 
 **Trovare le sfide.** Sulla mappa intera (tasto M, o un tocco sulla minimappa) il segnaposto giallo con il punto esclamativo è una sfida da fare, il bollino verde con la spunta una completata. Il quadrato azzurro è il passaggio verso un altro villaggio. Una sfida interrotta con Esci non è completata e riparte da capo. Una sfida completata si può rifare.
 

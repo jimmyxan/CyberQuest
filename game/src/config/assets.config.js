@@ -129,5 +129,5 @@ export const charKey = (name, scale) => `char_${name}_${scale}`;
 // Aspetti scelti nell'armadio; il primo è quello iniziale.
 export const PLAYER_SKINS = ['scout1', 'scout2', 'scout3', 'scout4', 'scout5', 'scout6'];
 
-// Mirtilla, l'NPC del phishing: compare nel punto `phishingNpc` di ogni mappa.
+// Mirtilla, l'NPC del phishing: raggiunge lei il giocatore (scenes/mirtilla.js).
 export const PHISHING_NPC = { sprite: LIGHT ? 'npc_mirtilla' : 'postman2', gender: 'f' };

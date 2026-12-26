@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { reach, approachTile, nearTile, delay } from '../src/logic/mirtilla.js';
+import { reach, approachTile, delay } from '../src/logic/mirtilla.js';
 import { routeGrid, findRoute } from '../src/logic/route.js';
 import { prop, typeOf, objectLayer } from '../src/logic/tiled.js';
 import { VILLAGES } from '../src/logic/progress.js';
@@ -26,9 +26,7 @@ test('arrivo: fuori dallo schermo, raggiungibile, tra le più vicine', () => {
   assert.equal(approachTile(gridOf('.#', '##'), { x: 0, y: 0 }, () => true), null);   // nessun posto
 });
 
-test('posto vicino all\'ingresso e attesa', () => {
-  assert.equal(nearTile(gridOf('.....'), { x: 0, y: 0 }, 3).x, 3);
-  assert.deepEqual(nearTile(gridOf('.#'), { x: 0, y: 0 }, 3), { x: 0, y: 0 });
+test('attesa', () => {
   assert.equal(delay([10, 30], () => 0.5), 20);
 });
 
