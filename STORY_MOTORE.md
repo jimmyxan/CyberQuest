@@ -298,6 +298,12 @@ Stato del motore all'inizio del diario.
 - **Controlli:** `npm test` 389 su 389. Nel gioco, con Playwright, percorso completo a 12 misure (da 667 × 375 a 2560 × 1440; touch e mouse, italiano o inglese): completamento, salvataggio, uscita e ripresa, chat di Ada aperta sopra, nessun errore in console. A parte: attività già completata, tasti ed Esc.
 - **Aperto:** mai provata su smartphone vero; con finestre da computer basse (1280 × 600) la colonna della missione scorre; `FREE_TRAVEL` è ancora `true`, da decidere.
 
+## 2026-12-26 – Asset del gioco su GitHub, come eccezione per i test (richiesta di valx)
+- **Cosa:** caricati anche `assets/characters/`, `assets/objects/` e `assets/wallpapers/` (solo i file citati in `assets.config.js`). Dopo il clone il gioco parte senza copiare niente. I pack originali restano fuori.
+- **Come:** `git add -f`; `.gitignore` e regola del §6.1 non cambiano: un asset nuovo in quelle cartelle va aggiunto apposta.
+- **File:** `README.md` (tolto il passo dello zip, aggiunta la sezione *Asset e licenze*).
+- **Aperto:** licenze da chiarire (CLAUDE.md §11).
+
 ## Stato attuale
 
 - **Test:** `npm test` tutti superati (2026-12-25).
