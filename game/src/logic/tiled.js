@@ -32,7 +32,9 @@ export function openDoors(mapData) {
 
 // Si esce da un interno? Sull'uscita sempre; andando verso il basso anche accanto (slack px ai lati, metà sopra e sotto), così
 // vale pure camminando contro il muro. r = { x, y, w, h }; (x, y) = piedi; vy = velocità verticale.
-export function atExit(r, x, y, vy, slack) {
+// to = arrivo di tocca e vai, se c'è: conta dove si va, non un passetto in basso all'inizio del percorso.
+export function atExit(r, x, y, vy, slack, to) {
+  if (to && !atExit(r, to.x, to.y, 1, slack)) return false;
   const inside = (dx, dy) => x >= r.x - dx && x < r.x + r.w + dx && y >= r.y - dy && y < r.y + r.h + dy;
   return inside(0, 0) || (vy > 0 && inside(slack, slack / 2));
 }

@@ -342,7 +342,7 @@ export class WorldScene extends Phaser.Scene {
 
   checkTransitions() {
     const p = this.player;
-    const tr = this.transitions.find(t => (t.type === 'door' ? atDoor(t.rect, p) : t.type === 'exit' ? atExit(t.rect, p.x, p.y, p.body.velocity.y, EXIT_SLACK) : inRect(t.rect, p.x, p.y)));
+    const tr = this.transitions.find(t => (t.type === 'door' ? atDoor(t.rect, p) : t.type === 'exit' ? atExit(t.rect, p.x, p.y, p.body.velocity.y, EXIT_SLACK, this.walk?.path.at(-1)) : inRect(t.rect, p.x, p.y)));
     if (!tr) { this.armed = true; this.safe = { x: p.x, y: p.y }; return; }
     if (!this.armed) return;
     const { targetMap, targetSpawn } = tr.p;
