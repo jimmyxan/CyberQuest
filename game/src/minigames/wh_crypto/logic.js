@@ -3,6 +3,7 @@ export const WORD_MAX = 12;               // lettere della parola nelle prove li
 export const KEYWORD_MIN = 2, KEYWORD_MAX = 8;
 export const CAESAR_HINT_AT = 5;          // errori prima del suggerimento di Cesare
 export const VIG_REVEAL_AT = [3, 6];      // errori dopo cui si rivela la 1ª e la 2ª lettera della chiave
+export const VIG_TRIES_MAX = 12;          // tentativi di Vigenère in elenco: i più vecchi escono, così non si scorre
 export const E2E_STEPS = 6;
 export const AUTO_MS = 6000;              // durata di un passo in riproduzione automatica
 

@@ -71,7 +71,7 @@ const broken = new Set();
 export const isBroken = id => broken.has(id);
 export const isPlayable = id => typeof MINIGAMES[id] === 'function' && !broken.has(id);
 
-// Pulsante «Aiuto» accanto a Esci (.exit) in ogni minigioco: apre la chat con Ada sopra la finestra (ui/chat.js).
+// Pulsante «Chiedi ad Ada» accanto a Esci (.exit) in ogni minigioco: apre la chat con Ada sopra la finestra (ui/chat.js).
 function addHelp() {
   const exit = document.querySelector('[id^="mg-"] .exit');
   if (!exit) return false;

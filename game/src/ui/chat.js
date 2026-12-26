@@ -1,4 +1,4 @@
-// Chat con Ada, l'assistente AI (docs/chatbot_ada.md): app del telefono, pulsante «Aiuto» dei minigiochi e Ada a White Hat.
+// Chat con Ada, l'assistente AI (docs/chatbot_ada.md): app del telefono, pulsante «Chiedi ad Ada» dei minigiochi e Ada a White Hat.
 // I pulsanti danno aiuti già scritti (data/hints.js): subito, gratis, anche senza rete. Le domande scritte vanno all'AI
 // (POST /api/chat); se non risponde, Ada lo dice e i pulsanti restano. La conversazione sta solo in memoria.
 import { ctx } from '../context.js';

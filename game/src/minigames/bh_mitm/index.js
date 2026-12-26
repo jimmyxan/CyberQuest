@@ -292,8 +292,8 @@ function start({ root, t, done, finish, signal }) {
     const right = el('section', { class: 'win net', 'aria-label': t.rightTitle });
     const path = el('div', { class: 'path' });
     const result = el('p', { class: 'result', role: 'status' });
-    show('play', el('div', { class: 'game' },
-      ask, el('div', { class: 'work' }, phone, middle, right), path, result));
+    const work = el('div', { class: 'work' }, phone, middle, right);
+    show('play', el('div', { class: 'game' }, ask, work, path, result));
     shownAt = -GUARD;
     hintBtn.hidden = false;
     scorePill.hidden = false;
@@ -353,6 +353,7 @@ function start({ root, t, done, finish, signal }) {
     function render() {
       const focus = document.activeElement?.dataset?.k;
       const v = view(g);
+      work.className = `work ${step(g).stage}`;               // in Correggi la colonna centrale è più larga
       renderAsk();
       if (level === 1) { renderPhone(v); renderMiddle(v); renderRight(v); }
       else { renderPhone2(v); renderMiddle2(v); renderRight2(v); }
@@ -564,8 +565,8 @@ function start({ root, t, done, finish, signal }) {
       telFrame(content, { dark: v.screen === 'cert' });
     }
 
-    // Elenco dei pacchetti che passano dal giocatore.
-    function packetList(v, { tappable = false } = {}) {
+    // Elenco dei pacchetti che passano dal giocatore. compact: una riga ciascuno, si legge solo il contenuto del modulo d'accesso.
+    function packetList(v, { tappable = false, compact = false } = {}) {
       const x = t.steps.packet;
       if (v.packets === 'none') return [el('div', { class: 'empty' }, el('span', { class: 'big', 'aria-hidden': 'true' }, '∅'), el('p', {}, t.packetsNone))];
       if (v.packets === 'bank') {
@@ -577,7 +578,8 @@ function start({ root, t, done, finish, signal }) {
       const items = CLEAR.map(id => {
         const open = !v.secure && v.opened.includes(id);
         const kids = [el('span', { class: 'ptag' }, v.secure ? `🔒 ${t.enc}` : `⚠ ${t.clear}`), el('b', {}, x.labels[id]),
-          el('code', { class: `pc ${open && id === FORM ? 'secret' : ''}` }, v.secure ? t.hiddenContent : open ? fill(x.contents[id], vars) : t.tapToOpen)];
+          ...(compact && (v.secure || id !== FORM) ? []
+            : [el('code', { class: `pc ${open && id === FORM ? 'secret' : ''}` }, v.secure ? t.hiddenContent : open ? fill(x.contents[id], vars) : t.tapToOpen)])];
         const cls = `pkt ${v.secure ? 'enc' : 'clr'} ${open ? (id === FORM ? 'good' : 'last') : ''}`;
         return tappable && !open
           ? el('li', {}, button(kids, () => act(() => openPacket(g, id)), { class: cls, 'data-k': `p-${id}` }))
@@ -622,8 +624,7 @@ function start({ root, t, done, finish, signal }) {
       if (s.stage === 'fix') {
         title = t.fixTitle;
         nodes = [...defenceRows(),
-          button(t.apply, () => act(() => confirm(g)), { class: 'primary', 'data-k': 'apply', ...lockIf(g.done || g.set.length !== 2) }),
-          ...packetList(v)];
+          button(t.apply, () => act(() => confirm(g)), { class: 'primary', 'data-k': 'apply', ...lockIf(g.done || g.set.length !== 2) })];     // i pacchetti sono nel riquadro 3
       }
       if (s.stage === 'verify') {
         title = t.verifyTitle;
@@ -631,7 +632,7 @@ function start({ root, t, done, finish, signal }) {
         nodes = [...(s.predict ? [predictCard()] : []),
           button(xv.button, () => act(() => verify(g)), { class: 'primary', 'data-k': 'verify', ...lockIf(g.replay > 0 || s.kind !== 'verify') }),
           el('ol', { class: 'log' }, ...[xv.replay, xv.ok].slice(0, g.replay).map(line => el('li', {}, `✓ ${line}`))),
-          ...(g.replay ? packetList(v) : [])];
+          ...(g.replay ? packetList(v, { compact: true }) : [])];
       }
       middle.replaceChildren(bar(title), el('div', { class: 'page' }, ...nodes));
     }
@@ -648,7 +649,9 @@ function start({ root, t, done, finish, signal }) {
       right.replaceChildren(bar(t.rightTitle), el('div', { class: 'page' },
         el('p', { class: 'cap' }, t.lootTitle), el('ul', { class: 'loot' }, ...['bank', 'card', 'money'].map(lootRow)),
         el('p', { class: 'cap' }, t.sitesTitle), site(SITES.bank, true), ...(showCard ? [site(SITES.card, v.secure)] : []),
-        ...(showCard ? [el('p', { class: 'cap' }, t.accountsTitle), acc('bar', t.accountBar), acc('you', t.accountYou)] : [])));
+        // in Correggi non c'è nessuna ricarica: al posto dei conti si vedono i pacchetti
+        ...(step(g).stage === 'fix' ? packetList(v, { compact: true })
+          : showCard ? [el('p', { class: 'cap' }, t.accountsTitle), acc('bar', t.accountBar), acc('you', t.accountYou)] : [])));
     }
 
     // ----- percorso dei dati -----

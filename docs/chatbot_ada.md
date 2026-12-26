@@ -4,7 +4,7 @@ Stato: **codice pronto, da attivare su Vercel** (§9). Prezzi, limiti e condizio
 
 ## 1. In breve
 
-- Il giocatore scrive ad **Ada nel telefono**. La stessa chat si apre dai minigiochi con un pulsante **Aiuto** e parlando con Ada a White Hat.
+- Il giocatore scrive ad **Ada nel telefono**. La stessa chat si apre dai minigiochi con un pulsante **Chiedi ad Ada** e parlando con Ada a White Hat.
 - Il browser chiama **una sola funzione** su Vercel, `api/chat.mjs`. La funzione controlla i limiti, aggiunge le istruzioni e la scheda della sfida, e chiama il modello.
 - **Nessuna chiave del modello da custodire:** su Vercel la funzione si identifica con un token temporaneo del progetto.
 - Se qualcosa manca (rete, limite, credito finito), Ada risponde con **suggerimenti già scritti**. Il gioco non si blocca mai.
@@ -40,7 +40,7 @@ Si parte da **A con `google/gemini-2.5-flash-lite`** e si confronta con `mistral
 | Punto di accesso | Quando serve |
 |---|---|
 | App **Ada** nel telefono | dubbi sul gioco, dove andare, cosa resta da fare |
-| Pulsante **Aiuto** sopra i minigiochi | bloccato in una sfida: la chat sa già quale |
+| Pulsante **Chiedi ad Ada** sopra i minigiochi | bloccato in una sfida: la chat sa già quale |
 | Parlare con Ada a White Hat | coerente con la sua battuta «Se ti blocchi in una sfida, chiedi pure a me» |
 
 È una chat sola con tre ingressi. Un Oracolo sarebbe un quarto ingresso alla stessa chat: bello per l'atmosfera, si può aggiungere dopo con un oggetto sulla mappa. Come personaggio in più, invece, farebbe concorrenza ad Ada, che c'è già nel tutorial e nell'allarme.
@@ -98,7 +98,7 @@ ui/chat.js ── POST /api/chat ──► Firewall (limite per IP)
 | `api/_knowledge.mjs` | conoscenza generata, da non modificare a mano |
 | `game/src/ui/chat.js` | la schermata nel telefono |
 | `game/src/data/hints.js` | aiuti già scritti: dove, cosa fare, due indizi, soluzione, in italiano e inglese |
-| `game/src/ui/phone.js`, `game/index.html`, `it.js`, `en.js` | app *Ada*, pulsante *Aiuto*, testi |
+| `game/src/ui/phone.js`, `game/index.html`, `it.js`, `en.js` | app *Ada*, pulsante *Chiedi ad Ada*, testi |
 
 La conversazione resta solo in memoria: nessun campo nuovo nel salvataggio.
 
@@ -138,7 +138,7 @@ Un gioco senza registrazione non può riconoscere con certezza una persona: chi 
 
 ## 9. Stato e attivazione
 
-**Fatto** (2026-12-22): schermata, pulsante *Aiuto*, passo del tutorial, aiuti già scritti, conoscenza generata, funzione con i limiti. I test simulano Redis e modello: **il modello vero non è ancora stato provato**.
+**Fatto** (2026-12-22): schermata, pulsante *Chiedi ad Ada*, passo del tutorial, aiuti già scritti, conoscenza generata, funzione con i limiti. I test simulano Redis e modello: **il modello vero non è ancora stato provato**.
 
 **Da fare, una volta sola** (responsabile della pubblicazione):
 1. Progetto collegato con `vercel link`. Nel Marketplace di Vercel aggiungi **Upstash Redis** (piano gratuito) al progetto, solo per *Production*: le variabili arrivano da sole.

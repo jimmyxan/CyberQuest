@@ -2,7 +2,7 @@
 // Specifica: docs/whitehat_attivita.md §2. Tre parti: A. Cesare, B. Vigenère, C. End-to-end.
 import texts from './texts.js';
 import { normalize, shift, shiftOf, caesar, vigenere, caesarRows, vigRows, randomKey, caesarChallenge, caesarHint,
-         vigChallenge, vigRevealed, vigCorrect, scramble, WORD_MAX, KEYWORD_MAX, E2E_STEPS, AUTO_MS } from './logic.js';
+         vigChallenge, vigRevealed, vigCorrect, scramble, WORD_MAX, KEYWORD_MAX, VIG_TRIES_MAX, E2E_STEPS, AUTO_MS } from './logic.js';
 
 const ID = new URL('.', import.meta.url).pathname.split('/').at(-2);   // nome della cartella
 
@@ -104,7 +104,7 @@ function animator(signal) {
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="5" fill="none" stroke="#7dd3fc" stroke-width="2.6"/><path d="M13 12h9M18 12v4M21 12v3" stroke="#8bf5a6" stroke-width="2.6" stroke-linecap="square"/></svg>';
 const ABC = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const sign = s => (s > 0 ? `+${s}` : s < 0 ? `−${-s}` : '0');
-const POS = { anna: [16, 26], server: [50, 26], bruno: [84, 26], snoop: [50, 72] };   // scena end-to-end, in %
+const POS = { anna: [16, 26], server: [50, 26], bruno: [84, 26], snoop: [50, 66] };   // scena end-to-end, in %
 
 // Tabella con le etichette delle righe: rows = [[etichetta, cella, cella, …], …]
 const grid = (rows, cls = '') => el('div', { class: 'tblwrap' }, el('table', { class: `tbl ${cls}` },
@@ -228,10 +228,9 @@ function start({ root, t, done, finish, signal }) {
       set(out, grid([[t.cipherWord, ...r.map(x => x.p)], [t.rowShift, ...r.map(x => sign(x.s))], [t.rowOut, ...r.map(x => x.c)]]));
       play.querySelector('[tabindex="-1"]').focus();
     }
-    show(...head(0, t.parts[0]),
-      el('p', {}, t.challengeCaesar),
-      el('div', { class: 'split' },
-        el('div', { class: 'grid1' }, el('p', { class: 'cipher mono', 'aria-label': `${t.cipherWord}: ${c.cipher}` }, c.cipher), play),
+    show(stepper(0),
+      el('div', { class: 'split duel' },
+        el('div', { class: 'grid1' }, el('h3', { tabindex: '-1' }, t.challengeCaesar), el('p', { class: 'cipher mono', 'aria-label': `${t.cipherWord}: ${c.cipher}` }, c.cipher), play),
         el('div', { class: 'card' }, out, el('p', { class: 'lbl' }, t.attempts), tries)));
   }
 
@@ -309,6 +308,7 @@ function start({ root, t, done, finish, signal }) {
       tried.add(g);
       errors++;
       tries.prepend(el('li', {}, `✗ ${fill(t.attemptLine, { k: g, w: vigenere(v.cipher, g, -1) })}`));
+      if (tries.children.length > VIG_TRIES_MAX) tries.lastChild.remove();
       const rv = vigRevealed(v.key, errors);
       reveal.textContent = rv ? `💡 ${fill(t.revealed, { k: rv })}` : '';
       set(msg, el('p', { class: 'bad' }, `✗ ${t.wrongKey}`));
@@ -321,10 +321,10 @@ function start({ root, t, done, finish, signal }) {
       set(out, table(v.key));
       play.querySelector('[tabindex="-1"]').focus();
     }
-    show(...head(1, t.parts[1]),
-      el('p', {}, t.challengeVig),
-      el('div', { class: 'split' },
+    show(stepper(1),
+      el('div', { class: 'split duel' },
         el('div', { class: 'grid1' },
+          el('h3', { tabindex: '-1' }, t.challengeVig),
           el('p', { class: 'cipher mono', 'aria-label': `${t.cipherWord}: ${v.cipher}` }, v.cipher),
           el('dl', { class: 'facts' },
             el('dt', {}, t.keyLength), el('dd', { class: 'mono' }, String(v.key.length)),

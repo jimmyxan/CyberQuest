@@ -286,6 +286,7 @@ function view2(g) {
     const open = !secure && !back;
     loot = { bank: false, card: open, money: open };
   }
+  if (s.id === 'guessVerify2' && !g.done) loot.card = loot.money = null;   // non svela la risposta della previsione
   return {
     path: 'mitm',
     screen,

@@ -26,8 +26,5 @@ export function approachTile(grid, from, inView, rnd = Math.random, spread = 4) 
   return near[Math.floor(rnd() * near.length)];
 }
 
-// La prima tile libera ad almeno `steps` passi: dove sta Mirtilla se la mappa non ha il punto `phishingNpc`.
-export const nearTile = (grid, from, steps) => reach(grid, from).find(t => t.d >= steps) ?? from;
-
 // Attesa prima che arrivi, in ms di esplorazione libera.
 export const delay = ([min, max], rnd = Math.random) => min + rnd() * (max - min);

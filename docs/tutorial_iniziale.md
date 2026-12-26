@@ -24,7 +24,7 @@ Regole:
 | 4 | Fumetto o suggerimento «E: parla con Ada». Tre battute sul senso del gioco | Parla con Ada | finisce il dialogo | interazione, **scopo del gioco** |
 | 5 | Ada: «Trova le sfide sulla mappa». La minimappa pulsa | Apri la mappa e cerca i segnaposto gialli | si apre la mappa, si ingrandisce o si sposta, si chiude | mappa intera, zoom, simboli |
 | 6 | Ada: «Il telefono è tuo, sistemalo come vuoi». Nel telefono pulsa *Impostazioni* | Apri le Impostazioni nel telefono | si apre la schermata e si chiude il telefono (cambiare qualcosa è facoltativo) | lingua, controlli, minimappa |
-| 6b | Ada: «Sono un'intelligenza artificiale, scrivimi quando vuoi». Nel telefono pulsa *Ada* | Apri Ada e falle una domanda | si fa una domanda (pulsante o testo) e si chiude il telefono | chat con l'assistente AI, pulsante *Aiuto* |
+| 6b | Ada: «Sono un'intelligenza artificiale, scrivimi quando vuoi». Nel telefono pulsa *Ada* | Apri Ada e falle una domanda | si fa una domanda (pulsante o testo) e si chiude il telefono | chat con l'assistente AI, pulsante *Chiedi ad Ada* |
 | 7 | Ada saluta. Percorso sulla minimappa fino al Centro Password | Vai al Centro Password | parte `wh_password` | come si comincia un'attività |
 | 8 | Attività completata: arriva la notifica della nuova voce, nel telefono pulsa *Enciclopedia* | Leggi la nuova voce nell'Enciclopedia | si apre la voce | Enciclopedia, **il ciclo del gioco** |
 
