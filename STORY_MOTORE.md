@@ -311,6 +311,14 @@ Stato del motore all'inizio del diario.
 - **Controlli:** ogni schermata, in italiano e inglese, da 1280 × 640 a 1920 × 1080: nessuno scorrimento. `npm test` superato.
 - **Aperto:** mai provata su smartphone vero.
 
+## 2026-12-26 – Collisioni di White Hat allineate ai disegni
+- **Problema (segnalato da valx):** vicino alla casa con il balcone (in basso a sinistra) non si camminava sul prato. La collisione era un rettangolo unico, che copriva anche il prato sotto la veranda e una striscia a destra della casa.
+- **Muri invisibili tolti:** quella casa e le altre sei con una striscia di prato bloccata a destra o davanti (Centro Password, caserma dei pompieri comprese), lati dell'Accademia, statua dell'angelo, base della sbarra, tronchi degli alberi, pali dei fari, un idrante.
+- **Pezzi che si attraversavano, ora solidi:** basamento della bandiera, fontana con la statua, chiosco dei gelati, casa sull'albero, bacheca, bordo del tetto di una casa, tetto del furgone e dell'autopompa.
+- **File:** `maps/whitehat.tmj` e `.tmx` (solo `collisions` e `cx`, `cw` degli alberi `breakable`; tile non toccate). `tools/gen_whitehat_map.py` non è aggiornato: rigenerando la mappa le collisioni tornerebbero quelle vecchie.
+- **Controlli:** `check_map.py` OK, `npm test` 400 su 400, `.tmj` e `.tmx` uguali. Playwright: si cammina nei punti prima bloccati, il basamento blocca, un albero si abbatte e poi ci si passa.
+- **Aperto:** le altre mappe non sono state controllate per lo stesso difetto.
+
 ## 2026-12-26 – Previsione di `bh_mitm`, notifiche più piccole, Mirtilla che se ne va (richieste di valx)
 - **`bh_mitm`, livello 2, Verifica:** domanda e risposte riscritte: «Se riprovi l'attacco, che cosa ottieni?» → niente, solo la password, solo i 10 €. Il titolo del riquadro delle previsioni (tutte e quattro) è «Fai la tua previsione: scegli una risposta». *Che cosa ottieni* non mostra più i «no» prima della risposta, perché la svelava. Su computer nessun riquadro scorre più: in Correggi la colonna centrale è più larga e i pacchetti sono nel riquadro 3.
 - **Notifiche:** banner in alto a destra più piccolo (testo 16–21 px invece di 17–28, larghezza massima 480 px invece di 660, meno spazio interno).
