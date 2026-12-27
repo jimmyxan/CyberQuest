@@ -909,4 +909,12 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - File: `game/src/minigames/bh_sqli/` (tolti `final.js` e `final.test.js`; `index.js`, `texts.js`, `style.css`, `logic.test.js`, `MANUALE.md`), `game/src/minigames/index.js` e `game/src/logic/save.js` (commenti), `game/src/data/hints.js`, `api/_knowledge.mjs`, `docs/blackhat_sqli.md`.
 - Regole applicate: CLAUDE.md §6.5, §6.7 (scheda della chat rigenerata con `tools/gen_chat_knowledge.mjs`); `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`.
 - Controlli: `npm test` 390 superati. Con Chromium: partita completa in italiano e inglese a 1280 × 720 e 844 × 390, solo tastiera, Esci, Esc, clic veloci, ripresa dalla difesa. Nessuna mappa toccata.
-- Da fare / aperto: migliorare la difesa (proposta a claudio); CLAUDE.md §6.5 cita ancora la prova finale, da correggere con la sua conferma.
+- Da fare / aperto: migliorare la difesa (proposta a claudio).
+
+## 2026-12-27 – CLAUDE.md: tolta la prova finale di bh_sqli dal salvataggio
+- Branch: `claude/project-thread-86mz5r`
+- Cosa: nel §6.5 il campo `sqli` ha un solo valore, 1 = difesa.
+- Perché: la prova finale non c'è più. Correzione confermata da claudio.
+- File: `CLAUDE.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: CLAUDE.md §10 (il file si aggiorna quando cambia un campo del salvataggio).
+- Controlli: solo testo, nessun codice toccato.
