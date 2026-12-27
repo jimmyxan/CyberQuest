@@ -140,7 +140,6 @@ function compile(e, table) {
     case 'col': {
       const at = table ? table.cols.findIndex(c => c[0] === lower(e.name)) : -1;
       if (at < 0) { if (e.dq) return () => e.name; fail(`no such column: ${e.name}`); }
-      if (table.denied) fail(`access to ${table.denied}.${table.cols[at][0]} is prohibited`);
       return r => r[at];
     }
     case 'fn': return fail(`no such function: ${e.name}`);
@@ -177,29 +176,28 @@ function compile(e, table) {
 }
 
 // Esegue la query: { cols, rows, ast } oppure { error }.
-// params: valori dei segnaposto ?. allow: tabelle che l'account può leggere (se manca, tutte).
-export function run(q, db, { params = [], allow } = {}) {
+// params: valori dei segnaposto ?.
+export function run(q, db, { params = [] } = {}) {
   try {
     const ast = parse(q, params);
     if (!ast) return { cols: [], rows: [], ast };
     const parts = ast.parts.map(s => {
       const name = s.from && Object.keys(db).find(n => n === lower(s.from));
       if (s.from && !name) fail(`no such table: ${s.from}`);
-      const table = name ? { ...db[name], denied: allow && !allow.includes(name) ? name : null } : null;
+      const table = name ? db[name] : null;
       const cols = [], get = [];
       for (const e of s.items) {
-        if (e.k === 'star') { if (!table) fail('no tables specified'); if (table.denied) fail(`access to ${table.denied}.${table.cols[0][0]} is prohibited`); table.cols.forEach((c, i) => { cols.push(c[0]); get.push(r => r[i]); }); continue; }
+        if (e.k === 'star') { if (!table) fail('no tables specified'); table.cols.forEach((c, i) => { cols.push(c[0]); get.push(r => r[i]); }); continue; }
         get.push(compile(e, table));
         cols.push(e.as ?? (e.k === 'col' ? e.name : String(e.v ?? '?')));
       }
       const where = s.where && compile(s.where, table);
-      return { cols, table, pick: () => (table ? table.rows : [[]]).filter(r => !where || bool(where(r))), row: r => get.map(g => g(r)), all: s.all, distinct: s.distinct, denied: table?.denied };
+      return { cols, table, pick: () => (table ? table.rows : [[]]).filter(r => !where || bool(where(r))), row: r => get.map(g => g(r)), all: s.all, distinct: s.distinct };
     });
     const n = parts[0].cols.length;
     const uniq = rows => rows.filter((r, i) => rows.findIndex(x => x.every((v, j) => order(v, r[j]) === 0)) === i);
     const sorted = rows => [...rows].sort((a, b) => { for (let i = 0; i < n; i++) { const c = order(a[i], b[i]); if (c) return c; } return 0; });
     parts.forEach((p, i) => { if (i && p.cols.length !== n) fail(`SELECTs to the left and right of UNION${p.all ? ' ALL' : ''} do not have the same number of result columns`); });
-    if (parts.some(p => p.denied)) fail('not authorized');
     const single = parts.length === 1, from = new Map();          // riga uscita → riga della tabella: ORDER BY può usare anche colonne non mostrate
     let rows = null;
     for (const p of parts) {
