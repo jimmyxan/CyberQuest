@@ -2,8 +2,9 @@
 
 // ----- il sito di prova -----
 // La query vera del sito: quello che scrive il giocatore finisce tra HEAD e TAIL, senza nessun controllo.
-export const HEAD = 'SELECT title, author FROM documents WHERE title LIKE \'%';
-export const TAIL = '%\' AND public = 1;';
+const START = 'SELECT title, author FROM documents WHERE title LIKE ', END = ' AND public = 1;';
+export const HEAD = `${START}'%`;
+export const TAIL = `%'${END}`;
 const AUTHORS = ['L. Sasso', 'N. Conti', 'P. Reed', 'A. Riva', 'I. Serra', 'I. Serra'];
 const PUBLIC = [1, 1, 1, 1, 0, 0];
 const STAFF = ['Iris', 'Marta', 'Teo'];
@@ -49,28 +50,16 @@ export const LESSONS = [
 ];
 
 // ----- seconda parte: la difesa -----
-// La vecchia pagina del sito cerca per autore, con lo stesso difetto e lo stesso account.
-export const OLD_HEAD = 'SELECT title, author FROM documents WHERE author LIKE \'%';
-export const SAFE_QUERY = 'SELECT title, author FROM documents WHERE title LIKE ? AND public = 1;';
-export const BANNED = /union|--/i;
-export const FIXES = ['words', 'params', 'hide', 'rights'];
-export const OTHER_ATTACK = '\' OR \'a\' = \'a';       // un attacco senza le parole vietate dal filtro
-
-// Il codice della ricerca, con le correzioni accese. fixed = riga cambiata o aggiunta.
-export function source(fixes) {
-  const on = f => fixes.includes(f);
-  return [
-    { id: 'login', code: `const db = login("${on('rights') ? 'catalogue' : 'admin'}");`, fixed: on('rights') },
-    { id: 'read', code: 'const text = request.q;' },
-    ...(on('words') ? [{ id: 'words', code: `if (${BANNED}.test(text)) return page.refuse();`, fixed: true }] : []),
-    { id: 'query', code: on('params') ? `const query = "${SAFE_QUERY}";` : `const query = "${HEAD}" + text + "${TAIL}";`, fixed: on('params') },
-    { id: 'run', code: `const rows = db.run(query${on('params') ? ', ["%" + text + "%"]' : ''});`, fixed: on('params') },
-    ...(on('hide') ? [{ id: 'hide', code: 'if (rows.error) return page.show("Oops!");', fixed: true }] : []),
-    { id: 'show', code: 'page.show(rows);' },
-  ];
-}
-export const FLAW = 'query';       // la riga da trovare
-export const DEFENCE = ['line', 'close', 'check', 'limit'];
-export const GUESS = 0;            // previsione giusta su «L'isola»
-export const APOSTROPHE = 3;       // titoli (texts.js) usati nella difesa: quello con l'apostrofo e quello con la parola «Union»
-export const UNION_TITLE = 2;
+// La riga da riparare, divisa in pezzi: quelli del sito e, in mezzo, il posto del testo.
+export const LINE = { start: START.trim(), text: '\'%{text}%\'', end: END.trim() };
+export const MARK = '?';
+export const VALUE = '%{text}%';                       // il testo mandato a parte: i % restano, le virgolette no
+export const SAFE_QUERY = START + MARK + END;
+// Le mosse, in ordine: in ogni stato della riga un pezzo solo la porta avanti. offer: pezzi tra cui scegliere, in basso.
+export const REPAIR = [
+  { state: 'pasted', right: 'text', offer: [] },       // il testo è incollato: si toglie
+  { state: 'empty', right: 'mark', offer: ['text', 'mark'] },
+  { state: 'open', right: 'text', offer: ['text'] },   // c'è il segnaposto: manca il suo valore
+];
+// Gli obiettivi. was: con la riga di prima il testo raggiungeva questo obiettivo dell'attacco.
+export const DEFENCE = [{ id: 'line' }, { id: 'reserved', was: 'reserved' }, { id: 'emails', was: 'emails' }, { id: 'isle' }];

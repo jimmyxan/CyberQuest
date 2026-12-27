@@ -2,7 +2,7 @@
 
 Specifica dell'attività `bh_sqli` del villaggio Black Hat (id da `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`).
 Autore: claudio (scritta con Claude Code). Rifatta il 2026-12-23: la versione a 4 livelli e l'introduzione animata sono nella cronologia di Git.
-**Stato: completa: introduzione ai comandi, attacco, difesa e prova finale. Da provare su uno smartphone vero.**
+**Stato: completa: introduzione ai comandi, attacco e difesa. La prova finale con tre casi, aggiunta il 2026-12-24, è stata tolta il 2026-12-27; lo stesso giorno la difesa è stata rifatta (le versioni di prima sono nella cronologia di Git). Da provare su uno smartphone vero.**
 
 ## 1. In breve
 
@@ -19,10 +19,7 @@ Il giocatore usa un **PC simulato**: sopra il sito di prova di **Boreale Archivi
 3. Che cosa può uscire da una ricerca non protetta.
 4. Che si prova solo con un'autorizzazione.
 5. Che la **query parametrizzata** chiude la falla, perché il testo viaggia separato dalla query.
-6. Che i **permessi minimi** limitano il danno ma non chiudono la falla.
-7. Che vietare parole e nascondere gli errori non corregge il difetto.
-8. Che va mandato a parte **ogni** valore, e che per i nomi di colonna serve un **elenco di scelte ammesse**.
-9. Che anche l'indirizzo della pagina arriva da chi usa il sito, e che un tentativo nel registro non è un attacco riuscito.
+6. Che i **permessi minimi** limitano il danno (solo nel riepilogo finale e nell'Enciclopedia).
 
 ## 3. Le schermate
 
@@ -32,11 +29,9 @@ Il giocatore usa un **PC simulato**: sopra il sito di prova di **Boreale Archivi
 4. **Parte 1, attacca:** 5 obiettivi.
 5. **Ecco come hanno fatto:** riepilogo e promemoria sull'autorizzazione.
 6. **Parte 2, difendi:** 4 obiettivi.
-7. **Il buco è chiuso:** riepilogo.
-8. **Parte 3, prova finale:** 3 casi.
-9. **Tre casi su tre:** riepilogo e ritorno al gioco.
+7. **Il buco è chiuso:** riepilogo e ritorno al gioco.
 
-Le prime tre sono il tutorial (al massimo 3 schermate, RNF-4.5): si saltano solo se l'attività è già completata; in quel caso si può anche andare subito alla difesa o alla prova finale. Durante la missione *Comandi* riapre l'allenamento.
+Le prime tre sono il tutorial (al massimo 3 schermate, RNF-4.5): si saltano solo se l'attività è già completata; in quel caso si può anche andare subito alla difesa. Durante la missione *Comandi* riapre l'allenamento.
 
 ### Allenamento
 Usa un database diverso, un negozio di giochi, così si imparano i comandi senza vedere la soluzione. La query è divisa in pezzi, ognuno con la sua spiegazione. Il giocatore accende i comandi uno alla volta; la query parte subito e le righe arrivate o sparite sono segnate con «nuova» e «tolta». Anche gli errori sono quelli veri del database.
@@ -74,50 +69,36 @@ Query del sito: `SELECT title, author FROM documents WHERE title LIKE '%…%' AN
 - **Errori:** ogni ricerca a vuoto ha una spiegazione (testo rimasto tra le virgolette, colonne diverse, nome che non esiste…). Nessun punteggio, nessuna penalità.
 
 ### Parte 2: difendi
-Stesso PC. Al posto del sito c'è il **codice della ricerca** (`search.js`, 5 righe), sotto resta il registro, a destra il **collaudo**. Le correzioni si accendono e si spengono in basso: il codice cambia davanti al giocatore e il sito si comporta davvero in quel modo.
+Una sola idea: **il testo non va incollato nella query, va mandato a parte.** Stesso PC. Al posto del sito c'è la **riga della ricerca**, divisa in pezzi; sotto, nel registro, resta l'attacco di prima, con i documenti riservati che faceva uscire.
+
+```
+Query             [SELECT title, author FROM documents WHERE title LIKE] ['%testo%'] [AND public = 1;]
+Mandato a parte   niente
+                                   ↓
+Query             [SELECT title, author FROM documents WHERE title LIKE] [?] [AND public = 1;]
+Mandato a parte   ? = [%testo%]
+```
 
 | # | Richiesta | Soluzione | Raggiunto quando |
 |---|---|---|---|
-| 1 | Trova la riga con il difetto | `const query = …` | si sceglie la riga che incolla il testo |
-| 2 | Chiudi il buco nella ricerca | *Query parametrizzata*, poi *Rilancia gli attacchi* | tutto il collaudo passa |
-| 3 | Prova una ricerca con l'apostrofo | previsione, poi `L'isola` | il sito trova «L'isola dei fari» |
-| 4 | Limita i danni della vecchia pagina | anche *Permessi minimi*, poi *Rilancia gli attacchi* | dalla vecchia pagina non escono più le email |
+| 1 | Ripara la riga della ricerca | togli `'%testo%'`, metti `?`, manda `testo` a parte | la riga è completa |
+| 2 | Rifai l'attacco ai documenti riservati | il proprio attacco, già pronto in basso | il testo prima faceva uscire un riservato, adesso no |
+| 3 | Rifai l'attacco alle email | come sopra | il testo prima faceva uscire un'email, adesso no |
+| 4 | Cerca un titolo con l'apostrofo | `L'isola` | prima dava errore, adesso il sito trova il documento |
 
-| Correzione | Che cosa fa | Esito |
-|---|---|---|
-| Query parametrizzata | `LIKE ?` e testo mandato a parte | chiude il buco |
-| Permessi minimi | l'account del sito legge solo `documents` | ferma le email, anche dalla vecchia pagina; i riservati escono ancora |
-| Vieta parole | rifiuta i testi con `UNION` o `--` | un altro attacco passa, e «Union Jack» non si trova più |
-| Nascondi errori | il sito non mostra gli errori | i dati escono lo stesso |
-
-- **Il collaudo** rilancia **gli attacchi scritti dal giocatore** nella parte 1, un attacco che non usa le parole vietate, una ricerca normale («Union Jack») e, nell'ultimo obiettivo, la vecchia pagina. Ogni prova si vede nel registro con la sua query.
-- **La vecchia pagina** (ricerca per autore) ha lo stesso difetto e non si può correggere: serve a capire perché i permessi minimi contano anche quando la ricerca è a posto. Alla fine Iris dice che correggerà anche quella.
-- Ogni combinazione di correzioni si può provare e ha la sua spiegazione. Nessuna penalità.
-
-### Parte 3: prova finale
-Tre siti inventati, ognuno con il suo messaggio, il suo permesso e il suo database. Ogni caso ha gli stessi passi, così la richiesta non rivela quale pagina è a posto:
-1. **Prova la pagina** e guarda nel registro come arriva il testo. Poi *Guarda il codice*.
-2. **Verdetto:** la riga con il difetto, oppure *La pagina è a posto*. Si può tornare alla pagina.
-3. **Correzione**, se serve: una su tre, poi *Rilancia gli attacchi*.
-
-| Caso | La pagina | Verdetto | Correzione giusta | Le altre |
-|---|---|---|---|---|
-| Accesso della palestra | email e codice incollati in `WHERE email = '…' AND code = '…'`; bisogna aprire l'account di Sara senza il codice | `const query = …` | *Tutto a parte*: due segnaposto | *Codice a parte*: si passa dall'email. *Vieta --*: passa un attacco che non lo usa |
-| Ricerca della biblioteca | già con il segnaposto; nel registro del sito vero ci sono ricerche sospette | la pagina è a posto | nessuna | |
-| Elenco del mercatino | nessuna casella: due pulsanti scrivono una parola nell'indirizzo, incollata dopo `ORDER BY` | `const query = …` | *Solo scelte ammesse*: `title` o `price` | *A parte*: gli attacchi si fermano, ma l'elenco non si ordina più. *Vieta parole*: gli attacchi non le usano |
-
-- Il codice mostrato è ricavato dalla stessa query che viene eseguita, e ogni esito viene dal collaudo.
-- Nella palestra si entra con un codice della tessera, non con una password: come si conservano le password è un altro argomento.
-- Nel mercatino la colonna riservata `cost` non si vede mai: si vede l'elenco nell'ordine dei costi, che basta a rivelare un'informazione.
-- Soluzioni della prova: `sara@vega.example' --` · un testo con un apostrofo · `cost`. Ogni verdetto sbagliato ha una spiegazione; tre aiuti per passo.
+- **Un passo alla volta:** ogni mossa ha la sua richiesta e la sua spiegazione. I pezzi sbagliati spiegano perché devono restare; nessuna penalità.
+- **Riparata la riga**, il giocatore la guarda e passa al sito con *Prova sul sito*.
+- **Il confronto è vero:** ogni ricerca è eseguita con la riga riparata e con quella di prima. Conta il risultato, non come è scritto il testo, e l'ordine è libero.
+- **Gli attacchi sono quelli del giocatore** nella parte 1; chi va subito alla difesa trova le soluzioni.
+- **Nel registro** il testo sta tutto nel riquadro del dato, accanto a `? =`.
+- **Riepilogo:** il nome della difesa (query parametrizzata) e una riga sui permessi minimi.
+- **Aiuto:** un indizio, poi la soluzione.
 
 ## 4. Il database
 
-Legge ed esegue una `SELECT` con `WHERE`, `AND`, `OR`, `NOT`, `LIKE`, confronti, calcoli, `UNION [ALL]`, `ORDER BY`, `LIMIT` e commenti; una sola query per volta. Conosce i segnaposto `?`, con il valore passato a parte, e gli account che leggono solo alcune tabelle. Gli errori hanno le parole di SQLite. Confronto con SQLite 3.55.0 del 2026-12-23: 12.525 query, 12.466 risposte identiche, 57 con un messaggio d'errore diverso e 2 con un risultato diverso (`; ;` e `ORDER BY 3 OR NOT email`). Il 2026-12-24, stessi 12.525 testi: con l'account limitato 12.462 risposte identiche (2 risultati e 61 messaggi diversi); con la query parametrizzata tutte identiche, e nessuna fa uscire un documento riservato. Per la prova finale `ORDER BY` usa anche colonne non mostrate ed espressioni: rifatte le 12.525 query (12.467 identiche, 1 risultato e 57 messaggi diversi) e 10.603 query nuove sulle tabelle della palestra e del mercatino (9.833 identiche, 759 con un messaggio diverso, 11 con un risultato diverso, tutte con `+` davanti a una colonna dopo una `UNION`).
+Legge ed esegue una `SELECT` con `WHERE`, `AND`, `OR`, `NOT`, `LIKE`, confronti, calcoli, `UNION [ALL]`, `ORDER BY`, `LIMIT` e commenti; una sola query per volta. Conosce i segnaposto `?`, con il valore passato a parte. Gli errori hanno le parole di SQLite. Confronto con SQLite 3.55.0 del 2026-12-23: 12.525 query, 12.466 risposte identiche, 57 con un messaggio d'errore diverso e 2 con un risultato diverso (`; ;` e `ORDER BY 3 OR NOT email`). Il 2026-12-24, stessi 12.525 testi con la query parametrizzata: risposte tutte identiche, e nessuna fa uscire un documento riservato. `ORDER BY` usa anche colonne non mostrate ed espressioni: con questa aggiunta le risposte identiche sono 12.467 su 12.525 (1 risultato e 57 messaggi diversi).
 
 Le tabelle: `documents` (title, author, public; 4 pubblici e 2 riservati) e `staff` (name, email; 3 persone).
-
-Tabelle della prova finale: `members` (name, email, code), `books` (title, author) con `readers` (name, email), `items` (title, price, cost).
 
 ## 5. Da fare
 
@@ -126,5 +107,5 @@ Tabelle della prova finale: `members` (name, email, code), `books` (title, autho
 ## 6. Regole da non perdere
 
 - Colori dato e comando, sempre con un secondo segnale (bordo, etichetta o testo barrato).
-- Le spiegazioni degli errori, la ricerca con l'apostrofo, la pagina già a posto, il promemoria sull'autorizzazione, il tono di Iris.
+- Le spiegazioni degli errori, la ricerca con l'apostrofo, il promemoria sull'autorizzazione, il tono di Iris.
 - Italiano e inglese con le stesse chiavi; SQL, tabelle e colonne in inglese in tutte e due le lingue.
