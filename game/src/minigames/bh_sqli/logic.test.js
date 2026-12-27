@@ -186,6 +186,15 @@ for (const lang of ['it', 'en']) {
   });
 }
 
+// Quello che il giocatore può scrivere dopo ' … -- comprende anche ORDER BY e LIMIT.
+test('ORDER BY usa anche le colonne non mostrate, come SQLite', () => {
+  assert.equal(first('\' ORDER BY public, title --')[0], 'Elenco dei donatori');
+  assert.equal(ask('\' ORDER BY peso --').error, 'no such column: peso');
+  assert.equal(ask('\' UNION SELECT name, email FROM staff ORDER BY public --').error, '1st ORDER BY term does not match any column in the result set');
+  const s = newGame(db), r = search(s, '\' ORDER BY title DESC LIMIT 1 --');
+  assert.match(meaning(r.ast, r.ignored, texts.it.meaning), /Metti in ordine per title, dal più alto\. Fermati dopo 1\. Il resto/);
+});
+
 // ----- la difesa -----
 test('un segnaposto resta un valore, qualunque testo contenga', () => {
   const safe = text => run(SAFE_QUERY, db, { params: [`%${text}%`] });

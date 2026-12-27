@@ -23,7 +23,7 @@ export function newSave({ lang, nick, skin }) {
     place: { map: '', spawn: '' },   // ultima mappa e punto di arrivo: da lì riprende la partita
     tour: false,               // tutorial iniziale finito o saltato
     act: {},                   // id attività -> true se completata
-    sqli: {},                  // SQL injection: { part: 1 difesa raggiunta, 2 prova finale raggiunta }
+    sqli: {},                  // SQL injection: { part: 1 } = difesa raggiunta (2 nei salvataggi del 25–27/12/2026: vale come 1)
     bhEthics: false,           // avviso etico del Black Hat già visto. #TODO: l'avviso non esiste ancora
     talked: {},                // "<mappa>:<nome NPC>" -> true
     ency: { unlocked: [], read: [] },   // id delle voci dell'Enciclopedia

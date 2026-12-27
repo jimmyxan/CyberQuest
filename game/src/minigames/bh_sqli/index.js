@@ -1,13 +1,12 @@
 // Finestra dell'attività. Contratto: LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §3.
 // Attività bh_sqli (SQL injection): un PC con il sito di prova e il registro del suo server. Specifica: docs/blackhat_sqli.md
 import texts from './texts.js';
-import { GOALS, LESSONS, FIXES, DEFENCE, FLAW, APOSTROPHE, UNION_TITLE, OFFER_AFTER, archive, shop, source } from './data.js';
+import { GOALS, LESSONS, FIXES, DEFENCE, FLAW, APOSTROPHE, UNION_TITLE, archive, shop, source } from './data.js';
 import { run } from './sql.js';
 import {
   newGame, current, search, leaked, offersHint, moreHint, HINTS, meaning, newLesson, asking, lessonDone, lessonQuery, flip, compare,
   newDefence, defenceStep, moreDefenceHint, offersDefenceHint, pickLine, toggleFix, tests, runTests, checkSearch,
 } from './logic.js';
-import { CASES, newFinal, nextCase, attempt, openCode, backToPage, judge, chooseFix, caseTests, runCase, listing, moreFinalHint } from './final.js';
 
 const ID = new URL('.', import.meta.url).pathname.split('/').at(-2);   // nome della cartella
 
@@ -102,7 +101,7 @@ function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
 
   // ----- schermo: sito, server, finestre sopra -----
   const game = newGame(archive(t.titles));
-  let def = null, fin = null;         // la difesa e la prova finale, quando cominciano
+  let def = null;                     // la difesa, quando comincia
   const url = el('span', { class: 'url' }, t.host + t.path);
   const input = el('input', {
     'aria-label': t.site.search, placeholder: t.site.search, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', maxlength: '160',
@@ -123,7 +122,7 @@ function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
   const irisBox = el('div', { class: 'box iris', 'aria-live': 'polite' });
   const goals = el('ol', { class: 'goals' });
   const cmdBtn = button(t.commands, () => lessons(true), { class: 'cmds' });
-  const helpBtn = button(t.help, () => { if (fin) finalHelp(); else if (def) defenceHelp(); else help(); }, { class: 'help' });
+  const helpBtn = button(t.help, () => { if (def) defenceHelp(); else help(); }, { class: 'help' });
   const taskIcon = el('span', { role: 'img', 'aria-label': t.notes }, '📋');
   const clearBtn = button(t.clear, () => { box.value = ''; if (mouse) box.focus(); }, { class: 'clear' });
   const part = el('h3', {}, t.mission[0]);
@@ -152,13 +151,13 @@ function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
     if (first) first.focus(); else if (mouse) box.focus(); else root.focus();
   }
 
-  // ----- messaggi: di Iris e, nella prova finale, dei tre siti. L'ultimo pulsante è quello che continua -----
+  // ----- messaggi di Iris. L'ultimo pulsante è quello che continua -----
   function message(title, nodes, ...buttons) {
     cover(el('div', { class: 'chat' }, el('div', { class: 'win' }, el('div', { class: 'tb' }, ...lights(), title),
       el('div', { class: 'msgs' }, ...nodes, el('div', { class: 'row' }, ...buttons)))), buttons.at(-1));
   }
   const chat = () => message(t.chat.title, t.chat.lines.map(x => el('p', {}, say(x))),
-    ...(done ? [button(t.chat.skip, () => cover(null))] : []), ...(done || saved >= 1 ? [button(t.chat.defend, defend)] : []), ...(done || saved >= 2 ? [button(t.chat.final, finale)] : []), button(t.chat.go, () => lessons(false), { class: 'go' }));
+    ...(done ? [button(t.chat.skip, () => cover(null))] : []), ...(done || saved >= 1 ? [button(t.chat.defend, defend)] : []), button(t.chat.go, () => lessons(false), { class: 'go' }));
   const recap = (w, law, label, fn) => message(t.chat.title, [el('h3', {}, w.title), ...w.lines.map(x => el('p', {}, x)), el('p', { class: 'law' }, say(law))], button(label, fn, { class: 'go' }));
 
   // Il riquadro di Iris: che cosa è successo, la richiesta (su smartphone la missione non ci sta) e i pulsanti.
@@ -230,8 +229,7 @@ function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
   let busy = false, last = '', hinting = false;
   const insert = text => {
     const a = box.selectionStart ?? box.value.length, b = box.selectionEnd ?? a, before = box.value.slice(0, a);
-    const glued = fin && text === '\'';     // nella prova finale l'apostrofo chiude un indirizzo: uno spazio in mezzo lo cambierebbe
-    box.setRangeText((before && !/\s$/.test(before) && !glued ? ' ' : '') + text, a, b, 'end');
+    box.setRangeText((before && !/\s$/.test(before) ? ' ' : '') + text, a, b, 'end');
     if (mouse) box.focus();
   };
   function help() { if (current(game) >= 0) { if (!game.hint) moreHint(game); hinting = true; panel(); } }
@@ -284,7 +282,7 @@ function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
     follow();
   }
   const failed = r => el('div', { class: 'bad' }, say(t.server.error, { x: r.error }));
-  const results = r => table(r.cols, r.rows.map(x => el('tr', { class: !fin && leaked(x, game.db) ? 'leak' : '' }, ...x.map(v => el('td', {}, v === null ? 'NULL' : String(v))))));
+  const results = r => table(r.cols, r.rows.map(x => el('tr', { class: leaked(x, game.db) ? 'leak' : '' }, ...x.map(v => el('td', {}, v === null ? 'NULL' : String(v))))));
 
   // Una richiesta a una pagina, dall'indirizzo in alto alla risposta. page: { url, out, host, inputs, view }, path: indirizzo nel registro.
   async function visit(r, page, path, verb, after) {
@@ -301,7 +299,7 @@ function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
     else entry.append(means(r), ...(r.rows.length ? [results(r)] : []), el('div', { class: 'ok' }, count(r.rows.length, t.server)));
     follow();
     await pause(PACE.answer);
-    page.out.replaceChildren(...(r.error ? [el('p', { class: 'err' }, el('b', {}, t.site.broken), !fin && def?.fixes.includes('hide') ? t.defence.log.oops : say(t.site.said, { x: r.error }))] : page.view(r)));
+    page.out.replaceChildren(...(r.error ? [el('p', { class: 'err' }, el('b', {}, t.site.broken), def?.fixes.includes('hide') ? t.defence.log.oops : say(t.site.said, { x: r.error }))] : page.view(r)));
     hinting = false;
     after(r);
     busy = false;
@@ -333,6 +331,8 @@ function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
   function setOut(n) {
     hinting = false;
     input.value = '';
+    url.textContent = t.host + t.path;     // sulla pagina non devono restare i dati usciti con l'attacco
+    out.replaceChildren(el('p', { class: 'count' }, t.site.welcome));
     part.textContent = t.mission[n];
     main.classList.add('defence');
     side.className = 'box board';
@@ -417,7 +417,7 @@ function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
       text = last;
       if (offersDefenceHint(def)) act.push(button(t.hint.offer, defenceHelp, { class: 'use' }));
     }
-    if (!step) act.push(button(D.end.next, () => recap(D.end, D.end.bye, D.end.go, finale), { class: 'go' }));
+    if (!step) act.push(button(D.end.next, () => recap(D.end, D.end.bye, t.end.close, () => finish(true)), { class: 'go' }));
     tell(text, step && [`${def.step + 1}/${DEFENCE.length}`, hinting ? `${w.text}.` : how], act, good);
     helpBtn.disabled = !step;
     // La ricerca si prova dal sito, il resto si fa sul codice.
@@ -473,123 +473,6 @@ function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
       if (r.found) focusOn(chips.querySelector('button'));
     });
   };
-
-  // ----- la prova finale: tre pagine di altri siti. Si prova la pagina, si dà un verdetto, si corregge -----
-  const F = t.final;
-  let shopfront = null;               // la pagina del caso in corso
-
-  function finale() {
-    if (!(saved >= 2)) reach(saved = 2);
-    fin = newFinal(Object.fromEntries(CASES.map(c => [c.id, F.cases[c.id].titles])));
-    openCase();
-  }
-  function openCase() {
-    if (!nextCase(fin)) {
-      recap({ title: F.end.title, lines: CASES.map(c => F.cases[c.id].lesson) }, F.end.bye, t.end.close, () => finish(true));
-      return;
-    }
-    const w = F.cases[fin.c.id];
-    setOut(2);
-    tried = null;
-    log.replaceChildren(el('p', { class: 'dim' }, say(F.ready, { x: Object.keys(w.tables).join(', ') })));
-    codeName.textContent = `${fin.c.file} · ${w.code}`;
-    shopfront = casePage(fin.c, w);
-    drawFinal(say(w.story.at(-1)));
-    message(w.from, [el('h3', {}, w.name), ...w.story.map(x => el('p', {}, say(x)))], button(F.open, () => cover(null), { class: 'go' }));
-  }
-
-  // La pagina di un sito: i campi del caso e, se ci sono, i pulsanti che fanno la stessa richiesta.
-  function casePage(c, w) {
-    const place = el('span', { class: 'url' }, w.host + w.path), answer = el('div', { 'aria-live': 'polite' }, el('p', { class: 'count' }, w.welcome));
-    const inputs = c.fields.map(f => el('input', { 'aria-label': w.fields[f], placeholder: w.fields[f], name: f, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', maxlength: '160', onfocus: e => { box = e.target; } }));
-    box = inputs[0];
-    const page = { url: place, out: answer, host: w.host, inputs, view: r => {
-      if (c.post) return [el('p', { class: r.rows.length ? 'count in' : 'count' }, r.rows.length ? say(w.yes, { x: r.rows[0][0] }) : w.no)];
-      const n = r.rows.length;
-      return [el('p', { class: 'count' }, n === 0 ? w.no : n === 1 ? w.yes : say(w.many, { n })), found(r.rows.map(x => (w.sorts ? [x[0], `${x[1]} €`] : x)))];
-    } };
-    const ask = typed => {
-      if (busy) return;
-      const r = attempt(fin, typed), path = c.post ? w.path : w.path + encoded(typed[c.fields[0]]);
-      visit(r, page, path, c.post ? 'POST' : 'GET', () => drawFinal(r.ok ? w.tried : say(w.why[r.why], { x: r.rows?.[0]?.[0] }), r.ok));
-    };
-    page.node = el('div', { class: `win web ${c.id}` }, el('div', { class: 'tb' }, ...lights(), place),
-      el('div', { class: 'page' }, el('div', { class: 'sitehead' }, el('b', {}, w.site),
-        el('form', { onsubmit: e => { e.preventDefault(); ask(Object.fromEntries(inputs.map(x => [x.name, x.value]))); } },
-          ...(w.sorts ? [el('code', {}, w.path.slice(1))] : []), ...inputs, el('button', {}, w.go))),
-      ...(w.sorts ? [el('div', { class: 'sorts' }, ...Object.entries(w.sorts).map(([k, name]) => button(name, () => ask({ [c.fields[0]]: k }))))] : []),
-      answer));
-    return page;
-  }
-
-  function drawFinal(text, good) {
-    const { c, step } = fin, w = F.cases[c.id], how = { try: w.try, judge: F.judge, fix: F.fix, done: F.solved }[step], act = [];
-    const hints = w.hints[step];
-    goals.replaceChildren(...CASES.map((x, i) => el('li', { class: i < fin.i || (i === fin.i && step === 'done') ? 'done' : i === fin.i ? 'now' : '' },
-      el('i', {}, i < fin.i || (i === fin.i && step === 'done') ? '✓' : String(i + 1)), el('span', {}, F.cases[x.id].name, ...(i === fin.i ? [el('small', { class: 'how' }, how)] : [])))));
-    if (hinting && hints) {
-      text = hints[fin.hint - 1];
-      if (fin.hint < hints.length) act.push(button(t.hint.more, () => { moreFinalHint(fin); drawFinal(); }, { class: 'use' }));
-    } else {
-      last = text ?? last;
-      text = last;
-      if (hints && fin.misses >= OFFER_AFTER) act.push(button(t.hint.offer, finalHelp, { class: 'use' }));
-    }
-    if (step === 'try' && fin.ready) act.push(button(F.code, () => { if (busy) return; openCode(fin); hinting = false; drawFinal(F.judging); lines.querySelector('button').focus(); }, { class: 'go' }));
-    if (step === 'done') act.push(button(fin.i === CASES.length - 1 ? F.last : F.next, openCase, { class: 'go' }));
-    tell(text, step !== 'done' && [`${fin.i + 1}/${CASES.length}`, hinting ? `${w.name}.` : how], act, good);
-    helpBtn.disabled = !hints;
-    showTop(step === 'try' ? shopfront.node : code);
-    main.classList.remove('finding');
-    main.classList.toggle('judging', step === 'judge');
-    if (step === 'fix' || (step === 'done' && c.flaw)) drawTests(caseTests(fin).map(x => ({ name: w.tests[x.id].name, attack: x.attack, ok: fin.results?.find(y => y.id === x.id)?.ok })), F.broken);
-    else {
-      side.replaceChildren(el('h3', {}, t.tables.title), ...Object.entries(w.tables).map(([k, x]) => el('p', { class: 'cols' }, el('code', {}, k), `: ${x}`)), ...(w.note ? [el('p', { class: 'cols' }, w.note)] : []));
-    }
-    if (step !== 'try') {
-      const list = listing(c, fin.fix);
-      drawLines(step === 'judge' ? list.map(x => ({ code: x.code, note: tried === x.id && `✗ ${F.lines[x.note]}` })) : list.map(x => marked(x, F.lines[x.note])),
-        step === 'judge' && (i => verdict(list[i].id)));
-    }
-    drawChoices(step, w);
-    keepFocus();
-  }
-
-  function verdict(id) {
-    const right = judge(fin, id), w = F.cases[fin.c.id];
-    tried = right ? null : id;
-    hinting = false;
-    drawFinal(right ? w.found : w.wrong[id], right);
-    if (right && fin.step === 'done') irisBox.querySelector('.go').focus();
-    return right;
-  }
-
-  // In basso: pezzi pronti, verdetto o correzioni.
-  function drawChoices(step, w) {
-    taskIcon.hidden = clearBtn.hidden = step !== 'try';
-    if (step === 'try') chips.replaceChildren(...fin.c.chips.map(x => button([el('code', {}, x), el('small', {}, t.chips[x])], () => insert(x))));
-    else if (step === 'judge') {
-      chips.replaceChildren(button(F.fine, () => { if (!verdict('fine')) chips.querySelector('button').focus(); }, { class: 'opt fine' }),
-        button(F.back, () => { backToPage(fin); tried = null; hinting = false; drawFinal(F.again); if (mouse) box.focus(); }, { class: 'opt' }));
-    } else if (step === 'fix') {
-      chips.replaceChildren(...fin.c.fixes.map((f, i) => fixButton(w.fixes[f], fin.fix === f, () => {
-        if (busy) return;
-        chooseFix(fin, f);
-        hinting = false;
-        drawFinal(fin.fix ? w.fixes[f].on : D.off);
-        chips.querySelectorAll('button')[i].focus();
-      })), button(D.run, retest, { class: 'go run' }));
-    } else chips.replaceChildren();
-  }
-
-  async function retest() {
-    if (busy) return;
-    const w = F.cases[fin.c.id], good = runCase(fin);
-    await replay(fin.results, x => w.tests[x.id].name, x => (x.ok ? '✓ ' : '✗ ') + w.tests[x.id][x.hit ? 'hit' : 'miss']);
-    drawFinal(good ? w.solved : fin.fix ? w.fixes[fin.fix].bad : F.none, good);
-    focusOn(good ? irisBox.querySelector('.go') : chips.querySelector('.run'));
-  }
-  function finalHelp() { if (busy || !F.cases[fin.c.id].hints[fin.step]) return; if (!fin.hint) moreFinalHint(fin); hinting = true; drawFinal(); }
 
   panel(t.start);
   chat();

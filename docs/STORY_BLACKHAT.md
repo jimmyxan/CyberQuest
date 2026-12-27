@@ -901,3 +901,12 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 ## 2026-12-25 – `bh_sqli` collegata al gioco
 - Branch: `motore/gioco-completo-sqli` (valx)
 - Cosa: l'attività parte dal terminale della banca dati DATA; dettagli in `STORY_MOTORE.md`, stessa data.
+
+## 2026-12-27 – Attività bh_sqli: tolta la prova finale
+- Branch: `claude/project-thread-86mz5r`
+- Cosa: via la terza parte (palestra, biblioteca, mercatino): dopo la difesa si torna al gioco. Chi aveva salvato l'arrivo alla prova finale (`sqli.part` = 2) riprende dalla difesa. Aggiornati gli aiuti di Ada e la scheda per la chat. Corretto un difetto: all'inizio della difesa la pagina del sito mostrava ancora le email uscite con l'attacco.
+- Perché: richiesta di claudio ("leviamo la prova finale").
+- File: `game/src/minigames/bh_sqli/` (tolti `final.js` e `final.test.js`; `index.js`, `texts.js`, `style.css`, `logic.test.js`, `MANUALE.md`), `game/src/minigames/index.js` e `game/src/logic/save.js` (commenti), `game/src/data/hints.js`, `api/_knowledge.mjs`, `docs/blackhat_sqli.md`.
+- Regole applicate: CLAUDE.md §6.5, §6.7 (scheda della chat rigenerata con `tools/gen_chat_knowledge.mjs`); `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`.
+- Controlli: `npm test` 390 superati. Con Chromium: partita completa in italiano e inglese a 1280 × 720 e 844 × 390, solo tastiera, Esci, Esc, clic veloci, ripresa dalla difesa. Nessuna mappa toccata.
+- Da fare / aperto: migliorare la difesa (proposta a claudio); CLAUDE.md §6.5 cita ancora la prova finale, da correggere con la sua conferma.
