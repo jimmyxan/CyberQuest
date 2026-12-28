@@ -7,6 +7,7 @@
 import { KEYS, TOUCH } from '../config/game.config.js';
 import { ctx } from '../context.js';
 import { stickDir } from '../logic/touch.js';
+import { dropLost } from '../logic/keys.js';
 
 const held = new Set();          // codici dei tasti premuti
 const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0, run: false };     // dito sul joystick, centro, direzione
@@ -101,7 +102,11 @@ function wake() {
 }
 
 export function initInput() {
+  // Prima di tutti (capture): i minigiochi fermano i keydown.
+  for (const type of ['keydown', 'keyup']) addEventListener(type, e => dropLost(held, e, KEYS.run), true);
+  addEventListener('contextmenu', () => held.clear(), true);       // il menu del tasto destro si prende i rilasci
   addEventListener('keydown', e => {
+    if (e.metaKey || e.altKey) return;                             // scorciatoie del browser e del sistema
     if (e.target.closest?.('input, textarea, select')) return;
     if (KEYS.run.includes(e.code)) { held.add(e.code); return; }
     const a = actionOf(e.code);
