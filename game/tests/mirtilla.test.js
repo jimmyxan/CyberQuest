@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { reach, approachTile, delay } from '../src/logic/mirtilla.js';
 import { routeGrid, findRoute } from '../src/logic/route.js';
 import { prop, typeOf, objectLayer } from '../src/logic/tiled.js';
-import { VILLAGES } from '../src/logic/progress.js';
+import { PHISHING_VILLAGES } from '../src/logic/progress.js';
 
 // '#' = bloccata
 const gridOf = (...rows) => ({ w: rows[0].length, h: rows.length, cost: Float32Array.from([...rows.join('')].map(c => (c === '#' ? Infinity : 1))) });
@@ -30,8 +30,8 @@ test('attesa', () => {
   assert.equal(delay([10, 30], () => 0.5), 20);
 });
 
-test('in ogni villaggio Mirtilla può raggiungere il giocatore da fuori schermo', () => {
-  for (const v of VILLAGES) {
+test('nei suoi villaggi Mirtilla può raggiungere il giocatore da fuori schermo', () => {
+  for (const v of PHISHING_VILLAGES) {
     const m = JSON.parse(readFileSync(new URL(`../../maps/${v}.tmj`, import.meta.url)));
     const grid = routeGrid(m, 1);
     for (const o of objectLayer(m, 'spawn').filter(o => typeOf(o) === 'player')) {

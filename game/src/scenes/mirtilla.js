@@ -1,4 +1,4 @@
-// Mirtilla e la sfida di phishing del villaggio (CLAUDE.md §6.7, docs/phishing_mirtilla.md).
+// Mirtilla e la sua sfida di phishing, solo in PHISHING_VILLAGES (logic/progress.js; CLAUDE.md §6.7, docs/phishing_mirtilla.md).
 // Arriva correndo da fuori schermo dopo un po' di esplorazione libera, segue il giocatore finché non le parla e gli apre
 // la sua posta. Chi esce dalla sfida la ritrova dove l'ha lasciata; superata la sfida ringrazia e scompare.
 // Nessun campo nel salvataggio, oltre all'attività completata: dopo una ricarica arriva di nuovo.

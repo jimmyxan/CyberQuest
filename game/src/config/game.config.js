@@ -12,6 +12,7 @@ export const RUN = 2;                   // moltiplicatore della velocità con Sh
 export const PHONE_SHIFT = 0.27;        // telefono aperto: la visuale si sposta di questa parte della larghezza, così non copre il giocatore
 export const DOOR_MS = 260;              // apertura delle ante di una porta
 export const DOOR_SLACK = TILE / 2;      // margine attorno a una porta entro cui si entra, andando verso l'alto
+export const DOOR_PAUSE_MS = 12_000;    // porta che avvia un'attività (proprietà `activity`): quanto resta chiusa dopo che se ne esce
 export const EXIT_SLACK = TILE;          // margine ai lati di un'uscita entro cui si esce, andando verso il basso (sopra e sotto la metà)
 export const REACH = 1.3 * TILE;        // distanza per interagire (dai piedi)
 export const HIT_REACH = 1.1 * TILE;    // distanza per colpire, davanti al giocatore

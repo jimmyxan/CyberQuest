@@ -3,15 +3,16 @@ import { unlock } from './encyclopedia.js';
 
 export const VILLAGES = ['whitehat', 'blackhat', 'malwaregroove', 'redhat'];
 
-// Sfida di phishing di Mirtilla: una per villaggio, obbligatoria. Non sta sulla mappa: la porta lei (scenes/mirtilla.js).
+// Sfida di phishing di Mirtilla: una a White Hat e una a Red Hat, obbligatoria. Non sta sulla mappa: la porta lei (scenes/mirtilla.js).
+export const PHISHING_VILLAGES = ['whitehat', 'redhat'];
 export const phishingOf = village => `ph_${village}`;
 
 // Attività obbligatorie per villaggio.
 // Il podio di Malware Groove non è un'attività.
 export const ACTIVITIES = {
   whitehat: ['wh_password', 'wh_crypto', 'wh_protocols', 'wh_2fa', phishingOf('whitehat')],
-  blackhat: ['bh_ssh', 'bh_mitm', 'bh_dos', 'bh_phishing', 'bh_sqli', phishingOf('blackhat')],
-  malwaregroove: ['mg_trojan', 'mg_adware', 'mg_ransomware', 'mg_botnet', 'mg_worm', phishingOf('malwaregroove')],
+  blackhat: ['bh_ssh', 'bh_mitm', 'bh_dos', 'bh_phishing', 'bh_sqli'],
+  malwaregroove: ['mg_trojan', 'mg_adware', 'mg_ransomware', 'mg_botnet', 'mg_worm'],
   redhat: ['rh_osint', 'rh_packets', 'rh_incident', phishingOf('redhat')],
 };
 

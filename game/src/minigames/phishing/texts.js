@@ -6,10 +6,8 @@ export default {
     tutorial: {
       title: 'Vera o falsa?',
       intro: {
-        whitehat: 'Due email dallo stesso servizio: una è vera, una è una trappola. Guarda mittente, saluto, tono, link e allegati.',
-        blackhat: 'Qui i truffatori si fingono qualcun altro: il corriere, il capo. Chiediti chi scrive davvero e cosa vuole da te.',
-        malwaregroove: 'Molti malware entrano dalla posta: un allegato, un programma da scaricare. Guarda che tipo di file è prima di fidarti.',
-        redhat: 'Queste truffe sono curate e il mittente può sembrare perfetto. Apri «Dettagli» per vedere a chi vanno le risposte e se il mittente è verificato.',
+        whitehat: 'Un servizio di pagamento scrive a Mirtilla che il suo conto sta per chiudere. Guarda mittente, saluto, tono, link e allegati.',
+        redhat: 'Due email curate: non è detto che siano tutte e due una truffa. Apri «Dettagli» per vedere a chi vanno le risposte e se il mittente è verificato.',
       },
       steps: [
         ['Segna', 'Tocca le parti che ti insospettiscono: si evidenziano. Toccale di nuovo per togliere il segno.'],
@@ -60,10 +58,8 @@ export default {
     tutorial: {
       title: 'Real or fake?',
       intro: {
-        whitehat: 'Two emails from the same service: one is real, one is a trap. Look at the sender, greeting, tone, links and attachments.',
-        blackhat: 'Here scammers pretend to be someone else: the courier, the boss. Ask yourself who is really writing and what they want from you.',
-        malwaregroove: 'A lot of malware gets in by mail: an attachment, a program to download. Check what kind of file it is before trusting it.',
-        redhat: 'These scams are well made and the sender may look perfect. Open «Details» to see where replies go and whether the sender is verified.',
+        whitehat: 'A payment service tells Mirtilla her account is about to be closed. Look at the sender, greeting, tone, links and attachments.',
+        redhat: 'Two well-made emails: they are not necessarily both scams. Open «Details» to see where replies go and whether the sender is verified.',
       },
       steps: [
         ['Mark', 'Tap the parts that look suspicious: they get highlighted. Tap them again to remove the mark.'],

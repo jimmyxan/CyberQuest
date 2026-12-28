@@ -18320,7 +18320,7 @@
       {
        "name": "text",
        "type": "string",
-       "value": "Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera sei sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al New Club, SQL injection al terminale di Data e la posta di Mirtilla. Poi si apre il passaggio verso Malware Groove."
+       "value": "Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera cinque sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove."
       }
      ]
     },

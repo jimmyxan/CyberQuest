@@ -351,6 +351,14 @@ Stato del motore all'inizio del diario.
 - **Testo:** il ragazzo passa dietro il bancone, non ci sale sopra: così si vede nel video. Nel confronto «È lui» il viso del fotogramma è ingrandito, per vedere il neo.
 - **Asset nuovi:** `assets/osint/` è nella repository (deciso da valx), con `git add -f` come gli altri asset. Gli originali in `foto_OSINT/` restano fuori: la cartella è in `.gitignore` e `.vercelignore`.
 
+## 2026-12-28 – Botnet all'ingresso, corsa che non si ferma, Mirtilla in due villaggi (richieste di valx)
+- **Botnet:** entrando nella centrale parte subito `mg_botnet`, senza l'interno. All'uscita si è davanti alla porta, che resta chiusa 12 s (`DOOR_PAUSE_MS`), con un avviso. Nuova proprietà `activity` delle `door`. Corrado, Gemma ed Elia, nell'interno, non si incontrano più.
+- **Corsa:** il personaggio continuava a correre quando il browser non segnalava il rilascio dei tasti: Cmd premuto su macOS, Alt, menu del tasto destro, due Shift insieme su Windows. Ora in questi casi i tasti si considerano rilasciati (`dropLost`). Resta voluto il clic sulla mappa, che fa correre fino al punto cliccato.
+- **Mirtilla:** solo a White Hat (1 email, phishing) e Red Hat (2: la fattura con il nuovo IBAN è phishing, il nuovo accesso a Snapmatic è legittimo). Tolti `ph_blackhat` e `ph_malwaregroove` con testi, aiuti e cartelli; le loro voci dell'Enciclopedia restano per i salvataggi che le hanno già. Messaggi di prima in `phishing/mails.js.bak`.
+- **File:** `logic/keys.js` (nuovo), `ui/input.js`, `WorldScene.js`, `game.config.js`, `logic/progress.js`, `minigames/index.js`, `minigames/phishing/`, `it.js`, `en.js`, `hints.js`, `maptext.en.js`, `api/_knowledge.mjs`; `malwaregroove` e `blackhat` (`.tmj` e `.tmx`, solo oggetti); test; CLAUDE.md §1, §6.7, §6.9, §8.3.
+- **Controlli:** `npm test` 402 su 402, `check_map.py` OK, `.tmj` e `.tmx` uguali. Playwright a 1280 × 720: centrale con uscita, completamento (minigioco sostituito) e rientro solo dopo 12 s; tasti persi simulati con eventi, prima e dopo la correzione; Mirtilla assente a Black Hat e Malware Groove, sfide completate a White Hat (IT) e Red Hat (EN). A 844 × 390 in touch: centrale con tocca e vai; attività in errore, poi si entra nell'interno. Nessun errore in console.
+- **Aperto:** la corsa va confermata da chi ha segnalato il difetto, sul suo computer; mai provato su smartphone vero.
+
 ## Stato attuale
 
 - **Test:** `npm test` tutti superati (2026-12-25).
