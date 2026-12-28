@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { MAPS, CHARACTERS, TILED_TILESETS } from '../src/config/assets.config.js';
 import { MAP_ANIMS, TILE_ANIMS, FX, EMOTES } from '../src/config/animations.config.js';
 import { prop, typeOf, objectLayer, mapTexts } from '../src/logic/tiled.js';
+import { ACTIVITIES } from '../src/logic/progress.js';
 import mapEn from '../src/data/maptext.en.js';
 
 const TYPES = {
@@ -40,6 +41,10 @@ for (const name of MAPS) {
         if (['activity', 'terminal', 'wardrobe', 'sign'].includes(t) && !o.point) errs.push(`${what}: deve essere un punto`);
         if (t === 'anim' && !MAP_ANIMS[prop(o, 'kind')] && !TILE_ANIMS[prop(o, 'kind')]) errs.push(`${what}: kind ${prop(o, 'kind')} non in MAP_ANIMS o TILE_ANIMS`);
         if (t === 'anim' && TILE_ANIMS[prop(o, 'kind')] && [o.x, o.y, o.width, o.height].some(v => v % 48)) errs.push(`${what}: deve coprire tile intere`);
+        if (t === 'door' && prop(o, 'activity')) {
+          if (!Object.values(ACTIVITIES).flat().includes(prop(o, 'activity'))) errs.push(`${what}: attività ${prop(o, 'activity')} sconosciuta`);
+          if (!objectLayer(m, 'spawn').some(s => prop(s, 'id') === `from_${prop(o, 'targetMap')}`)) errs.push(`${what}: manca lo spawn from_${prop(o, 'targetMap')}`);
+        }
         if (t === 'fx' && !FX[prop(o, 'kind')]) errs.push(`${what}: kind ${prop(o, 'kind')} non in FX`);
         if (t === 'gate' && prop(o, 'kind') && !MAP_ANIMS[prop(o, 'kind')]) errs.push(`${what}: kind ${prop(o, 'kind')} non in MAP_ANIMS`);
         if (t === 'gate' && !objectLayer(m, 'interactive').some(p => typeOf(p) === 'portal' && prop(p, 'id') === prop(o, 'portal')))

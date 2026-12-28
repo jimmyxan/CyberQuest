@@ -311,14 +311,6 @@ Stato del motore all'inizio del diario.
 - **Controlli:** ogni schermata, in italiano e inglese, da 1280 × 640 a 1920 × 1080: nessuno scorrimento. `npm test` superato.
 - **Aperto:** mai provata su smartphone vero.
 
-## 2026-12-26 – Collisioni di White Hat allineate ai disegni
-- **Problema (segnalato da valx):** vicino alla casa con il balcone (in basso a sinistra) non si camminava sul prato. La collisione era un rettangolo unico, che copriva anche il prato sotto la veranda e una striscia a destra della casa.
-- **Muri invisibili tolti:** quella casa e le altre sei con una striscia di prato bloccata a destra o davanti (Centro Password, caserma dei pompieri comprese), lati dell'Accademia, statua dell'angelo, base della sbarra, tronchi degli alberi, pali dei fari, un idrante.
-- **Pezzi che si attraversavano, ora solidi:** basamento della bandiera, fontana con la statua, chiosco dei gelati, casa sull'albero, bacheca, bordo del tetto di una casa, tetto del furgone e dell'autopompa.
-- **File:** `maps/whitehat.tmj` e `.tmx` (solo `collisions` e `cx`, `cw` degli alberi `breakable`; tile non toccate). `tools/gen_whitehat_map.py` non è aggiornato: rigenerando la mappa le collisioni tornerebbero quelle vecchie.
-- **Controlli:** `check_map.py` OK, `npm test` 400 su 400, `.tmj` e `.tmx` uguali. Playwright: si cammina nei punti prima bloccati, il basamento blocca, un albero si abbatte e poi ci si passa.
-- **Aperto:** le altre mappe non sono state controllate per lo stesso difetto.
-
 ## 2026-12-26 – Previsione di `bh_mitm`, notifiche più piccole, Mirtilla che se ne va (richieste di valx)
 - **`bh_mitm`, livello 2, Verifica:** domanda e risposte riscritte: «Se riprovi l'attacco, che cosa ottieni?» → niente, solo la password, solo i 10 €. Il titolo del riquadro delle previsioni (tutte e quattro) è «Fai la tua previsione: scegli una risposta». *Che cosa ottieni* non mostra più i «no» prima della risposta, perché la svelava. Su computer nessun riquadro scorre più: in Correggi la colonna centrale è più larga e i pacchetti sono nel riquadro 3.
 - **Notifiche:** banner in alto a destra più piccolo (testo 16–21 px invece di 17–28, larghezza massima 480 px invece di 660, meno spazio interno).
@@ -341,6 +333,14 @@ Stato del motore all'inizio del diario.
 - **Riconoscimento:** nel profilo il ragazzo è vestito in un altro modo. I tratti dell'identikit sono capelli, orecchino e neo sulla guancia; il bomber vale solo per quella sera.
 - **File:** `game/src/minigames/rh_osint/`, `hints.js`, `api/_knowledge.mjs`, `docs/redhat_osint.md`, `docs/prompt_immagini_osint.md` (nuovo: un prompt per immagine).
 
+## 2026-12-26 – Collisioni di White Hat allineate ai disegni
+- **Problema (segnalato da valx):** vicino alla casa con il balcone (in basso a sinistra) non si camminava sul prato. La collisione era un rettangolo unico, che copriva anche il prato sotto la veranda e una striscia a destra della casa.
+- **Muri invisibili tolti:** quella casa e le altre sei con una striscia di prato bloccata a destra o davanti (Centro Password, caserma dei pompieri comprese), lati dell'Accademia, statua dell'angelo, base della sbarra, tronchi degli alberi, pali dei fari, un idrante.
+- **Pezzi che si attraversavano, ora solidi:** basamento della bandiera, fontana con la statua, chiosco dei gelati, casa sull'albero, bacheca, bordo del tetto di una casa, tetto del furgone e dell'autopompa.
+- **File:** `maps/whitehat.tmj` e `.tmx` (solo `collisions` e `cx`, `cw` degli alberi `breakable`; tile non toccate). Copie di prima in `whitehat.tmj.bak` e `.tmx.bak`. `tools/gen_whitehat_map.py` non è aggiornato: rigenerando la mappa le collisioni tornerebbero quelle vecchie.
+- **Controlli:** `check_map.py` OK, `npm test` 400 su 400, `.tmj` e `.tmx` uguali. Playwright: si cammina nei punti prima bloccati, il basamento blocca, un albero si abbatte e poi ci si passa.
+- **Aperto:** le altre mappe non sono state controllate per lo stesso difetto.
+
 ## 2026-12-26 – Negli interni tocca e vai non fa più uscire per sbaglio
 - **Difetto:** appena entrati, un clic o un tocco lontano dalla porta poteva far uscire subito. Il percorso comincia dal centro della tile di partenza, un po' più in basso della soglia, e quel passetto contava come uscita.
 - **Correzione:** con tocca e vai si esce solo se la destinazione è l'uscita (`atExit` in `logic/tiled.js`, chiamata da `WorldScene.js`). Con tastiera e joystick non cambia niente.
@@ -350,6 +350,14 @@ Stato del motore all'inizio del diario.
 - **Cosa:** le foto e il video di valx (`foto_OSINT/`, generati con ChatGPT e Gemini) sostituiscono i disegni. `tools/gen_osint_photos.py` li riduce da 53 a 4,6 MB in `assets/osint/`, toglie l'audio al video e ricava da foto già pronte gli avatar di Leo, Marti e del sosia biondo.
 - **Testo:** il ragazzo passa dietro il bancone, non ci sale sopra: così si vede nel video. Nel confronto «È lui» il viso del fotogramma è ingrandito, per vedere il neo.
 - **Asset nuovi:** `assets/osint/` è nella repository (deciso da valx), con `git add -f` come gli altri asset. Gli originali in `foto_OSINT/` restano fuori: la cartella è in `.gitignore` e `.vercelignore`.
+
+## 2026-12-28 – Botnet all'ingresso, corsa che non si ferma, Mirtilla in due villaggi (richieste di valx)
+- **Botnet:** entrando nella centrale parte subito `mg_botnet`, senza l'interno. All'uscita si è davanti alla porta, che resta chiusa 12 s (`DOOR_PAUSE_MS`), con un avviso. Nuova proprietà `activity` delle `door`. Corrado, Gemma ed Elia, nell'interno, non si incontrano più.
+- **Corsa:** il personaggio continuava a correre quando il browser non segnalava il rilascio dei tasti: Cmd premuto su macOS, Alt, menu del tasto destro, due Shift insieme su Windows. Ora in questi casi i tasti si considerano rilasciati (`dropLost`). Resta voluto il clic sulla mappa, che fa correre fino al punto cliccato.
+- **Mirtilla:** solo a White Hat (1 email, phishing) e Red Hat (2: la fattura con il nuovo IBAN è phishing, il nuovo accesso a Snapmatic è legittimo). Tolti `ph_blackhat` e `ph_malwaregroove` con testi, aiuti e cartelli; le loro voci dell'Enciclopedia restano per i salvataggi che le hanno già. Messaggi di prima in `phishing/mails.js.bak`.
+- **File:** `logic/keys.js` (nuovo), `ui/input.js`, `WorldScene.js`, `game.config.js`, `logic/progress.js`, `minigames/index.js`, `minigames/phishing/`, `it.js`, `en.js`, `hints.js`, `maptext.en.js`, `api/_knowledge.mjs`; `malwaregroove` e `blackhat` (`.tmj` e `.tmx`, solo oggetti); test; CLAUDE.md §1, §6.7, §6.9, §8.3.
+- **Controlli:** `npm test` 402 su 402, `check_map.py` OK, `.tmj` e `.tmx` uguali. Playwright a 1280 × 720: centrale con uscita, completamento (minigioco sostituito) e rientro solo dopo 12 s; tasti persi simulati con eventi, prima e dopo la correzione; Mirtilla assente a Black Hat e Malware Groove, sfide completate a White Hat (IT) e Red Hat (EN). A 844 × 390 in touch: centrale con tocca e vai; attività in errore, poi si entra nell'interno. Nessun errore in console.
+- **Aperto:** la corsa va confermata da chi ha segnalato il difetto, sul suo computer; mai provato su smartphone vero.
 
 ## Stato attuale
 

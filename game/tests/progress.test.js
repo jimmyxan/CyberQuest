@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newSave } from '../src/logic/save.js';
-import { ACTIVITIES, VILLAGES, phishingOf, missing, isComplete, portalLocked, currentVillage, completeActivity, villageOf } from '../src/logic/progress.js';
+import { ACTIVITIES, VILLAGES, PHISHING_VILLAGES, phishingOf, missing, isComplete, portalLocked, currentVillage, completeActivity, villageOf } from '../src/logic/progress.js';
 import * as Ency from '../src/logic/encyclopedia.js';
 import * as Notif from '../src/logic/notifications.js';
 
@@ -14,8 +14,9 @@ test('ogni attività sta in un solo villaggio', () => {
   assert.equal(villageOf('boh'), null);
 });
 
-test('ogni villaggio ha la sua sfida di phishing, con la voce nel capitolo Phishing', () => {
-  for (const v of VILLAGES) {
+test('sfida di phishing solo a White Hat e Red Hat, con la voce nel capitolo Phishing', () => {
+  assert.deepEqual(VILLAGES.filter(v => ACTIVITIES[v].some(id => id.startsWith('ph_'))), PHISHING_VILLAGES);
+  for (const v of PHISHING_VILLAGES) {
     assert.equal(villageOf(phishingOf(v)), v);
     assert.equal(Ency.chapterOf(phishingOf(v)), 'phishing');
   }

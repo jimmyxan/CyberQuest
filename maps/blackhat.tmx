@@ -624,7 +624,7 @@
   <object id="171" name="blackhat_village_sign" type="sign" x="264" y="1488">
    <properties>
     <property name="id" value="blackhat_village_sign"/>
-    <property name="text" value="Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera sei sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al New Club, SQL injection al terminale di Data e la posta di Mirtilla. Poi si apre il passaggio verso Malware Groove."/>
+    <property name="text" value="Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera cinque sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove."/>
    </properties>
    <point/>
   </object>

@@ -4,7 +4,7 @@ import { ctx } from '../context.js';
 import COMPACT from '../data/compact.js';
 import { LIGHT, ASSETS, TILED_TILESETS, CHARACTERS, MAPS, TILE, DEFAULT_CHAR_SCALE, PHISHING_NPC, mapPath, charKey } from '../config/assets.config.js';
 import { registerCharAnims, charAnimKeys, animKey, stillFrame, isCharTexture, MAP_ANIMS, TILE_ANIMS, GATE_TILES, FX } from '../config/animations.config.js';
-import { LAYER_DEPTH, WIDTH, HEIGHT, SPEED, RUN, PHONE_SHIFT, DOOR_MS, DOOR_SLACK, EXIT_SLACK, REACH, HIT_REACH, FADE_MS, FREE_TRAVEL, ALARM, TOUCH, TOUR, charDepth } from '../config/game.config.js';
+import { LAYER_DEPTH, WIDTH, HEIGHT, SPEED, RUN, PHONE_SHIFT, DOOR_MS, DOOR_PAUSE_MS, DOOR_SLACK, EXIT_SLACK, REACH, HIT_REACH, FADE_MS, FREE_TRAVEL, ALARM, TOUCH, TOUR, charDepth } from '../config/game.config.js';
 import { prop, props, typeOf, objectLayer, openDoors, atExit, compactTiles } from '../logic/tiled.js';
 import { npcLines, splitLines } from '../logic/i18n.js';
 import { hit, canHit, inFront, distToRect, DIR_VEC } from '../logic/combat.js';
@@ -353,6 +353,7 @@ export class WorldScene extends Phaser.Scene {
       say({ lines: [`${ctx.t('portal.locked')}\n${list}`] });
       return;
     }
+    if (this.time.now < tr.openAt) { this.armed = false; toast(ctx.t('door.wait')); return; }     // appena usciti dalla sua attività
     if (tr.type === 'door') this.enter(tr);
     else this.goTo(targetMap, targetSpawn);
   }
@@ -370,7 +371,28 @@ export class WorldScene extends Phaser.Scene {
     this.play(p, 'walk');
     if (this.doors.raised) p.setDepth(LAYER_DEPTH.above + 0.9);
     const r = this.doors.entrances(tr.id)[0] ?? tr.rect;      // dentro il varco
-    this.tweens.add({ targets: p, x: r.x + r.w / 2, y: Math.min(p.y, r.y + r.h - 6), alpha: 0, duration: DOOR_MS, onComplete: () => this.goTo(tr.p.targetMap, tr.p.targetSpawn) });
+    this.tweens.add({ targets: p, x: r.x + r.w / 2, y: Math.min(p.y, r.y + r.h - 6), alpha: 0, duration: DOOR_MS, onComplete: () => (isPlayable(tr.p.activity) ? this.playInside(tr) : this.goTo(tr.p.targetMap, tr.p.targetSpawn)) });
+  }
+
+  // Porta con `activity`: al posto dell'interno parte l'attività. Dietro la finestra il giocatore è già di nuovo fuori,
+  // davanti alla porta, che resta chiusa per un po': chi tiene premuto il tasto non rientra subito.
+  playInside(tr) {
+    const cam = this.cameras.main, p = this.player, spawn = `from_${tr.p.targetMap}`;
+    cam.fadeOut(FADE_MS);
+    cam.once('camerafadeoutcomplete', async () => {
+      const at = objectLayer(this.mapData, 'spawn').find(o => prop(o, 'id') === spawn);
+      p.body.enable = true;
+      p.body.reset(at.x, at.y);
+      p.setAlpha(1);
+      p.facing = 'down';
+      this.doors.move(tr.id, false, 0);
+      ctx.save.place = { map: this.mapName, spawn };
+      ctx.persist();
+      this.leaving = false;
+      await startActivity(tr.p.activity);
+      tr.openAt = this.time.now + DOOR_PAUSE_MS;
+      cam.fadeIn(FADE_MS);
+    });
   }
 
   // Attività dietro una porta (edifici senza interno): le ante si aprono, poi parte; alla fine si richiudono.

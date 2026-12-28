@@ -5,7 +5,7 @@ import mails from './mails.js';
 import texts from './texts.js';
 
 const all = Object.entries(mails).flatMap(([v, list]) => list.map((m, i) => [`${v} ${i + 1}`, m]));
-const fake = mails.whitehat[0], real = mails.whitehat[1];
+const fake = mails.whitehat[0], real = mails.redhat[1];
 const bad = m => parts(m).filter(p => p.clue), plain = m => parts(m).filter(p => !p.clue);
 
 test('phishing: servono abbastanza indizi e pochi segni sbagliati', () => {
@@ -40,8 +40,8 @@ test('suggerimenti: dal secondo errore, a rotazione', () => {
   assert.equal(hintFor([], 5), null);
 });
 
-test('contenuti: messaggi veri e falsi in ogni villaggio, spiegazioni complete, domini .example', () => {
-  for (const list of Object.values(mails)) assert.ok(list.some(m => cluesOf(m).length) && list.some(m => !cluesOf(m).length));
+test('contenuti: White Hat solo phishing, Red Hat uno di phishing e uno legittimo, spiegazioni complete, domini .example', () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(mails).map(([v, list]) => [v, list.map(m => cluesOf(m).length > 0)])), { whitehat: [true], redhat: [true, false] });
   for (const [name, m] of all) {
     const clues = cluesOf(m);
     assert.ok(!clues.length || clues.length > MIN_CLUES, `${name}: pochi indizi`);

@@ -6,7 +6,7 @@
 // Il motore si occupa di salvataggio, voce dell'Enciclopedia, notifiche e ritorno alla mappa.
 import { ctx } from '../context.js';
 import { ASSETS } from '../config/assets.config.js';
-import { completeActivity as complete, NOTIFY_ON_COMPLETE, VILLAGES, phishingOf } from '../logic/progress.js';
+import { completeActivity as complete, NOTIFY_ON_COMPLETE, PHISHING_VILLAGES, phishingOf } from '../logic/progress.js';
 import { toast, objective } from '../ui/hud.js';
 import { alarmTimer } from '../ui/alarm.js';
 import { el } from '../ui/dom.js';
@@ -56,7 +56,7 @@ export const MINIGAMES = {
   mg_botnet: c => mgBotnet(args(c, 'mg_botnet')),
   mg_worm: c => mgWorm(args(c, 'mg_worm')),
   // sfide di Mirtilla: un modulo solo, i messaggi cambiano con il villaggio
-  ...Object.fromEntries(VILLAGES.map(v => [phishingOf(v), c => phishing({ ...args(c, phishingOf(v)), village: v })])),
+  ...Object.fromEntries(PHISHING_VILLAGES.map(v => [phishingOf(v), c => phishing({ ...args(c, phishingOf(v)), village: v })])),
 };
 
 // Attività che cominciano con una domanda nel telefono del gioco (ui/phone.js): lang -> { app, title, body, yes, no, icon }.
