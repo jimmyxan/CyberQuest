@@ -1,6 +1,7 @@
 # Tutorial iniziale – «La chiamata di Ada»
 
 Stato: **implementato** il 2026-12-22 (`game/src/scenes/tutorial.js`). I testi definitivi sono in `it.js` / `en.js`, chiavi `tour.*`. Sostituisce `tutorial_comandi_touch.md`: la scelta joystick / tocca e vai diventa il passo 2.
+**Dal 2026-12-28 la storia cambia l'inizio** (`storia.md`): si comincia in casa, Ada è la dottoressa che aspetta nel Laboratorio Ozymandias (passi 3 e 4) e dal passo 5 parla l'assistente AI del telefono, che porta il suo nome. Il dialogo del passo 4 è `story.whitehat.meet`. Chi ricarica dopo aver parlato con Ada riparte dal passo 5. Dove il testo qui sotto è diverso, vale questo paragrafo.
 Riferimenti: CLAUDE.md §1, §6.4, §6.5, §6.7.
 
 ## 1. L'idea

@@ -361,28 +361,19 @@ Stato del motore all'inizio del diario.
 
 ## Stato attuale
 
-- **Test:** `npm test` tutti superati (2026-12-25).
+- **Test:** `npm test` tutti superati (2026-12-28).
 - **`check_map.py`:** nessun errore.
-- **Interruttore provvisorio da spegnere:** `FREE_TRAVEL = true`.
 - **Minigiochi:** `rh_osint`, `rh_packets` e `rh_incident` collegati al gioco, con l'allarme di Red Hat; Red Hat richiede queste tre attività. `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` collegate al gioco (`wh_2fa` parte dalla domanda nel telefono). `bh_phishing`, `bh_mitm`, `bh_ssh`, `bh_dos`, `mg_trojan`, `mg_adware`, `mg_ransomware`, `mg_botnet`, `mg_worm` e `bh_sqli` collegate al gioco: ci sono tutte.
 - **Mai provato** su uno smartphone vero.
 
 ### #TODO (dall'analisi del motore del 2026-12-23; nel codice: `grep -rn "#TODO" game/src`)
-**Da correggere**
-- [ ] #TODO Fine di Red Hat: la notifica parla di un villaggio successivo che non c'è.
-
 **Manca**
-- [ ] #TODO Passaggi tra villaggi: ora che c'è `bh_sqli` si possono chiudere (`FREE_TRAVEL = false`).
-- [ ] #TODO Trama e finale (`docs/TRAMA.md`): Varco, Laboratorio Ozymandias, epilogo.
-- [ ] #TODO Armadio: nessuna mappa ha un oggetto `wardrobe`.
 - [ ] #TODO Audio, schermata dei crediti, *Nuova partita* dalle impostazioni.
 - [ ] #TODO Avviso etico di Black Hat (`bhEthics`).
 - [ ] #TODO Schermata di caricamento.
 
 **Da decidere**
-- [ ] #TODO Mirtilla: truffatore misterioso (trama) o ragazza da aiutare (gioco).
 - [ ] #TODO Red Hat: analisi dei log, senza specifica.
-- [ ] #TODO Malware Groove: manca il passaggio di ritorno a Black Hat.
 
 **Da rifinire**
 - [ ] #TODO Prova su uno smartphone vero.
@@ -503,3 +494,20 @@ Stato del motore all'inizio del diario.
 - **File:** `src/ui/chat.js`, `src/data/hints.js`, `api/chat.mjs`, `api/_knowledge.mjs` (generato), `tools/gen_chat_knowledge.mjs`, `docs/chatbot_base.md`, `tests/chat.test.js`, `.env.example` (nuovi); `phone.js`, `minigames/index.js`, `context.js` (`activity`), `tutorial.js`, `WorldScene.js`, `index.html`, `it.js`/`en.js`; CLAUDE.md, LEGGIMI dei minigiochi, `docs/`. Nel manuale di `wh_password` tolto il pulsante *Analizza*, che non esiste più.
 - **Controlli:** `npm test` 166 su 167 (solo `mappa redhat`, già noto). Playwright: tutorial fino al nuovo passo a 1280 × 720; chat sopra 8 minigiochi a 1280 × 720 (italiano) e 844 × 390 touch (inglese), con risposta dell'AI simulata.
 - **Aperto:** attivazione su Vercel e prova con il modello vero (`docs/chatbot_ada.md` §9); tastiera a schermo su smartphone veri; `mg_trojan` e `mg_botnet` hanno il manuale ma entrano nella conoscenza solo quando saranno in `progress.js`.
+
+## 2026-12-28 – La storia: Varco, personaggi, finale
+- **Cosa:** implementata la sceneggiatura del gruppo (`docs/storia.md`). Prologo in casa, laboratorio di Ada, base di Trevor, accampamento di Joel, capitano Price, finale con FINE e poi gioco libero. Una macchina del tempo in ogni villaggio, unico modo di viaggiare: durante la storia solo avanti, poi avanti e indietro. Per andare avanti bastano i 3/4 delle sfide (`UNLOCK_SHARE`), tutte a Red Hat. A Red Hat la sfida di phishing è del capitano Ghost, gli NPC sono tutti soldati e l'allarme lo dà Price. Personaggi e testi delle sfide allineati (Ellie, Tommy Miller, Michael, Lucia, Vicky, Franklin).
+- **Tolti:** `portal`, `FREE_TRAVEL`, sbarra animata di White Hat, passaggi sulla minimappa.
+- **File:** `src/logic/story.js`, `src/scenes/story.js`, `src/ui/varco.js`, `tests/story.test.js`, `docs/storia.md`, `tools/varco_art.py`, `tools/gen_story_interiors.py` (nuovi); tre interni nuovi; le quattro mappe dei villaggi; `WorldScene.js`, `tutorial.js`, `mirtilla.js`, `minimap.js`, `dialog.js`, `quest.js`, `progress.js`, `save.js` (campo `story`), testi, manuali.
+- **Corretto:** rientrando in un edificio mentre la porta si chiudeva il gioco si bloccava (`doors.js`).
+- **Controlli:** `npm test` 385 su 385, `check_map.py` senza errori. Playwright: storia intera dalla casa a FINE e ritorno, porte, cancello, Ghost, worm all'ingresso; touch e inglese a 844 × 390.
+- **Aperto:** personaggi nuovi da mettere nella cartella condivisa (`assets/characters/`); disegno del Varco da approvare (§7.3).
+
+## 2026-12-28 – Telefono: via l'app Notifiche, icone quadrate
+- **Cosa:** tolta l'app Notifiche. Un banner apre l'Enciclopedia sulla voce nuova o, per i messaggi della storia e l'allarme, sul capitolo del villaggio. Eccezioni: 2FA e altre attività avviate da una notifica, messaggio di Ada nel tutorial. App in griglia, con icona quadrata colorata e nome sotto. Un banner arrivato con una finestra aperta aspetta che si chiuda prima di sparire. Il numero sull'icona del telefono conta solo le voci da leggere.
+- **File:** `src/ui/phone.js`, `index.html`, `src/logic/notifications.js`, `src/scenes/tutorial.js`, `it.js`/`en.js`, `tests/progress.test.js`, `docs/chatbot_base.md`, CLAUDE.md §1 e §6.7.
+
+## 2026-12-28 – Verifica delle interfacce
+- **Cosa:** controllate tutte le schermate del motore e la prima schermata delle 19 attività. Corretti, su smartphone piccoli (667 × 375): lingua iniziale tagliata a destra, *Resto qui* tagliato nella finestra del Varco, istruzioni di `rh_incident`, `rh_packets` e `wh_2fa` che si aprivano già scorse; tasto di invio della chat portato a 44 px. Su schermi bassi (fino a 500 px) i pulsanti delle finestre di `rh_incident` e `rh_packets` restano sempre visibili in fondo.
+- **File:** `index.html`, `rh_incident` e `rh_packets` (`index.js`, `style.css`), `wh_2fa/index.js`.
+- **Controlli:** Playwright a 1920 × 1080, 1280 × 720, 1180 × 820, 844 × 390 e 667 × 375 (attività a 1280 × 720 e 667 × 375), italiano o inglese; `npm test` 385 su 385.

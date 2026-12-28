@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="24" height="15" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="21">
+ <properties>
+  <property name="title" value="Laboratorio Ozymandias"/>
+  <property name="village" value="whitehat"/>
+  <property name="charScale" type="int" value="48"/>
+  <property name="viewHeight" type="int" value="720"/>
+ </properties>
+ <tileset firstgid="1" source="tilesets/house_wh_lab_props.tsx"/>
+ <layer id="1" name="floor" width="24" height="15">
+  <data encoding="csv">
+0,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,0,
+0,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,0,
+0,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,0,
+0,3,4,3,4,3,4,3,4,3,4,3,4,3,4,3,4,3,4,3,4,3,4,0,
+0,1,2,5,6,7,6,7,8,9,10,11,12,10,13,14,6,7,6,7,15,1,2,0,
+0,2,1,2,1,2,1,2,16,17,18,19,17,18,19,20,1,2,1,2,1,2,1,0,
+0,1,2,1,2,1,2,1,21,17,18,19,17,18,19,22,2,1,2,1,2,1,2,0,
+0,2,1,2,1,2,1,2,23,24,25,26,27,28,29,30,1,2,1,2,1,2,1,0,
+0,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,0,
+0,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,0,
+0,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,0,
+0,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,0,
+0,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,0,
+0,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="2" name="rugs" width="24" height="15">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,31,32,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="3" name="walls" width="24" height="15">
+  <data encoding="csv">
+33,34,35,35,35,35,35,35,35,36,37,38,39,40,41,35,35,35,35,35,35,35,42,43,
+44,45,46,46,46,46,46,46,46,47,48,49,50,51,52,46,46,46,46,46,46,46,53,54,
+44,55,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,57,54,
+44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,
+44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,
+44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,
+44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,
+44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,
+44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,
+44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,
+44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,
+44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,
+44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,
+44,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,54,
+58,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,59,60
+</data>
+ </layer>
+ <layer id="4" name="furniture" width="24" height="15">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,61,62,63,64,65,66,0,0,0,0,0,0,0,0,0,0,67,68,69,70,71,72,0,
+0,73,74,75,76,77,78,0,0,0,0,0,0,0,0,0,0,79,80,81,82,83,84,0,
+0,0,0,0,0,0,0,0,0,0,85,86,87,88,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,89,90,91,92,0,0,0,0,0,0,0,0,0,0,0,0,0,93,94,95,96,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,97,98,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,99,100,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="5" name="above" width="24" height="15">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,101,102,103,104,105,0,0,0,0,106,107,108,109,0,0,0,0,110,111,112,113,114,0,
+0,0,0,0,0,0,0,0,0,0,115,116,117,118,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,119,120,121,122,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,123,124,125,126,0,0,0,0,0,0,0,0,0,0,0,0,0,0,127,128,129,0,0,
+0,130,131,132,133,0,0,0,0,0,0,0,0,0,0,0,0,0,134,135,136,137,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,138,139,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,140,141,0,
+0,142,143,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,144,145,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="6" name="collisions">
+  <object id="1" x="0" y="0" width="1152" height="144"/>
+  <object id="2" x="0" y="144" width="48" height="576"/>
+  <object id="3" x="1104" y="144" width="48" height="576"/>
+  <object id="4" x="48" y="672" width="1056" height="48"/>
+  <object id="12" x="510" y="291" width="132" height="39"/>
+  <object id="15" x="54" y="224" width="234" height="42"/>
+  <object id="16" x="852" y="224" width="234" height="42"/>
+  <object id="17" x="93" y="479" width="138" height="27"/>
+  <object id="18" x="909" y="479" width="138" height="27"/>
+  <object id="19" x="67" y="635" width="33" height="24"/>
+  <object id="20" x="1048" y="635" width="33" height="24"/>
+ </objectgroup>
+ <objectgroup id="7" name="spawn">
+  <object id="5" name="default" type="player" x="576" y="644">
+   <properties>
+    <property name="id" value="default"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="6" name="varco" type="player" x="576" y="394">
+   <properties>
+    <property name="id" value="varco"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="7" name="Ada" type="npc" x="701" y="389">
+   <properties>
+    <property name="sprite" value="npc_assistente"/>
+    <property name="gender" value="f"/>
+    <property name="dir" value="left"/>
+    <property name="story" type="bool" value="true"/>
+    <property name="lines" value="Le sfide sono segnate sulla mappa del telefono.|Se ti blocchi, chiedi alla mia assistente: ha il mio nome e risponde sempre."/>
+    <property name="done" value="Il Varco è acceso e ti aspetta.|Segna tutto nell’Enciclopedia: sarà quella ad aiutarci."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="8" name="Claudio" type="npc" x="250" y="346">
+   <properties>
+    <property name="sprite" value="npc_claudio"/>
+    <property name="gender" value="m"/>
+    <property name="dir" value="right"/>
+    <property name="story" type="bool" value="true"/>
+    <property name="lines" value="Sono davvero preoccupato per questi continui attacchi DoS e tentativi di phishing.|Vai a parlare con Ada."/>
+    <property name="tasks" value="DoS, phishing… ogni giorno ne arriva uno nuovo.|Meno male che ti stai allenando."/>
+    <property name="done" value="Il Varco regge. Adesso tocca a te."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="9" name="Alessandro" type="npc" x="883" y="346">
+   <properties>
+    <property name="sprite" value="npc_alessandro"/>
+    <property name="gender" value="m"/>
+    <property name="dir" value="left"/>
+    <property name="story" type="bool" value="true"/>
+    <property name="lines" value="Non mi piacciono questi malware che si stanno sviluppando.|Sbrigati, vai a parlare con Ada!"/>
+    <property name="tasks" value="Allenati bene: i malware non aspettano."/>
+    <property name="done" value="Qualunque cosa trovi là fuori, segnala nell’Enciclopedia."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="10" name="Valerio" type="npc" x="442" y="528">
+   <properties>
+    <property name="sprite" value="npc_valerio"/>
+    <property name="gender" value="m"/>
+    <property name="dir" value="right"/>
+    <property name="story" type="bool" value="true"/>
+    <property name="lines" value="Ieri hanno tentato di attaccare il server.|Devi assolutamente parlare con Ada."/>
+    <property name="tasks" value="Sto rinforzando il server. Tu pensa alle sfide."/>
+    <property name="done" value="Il server è al sicuro. Per ora."/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="8" name="interactive">
+  <object id="11" name="exit" type="exit" x="528" y="652.0" width="96" height="20.0">
+   <properties>
+    <property name="id" value="exit"/>
+    <property name="targetMap" value="whitehat"/>
+    <property name="targetSpawn" value="from_house_wh_lab"/>
+   </properties>
+  </object>
+  <object id="13" name="varco" type="varco" x="576" y="343">
+   <properties>
+    <property name="id" value="varco"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="9" name="objects">
+  <object id="14" name="varco" type="anim" x="480" y="144" width="192" height="144">
+   <properties>
+    <property name="kind" value="holo"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

@@ -111,10 +111,11 @@ export function initInput() {
     if (KEYS.run.includes(e.code)) { held.add(e.code); return; }
     const a = actionOf(e.code);
     if (!a) return;
-    // Telefono aperto: frecce/WASD spostano il focus tra i suoi pulsanti.
-    if (ctx.overlays.has('phone') && MOVES.includes(a)) { e.preventDefault(); fire('nav', a); return; }
+    // Telefono, dialogo e Varco: frecce/WASD spostano il focus tra i pulsanti.
+    if (['phone', 'dialog', 'varco'].some(o => ctx.overlays.has(o)) && MOVES.includes(a)) { e.preventDefault(); fire('nav', a); return; }
     // A gioco libero i tasti del gioco non devono attivare pulsanti col focus; con una finestra aperta sì.
-    if (!ctx.busy() || a === 'phone' || a === 'back') e.preventDefault();
+    // Nel dialogo risponde sempre next(): altrimenti l'Invio che mostra una domanda premerebbe anche il suo primo pulsante.
+    if (!ctx.busy() || a === 'phone' || a === 'back' || ctx.overlays.has('dialog')) e.preventDefault();
     if (MOVES.includes(a)) { held.add(e.code); return; }
     if (!e.repeat) fire(a, e.code);
   });

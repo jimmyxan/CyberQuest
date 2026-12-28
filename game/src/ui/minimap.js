@@ -2,18 +2,20 @@
 // La mappa si disegna una volta sola su un canvas ridotto; a ogni frame se ne copia una parte.
 import { ctx } from '../context.js';
 import { TILE } from '../config/assets.config.js';
-import { KEYS, LAYER_DEPTH, MINIMAP, ALARM, TOUR } from '../config/game.config.js';
+import { KEYS, LAYER_DEPTH, MINIMAP, ALARM, TOUR, STORY } from '../config/game.config.js';
 import { prop } from '../logic/tiled.js';
-import { activityMarkers, portalMarkers, fitZoom, clampView, zoomAt, toEdge } from '../logic/minimap.js';
+import { activityMarkers, varcoMarker, fitZoom, clampView, zoomAt, toEdge } from '../logic/minimap.js';
 import { routeGrid, findRoute } from '../logic/route.js';
 import { alarmOn } from './alarm.js';
-import { tourTarget, tourMarker, tourStep } from '../scenes/tutorial.js';
+import { tourTarget, tourStep } from '../scenes/tutorial.js';
+import { storyMarker } from '../scenes/story.js';
+import { isBriefed } from '../logic/story.js';
 import { nextUp } from './quest.js';
 import { input } from './input.js';
 import { $ } from './dom.js';
 
 const PX = MINIMAP.bitmapTile;
-const COLORS = { bg: '#0a130e', todo: '#facc15', done: '#15803d', portal: '#38bdf8', ink: '#07090b', player: '#e11d74', label: 'rgba(7,9,11,.85)', sonar: '124,255,160' };
+const COLORS = { bg: '#0a130e', todo: '#facc15', done: '#15803d', varco: '#38bdf8', ink: '#07090b', player: '#e11d74', label: 'rgba(7,9,11,.85)', sonar: '124,255,160' };
 const ANGLE = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 };
 
 let map = null;                 // mappa attiva: immagine ridotta, dimensioni in tile, segnaposto
@@ -68,7 +70,7 @@ export function mapReady(scene) {
   map = { w, h, bitmap, small: new Map(), g: bitmap.getContext('2d'), title: prop(scene.mapData, 'title', ''), village: prop(scene.mapData, 'village', ''),
     layers: [...scene.map.layers].sort((a, b) => depth(a) - depth(b)),
     markers,
-    portals: portalMarkers(scene.mapData),
+    varco: varcoMarker(scene.mapData, STORY.varco[scene.village]),
     // meta dell'allarme: il punto della sua attività o la porta dell'edificio che la contiene
     target: markers.find(m => m.id === ALARM.activity),
     data: scene.mapData, grid: null, inside: scene.mapName !== scene.village };
@@ -152,23 +154,19 @@ function outline(g, color) {
   g.fill();
 }
 
-// Passaggio verso un altro villaggio: quadrato azzurro con la freccia verso il bordo da cui si esce.
-function drawPortal(g, x, y, r, dir) {
+// Il Varco: cerchio azzurro con il vortice.
+function drawVarco(g, x, y, r) {
   g.save();
   g.translate(x, y);
   g.beginPath();
-  g.roundRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4, r * 0.4);
-  g.fillStyle = COLORS.portal;
+  g.arc(0, 0, r * 1.2, 0, Math.PI * 2);
+  g.fillStyle = COLORS.varco;
   g.strokeStyle = COLORS.ink;
   g.lineWidth = 2;
   g.fill();
   g.stroke();
-  g.rotate(ANGLE[dir]);
-  g.beginPath();
-  g.moveTo(0, -r * 0.8); g.lineTo(r * 0.7, 0); g.lineTo(r * 0.25, 0); g.lineTo(r * 0.25, r * 0.8);
-  g.lineTo(-r * 0.25, r * 0.8); g.lineTo(-r * 0.25, 0); g.lineTo(-r * 0.7, 0); g.closePath();
-  g.fillStyle = COLORS.ink;
-  g.fill();
+  g.lineCap = 'round';
+  for (const a of [0, Math.PI]) { g.beginPath(); g.arc(Math.cos(a) * r * 0.35, Math.sin(a) * r * 0.35, r * 0.4, a, a + Math.PI * 1.1); g.stroke(); }
   g.restore();
 }
 
@@ -200,10 +198,10 @@ function drawPlayer(g, x, y, r, facing) {
   g.restore();
 }
 
-// ---------- percorso dell'allarme o del tutorial ----------
+// ---------- percorso dell'allarme, del tutorial o della storia ----------
 // Si ricalcola quando il giocatore cambia tile (circa 1 ms sulla mappa di Red Hat); null senza meta.
 function routeFor(player) {
-  const target = alarmOn() ? map.target : tourTarget(map.markers);
+  const target = alarmOn() ? map.target : tourTarget(map.markers) ?? storyMarker();
   if (!target) return (route = null);
   const from = { x: Math.floor(player.x / TILE), y: Math.floor((player.y - 1) / TILE) };
   const key = `${from.x},${from.y},${target.x},${target.y}`;
@@ -214,7 +212,7 @@ function routeFor(player) {
   return tiles;
 }
 
-// Linea fucsia (allarme) o gialla (tutorial) con il bordo scuro dal giocatore alla meta. at(x, y) = punto sullo schermo di un punto in tile.
+// Linea fucsia (allarme) o gialla (tutorial e storia) con il bordo scuro dal giocatore alla meta. at(x, y) = punto sullo schermo di un punto in tile.
 // Restano solo gli angoli del percorso, raccordati con archi di raggio fino a ALARM.route.curve tile:
 // curve morbide come in un navigatore invece di svolte a 90 gradi.
 function drawRoute(g, tiles, player, at, width, z) {
@@ -256,7 +254,8 @@ function drawSonar(g, w, h) {
 }
 
 // Prima le completate, poi quelle da fare e per ultima l'obiettivo attuale: resta sempre sopra.
-const sorted = () => { const rank = m => (m.id === map.now ? 2 : ctx.save.act[m.id] ? 0 : 1); return [...map.markers].sort((a, b) => rank(a) - rank(b)); };
+// Prima che qualcuno le affidi, le sfide non si segnano.
+const sorted = () => { const rank = m => (m.id === map.now ? 2 : ctx.save.act[m.id] ? 0 : 1); return (isBriefed(ctx.save, map.village) ? [...map.markers] : []).sort((a, b) => rank(a) - rank(b)); };
 
 function drawMinimap(player) {
   const { g, w, h } = prepare($('minimap').querySelector('canvas'));
@@ -266,12 +265,7 @@ function drawMinimap(player) {
   drawMap(g, v, w, h);
   if (map.village === MINIMAP.sonar.village) drawSonar(g, w, h);
   drawRoute(g, routeFor(player), player, (x, y) => [w / 2 + (x - v.cx) * v.z, h / 2 + (y - v.cy) * v.z], Math.max(3, v.z * 0.4), v.z);
-  for (const m of map.portals) {                  // solo nelle vicinanze
-    const dx = m.x / TILE - v.cx, dy = m.y / TILE - v.cy;
-    if (Math.hypot(dx, dy) > MINIMAP.portalNear) continue;
-    const p = toEdge(dx * v.z, dy * v.z, w, h, r * 1.6);
-    drawPortal(g, w / 2 + p.x, h / 2 + p.y, r, m.dir);
-  }
+  if (map.varco) drawVarco(g, w / 2 + (map.varco.x / TILE - v.cx) * v.z, h / 2 + (map.varco.y / TILE - v.cy) * v.z, r);
   // Segnaposto di (x, y) in px della mappa. Sul bordo solo ciò che resta da raggiungere, con la punta verso la direzione.
   const mark = (at, done, now) => {
     const dx = (at.x / TILE - v.cx) * v.z, dy = (at.y / TILE - v.cy) * v.z;
@@ -282,7 +276,7 @@ function drawMinimap(player) {
     drawTodo(g, w / 2 + p.x + Math.cos(angle) * long, h / 2 + p.y + Math.sin(angle) * long, r, { now, angle, tip: 2 });
   };
   for (const m of sorted()) mark(m, ctx.save.act[m.id], m.id === map.now);
-  if (map.guest) mark(map.guest, false, true);  // Mirtilla o Ada, quando aspettano il giocatore
+  if (map.guest) mark(map.guest, false, true);  // chi aspetta il giocatore, o il Varco
   drawPlayer(g, w / 2, h / 2, r, player.facing);
 }
 
@@ -295,9 +289,8 @@ function drawBig(player, dt) {
   const at = p => [w / 2 + (p.x / TILE - view.cx) * view.z, h / 2 + (p.y / TILE - view.cy) * view.z];
   drawMap(g, view, w, h);
   drawRoute(g, routeFor(player), player, (x, y) => at({ x: x * TILE, y: y * TILE }), Math.max(3, view.z * 0.4), view.z);
-  for (const m of map.portals) drawPortal(g, ...at(m), 12, m.dir);
+  if (map.varco) { const [x, y] = at(map.varco); drawVarco(g, x, y, 12); drawLabel(g, x, y + 18, ctx.t('varco.name')); }
   for (const m of sorted()) ctx.save.act[m.id] ? drawDone(g, ...at(m), 13) : drawTodo(g, ...at(m), 12, { now: m.id === map.now });
-  for (const m of map.portals) { const [x, y] = at(m); drawLabel(g, x, y + 18, m.label); }
   for (const m of sorted()) { const [x, y] = at(m), now = m.id === map.now; drawLabel(g, x, y + (ctx.save.act[m.id] ? 16 : 6), m.label, now ? COLORS.todo : '#fff'); }
   if (map.guest) {
     const [x, y] = at(map.guest);
@@ -309,7 +302,7 @@ function drawBig(player, dt) {
 
 // Chiamata dalla scena a ogni frame.
 export function drawMaps(scene, dt) {
-  map.guest = scene.mirtilla?.marker() ?? tourMarker();
+  map.guest = scene.mirtilla?.marker() ?? storyMarker();
   const tour = tourStep();
   map.now = map.guest ? null : tour ? (tour === 'activity' ? TOUR.activity : null) : nextUp();     // attività messa in evidenza
   if (!$('minimap').hidden) drawMinimap(scene.player);
@@ -320,7 +313,6 @@ export function drawMaps(scene, dt) {
 export function openMap() {
   if (ctx.busy() || !ctx.scene || ctx.scene.leaving) return;
   for (const m of map.markers) m.label = ctx.t(`act.${m.id}`);
-  for (const m of map.portals) m.label = ctx.t(`village.${m.target}`);
   view = null;
   const root = $('worldmap');
   root.querySelector('.wm-title').textContent = ctx.mt(map.title);

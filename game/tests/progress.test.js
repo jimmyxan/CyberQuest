@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newSave } from '../src/logic/save.js';
-import { ACTIVITIES, VILLAGES, PHISHING_VILLAGES, phishingOf, missing, isComplete, portalLocked, currentVillage, completeActivity, villageOf } from '../src/logic/progress.js';
+import { ACTIVITIES, VILLAGES, PHISHING_VILLAGES, phishingOf, missing, isEnough, required, completeActivity, villageOf } from '../src/logic/progress.js';
 import * as Ency from '../src/logic/encyclopedia.js';
 import * as Notif from '../src/logic/notifications.js';
 
@@ -22,34 +22,20 @@ test('sfida di phishing solo a White Hat e Red Hat, con la voce nel capitolo Phi
   }
 });
 
-test('passaggi: verso il successivo chiuso finché il villaggio non è completo, verso il precedente aperto', () => {
+test('sfide richieste: tre quarti del villaggio per eccesso, tutte a Red Hat', () => {
+  assert.deepEqual(VILLAGES.map(required), [4, 4, 4, ACTIVITIES.redhat.length]);
   const s = fresh();
-  assert.ok(portalLocked(s, 'whitehat', 'blackhat'));
-  assert.ok(!portalLocked(s, 'blackhat', 'whitehat'));
-  assert.ok(!portalLocked(s, 'whitehat', 'house_wh_password'));   // non è un villaggio
-  for (const id of ACTIVITIES.whitehat) completeActivity(s, id);
-  assert.ok(!portalLocked(s, 'whitehat', 'blackhat'));
+  for (const id of ACTIVITIES.whitehat.slice(0, 3)) completeActivity(s, id);
+  assert.ok(!isEnough(s, 'whitehat'));
+  assert.deepEqual(missing(s, 'whitehat'), ACTIVITIES.whitehat.slice(3));
+  completeActivity(s, ACTIVITIES.whitehat[3]);
+  assert.ok(isEnough(s, 'whitehat') && missing(s, 'whitehat').length === 1);
 });
 
-test('sfide mancanti e villaggio corrente', () => {
-  const s = fresh();
-  assert.equal(currentVillage(s), 'whitehat');
-  completeActivity(s, 'wh_password');
-  assert.deepEqual(missing(s, 'whitehat'), ['wh_crypto', 'wh_protocols', 'wh_2fa', 'ph_whitehat']);
-  for (const id of ACTIVITIES.whitehat) completeActivity(s, id);
-  assert.ok(isComplete(s, 'whitehat'));
-  assert.equal(currentVillage(s), 'blackhat');
-  for (const v of VILLAGES) for (const id of ACTIVITIES[v]) completeActivity(s, id);
-  assert.equal(currentVillage(s), VILLAGES.at(-1));
-});
-
-test('completare un\'attività: prima volta, voce dell\'Enciclopedia, villaggio completato una volta sola', () => {
-  const s = fresh();
-  const [last, ...rest] = [...ACTIVITIES.whitehat].reverse();
-  for (const id of rest) assert.equal(completeActivity(s, id).villageDone, null);
-  const r = completeActivity(s, last);
-  assert.deepEqual(r, { first: true, ency: true, villageDone: 'whitehat' });
-  assert.deepEqual(completeActivity(s, last), { first: false, ency: false, villageDone: null });
+test('completare un\'attività: prima volta, voce dell\'Enciclopedia, sfide sufficienti una volta sola', () => {
+  const s = fresh(), ids = ACTIVITIES.whitehat;
+  assert.deepEqual(ids.map(id => completeActivity(s, id).unlocked), [null, null, null, 'whitehat', null]);
+  assert.deepEqual(completeActivity(s, ids[0]), { first: false, ency: false, unlocked: null });
 });
 
 test('Enciclopedia: capitoli, sblocco, lettura', () => {
@@ -77,14 +63,13 @@ test('notifiche: nessun doppione, ordine dalla più recente, lettura', () => {
   assert.equal(Notif.push(s, { key: 'welcome' }, 1), 'welcome:');
   assert.equal(Notif.push(s, { key: 'welcome' }, 2), null);
   Notif.push(s, { key: 'act', ref: 'wh_2fa', action: 'wh_2fa' }, 5);
-  assert.equal(Notif.unreadCount(s), 2);
   const l = Notif.list(s);
   assert.deepEqual(l.map(n => n.id), ['act:wh_2fa', 'welcome:']);
   assert.equal(l[0].action, 'wh_2fa');
   assert.ok(!('action' in l[1]));
   Notif.markRead(s, 'welcome:');
   Notif.markRead(s, 'inesistente');
-  assert.equal(Notif.unreadCount(s), 1);
+  assert.deepEqual(Notif.list(s).map(n => n.read), [false, true]);
 });
 
 test('notifiche con attività: restano a schermo solo se l\'attività è da fare e giocabile', () => {

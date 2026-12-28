@@ -64,10 +64,3 @@ function onlyBright(tex, { w, h }) {
   g.putImageData(im, 0, 0);
   tex.refresh();
 }
-
-// Sbarra: un passo verso aperta o chiusa. g = { s, kind, pos }, pos = posizione in `frames`.
-export function moveGate(g, open, dt) {
-  const { frames, frameRate } = MAP_ANIMS[g.kind], step = calm.matches ? Infinity : dt / 1000 * frameRate;
-  g.pos = open ? Math.min(frames.length - 1, g.pos + step) : Math.max(0, g.pos - step);
-  g.s.setFrame(frames[Math.round(g.pos)]);
-}

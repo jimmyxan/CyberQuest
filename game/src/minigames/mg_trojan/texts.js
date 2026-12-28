@@ -6,7 +6,7 @@ export default {
     exit: 'Esci', back: 'Indietro', ok: 'Ho capito', begin: 'Accendi il computer', skip: 'Salta la spiegazione',
     intro: { title: 'Terracubo, ma gratis', body: [
       'Terracubo è il gioco del momento: un mondo intero da scavare e costruire, cubo dopo cubo. Costa 29,99 €.',
-      '{nick}, qualcuno dice che in rete si trova gratis. Qui c\'è un computer che funziona ancora: prova a scaricarlo.'],
+      '{nick}, qualcuno dice che in rete si trova gratis. Il computer di Ellie funziona ancora: prova a scaricarlo lì.'],
       mission: 'Obiettivo: scarica Terracubo senza pagarlo.',
       help: 'In alto c\'è sempre scritto che cosa fare adesso. Se ti blocchi, premi 💡 Suggerimento.' },
     goalLabel: 'Adesso',
@@ -149,7 +149,7 @@ export default {
     exit: 'Exit', back: 'Back', ok: 'Got it', begin: 'Turn on the computer', skip: 'Skip the explanation',
     intro: { title: 'Terracubo, but free', body: [
       'Terracubo is the game everyone is playing: a whole world to dig and build, one cube at a time. It costs €29.99.',
-      '{nick}, word is you can get it free online. Here is a computer that still works: try to download it.'],
+      '{nick}, word is you can get it free online. Ellie\'s computer still works: try to download it there.'],
       mission: 'Goal: download Terracubo without paying for it.',
       help: 'The top bar always tells you what to do next. If you get stuck, press 💡 Hint.' },
     goalLabel: 'Now',

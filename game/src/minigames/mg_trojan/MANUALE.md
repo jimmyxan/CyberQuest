@@ -59,7 +59,7 @@ Dentro `desktop()`: `launch(id)` apre un programma (con il ritardo, da infetto);
 - **Voce dell'Enciclopedia** (al massimo 60 parole, già contate):
   - IT: Un trojan è un malware nascosto in un file che sembra utile, come un gioco pirata. Può portare un cryptojacker, che usa CPU e GPU per minare criptovalute, e uno spyware, che ruba file e password. Segnali: computer lento e upload alto. Si termina il processo, si fa la scansione, si cambiano le password e si denuncia alla Polizia Postale.
   - EN: A trojan is malware hidden in a file that looks useful, such as a pirated game. It can carry a cryptojacker, which uses your CPU and GPU to mine cryptocurrency, and spyware, which steals files and passwords. Signs: slow computer, high upload. End the process, run a scan, change your passwords and report it to the police.
-- **Dove metterla nella mappa:** Malware Groove, accampamento: il computer accanto a Tobia.
+- **Dove metterla nella mappa:** Malware Groove, accampamento: il computer accanto a Ellie.
 - **Richieste al motore:** nessuna. In `minigames/index.js` si può passare `wallpaper: ASSETS.wallpaper_adware`, come per l'adware; senza, resta lo sfondo disegnato.
 - **Integrazione** (la fa il responsabile del motore): `MINIGAMES`; `act.mg_trojan` ed `ency.mg_trojan.*` in `it.js` ed `en.js`; `mg_trojan` in `ACTIVITIES.malwaregroove` solo insieme al punto `activity` (altrimenti blocca il villaggio); `CLAUDE.md` §1 e §11; guida §1.
 - **Crediti:** nessun materiale di terzi. Disegni in SVG fatti a mano; annunci e loro disegni ripresi dall'attività dell'adware.

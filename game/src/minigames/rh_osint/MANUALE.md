@@ -6,11 +6,11 @@
 - **Specifica:** `docs/redhat_osint.md` (dal piano `docs/piano_rh_osint.md`)
 
 ## 1. In breve
-Da un video di sorveglianza a un nome e cognome, usando solo fonti pubbliche. Il giocatore usa un telefono come quello del gioco, con tre app: Fascicolo, Snapmatic (social) e Peregram (chat, con il bot Sherlock). Impara che una persona si riconosce anche con altri vestiti, che nomi utente ed email ripetuti collegano gli account, che anche le foto degli altri parlano di noi, che un indizio va confermato e che l'OSINT richiede uno scopo lecito. Ada guida in 6 passi. Durata prevista 8–10 minuti, senza tempo limite né penalità.
+Da un video di sorveglianza a un nome e cognome, usando solo fonti pubbliche. Il giocatore usa un telefono come quello del gioco, con tre app: Fascicolo, Snapmatic (social) e Peregram (chat, con il bot Sherlock). Impara che una persona si riconosce anche con altri vestiti, che nomi utente ed email ripetuti collegano gli account, che anche le foto degli altri parlano di noi, che un indizio va confermato e che l'OSINT richiede uno scopo lecito. Il Capitano Price guida in 6 passi. Durata prevista 8–10 minuti, senza tempo limite né penalità.
 
 ## 2. Come si gioca
 1. **Tutorial** (3 schede: il fatto, il video, l'incarico con le regole). *Salta* solo se l'attività è già completata.
-2. **I 6 passi**, nel telefono a sinistra; a destra Ada con compito, suggerimenti e *Indizi raccolti* (su smartphone si apre con *Guida*):
+2. **I 6 passi**, nel telefono a sinistra; a destra Price con compito, suggerimenti e *Indizi raccolti* (su smartphone si apre con *Guida*):
    1. *Identikit*: scegliere i 3 tratti che restano anche con altri vestiti: capelli, orecchino, neo sulla guancia. Il bomber no.
    2. *La serata su Snapmatic*: aprire il profilo del bar, scheda delle foto taggate, e trovare il post con il ragazzo, sabato 12 dicembre prima delle 23:41.
    3. *I seguiti di Giada*: riconoscerlo tra 12 account; due sono sosia. Nella foto profilo ha altri vestiti; tra i suoi post c'è il bomber appeso.
@@ -19,7 +19,7 @@ Da un video di sorveglianza a un nome e cognome, usando solo fonti pubbliche. Il
    6. *Verifica e rapporto*: trovare una conferma sul suo profilo, scrivere il nome, decidere cosa farne.
 3. **Rapporto finale** con la catena degli indizi e i consigli; *Chiudi il caso* = completata.
 
-Ogni errore ha una spiegazione e si riprova. *Suggerimento* dà 3 aiuti per compito: il terzo evidenzia l'elemento da usare (bordo fisso) e, nella chat, scrive il comando. Su Snapmatic si guarda soltanto: like, follow, commenti, messaggi e post fanno intervenire Ada, perché avviserebbero la persona. Le app ancora chiuse dicono cosa manca. *Esci* chiede conferma; Esc chiude prima la foto aperta, poi l'attività.
+Ogni errore ha una spiegazione e si riprova. *Suggerimento* dà 3 aiuti per compito: il terzo evidenzia l'elemento da usare (bordo fisso) e, nella chat, scrive il comando. Su Snapmatic si guarda soltanto: like, follow, commenti, messaggi e post fanno intervenire Price, perché avviserebbero la persona. Le app ancora chiuse dicono cosa manca. *Esci* chiede conferma; Esc chiude prima la foto aperta, poi l'attività.
 
 **Soluzione completa:**
 1. *Fascicolo › Identikit*: capelli ossigenati, orecchino ad anello, neo sulla guancia → *Conferma identikit*.

@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 10,
- "nextobjectid": 36,
+ "nextobjectid": 38,
  "properties": [
   {
    "name": "title",
@@ -2370,11 +2370,6 @@
        "value": "up"
       },
       {
-       "name": "hp",
-       "type": "int",
-       "value": 3
-      },
-      {
        "name": "wander",
        "type": "int",
        "value": 600
@@ -2382,17 +2377,22 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Ogni pacchetto ha un mittente, un destinatario e un contenuto. Come una lettera, ma velocissima.|L\u2019ologramma al centro mostra il traffico catturato. Quello rosa non mi convince."
+       "value": "Sergente Nora, squadra forense. Un pacchetto di rete \u00e8 come una lettera: mittente, destinatario, contenuto.|L\u2019ologramma al centro mostra il traffico catturato. Quello rosa non mi convince: vai alla console e scopri che cosa porta via."
       },
       {
-       "name": "angry",
+       "name": "label",
        "type": "string",
-       "value": "Ehi! Stai inquinando la scena!"
+       "value": "Sergente Nora"
       },
       {
-       "name": "tip",
+       "name": "story",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "done",
        "type": "string",
-       "value": "Prima di analizzare un disco fanne una copia: l\u2019originale non si tocca."
+       "value": "Quel pacchetto rosa portava via dati: bel lavoro, soldato.|Prima di analizzare un disco fanne una copia: l\u2019originale non si tocca."
       }
      ]
     },
@@ -2436,7 +2436,7 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Smonto computer da quando avevo otto anni. Adesso li rimonto, anche.|Un file cancellato spesso \u00e8 ancora sul disco: sparisce solo quando qualcosa ci scrive sopra."
+       "value": "Smonto computer nemici da quando mi sono arruolato. Certi li rimonto, anche.|Un file cancellato spesso \u00e8 ancora sul disco: sparisce solo quando qualcosa ci scrive sopra."
       },
       {
        "name": "angry",
@@ -2447,6 +2447,11 @@
        "name": "tip",
        "type": "string",
        "value": "Prima di regalare un vecchio computer cancella il disco in modo sicuro: svuotare il cestino non basta."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Caporale Elio"
       }
      ]
     },
@@ -2490,7 +2495,7 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Sono in tirocinio. Il primo giorno ho trovato una chiavetta USB nel parcheggio.|Volevo vedere di chi era. Elio me l\u2019ha tolta di mano: poteva essere una trappola."
+       "value": "Sono una recluta. Il primo giorno ho trovato una chiavetta USB nel piazzale dei mezzi.|Volevo vedere di chi era. Elio me l\u2019ha tolta di mano: poteva essere una trappola del nemico."
       },
       {
        "name": "angry",
@@ -2501,6 +2506,94 @@
        "name": "tip",
        "type": "string",
        "value": "Non collegare mai una chiavetta trovata in giro: portala a chi si occupa di sicurezza."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Recluta Zoe"
+      }
+     ]
+    },
+    {
+     "id": 36,
+     "name": "Sergente Gaz",
+     "type": "npc",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 72,
+     "y": 569,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_gaz"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "m"
+      },
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "right"
+      },
+      {
+       "name": "story",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Sergente Gaz, ricognizione. Al Bar Meridiana si ritrovano i nostri, e qualcuno l\u2019ha sfasciato.|Abbiamo solo il video della telecamera. Usa la postazione qui accanto: ci servono nome e cognome."
+      },
+      {
+       "name": "done",
+       "type": "string",
+       "value": "Nome e cognome, senza violare un solo account. Ottimo lavoro."
+      }
+     ]
+    },
+    {
+     "id": 37,
+     "name": "Capitano Mason",
+     "type": "npc",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 264,
+     "y": 569,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_mason"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "m"
+      },
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "left"
+      },
+      {
+       "name": "story",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Capitano Mason. Qui si fa OSINT: si cerca solo nelle fonti pubbliche, senza contattare nessuno.|Un indizio da solo non basta: confermalo sempre con un secondo."
       }
      ]
     }

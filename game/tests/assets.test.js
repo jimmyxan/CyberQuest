@@ -19,5 +19,5 @@ test('file degli asset presenti (se mancano, aggiorna la copia della cartella co
 
 test('riferimenti interni della configurazione', () => {
   for (const k of Object.values(TILED_TILESETS)) assert.ok(ASSETS[k], k);
-  for (const s of [...PLAYER_SKINS, PHISHING_NPC.sprite]) assert.ok(CHARACTERS[s], s);
+  for (const s of [...PLAYER_SKINS, ...Object.values(PHISHING_NPC).map(n => n.sprite)]) assert.ok(CHARACTERS[s], s);
 });

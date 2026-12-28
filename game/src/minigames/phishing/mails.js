@@ -1,4 +1,4 @@
-// Posta di Mirtilla: i messaggi da giudicare, per villaggio: a White Hat uno di phishing, a Red Hat uno di phishing e uno legittimo. Contenuti soltanto: nessuna logica.
+// Messaggi da giudicare, per villaggio: a White Hat uno di phishing (posta di Mirtilla), a Red Hat uno di phishing e uno legittimo (posta del Capitano Ghost). Contenuti soltanto: nessuna logica.
 // Ogni testo è [italiano, inglese]. Un messaggio con almeno un indizio è phishing, senza indizi è legittimo.
 // p(it, en, indizio) = parte che si può segnare; `indizio` è una chiave di `clues` (spiegazione) e di `hints` in texts.js.
 // Aziende, persone e siti sono inventati; i domini sono `.example`, riservati agli esempi.
@@ -11,7 +11,6 @@ const row = (label, it, en, clue) => ({ label, value: p(it, en, clue) });       
 
 const BRANDS = {
   ninjapay: { name: 'NinjaPay', color: '#4338ca', mark: 'N' },
-  snapmatic: { name: 'Snapmatic', color: '#0f766e', mark: 'S' },
 };
 
 export default {
@@ -42,53 +41,53 @@ export default {
     },
   ],
 
-  // ---------- truffe curate: servono anche i dettagli tecnici ----------
+  // ---------- nemico o alleato? Servono anche i dettagli tecnici ----------
   redhat: [
     {
       time: '14:21',
-      from: ['Vetreria Colombo, amministrazione', 'Colombo Glassworks, accounts'],
-      address: p('amministrazione@vetreria-co1ombo.example', 'accounts@vetreria-co1ombo.example', 'sender'),
-      subject: p('Re: Fattura 2291, nuove coordinate bancarie', 'Re: Invoice 2291, new bank details'),
+      from: ['Logistica Avamposto Nord', 'North Outpost Logistics'],
+      address: p('logistica@avamposto-n0rd.example', 'logistics@north-0utpost.example', 'sender'),
+      subject: p('Re: Convoglio 2291, nuove coordinate di consegna', 'Re: Convoy 2291, new delivery coordinates'),
       headers: [
-        row('replyTo', 'pagamenti.colombo@postalibera.example', 'payments.colombo@postalibera.example', 'replyTo'),
+        row('replyTo', 'logistica.nord@postalibera.example', 'logistics.north@postalibera.example', 'replyTo'),
         row('auth', 'SPF: non superato · DKIM: assente', 'SPF: failed · DKIM: missing', 'auth'),
       ],
       body: [
-        text(p('Ciao Mirtilla,', 'Hi Mirtilla,')),
-        text(p('riprendo la nostra conversazione sui vasetti di vetro.', 'following up on our conversation about the glass jars.'),
-          p('Abbiamo cambiato banca: per la fattura 2291 usa il nuovo IBAN qui sotto.', 'We have changed bank: for invoice 2291 please use the new IBAN below.', 'request')),
-        text(p('IBAN: XX00 0000 0000 0000 0042', 'IBAN: XX00 0000 0000 0000 0042')),
-        text(p('Serve il bonifico entro oggi, altrimenti la consegna slitta.', 'We need the transfer today, otherwise the delivery will be delayed.', 'urgency')),
-        text(p('Il centralino è in manutenzione: rispondi solo a questa email.', 'Our switchboard is under maintenance: please reply to this email only.', 'secrecy')),
-        text(p('Grazie, Paola Colombo', 'Thank you, Paola Colombo')),
+        text(p('Capitano Ghost,', 'Captain Ghost,')),
+        text(p('riprendo la nostra conversazione sui rifornimenti.', 'following up on our conversation about the supplies.'),
+          p('Abbiamo spostato il punto di incontro: per il convoglio 2291 usate le nuove coordinate qui sotto.', 'We have moved the meeting point: for convoy 2291 please use the new coordinates below.', 'request')),
+        text(p('Coordinate: settore 00, quadrante 42', 'Coordinates: sector 00, quadrant 42')),
+        text(p('Serve la conferma entro oggi, altrimenti il convoglio non parte.', 'We need confirmation today, otherwise the convoy will not leave.', 'urgency')),
+        text(p('La radio è in manutenzione: rispondete solo a questa email.', 'Our radio is under maintenance: please reply to this email only.', 'secrecy')),
+        text(p('Tenente Paola Riva', 'Lieutenant Paola Riva')),
       ],
       clues: {
-        sender: ['In «co1ombo» c\'è la cifra 1 al posto della L. Nelle email precedenti era vetreria-colombo.example.', 'In «co1ombo» the digit 1 replaces the L. In earlier emails it was vetreria-colombo.example.'],
-        replyTo: ['Le risposte andrebbero a una casella gratuita, non alla vetreria.', 'Replies would go to a free mailbox, not to the glassworks.'],
+        sender: ['In «n0rd» c\'è la cifra 0 al posto della O. Nelle email precedenti era avamposto-nord.example.', 'In «0utpost» the digit 0 replaces the O. In earlier emails it was north-outpost.example.'],
+        replyTo: ['Le risposte andrebbero a una casella gratuita, non all\'avamposto.', 'Replies would go to a free mailbox, not to the outpost.'],
         auth: ['SPF e DKIM dicono se il server può scrivere per quel dominio: qui la prova fallisce.', 'SPF and DKIM show whether the server may send for that domain: here the check fails.'],
-        request: ['Un nuovo IBAN via email è una truffa classica: si verifica al telefono, con il numero che hai già.', 'A new IBAN by email is a classic scam: check by phone, using the number you already have.'],
-        urgency: ['Entro oggi, o la consegna slitta: pressione per saltare i controlli.', 'Today, or the delivery slips: pressure to skip the checks.'],
-        secrecy: ['Ti toglie l\'unico controllo che la smaschera: una telefonata.', 'It takes away the one check that would expose it: a phone call.'],
+        request: ['Coordinate cambiate via email: come un nuovo IBAN, si verificano a voce, con un contatto che hai già.', 'Coordinates changed by email: like new bank details, check them by voice, using a contact you already have.'],
+        urgency: ['Entro oggi, o il convoglio non parte: pressione per saltare i controlli.', 'Today, or the convoy does not leave: pressure to skip the checks.'],
+        secrecy: ['Ti toglie l\'unico controllo che la smaschera: una chiamata via radio.', 'It takes away the one check that would expose it: a radio call.'],
       },
-      why: ['Il bonifico sarebbe finito ai truffatori, e la vetreria vera avrebbe ancora voluto i suoi soldi.', 'The transfer would have gone to the scammers, and the real glassworks would still have wanted its money.'],
+      why: ['Il convoglio sarebbe finito in mano al nemico, e l\'avamposto vero avrebbe aspettato i rifornimenti invano.', 'The convoy would have ended up in enemy hands, and the real outpost would have waited for its supplies in vain.'],
     },
     {
-      brand: BRANDS.snapmatic, time: '13:50',
-      from: ['Snapmatic Sicurezza', 'Snapmatic Security'],
-      address: p('sicurezza@snapmatic.example', 'security@snapmatic.example'),
+      brand: { name: 'Comando Alleato', color: '#0f766e', mark: 'A' }, time: '13:50',
+      from: ['Comando Alleato, Sicurezza', 'Allied Command, Security'],
+      address: p('sicurezza@comando-alleato.example', 'security@comando-alleato.example'),
       subject: p('Nuovo accesso al tuo account', 'New login to your account'),
       headers: [
-        row('replyTo', 'sicurezza@snapmatic.example', 'security@snapmatic.example'),
-        row('auth', 'SPF: superato · DKIM: valido (snapmatic.example)', 'SPF: passed · DKIM: valid (snapmatic.example)'),
+        row('replyTo', 'sicurezza@comando-alleato.example', 'security@comando-alleato.example'),
+        row('auth', 'SPF: superato · DKIM: valido (comando-alleato.example)', 'SPF: passed · DKIM: valid (comando-alleato.example)'),
       ],
       body: [
-        text(p('Ciao Mirtilla,', 'Hi Mirtilla,')),
-        text(p('c\'è stato un accesso al tuo account da un nuovo dispositivo, oggi alle 13:48.', 'there was a login to your account from a new device, today at 13:48.')),
-        text(p('Se sei stata tu, non devi fare nulla.', 'If it was you, there is nothing to do.')),
-        text(p('Altrimenti apri l\'app e cambia la password da Impostazioni, Sicurezza.', 'Otherwise open the app and change your password from Settings, Security.')),
+        text(p('Capitano Ghost,', 'Captain Ghost,')),
+        text(p('c\'è stato un accesso al tuo account da un nuovo terminale, oggi alle 13:48.', 'there was a login to your account from a new terminal, today at 13:48.')),
+        text(p('Se sei stato tu, non devi fare nulla.', 'If it was you, there is nothing to do.')),
+        text(p('Altrimenti cambia la password dal terminale della base, in Impostazioni, Sicurezza.', 'Otherwise change your password from the base terminal, under Settings, Security.')),
         text(p('Per la tua sicurezza in questa email non ci sono link.', 'For your safety, this email contains no links.')),
       ],
-      why: ['Parla di un accesso, ma non mette fretta, non ha link e ti manda nell\'app. Dominio, SPF e DKIM sono a posto. Un avviso di sicurezza non è per forza phishing.', 'It mentions a login, but it does not rush you, has no links and sends you to the app. Domain, SPF and DKIM are fine. A security alert is not always phishing.'],
+      why: ['Parla di un accesso, ma non mette fretta, non ha link e ti manda al terminale della base. Dominio, SPF e DKIM sono a posto: è degli alleati. Un avviso di sicurezza non è per forza phishing.', 'It mentions a login, but it does not rush you, has no links and sends you to the base terminal. Domain, SPF and DKIM are fine: it is from our allies. A security alert is not always phishing.'],
     },
   ],
 };

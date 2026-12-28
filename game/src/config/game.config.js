@@ -31,8 +31,17 @@ export const NPC = {
   offRoad: 1.8,                                        // preferenza per strade e sentieri: costo degli altri terreni
 };
 
-// Interruttore temporaneo. #TODO: ora che c'è bh_sqli, mettere false per chiudere i passaggi.
-export const FREE_TRAVEL = true;        // passaggi tra villaggi aperti anche senza aver completato le sfide
+// Storia e Varco (CLAUDE.md §1, logic/story.js, scenes/story.js, docs/storia.md). Quante sfide servono: UNLOCK_SHARE in logic/progress.js.
+// year = anno di ogni villaggio; varco = mappa in cui sta la sua macchina del tempo (arrivo: spawn `varco`); host = NPC che lo guida, nella
+// stessa mappa; comes = dove è lui a raggiungere il giocatore; start = dove comincia una partita nuova.
+export const STORY = {
+  year: { whitehat: 2026, blackhat: 2077, malwaregroove: 2177, redhat: 2126 },
+  varco: { whitehat: 'house_wh_lab', blackhat: 'house_bh_base', malwaregroove: 'malwaregroove', redhat: 'redhat' },
+  host: { whitehat: 'Ada', blackhat: 'Trevor', malwaregroove: 'Joel Miller', redhat: 'Capitano Price' },
+  comes: ['blackhat', 'redhat'], comesMs: 1400, comesSpeed: 6,        // dopo quanto si muove, tile/s
+  countMs: 900, tripMs: 1100,                                         // conto alla rovescia (per numero) e viaggio
+  start: { map: 'house_wh_home', spawn: 'bed' },
+};
 
 // Minimappa e mappa intera.
 export const MINIMAP = {
@@ -40,7 +49,6 @@ export const MINIMAP = {
   bitmapTile: 16,       // px per tile dell'immagine ridotta della mappa
   maxZoom: TILE, meZoom: TILE / 2,   // mappa intera, px per tile: zoom massimo e zoom di "dove sono"
   zoomStep: 1.4, panSpeed: 700,      // passo dei pulsanti + e −; px/s con le frecce
-  portalNear: 14,       // minimappa: i passaggi verso altri villaggi compaiono entro queste tile dal giocatore
   sonar: { village: 'redhat', everyMs: 2500, travelMs: 1800 },   // onda radar della minimappa, solo estetica: ogni quanto parte, quanto dura
 };
 
@@ -57,9 +65,9 @@ export const ALARM = { activity: 'rh_incident', village: 'redhat', after: ['rh_p
 // Se il giocatore cambia mappa prima di ascoltarla, torna dopo `againMs`. Velocità in tile/s: `far` quando è lontana.
 export const MIRTILLA = { firstMs: [20_000, 60_000], againMs: [3000, 6000], speed: 5, far: 8, farTiles: 8, lostTiles: 40, vanishMs: 900 };
 
-// Tutorial iniziale (CLAUDE.md §6.7, scenes/tutorial.js): `npc` guida il giocatore in `village` fino ad `activity`.
+// Tutorial iniziale (CLAUDE.md §6.7, scenes/tutorial.js): in `village`, fino ad `activity`.
 // `route`: colore del percorso sulla minimappa.
-export const TOUR = { village: 'whitehat', npc: 'Ada', activity: 'wh_password', route: '#facc15' };
+export const TOUR = { village: 'whitehat', activity: 'wh_password', route: '#facc15' };
 
 // Comandi touch (CLAUDE.md §6.7). Joystick: raggio e zona morta in px; il dito oltre il raggio fa correre.
 // Tocca e vai: si corre se il percorso supera `tapRunTiles`; il tocco sceglie un bersaglio entro `tapPick` px; la camminata

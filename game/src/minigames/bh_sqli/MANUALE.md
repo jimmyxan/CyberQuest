@@ -6,13 +6,13 @@
 - **Specifica:** `docs/blackhat_sqli.md`
 
 ## 1. In breve
-Il giocatore impara i comandi principali di SQL accendendoli uno alla volta, poi usa un PC con il sito di prova di un'azienda inventata e il registro del suo server. Scrivendo nella ricerca scopre come sono uscite le email del personale; poi ripara la riga della ricerca e rifà i suoi stessi attacchi. Le query sono eseguite davvero da un piccolo database nella pagina. Durata non misurata.
+Il giocatore impara i comandi principali di SQL accendendoli uno alla volta, poi usa un PC con il sito di un'azienda inventata e il registro del suo server. Scrivendo nella ricerca fa uscire le email del personale; poi ripara la riga della ricerca e rifà i suoi stessi attacchi. Le query sono eseguite davvero da un piccolo database nella pagina. Durata non misurata.
 
 ## 2. Come si gioca
-1. **Messaggi di Iris**, poi *Vediamo i comandi*. Con "già completata" ci sono anche *Salta i comandi* e *Vai alla difesa*.
+1. **Messaggi di Franklin**, poi *Vediamo i comandi*. Con "già completata" ci sono anche *Salta i comandi* e *Vai alla difesa*.
 2. **Allenamento 1:** accendi `WHERE`, poi `AND`. **Allenamento 2:** scegli una previsione, accendi `--`, poi `UNION`. *Avanti* si attiva quando i passi sono fatti.
 3. **Parte 1, attacca**, 5 obiettivi: si scrive nella casella del sito o si usano i pezzi in basso, poi *Cerca*. La casella si svuota dopo ogni ricerca.
-4. *Avanti* nel riquadro di Iris → riepilogo → *Chiudiamo il buco*.
+4. *Avanti* nel riquadro di Franklin → riepilogo → *Chiudiamo il buco*.
 5. **Parte 2, difendi**, 4 obiettivi: ripara la riga della ricerca (togli il testo, metti `?`, manda il testo a parte), *Prova sul sito*, poi dal sito rifai i due attacchi e cerca un titolo con l'apostrofo. Il testo da cercare è già pronto in basso.
 6. *Avanti* → riepilogo → *Torna al gioco*: `play` restituisce `true`.
 
@@ -23,7 +23,7 @@ Una ricerca sbagliata ha sempre una spiegazione e non costa nulla. *Indizio* dà
 ## 3. Com'è fatta
 | File | Cosa contiene |
 |---|---|
-| `index.js` | `play` (dal modello, non modificata) e `start`: `chat`, `lessons`, attacco (`panel`, `send`, `help`), difesa (`defend`, `move`, `drawLine`, `drawDefence`, `again`). Comuni: `visit` (una richiesta a una pagina), `reply` (la risposta del server nel registro), `tell` (riquadro di Iris), `message` (messaggi), `cover` (una finestra sopra il PC) |
+| `index.js` | `play` (dal modello, non modificata) e `start`: `chat`, `lessons`, attacco (`panel`, `send`, `help`), difesa (`defend`, `move`, `drawLine`, `drawDefence`, `again`). Comuni: `visit` (una richiesta a una pagina), `reply` (la risposta del server nel registro), `tell` (riquadro di Franklin), `message` (messaggi), `cover` (una finestra sopra il PC) |
 | `logic.js` | `search` (esegue e aggiorna gli obiettivi), `pieces` (dato, comando, ignorato), `meaning` («Il server capisce»), aiuti, allenamento (`flip`, `compare`), difesa (`respond`: il sito prima e dopo la riparazione; `repair`: una mossa sulla riga; `retry`: una ricerca confrontata con quella di prima) |
 | `sql.js` | il database: `tokens`, lettura ed esecuzione di una SELECT (`run`), con segnaposto `?` |
 | `data.js` | query del sito, tabelle, obiettivi (`GOALS`) con pezzi pronti e soluzione, allenamento (`LESSONS`), difesa: pezzi della riga (`LINE`), mosse (`REPAIR`), obiettivi (`DEFENCE`) |
@@ -37,7 +37,7 @@ Per aggiungere un obiettivo: una voce in `GOALS` (la funzione `ok` guarda le rig
 | Cosa | Dove (file, nome) | Valore attuale | Effetto |
 |---|---|---|---|
 | Pezzi pronti di ogni obiettivo | `data.js`, `chips` in `GOALS` | 1–7 | difficoltà; più di 7 non entrano nella barra |
-| Ricerche a vuoto prima dell'aiuto | `data.js`, `OFFER_AFTER` | 3 | quando Iris propone un aiuto |
+| Ricerche a vuoto prima dell'aiuto | `data.js`, `OFFER_AFTER` | 3 | quando Franklin propone un aiuto |
 | Tempi del registro | `index.js`, `PACE` | circa 1,9 s con un comando, 0,95 s senza | più lento = si nota di più l'uscita dalle virgolette |
 | Pezzi tra cui scegliere nella riga | `data.js`, `offer` in `REPAIR` | `testo` e `?` | difficoltà della riparazione |
 | Attesa dopo un cambio di schermata | `index.js`, `GUARD` | 300 ms | evita i doppi clic |
@@ -45,9 +45,9 @@ Per aggiungere un obiettivo: una voce in `GOALS` (la funzione `ok` guarda le rig
 ## 5. Per l'integrazione
 - **Nome:** SQL injection / SQL injection
 - **Voce dell'Enciclopedia**, massimo 60 parole per lingua:
-  - IT: Succede quando un sito incolla il testo dell'utente dentro una query: un dato può diventare un comando e aprire accessi o tabelle riservate. La difesa principale è la query parametrizzata, che tiene separati comandi e dati. I permessi minimi limitano i danni. Si prova solo con un'autorizzazione.
-  - EN: It happens when a site pastes user text into a query: data can become a command and open up accounts or private tables. The main defence is the parameterised query, which keeps commands and data apart. Least privilege limits the damage. Only test with permission.
-- **Dove metterla nella mappa:** interno `house_bh_sqli`, già su `main`: Iris e il terminale (oggetto `terminal`) sono lì.
+  - IT: Succede quando un sito incolla il testo dell'utente dentro una query: un dato può diventare un comando e aprire accessi o tabelle riservate. La difesa principale è la query parametrizzata, che tiene separati comandi e dati. I permessi minimi limitano i danni.
+  - EN: It happens when a site pastes user text into a query: data can become a command and open up accounts or private tables. The main defence is the parameterised query, which keeps commands and data apart. Least privilege limits the damage.
+- **Dove metterla nella mappa:** interno `house_bh_sqli`, già su `main`: Franklin e il terminale (oggetto `terminal`) sono lì.
 - **Dal motore:** `part` (ultima parte raggiunta: 1 = difesa; il 2 di qualche vecchio salvataggio vale come 1) e `reach(part)`, che la salva nel campo `sqli` (`{ part }`). Sono facoltativi: senza, si riparte dall'inizio.
 - **Crediti:** nessun materiale di terzi.
 

@@ -1325,13 +1325,7 @@ function start({ root, t, done, nick, finish, signal }) {
 
   // ----- conclusione -----
   const ending = () => show(el('div', { class: 'cover' }, el('div', { class: 'intro' },
-    el('div', { class: 'medal' },
-      svg('svg', { viewBox: '0 0 80 100', role: 'img', 'aria-label': t.medalLabel },
-        svg('path', { class: 'ribbon', d: 'M22 0 L40 34 L58 0 Z' }),
-        svg('circle', { class: 'disc', cx: 40, cy: 62, r: 30 }),
-        svg('circle', { class: 'disc-in', cx: 40, cy: 62, r: 22 }),
-        svg('path', { class: 'shield', d: 'M40 46 L52 51 V61 C52 69 47 74 40 77 C33 74 28 69 28 61 V51 Z' })),
-      title(t.medal)),
+    title(t.endTitle),
     techSay(t.endNpc, 'relieved'),
     el('p', { class: 'note' }, t.yourStars),
     el('ul', { class: 'criteria' }, ...LEVELS.map((_, i) =>

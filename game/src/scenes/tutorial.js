@@ -1,9 +1,10 @@
 // Tutorial iniziale: la chiamata di Ada (CLAUDE.md §6.7, docs/tutorial_iniziale.md).
 // Un passo alla volta, ognuno completato facendo davvero la cosa. Si vede una volta sola per salvataggio; il passo in
-// corso sta solo in memoria, quindi chi ricarica a metà ricomincia dall'inizio (logic/save.js, needsTour).
+// corso sta solo in memoria: chi ricarica a metà ricomincia, dalla mappa se ha già parlato con Ada (logic/save.js, needsTour).
 import { ctx } from '../context.js';
-import { TOUR, REACH } from '../config/game.config.js';
+import { TOUR, STORY, REACH } from '../config/game.config.js';
 import { needsTour } from '../logic/save.js';
+import { phase } from '../logic/story.js';
 import { splitLines } from '../logic/i18n.js';
 import { input } from '../ui/input.js';
 import { say } from '../ui/dialog.js';
@@ -19,13 +20,13 @@ let step = null;                 // phone, go, talk, map, settings, ada, activit
 let seen = false;                // la cosa da guardare è stata aperta: il passo si completa quando la finestra si chiude
 let timer = 0;
 
-// Fuori dal villaggio del tutorial (es. Black Hat) è in pausa; nei suoi edifici valgono solo i passi della sfida, che è lì dentro.
+// Fuori da White Hat è in pausa; negli edifici valgono tutti i passi tranne la mappa, che si guarda all'aperto.
 const inVillage = () => ctx.scene?.village === TOUR.village;
-export const tourStep = () => (ctx.scene?.mapName === TOUR.village || (inVillage() && ['activity', 'ency'].includes(step)) ? step : null);
+export const tourStep = () => (inVillage() && (step !== 'map' || ctx.scene.mapName === TOUR.village) ? step : null);
 
 const key = s => `tour.${s}${BY_MODE.includes(s) ? `.${input.mode}` : ''}`;
-const ada = () => ctx.scene.npcs.find(n => n.key === TOUR.npc);
-const adaSays = k => say({ name: TOUR.npc, lines: splitLines(ctx.t(k, { nick: ctx.save.nick })), face: ada() && ctx.scene.face(ada().s.charName) });     // negli edifici Ada non c'è: solo il nome
+// Dopo il laboratorio parla l'assistente AI del telefono, che porta il nome della dottoressa Ada.
+const adaSays = k => say({ name: ctx.t('ada.name'), lines: splitLines(ctx.t(k, { nick: ctx.save.nick })) });
 
 function show() {
   if (!tourStep()) { delete document.body.dataset.tour; return; }
@@ -52,45 +53,32 @@ function finish() {
 }
 
 // Chiamata dalla scena quando una mappa è pronta: avvia il tutorial o ne rimette a schermo l'obiettivo.
-export function tourReady(scene) {
+export function tourReady() {
   clearTimeout(timer);
-  if (step || scene.mapName !== TOUR.village || !needsTour(ctx.save)) return show();
-  step = 'phone';
-  delete ctx.save.notif[NOTIF];                         // ricominciato dopo una ricarica: il telefono squilla di nuovo
-  timer = setTimeout(() => { ctx.notify({ key: 'tour' }); show(); }, RING_MS);
+  if (!step && inVillage() && needsTour(ctx.save)) {
+    step = phase(ctx.save) === 'meet' ? 'phone' : 'map';
+    delete ctx.save.notif[NOTIF];                       // ricominciato dopo una ricarica: il telefono squilla di nuovo
+  }
+  if (step === 'phone' && !ctx.save.notif[NOTIF]) timer = setTimeout(() => { ctx.notify({ key: 'tour' }); show(); }, RING_MS);
+  else show();
 }
 
 // Chiamata dalla scena a ogni frame: Ada raggiunta?
-export function tourUpdate({ player }) {
+export function tourUpdate({ player, npcs }) {
   if (tourStep() !== 'go') return;
-  const { s } = ada();
-  if (Math.hypot(s.x - player.x, s.y - player.y) <= REACH) to('talk');
+  const s = npcs.find(n => n.key === STORY.host[TOUR.village])?.s;
+  if (s && Math.hypot(s.x - player.x, s.y - player.y) <= REACH) to('talk');
 }
 
-// Dialogo con Ada durante il tutorial; false = nessun tutorial, vale il dialogo della mappa.
-export async function tourTalk() {
-  if (!tourStep()) return false;
-  if (step !== 'go' && step !== 'talk') { await say({ name: TOUR.npc, lines: [ctx.t(key(step))], face: ctx.scene.face(ada().s.charName) }); return true; }
-  await adaSays('tour.say.intro');
-  if (step === 'go' || step === 'talk') to('map');      // non se nel frattempo è stato saltato
-  return true;
-}
-
-// Meta del percorso sulla minimappa (px), o null. markers = attività della mappa, anche dietro le porte (activityMarkers).
-export function tourTarget(markers) {
-  const s = tourStep();
-  if (s === 'go' || s === 'talk') return ada().s;
-  return s === 'activity' ? markers.find(m => m.id === TOUR.activity) ?? null : null;
-}
-
-// Segnaposto di Ada finché il giocatore deve raggiungerla.
-export const tourMarker = () => (['go', 'talk'].includes(tourStep()) ? { x: ada().s.x, y: ada().s.y, name: TOUR.npc } : null);
+// Meta del percorso sulla minimappa (px), o null. Fino ad Ada lo dà la storia (scenes/story.js, storyMarker).
+export const tourTarget = markers => (tourStep() === 'activity' ? markers.find(m => m.id === TOUR.activity) ?? null : null);
 
 // ---------- cosa completa i passi ----------
 ctx.on('view', ({ view, arg }) => {                     // schermata del telefono aperta
   const s = tourStep();
-  if ((s === 'phone' && view === 'notifItem' && arg === NOTIF) || (s === 'settings' && view === 'settings') || (s === 'ency' && view === 'entry')) seen = true;
+  if ((s === 'phone' && view === 'message' && arg === NOTIF) || (s === 'settings' && view === 'settings') || (s === 'ency' && view === 'entry')) seen = true;
 });
+ctx.on('story', () => { if (['phone', 'go', 'talk'].includes(step) && phase(ctx.save) !== 'meet') to('map'); });     // Ada ha parlato
 ctx.on('chat', () => { if (tourStep() === 'ada') seen = true; });      // fatta una domanda ad Ada
 ctx.on('mapzoom', () => {
   if (tourStep() !== 'map') return;

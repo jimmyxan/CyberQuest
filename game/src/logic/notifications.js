@@ -19,7 +19,5 @@ export function markRead(save, id) {
 // Solo queste restano a schermo: se l'attività non esiste o è rotta la notifica si comporta come le altre.
 export const isPending = (save, n, playable) => !!n?.action && !save.act[n.action] && playable(n.action);
 
-export const unreadCount = save => Object.values(save.notif).filter(n => !n.read).length;
-
 // Dalla più recente.
 export const list = save => Object.entries(save.notif).map(([id, n]) => ({ id, ...n })).sort((a, b) => b.at - a.at);

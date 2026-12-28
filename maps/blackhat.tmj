@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 9,
- "nextobjectid": 300,
+ "nextobjectid": 304,
  "properties": [
   {
    "name": "title",
@@ -2368,9 +2368,9 @@
     1205,
     1207,
     1208,
-    1206,
-    1207,
     1208,
+    1207,
+    1207,
     1208,
     1206,
     1207,
@@ -2440,9 +2440,9 @@
     1205,
     1207,
     1207,
-    1207,
-    1206,
-    1208,
+    1205,
+    1215,
+    1205,
     1206,
     1205,
     1206,
@@ -2512,7 +2512,7 @@
     1206,
     1208,
     1207,
-    1207,
+    1208,
     1205,
     1205,
     1206,
@@ -6197,9 +6197,9 @@
     1486,
     1486,
     1486,
-    1674,
-    1675,
-    1676,
+    1483,
+    1484,
+    1485,
     1677,
     1678,
     1679,
@@ -6269,9 +6269,9 @@
     1513,
     1513,
     1513,
-    1696,
-    1697,
-    1698,
+    1510,
+    1511,
+    1512,
     1699,
     1700,
     1701,
@@ -6341,9 +6341,9 @@
     1526,
     1526,
     1526,
-    1707,
-    1708,
-    1709,
+    1538,
+    1539,
+    1540,
     1710,
     1526,
     1526,
@@ -6413,9 +6413,9 @@
     1486,
     1486,
     1486,
-    1674,
-    1738,
-    1739,
+    1560,
+    1561,
+    1562,
     1740,
     1486,
     1486,
@@ -10099,7 +10099,7 @@
     0,
     0,
     0,
-    0,
+    937,
     0,
     0,
     0,
@@ -10171,7 +10171,7 @@
     0,
     0,
     0,
-    0,
+    937,
     0,
     0,
     0,
@@ -10243,7 +10243,7 @@
     0,
     0,
     0,
-    0,
+    937,
     0,
     0,
     0,
@@ -10315,7 +10315,7 @@
     0,
     0,
     0,
-    0,
+    937,
     0,
     0,
     0,
@@ -17445,6 +17445,28 @@
      "height": 48,
      "x": 2376,
      "y": 2160
+    },
+    {
+     "id": 300,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 24,
+     "height": 192,
+     "x": 204,
+     "y": 1488
+    },
+    {
+     "id": 301,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 24,
+     "height": 192,
+     "x": 3276,
+     "y": 960
     }
    ]
   },
@@ -17569,44 +17591,6 @@
        "name": "id",
        "type": "string",
        "value": "default"
-      }
-     ]
-    },
-    {
-     "id": 169,
-     "name": "entrance",
-     "type": "player",
-     "rotation": 0,
-     "visible": true,
-     "width": 0,
-     "height": 0,
-     "x": 312,
-     "y": 1560,
-     "point": true,
-     "properties": [
-      {
-       "name": "id",
-       "type": "string",
-       "value": "entrance"
-      }
-     ]
-    },
-    {
-     "id": 170,
-     "name": "from_malwaregroove",
-     "type": "player",
-     "rotation": 0,
-     "visible": true,
-     "width": 0,
-     "height": 0,
-     "x": 3192,
-     "y": 1032,
-     "point": true,
-     "properties": [
-      {
-       "name": "id",
-       "type": "string",
-       "value": "from_malwaregroove"
       }
      ]
     },
@@ -17831,18 +17815,6 @@
      ]
     },
     {
-     "id": 181,
-     "name": "phishingNpc",
-     "type": "point",
-     "rotation": 0,
-     "visible": true,
-     "width": 0,
-     "height": 0,
-     "x": 408,
-     "y": 1464,
-     "point": true
-    },
-    {
      "id": 190,
      "name": "Milo",
      "type": "npc",
@@ -18014,7 +17986,7 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Di notte questo quartiere non dorme mai.|Trovare una falla è divertente. Usarla senza permesso è un reato."
+       "value": "Di notte questo quartiere non dorme mai.|Trovare una falla è divertente. Qui c’è chi ci vive."
       },
       {
        "name": "hp",
@@ -18029,7 +18001,7 @@
       {
        "name": "tip",
        "type": "string",
-       "value": "Si prova la sicurezza di un sistema solo con l’autorizzazione scritta di chi lo possiede."
+       "value": "Se trovi una falla, segnalala a chi può chiuderla: prima lo sa, meno danni fa."
       },
       {
        "name": "wander",
@@ -18287,6 +18259,25 @@
        "value": 700
       }
      ]
+    },
+    {
+     "id": 303,
+     "name": "from_house_bh_base",
+     "type": "player",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 287,
+     "y": 2064,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "from_house_bh_base"
+      }
+     ]
     }
    ]
   },
@@ -18320,7 +18311,7 @@
       {
        "name": "text",
        "type": "string",
-       "value": "Black Hat, il quartiere notturno degli attacchi simulati. Per completarlo supera cinque sfide: Man in the Middle al Data Bar, phishing alla Clinic, SSH alla server farm Port22, DoS al New Club e SQL injection al terminale di Data. Poi si apre il passaggio verso Malware Groove."
+       "value": "Black Hat, il quartiere che non dorme mai. Qui comanda Trevor: la sua base è dietro la saracinesca, a sud di questa strada."
       }
      ]
     },
@@ -18561,58 +18552,30 @@
      ]
     },
     {
-     "id": 187,
-     "name": "portal_whitehat",
-     "type": "portal",
+     "id": 302,
+     "name": "door_bh_base",
+     "type": "door",
      "rotation": 0,
      "visible": true,
-     "width": 48,
-     "height": 192,
-     "x": 0,
-     "y": 1488,
+     "width": 60,
+     "height": 48,
+     "x": 257,
+     "y": 1968,
      "properties": [
       {
        "name": "id",
        "type": "string",
-       "value": "portal_whitehat"
+       "value": "door_bh_base"
       },
       {
        "name": "targetMap",
        "type": "string",
-       "value": "whitehat"
+       "value": "house_bh_base"
       },
       {
        "name": "targetSpawn",
        "type": "string",
-       "value": "from_blackhat"
-      }
-     ]
-    },
-    {
-     "id": 188,
-     "name": "portal_malwaregroove",
-     "type": "portal",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 192,
-     "x": 3408,
-     "y": 960,
-     "properties": [
-      {
-       "name": "id",
-       "type": "string",
-       "value": "portal_malwaregroove"
-      },
-      {
-       "name": "targetMap",
-       "type": "string",
-       "value": "malwaregroove"
-      },
-      {
-       "name": "targetSpawn",
-       "type": "string",
-       "value": "entrance"
+       "value": "default"
       }
      ]
     }

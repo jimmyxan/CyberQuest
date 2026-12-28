@@ -399,7 +399,7 @@ function ddos(t) {
     });
 }
 
-// riepilogo sulla console di Nadia: quattro righe, una alla volta
+// riepilogo sulla console di Vicky: quattro righe, una alla volta
 function riepilogo(t) {
   const L = comp;
   L.only = null;

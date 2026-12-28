@@ -5,7 +5,8 @@ import { MAPS } from '../config/assets.config.js';
 import { EMOTES } from '../config/animations.config.js';
 import { LAYER_DEPTH, REACH } from '../config/game.config.js';
 import { activityMarkers } from '../logic/minimap.js';
-import { tourMarker } from './tutorial.js';
+import { isBriefed } from '../logic/story.js';
+import { storyMarker } from './story.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const BOB = 6, BOB_MS = 1500;                        // px e durata di un'oscillazione (RNF-9.1)
@@ -26,7 +27,7 @@ export class Pins {
       const at = doors.length ? doors.map(r => ({ x: r.x + r.w / 2, y: r.y + OVER_DOOR })) : [{ x: m.x, y: m.y - tall * 0.85 }];
       return { id: m.id, at, img: this.image(m.x) };
     });
-    this.guest = this.image(0);                      // Mirtilla o Ada, quando aspettano il giocatore
+    this.guest = this.image(0);                      // chi aspetta il giocatore (Mirtilla, chi guida il villaggio) o il Varco
   }
 
   image(x) { return this.scene.add.image(x, 0, this.tex).setOrigin(0.5, 1).setDepth(LAYER_DEPTH.above + 2); }
@@ -35,11 +36,12 @@ export class Pins {
   update(hidden) {
     const { scene } = this, up = calm.matches ? 0 : Math.round((1 - Math.cos(scene.time.now / BOB_MS * Math.PI * 2)) * BOB / 2);
     const { player } = scene, far = a => Math.abs(a.x - player.x);
+    const briefed = isBriefed(ctx.save, scene.village);
     for (const p of this.list) {
       const a = p.at.reduce((m, n) => (far(n) < far(m) ? n : m));
-      p.img.setPosition(a.x, a.y - up).setVisible(!ctx.save.act[p.id] && p.id !== hidden);
+      p.img.setPosition(a.x, a.y - up).setVisible(briefed && !ctx.save.act[p.id] && p.id !== hidden);
     }
-    const g = scene.mirtilla?.marker() ?? tourMarker();
+    const g = scene.mirtilla?.marker() ?? storyMarker();
     this.guest.setVisible(!!g && Math.hypot(g.x - player.x, g.y - player.y) > REACH);
     if (g) this.guest.setPosition(g.x, g.y - player.displayHeight * 0.85 - up);
   }

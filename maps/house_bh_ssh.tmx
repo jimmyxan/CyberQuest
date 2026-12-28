@@ -113,13 +113,13 @@
    </properties>
    <point/>
   </object>
-  <object id="7" name="Sally" type="npc" x="600" y="360">
+  <object id="7" name="Michael" type="npc" x="600" y="360">
    <properties>
-    <property name="sprite" value="npc_sally"/>
-    <property name="gender" value="f"/>
+    <property name="sprite" value="npc_michael"/>
+    <property name="gender" value="m"/>
     <property name="story" type="bool" value="true"/>
     <property name="dir" value="down"/>
-    <property name="lines" value="Ciao, sono Sally e mi occupo di Port22, la server farm del quartiere.|Uno dei nostri server ha una password debole: voglio sapere quanto resiste a un attacco.|Hai la mia autorizzazione scritta. Il terminale di addestramento e' sulla postazione davanti ai rack.|E' tutto simulato: nessun comando esce da questa stanza."/>
+    <property name="lines" value="Ti manda Trevor? Bene, io sono Michael.|Il prossimo bersaglio è Nebula Logistica. Sul suo server c'è un file segreto, e io voglio leggerlo.|Lo protegge una password debole: trovala, entra e apri il file.|Usa la postazione davanti ai rack."/>
    </properties>
    <point/>
   </object>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="120" height="100" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="277">
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="120" height="100" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="285">
  <properties>
   <property name="title" value="White Hat"/>
   <property name="village" value="whitehat"/>
@@ -9,6 +9,7 @@
  <tileset firstgid="1" source="tilesets/me_terrains.tsx"/>
  <tileset firstgid="2369" source="tilesets/me_city_terrains.tsx"/>
  <tileset firstgid="8446" source="tilesets/whitehat_props.tsx"/>
+ <tileset firstgid="12606" source="tilesets/varco_props.tsx"/>
  <layer id="1" name="ground" width="120" height="100">
   <data encoding="csv">
 226,226,260,226,226,226,226,226,226,260,226,226,226,260,226,226,260,260,226,226,226,226,226,226,226,226,226,226,226,260,226,226,226,226,226,226,260,260,260,260,226,226,226,226,260,226,260,226,260,260,226,226,260,226,260,226,226,226,260,226,226,226,260,260,226,226,226,226,260,226,226,226,226,260,226,226,226,226,226,226,260,260,226,260,226,226,260,226,226,260,226,226,260,226,226,226,226,226,226,226,226,226,260,226,226,260,226,226,260,260,226,226,260,260,226,260,260,226,226,226,
@@ -337,10 +338,10 @@
 12488,12488,0,0,0,1242,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12204,12205,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,90,0,12488,12488,
 12488,12488,0,0,0,0,12532,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12204,12205,0,0,0,0,12198,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1241,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12488,12488,
 12549,12550,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12286,12287,12288,12289,12290,12291,12292,12293,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12374,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12549,12550,
-12488,12488,0,0,0,0,1244,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12366,12367,12368,12369,12370,12371,12372,12373,0,0,0,0,0,0,0,1213,0,0,0,12412,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10677,10678,10679,10680,10681,10682,10683,10684,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12488,12488,
-12488,12488,0,12530,12531,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12438,0,0,0,0,0,0,0,0,92,0,10757,10758,10759,10760,10761,10762,10763,10764,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12488,12488,
-12549,12550,0,0,0,0,0,91,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1214,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10837,10838,10839,10840,10841,10842,10843,10844,0,0,0,9406,9407,9408,9409,9410,9411,9412,9413,9414,9415,9416,9417,9418,9419,9420,9421,9422,9423,9424,9425,9426,9427,9428,9429,0,0,12549,12550,
-12488,12488,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1243,0,1243,0,10917,10918,10919,10920,10921,10922,10923,10924,0,0,0,9486,9487,9488,9489,9490,9491,9492,9493,9494,9495,9496,9497,9498,9499,9500,9501,9502,9503,9504,9505,9506,9507,9508,9509,12547,12548,12488,12488,
+12488,12488,0,0,0,0,1244,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12366,12367,12368,12369,12370,12371,12372,12373,0,0,0,0,0,0,0,1213,0,0,0,12412,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10677,10678,10679,12612,12613,10682,10683,10684,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12488,12488,
+12488,12488,0,12530,12531,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12438,0,0,0,0,0,0,0,0,92,0,10757,10758,10759,12620,12621,10762,10763,10764,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12488,12488,
+12549,12550,0,0,0,0,0,91,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1214,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10837,10838,10839,12628,12629,10842,10843,10844,0,0,0,9406,9407,9408,9409,9410,9411,9412,9413,9414,9415,9416,9417,9418,9419,9420,9421,9422,9423,9424,9425,9426,9427,9428,9429,0,0,12549,12550,
+12488,12488,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1243,0,1243,0,10917,10918,10919,12636,12637,10922,10923,10924,0,0,0,9486,9487,9488,9489,9490,9491,9492,9493,9494,9495,9496,9497,9498,9499,9500,9501,9502,9503,9504,9505,9506,9507,9508,9509,12547,12548,12488,12488,
 12488,12488,0,0,1244,12508,12509,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12459,12460,12461,12462,0,0,0,0,0,0,0,0,0,0,0,0,12172,0,0,0,0,91,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12172,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9566,9567,9568,9569,9570,9571,9572,9573,9574,9575,9576,9577,9578,9579,9580,9581,9582,9583,9584,9585,9586,9587,9588,9589,0,0,12488,12488,
 12549,12550,0,0,0,1241,0,1209,9270,9271,9272,9273,9274,9275,9276,9277,9278,9279,9280,9281,9282,9283,9284,9285,9286,9287,9288,0,0,0,12539,12540,12541,12542,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9646,9647,9648,9649,9650,9651,9652,9653,9654,9655,9656,9657,9658,9659,9660,9661,9662,9663,9664,9665,9666,9667,9668,9669,0,0,12549,12550,
 12488,12488,0,0,0,0,0,0,9350,9351,9352,9353,9354,9355,9356,9357,9358,9359,9360,9361,9362,9363,9364,9365,9366,9367,9368,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12300,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12488,0,0,0,0,0,0,0,0,0,0,0,9726,9727,9728,9729,9730,9731,9732,9733,9734,9735,9736,9737,9738,9739,9740,9741,9742,9743,9744,9745,9746,9747,9748,9749,0,0,12488,12488,
@@ -697,17 +698,12 @@
   <object id="274" x="816" y="3216" width="48" height="48"/>
   <object id="275" x="912" y="3024" width="48" height="96"/>
   <object id="276" x="1248" y="4272" width="321" height="48"/>
+  <object id="284" x="5520" y="2208" width="24" height="192"/>
  </objectgroup>
  <objectgroup id="7" name="spawn">
   <object id="164" name="default" type="player" x="2856" y="2712">
    <properties>
     <property name="id" value="default"/>
-   </properties>
-   <point/>
-  </object>
-  <object id="165" name="from_blackhat" type="player" x="5400" y="2328">
-   <properties>
-    <property name="id" value="from_blackhat"/>
    </properties>
    <point/>
   </object>
@@ -726,19 +722,6 @@
   <object id="168" name="from_house_wh_protocols" type="player" x="960" y="4248">
    <properties>
     <property name="id" value="from_house_wh_protocols"/>
-   </properties>
-   <point/>
-  </object>
-  <object id="169" name="phishingNpc" type="point" x="3864" y="2640">
-   <point/>
-  </object>
-  <object id="170" name="Ada" type="npc" x="2616" y="2304">
-   <properties>
-    <property name="sprite" value="npc_assistente"/>
-    <property name="gender" value="f"/>
-    <property name="story" type="bool" value="true"/>
-    <property name="lines" value="Ciao! Sono Ada, l'assistente del villaggio.|Se ti blocchi in una sfida, chiedi pure a me."/>
-    <property name="dir" value="down"/>
    </properties>
    <point/>
   </object>
@@ -934,6 +917,18 @@
    </properties>
    <point/>
   </object>
+  <object id="281" name="from_house_wh_lab" type="player" x="4080" y="900">
+   <properties>
+    <property name="id" value="from_house_wh_lab"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="282" name="from_house_wh_home" type="player" x="1659" y="3306">
+   <properties>
+    <property name="id" value="from_house_wh_home"/>
+   </properties>
+   <point/>
+  </object>
  </objectgroup>
  <objectgroup id="8" name="interactive">
   <object id="184" name="sign_wh_password" type="sign" x="840" y="1392">
@@ -995,23 +990,16 @@
   <object id="192" name="whitehat_village_sign" type="sign" x="3000" y="2736">
    <properties>
     <property name="id" value="whitehat_village_sign"/>
-    <property name="text" value="Villaggio White Hat: qui si impara a difendersi. Per aprire la strada verso Black Hat completa cinque sfide: password, verifica in due passaggi, crittografia, protocolli sicuri e la posta di Mirtilla."/>
+    <property name="text" value="Villaggio White Hat: qui si impara a difendersi. Il Laboratorio Ozymandias è sotto la torre dell’orologio, a nord-est."/>
    </properties>
    <point/>
   </object>
   <object id="193" name="sign_to_blackhat" type="sign" x="5448" y="2544">
    <properties>
     <property name="id" value="sign_to_blackhat"/>
-    <property name="text" value="Verso Black Hat. Strada chiusa finché non completi le sfide di White Hat."/>
+    <property name="text" value="Strada chiusa."/>
    </properties>
    <point/>
-  </object>
-  <object id="237" name="portal_blackhat" type="portal" x="5616" y="2208" width="48" height="192">
-   <properties>
-    <property name="id" value="portal_blackhat"/>
-    <property name="targetMap" value="blackhat"/>
-    <property name="targetSpawn" value="entrance"/>
-   </properties>
   </object>
   <object id="269" name="password_door" type="door" x="645" y="1248" width="111" height="48">
    <properties>
@@ -1040,6 +1028,27 @@
     <property name="targetMap" value="house_wh_crypto"/>
     <property name="targetSpawn" value="default"/>
    </properties>
+  </object>
+  <object id="277" name="lab_door" type="door" x="4050" y="816" width="60" height="48">
+   <properties>
+    <property name="id" value="lab_door"/>
+    <property name="targetMap" value="house_wh_lab"/>
+    <property name="targetSpawn" value="default"/>
+   </properties>
+  </object>
+  <object id="279" name="home_door" type="door" x="1629" y="3216" width="60" height="48">
+   <properties>
+    <property name="id" value="home_door"/>
+    <property name="targetMap" value="house_wh_home"/>
+    <property name="targetSpawn" value="default"/>
+   </properties>
+  </object>
+  <object id="283" name="sign_lab" type="sign" x="3960" y="912">
+   <properties>
+    <property name="id" value="sign_lab"/>
+    <property name="text" value="Laboratorio Ozymandias, sotto la torre dell’orologio. Direttrice: dottoressa Ada."/>
+   </properties>
+   <point/>
   </object>
  </objectgroup>
  <objectgroup id="9" name="objects">
@@ -1636,13 +1645,6 @@
     <property name="kind" value="sparkle"/>
    </properties>
   </object>
-  <object id="238" name="barrier" type="gate" x="5472" y="2160" width="96" height="240">
-   <properties>
-    <property name="kind" value="barrier"/>
-    <property name="layers" value="above"/>
-    <property name="portal" value="portal_blackhat"/>
-   </properties>
-  </object>
   <object id="239" name="fountain" type="anim" x="2784" y="2256" width="192" height="240">
    <properties>
     <property name="kind" value="fountain"/>
@@ -1780,6 +1782,17 @@
   <object id="268" name="pigeons" type="fx" x="2640" y="960" width="480" height="336">
    <properties>
     <property name="kind" value="pigeons"/>
+   </properties>
+  </object>
+  <object id="278" name="leaf" type="leaf" x="4050" y="735" width="60" height="96">
+   <properties>
+    <property name="door" value="lab_door"/>
+   </properties>
+  </object>
+  <object id="280" name="leaf" type="leaf" x="1629" y="3135" width="60" height="81">
+   <properties>
+    <property name="door" value="home_door"/>
+    <property name="slide" value="left"/>
    </properties>
   </object>
  </objectgroup>

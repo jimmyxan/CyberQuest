@@ -45,9 +45,9 @@ def check(path, activity_seen):
     ids = [prop(o, 'id') for o in inter]
     errs += [f'id mancante: oggetto {o["id"]}' for o, i in zip(inter, ids) if not i]
     errs += [f'id duplicato: {i}' for i in {i for i in ids if i and ids.count(i) > 1}]
-    # 5. door/exit/portal puntano a mappe e spawn esistenti
+        # 5. door/exit puntano a mappe e spawn esistenti
     for o in inter:
-        if o.get('type') in ('door', 'exit', 'portal'):
+        if o.get('type') in ('door', 'exit'):
             target = path.parent / f'{prop(o, "targetMap")}.tmj'
             if not target.exists():
                 errs.append(f'{prop(o, "id")}: mappa {target.name} inesistente')
@@ -79,7 +79,7 @@ def check(path, activity_seen):
             x, y = todo.pop()
             if (x, y) in seen or not (0 <= x < W and 0 <= y < H) or solid[y][x]: continue
             seen.add((x, y)); todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
-        for o in spawns + [o for o in inter if o.get('type') in ('door', 'exit', 'portal')]:
+        for o in spawns + [o for o in inter if o.get('type') in ('door', 'exit', 'varco')]:
             # una porta e' raggiungibile se lo e' la casella sotto (le porte stanno sui muri)
             x, y = cell(o)
             if (x, y) not in seen and (x, y + 1) not in seen:

@@ -9,7 +9,7 @@
 Il giocatore legge la carta d'identità di una persona e completa una mail di phishing scegliendo i pezzi adatti a lei. Capisce che l'esca funziona perché usa informazioni pubbliche, fiducia e fretta, e dopo ogni successo vede i segnali e la difesa. Durata da misurare con dei giocatori.
 
 ## 2. Come si gioca
-1. **Introduzione, 3 schermate** (saltabile con "già completata"): il Varco, il patto con Vera, il lavoro.
+1. **Introduzione, 3 schermate** (saltabile con "già completata"): il Varco, il patto con Lucia, il lavoro.
 2. **Bacheca:** sei profili con difficoltà da 1 a 6, in qualsiasi ordine.
 3. **Carta d'identità:** da 4 a 8 informazioni brevi, con icone. Resta visibile anche mentre si scrive la mail.
 4. **Mail guidata:** da 3 a 8 spazi (difficoltà + 2), ognuno con una domanda a 3 risposte (4 dalla difficoltà 4 in su). *Invia* si attiva quando sono tutti completi.
@@ -44,7 +44,7 @@ Per cambiare un profilo: informazioni e spazi in `data.js`, testi in `targets.js
 - **Voce dell'Enciclopedia**, massimo 60 parole per lingua:
   - IT: Il phishing è un messaggio falso che ti spinge a cliccare o a dare i tuoi dati. Funziona perché usa ciò che racconti in pubblico, chi ti sembra affidabile e la fretta. Difese: controlla l'indirizzo, raggiungi il sito da solo e non dal link, usa password diverse, segnala i messaggi sospetti.
   - EN: Phishing is a fake message that pushes you to click or hand over your data. It works by using what you share in public, people you trust and hurry. Defences: check the address, go to the site yourself instead of using the link, use different passwords, report suspicious messages.
-- **Dove metterla nella mappa:** Black Hat, Cybernetics Clinic (interno `house_bh_phishing`), alla scrivania accanto a Vera
+- **Dove metterla nella mappa:** Black Hat, Cybernetics Clinic (interno `house_bh_phishing`), alla scrivania accanto a Lucia
 - **Richieste al motore:** nessuna indispensabile. Se il motore ricordasse i profili riusciti, si potrebbero segnare anche nelle partite successive.
 - **Crediti:** nessun materiale di terzi; disegni originali
 
@@ -53,7 +53,6 @@ Per cambiare un profilo: informazioni e spazi in `data.js`, testi in `targets.js
 |---|---|---|---|---|
 | bassa | Dopo una mail riuscita, *Esci* o Esc prima di *Concludi il lavoro* non completa l'attività, come chiede il contratto (guida §3) | `index.js`, `start` | riesci con Pino, torna alla bacheca, premi Esc | avvisare il giocatore, se nelle prove succede spesso |
 | media | A 844 × 390 la carta d'identità sta sotto la domanda: si scorre per rileggerla | `style.css`, `@media (max-width: 1000px)` | apri la prova a misura di smartphone | provarla su un telefono vero |
-| media | Le vittime non sanno nulla, mentre nelle altre attività di Black Hat l'attacco è autorizzato | `texts.js`, `intro` | leggi l'introduzione | scelta dell'autore: concordarla con chi segue il villaggio |
 
 ## 7. Da completare
 - [ ] Dialoghi della storia: provvisori, da rivedere

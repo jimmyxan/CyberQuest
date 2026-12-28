@@ -133,7 +133,7 @@ function start({ root, t, done, answer: given, finish, signal }) {
       frame(card(N.wh_2fa_bad, 'bad')),
       // dal telefono del gioco: si chiude e il telefono ripropone la domanda; in prova la ripropone la finestra
       dialog(null, F.bad[0], null, btn(t.next, given ? () => finish(false) : ask, 'main'))));
-    root.querySelector('.dialog [tabindex="-1"]').focus();
+    root.querySelector('.dialog [tabindex="-1"]').focus({ preventScroll: true });
   }
 
   function blocked(i) {
@@ -143,7 +143,7 @@ function start({ root, t, done, answer: given, finish, signal }) {
     show(el('div', { class: 'split' },
       frame(card(N.wh_2fa_ok, 'ok')),
       dialog(fill(t.page, { n: i + 1, tot: pages }), F.ok[i], i === 1 && codeDemo(), btn(t.next, () => blocked(i + 1), 'main'))));
-    root.querySelector('.dialog [tabindex="-1"]').focus();
+    root.querySelector('.dialog [tabindex="-1"]').focus({ preventScroll: true });
   }
 
   // codice di esempio che cambia ogni 30 secondi, con il conto alla rovescia (testo + anello)

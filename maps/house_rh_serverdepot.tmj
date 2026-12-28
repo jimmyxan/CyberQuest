@@ -1841,7 +1841,7 @@
     },
     {
      "id": 15,
-     "name": "Teo",
+     "name": "Capitano Soap",
      "type": "npc",
      "rotation": 0,
      "visible": true,
@@ -1854,7 +1854,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_tecnico"
+       "value": "npc_soap"
       },
       {
        "name": "gender",
@@ -1867,24 +1867,19 @@
        "value": "left"
       },
       {
-       "name": "hp",
-       "type": "int",
-       "value": 3
-      },
-      {
        "name": "lines",
        "type": "string",
-       "value": "Benvenuto al deposito. Qui fa sempre freddo: i server, se si scaldano, si spengono.|Dal banco di controllo in fondo si vede tutta la rete. Se scatta l\u2019allarme, si lavora da l\u00ec."
+       "value": "Capitano Soap, deposito server. Questi rack tengono in piedi tutto il campo.|Se suona l\u2019allarme si lavora dal banco di controllo in fondo, e la missione \u00e8 tua.|Niente panico: prima le prove, poi l\u2019intruso."
       },
       {
-       "name": "angry",
-       "type": "string",
-       "value": "Attento! Se cado su un rack si ferma mezzo campo!"
+       "name": "story",
+       "type": "bool",
+       "value": true
       },
       {
-       "name": "tip",
+       "name": "done",
        "type": "string",
-       "value": "Dai un nome chiaro a ogni server: durante un incidente devi trovare subito quello giusto."
+       "value": "Server salvo e intruso fuori. Bel lavoro, soldato.|Dai un nome chiaro a ogni server: durante un incidente devi trovare subito quello giusto."
       }
      ]
     }

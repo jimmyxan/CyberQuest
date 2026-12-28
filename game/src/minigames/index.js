@@ -7,6 +7,7 @@
 import { ctx } from '../context.js';
 import { ASSETS } from '../config/assets.config.js';
 import { completeActivity as complete, NOTIFY_ON_COMPLETE, PHISHING_VILLAGES, phishingOf } from '../logic/progress.js';
+import { storyVillage, reportBack } from '../logic/story.js';
 import { toast, objective } from '../ui/hud.js';
 import { alarmTimer } from '../ui/alarm.js';
 import { el } from '../ui/dom.js';
@@ -55,7 +56,7 @@ export const MINIGAMES = {
   mg_ransomware: c => mgRansomware({ ...args(c, 'mg_ransomware'), wallpaper: ASSETS.wallpaper_adware }),
   mg_botnet: c => mgBotnet(args(c, 'mg_botnet')),
   mg_worm: c => mgWorm(args(c, 'mg_worm')),
-  // sfide di Mirtilla: un modulo solo, i messaggi cambiano con il villaggio
+  // sfide di Mirtilla e di Ghost: un modulo solo, i messaggi cambiano con il villaggio
   ...Object.fromEntries(PHISHING_VILLAGES.map(v => [phishingOf(v), c => phishing({ ...args(c, phishingOf(v)), village: v })])),
 };
 
@@ -114,6 +115,7 @@ export function completeActivity(id) {
   ctx.emit('activity', id);
   if (r.ency) ctx.notify({ key: 'ency', ref: id });       // "Nuova voce nell'Enciclopedia"
   for (const n of NOTIFY_ON_COMPLETE[id] ?? []) ctx.notify(n);
-  if (r.villageDone) ctx.notify({ key: 'village', ref: r.villageDone });
+  // sfide sufficienti: chi guida il villaggio richiama il giocatore (scenes/story.js)
+  if (r.unlocked && storyVillage(ctx.save) === r.unlocked && reportBack(ctx.save)) ctx.notify({ key: 'back', ref: r.unlocked });
   return r;
 }

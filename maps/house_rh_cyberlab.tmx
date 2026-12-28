@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="26" height="15" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="36">
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="26" height="15" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="38">
  <properties>
   <property name="title" value="Laboratorio cyber"/>
   <property name="village" value="redhat"/>
@@ -136,11 +136,11 @@
     <property name="sprite" value="npc_forense"/>
     <property name="gender" value="f"/>
     <property name="dir" value="up"/>
-    <property name="hp" type="int" value="3"/>
     <property name="wander" type="int" value="600"/>
-    <property name="lines" value="Ogni pacchetto ha un mittente, un destinatario e un contenuto. Come una lettera, ma velocissima.|L’ologramma al centro mostra il traffico catturato. Quello rosa non mi convince."/>
-    <property name="angry" value="Ehi! Stai inquinando la scena!"/>
-    <property name="tip" value="Prima di analizzare un disco fanne una copia: l’originale non si tocca."/>
+    <property name="lines" value="Sergente Nora, squadra forense. Un pacchetto di rete è come una lettera: mittente, destinatario, contenuto.|L’ologramma al centro mostra il traffico catturato. Quello rosa non mi convince: vai alla console e scopri che cosa porta via."/>
+    <property name="label" value="Sergente Nora"/>
+    <property name="story" type="bool" value="true"/>
+    <property name="done" value="Quel pacchetto rosa portava via dati: bel lavoro, soldato.|Prima di analizzare un disco fanne una copia: l’originale non si tocca."/>
    </properties>
    <point/>
   </object>
@@ -151,9 +151,10 @@
     <property name="dir" value="down"/>
     <property name="hp" type="int" value="3"/>
     <property name="wander" type="int" value="600"/>
-    <property name="lines" value="Smonto computer da quando avevo otto anni. Adesso li rimonto, anche.|Un file cancellato spesso è ancora sul disco: sparisce solo quando qualcosa ci scrive sopra."/>
+    <property name="lines" value="Smonto computer nemici da quando mi sono arruolato. Certi li rimonto, anche.|Un file cancellato spesso è ancora sul disco: sparisce solo quando qualcosa ci scrive sopra."/>
     <property name="angry" value="Attento al saldatore!"/>
     <property name="tip" value="Prima di regalare un vecchio computer cancella il disco in modo sicuro: svuotare il cestino non basta."/>
+    <property name="label" value="Caporale Elio"/>
    </properties>
    <point/>
   </object>
@@ -164,9 +165,31 @@
     <property name="dir" value="right"/>
     <property name="hp" type="int" value="3"/>
     <property name="wander" type="int" value="600"/>
-    <property name="lines" value="Sono in tirocinio. Il primo giorno ho trovato una chiavetta USB nel parcheggio.|Volevo vedere di chi era. Elio me l’ha tolta di mano: poteva essere una trappola."/>
+    <property name="lines" value="Sono una recluta. Il primo giorno ho trovato una chiavetta USB nel piazzale dei mezzi.|Volevo vedere di chi era. Elio me l’ha tolta di mano: poteva essere una trappola del nemico."/>
     <property name="angry" value="Il mio record a Caccia al bug!"/>
     <property name="tip" value="Non collegare mai una chiavetta trovata in giro: portala a chi si occupa di sicurezza."/>
+    <property name="label" value="Recluta Zoe"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="36" name="Sergente Gaz" type="npc" x="72" y="569">
+   <properties>
+    <property name="sprite" value="npc_gaz"/>
+    <property name="gender" value="m"/>
+    <property name="dir" value="right"/>
+    <property name="story" type="bool" value="true"/>
+    <property name="lines" value="Sergente Gaz, ricognizione. Al Bar Meridiana si ritrovano i nostri, e qualcuno l’ha sfasciato.|Abbiamo solo il video della telecamera. Usa la postazione qui accanto: ci servono nome e cognome."/>
+    <property name="done" value="Nome e cognome, senza violare un solo account. Ottimo lavoro."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="37" name="Capitano Mason" type="npc" x="264" y="569">
+   <properties>
+    <property name="sprite" value="npc_mason"/>
+    <property name="gender" value="m"/>
+    <property name="dir" value="left"/>
+    <property name="story" type="bool" value="true"/>
+    <property name="lines" value="Capitano Mason. Qui si fa OSINT: si cerca solo nelle fonti pubbliche, senza contattare nessuno.|Un indizio da solo non basta: confermalo sempre con un secondo."/>
    </properties>
    <point/>
   </object>

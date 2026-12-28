@@ -3989,6 +3989,11 @@
        "name": "tip",
        "type": "string",
        "value": "Un accesso alle tre di notte da un altro Paese merita sempre un controllo."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Caporale Vittoria"
       }
      ]
     },
@@ -4048,6 +4053,11 @@
        "name": "tip",
        "type": "string",
        "value": "Se un collega ti scrive una richiesta strana, richiamalo a un numero che conosci gi\u00e0."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Caporale Mirko"
       }
      ]
     },
@@ -4102,6 +4112,11 @@
        "name": "tip",
        "type": "string",
        "value": "Dopo un incidente scrivi tutto subito: la memoria inganna."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Soldato Pietro"
       }
      ]
     },
@@ -4161,6 +4176,11 @@
        "name": "tip",
        "type": "string",
        "value": "Prima di buttare un foglio, controlla che non ci siano nomi, codici o password."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Sergente Selma"
       }
      ]
     }

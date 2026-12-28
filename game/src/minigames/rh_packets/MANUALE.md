@@ -6,11 +6,11 @@
 - **Specifica:** `docs/redhat_analisi_pacchetti.md`; interfaccia e percorso dal mockup `docs/mockup/rh_packets.html`
 
 ## 1. In breve
-Il giocatore usa **PacketScope**, uno strumento inventato che riprende Wireshark, per indagare su un furto di dati alla ditta Vellutina Srl. Impara a leggere elenco, dettagli e byte dei pacchetti, a usare i filtri di visualizzazione, a riconoscere un'esfiltrazione (dominio contraffatto, porta insolita, grande invio verso l'esterno) e a decifrare il traffico TLS con le chiavi di sessione. Ada, analista Red Hat, guida in 5 passi. Durata prevista 8–12 minuti.
+Il giocatore usa **PacketScope**, uno strumento inventato che riprende Wireshark, per indagare su un furto di dati alla ditta Vellutina Srl. Impara a leggere elenco, dettagli e byte dei pacchetti, a usare i filtri di visualizzazione, a riconoscere un'esfiltrazione (dominio contraffatto, porta insolita, grande invio verso l'esterno) e a decifrare il traffico TLS con le chiavi di sessione. Il Capitano Price guida in 5 passi. Durata prevista 8–12 minuti.
 
 ## 2. Come si gioca
 1. **Tutorial** (3 schede: il caso, i tre riquadri, i filtri). *Salta* solo se l'attività è già completata.
-2. **Passi** (pannello di Ada a destra; su schermo basso si apre con *Guida*, e si apre da solo quando c'è una domanda o una spiegazione):
+2. **Passi** (pannello del Capitano Price a destra; su schermo basso si apre con *Guida*, e si apre da solo quando c'è una domanda o una spiegazione):
    1. *Guarda il DNS*: mostrare solo il DNS, poi domanda sul dominio sospetto.
    2. *Segui l'indirizzo*: filtrare tutto il traffico con 203.0.113.66, poi domanda sul PC infetto. Se il filtro ha l'indirizzo giusto ma il campo sbagliato (`dns.a`, `ip.src`…) la guida spiega perché e offre *Correggi in `ip.addr == 203.0.113.66`*; se il filtro è giusto ma non applicato, ricorda Invio.
    3. *Trova il pacchetto sospetto*: segnare il 33. Ogni altro pacchetto segnato ha la sua spiegazione e non blocca.
@@ -59,7 +59,7 @@ Ogni risposta sbagliata mostra una spiegazione e si riprova. *Suggerimento* dà 
 - **Voce dell'Enciclopedia** (dalla specifica §5.5):
   - IT: Strumenti come Wireshark mostrano i pacchetti che passano in rete, campo per campo. Con i filtri isoli il traffico utile: un dominio contraffatto, un server esterno sconosciuto, un grande invio di dati verso l'esterno. Il traffico TLS è cifrato: per leggerlo servono le chiavi di sessione.
   - EN: Tools like Wireshark show the packets crossing a network, field by field. Filters isolate the traffic that matters: a spoofed domain, an unknown external server, a large upload leaving the network. TLS traffic is encrypted: reading it requires the session keys.
-- **Dove è nella mappa:** `house_rh_cyberlab`, punto `activity` davanti all'isola con l'ologramma, al centro (624, 393). È collegata al gioco (`MINIGAMES`, `ACTIVITIES.redhat`, testi in `it.js` ed `en.js`) e, completata, fa partire l'allarme di Red Hat (CLAUDE.md §6.7). La posizione è provvisoria (CLAUDE.md §11). Manca ancora Ada come NPC accanto al computer.
+- **Dove è nella mappa:** `house_rh_cyberlab`, punto `activity` davanti all'isola con l'ologramma, al centro (624, 393). È collegata al gioco (`MINIGAMES`, `ACTIVITIES.redhat`, testi in `it.js` ed `en.js`) e, completata, fa partire l'allarme di Red Hat (CLAUDE.md §6.7). La posizione è provvisoria (CLAUDE.md §11). La introduce il Sergente Nora.
 - **Richieste al motore:** nessuna. Nota: lo `z-index` della finestra è 45 come nel modello; il telefono del gioco è a 25, quindi resta sotto.
 - **Crediti:** nessun materiale di terzi (icona disegnata in SVG). Wireshark è citato solo nei testi, come esempio (specifica §2).
 
@@ -75,7 +75,7 @@ Ogni risposta sbagliata mostra una spiegazione e si riprova. *Suggerimento* dà 
 - [ ] Prova su smartphone vero (iOS e Android).
 - [ ] Semplificare il passo 3 se il gruppo lo conferma.
 - [ ] Facoltativo (specifica fase 4): *Statistiche › Conversazioni*, byte delle intestazioni con evidenziazione del campo selezionato.
-- [ ] Nomi da approvare dal gruppo: PacketScope, Ada, Vellutina Srl, `ve1lutina-update.example` (specifica §10).
+- [ ] Nomi da approvare dal gruppo: PacketScope, Vellutina Srl, `ve1lutina-update.example` (specifica §10).
 
 ## 8. Scelte e differenze dalla specifica
 - **Struttura:** come vuole la guida dei minigiochi, tutto è nella cartella (finestra creata dal modulo, testi in `texts.js`, logica in `logic.js`), non in `index.html`, `src/logic/` e `src/data/` come scritto nella specifica §6–7.

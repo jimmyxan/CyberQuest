@@ -60,5 +60,5 @@ test('contenuti: White Hat solo phishing, Red Hat uno di phishing e uno legittim
 test('italiano e inglese hanno gli stessi testi', () => {
   const shape = x => (typeof x === 'string' ? 'testo' : Array.isArray(x) ? x.map(shape) : Object.fromEntries(Object.keys(x).sort().map(k => [k, shape(x[k])])));
   assert.deepEqual(shape(texts.en), shape(texts.it));
-  for (const t of Object.values(texts)) for (const v of Object.keys(mails)) assert.ok(t.tutorial.intro[v]);
+  for (const t of Object.values(texts)) for (const v of Object.keys(mails)) assert.ok(t.tutorial.intro[v] && t.owner[v]);
 });

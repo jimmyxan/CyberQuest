@@ -3,12 +3,12 @@
 import { ctx } from '../context.js';
 import COMPACT from '../data/compact.js';
 import { LIGHT, ASSETS, TILED_TILESETS, CHARACTERS, MAPS, TILE, DEFAULT_CHAR_SCALE, PHISHING_NPC, mapPath, charKey } from '../config/assets.config.js';
-import { registerCharAnims, charAnimKeys, animKey, stillFrame, isCharTexture, MAP_ANIMS, TILE_ANIMS, GATE_TILES, FX } from '../config/animations.config.js';
-import { LAYER_DEPTH, WIDTH, HEIGHT, SPEED, RUN, PHONE_SHIFT, DOOR_MS, DOOR_PAUSE_MS, DOOR_SLACK, EXIT_SLACK, REACH, HIT_REACH, FADE_MS, FREE_TRAVEL, ALARM, TOUCH, TOUR, charDepth } from '../config/game.config.js';
+import { registerCharAnims, charAnimKeys, animKey, stillFrame, isCharTexture, MAP_ANIMS, TILE_ANIMS, FX } from '../config/animations.config.js';
+import { LAYER_DEPTH, WIDTH, HEIGHT, SPEED, RUN, PHONE_SHIFT, DOOR_MS, DOOR_PAUSE_MS, DOOR_SLACK, EXIT_SLACK, REACH, HIT_REACH, FADE_MS, ALARM, TOUCH, charDepth } from '../config/game.config.js';
 import { prop, props, typeOf, objectLayer, openDoors, atExit, compactTiles } from '../logic/tiled.js';
 import { npcLines, splitLines } from '../logic/i18n.js';
 import { hit, canHit, inFront, distToRect, DIR_VEC } from '../logic/combat.js';
-import { isComplete, missing, portalLocked, TERMINAL_ACTIVITY } from '../logic/progress.js';
+import { isEnough, TERMINAL_ACTIVITY } from '../logic/progress.js';
 import { startActivity, isPlayable } from '../minigames/index.js';
 import { findRoute } from '../logic/route.js';
 import { input, haptic } from '../ui/input.js';
@@ -22,9 +22,11 @@ import { Mirtilla, tileOf, feet } from './mirtilla.js';
 import { NpcLife } from './npcs.js';
 import { Doors } from './doors.js';
 import { Pins } from './pins.js';
-import { animSheets, addAnim, addTileAnim, addObject, moveGate } from './objects.js';
+import { animSheets, addAnim, addTileAnim } from './objects.js';
 import { Birds } from './birds.js';
-import { tourReady, tourUpdate, tourTalk } from './tutorial.js';
+import { tourReady, tourUpdate } from './tutorial.js';
+import { storyReady, storyTalk, gateClosed, useVarco } from './story.js';
+import { storyVillage, phase } from '../logic/story.js';
 
 // Davanti a una porta: margine ai lati e sotto. Chi passa lungo il muro non entra: bisogna andare verso l'alto.
 const atDoor = ({ x, y, w, h }, p) => p.body.velocity.y < 0 && inRect({ x: x - DOOR_SLACK, y, w: w + DOOR_SLACK * 2, h: h + DOOR_SLACK }, p.x, p.y);
@@ -33,8 +35,8 @@ const rectOf = o => ({ x: o.x, y: o.y, w: o.width ?? 0, h: o.height ?? 0 });
 const facingTo = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
 const TILESET_KEYS = new Set(Object.values(TILED_TILESETS)), OBJECT_KEYS = new Set(Object.values({ ...MAP_ANIMS, ...FX }).map(a => a.image).filter(Boolean));
 
-// Un'attività completata può aprire un passaggio mentre si è all'aperto (es. wh_2fa, dal telefono).
-ctx.on('activity', () => ctx.scene?.updateGates());
+// La storia va avanti: il cancello del Varco si chiude o si apre.
+ctx.on('story', () => ctx.scene?.updateGates());
 
 export class WorldScene extends Phaser.Scene {
   constructor() { super('world'); }
@@ -65,7 +67,9 @@ export class WorldScene extends Phaser.Scene {
     if (LIGHT) compactTiles(data, this.mapName, COMPACT[this.mapName]);
     this.charScale = prop(data, 'charScale', DEFAULT_CHAR_SCALE);
     const tiles = data.tilesets.map(ts => TILED_TILESETS[ts.name] ?? console.warn('tileset senza chiave:', ts.name)).filter(Boolean);
-    this.chars = new Set([ctx.save.skin, PHISHING_NPC.sprite]);
+    this.chars = new Set([ctx.save.skin]);
+    const guest = PHISHING_NPC[prop(data, 'village')];
+    if (guest) this.chars.add(guest.sprite);
     for (const o of objectLayer(data, 'spawn')) if (typeOf(o) === 'npc') this.chars.add(this.spriteOf(o));
     const objects = animSheets(data);
     const needed = new Set([...tiles, ...objects.map(a => a.image), ...[...this.chars].map(c => charKey(c, this.charScale))]);
@@ -97,7 +101,7 @@ export class WorldScene extends Phaser.Scene {
     const s = prop(o, 'sprite');
     if (CHARACTERS[s]) return s;
     console.warn(`NPC ${o.name}: sprite "${s}" non è in CHARACTERS`);
-    return PHISHING_NPC.sprite;
+    return ctx.save.skin;
   }
 
   // ---------- costruzione della mappa ----------
@@ -157,7 +161,7 @@ export class WorldScene extends Phaser.Scene {
     for (const o of objectLayer(data, 'interactive')) {
       const type = typeOf(o), r = rectOf(o);
       const it = { type, id: prop(o, 'id'), p: props(o) };
-      if (['door', 'exit', 'portal'].includes(type)) this.transitions.push({ ...it, rect: r });
+      if (['door', 'exit'].includes(type)) this.transitions.push({ ...it, rect: r });
       else this.points.push({ ...it, x: r.x + r.w / 2, y: r.y + r.h });     // punto, o base di un rettangolo
     }
 
@@ -168,7 +172,8 @@ export class WorldScene extends Phaser.Scene {
     for (const o of objectLayer(data, 'objects')) {
       const type = typeOf(o), p = props(o), r = rectOf(o);
       if (type === 'breakable') this.addBreakable(o.name, r, p);
-      else if (type === 'gate') this.gates.push({ r, p, open: false, kind: p.kind, pos: 0, s: MAP_ANIMS[p.kind] ? addObject(this, p.kind, r) : null });
+      else if (type === 'gate') this.gates.push({ wall: this.addWall(r),
+        tiles: p.layers.split(',').flatMap(l => map.getTilesWithin(r.x / TILE, r.y / TILE, r.w / TILE, r.h / TILE, { isNotEmpty: true }, l)) });
       else if (type === 'leaf') this.doors.add(r, p);
       else if (type === 'seat') continue;            // posti a sedere: scenes/npcs.js
       else if (type === 'fx' && FX[p.kind]?.image) this.birds.add(p.kind, r);
@@ -187,7 +192,7 @@ export class WorldScene extends Phaser.Scene {
     this.pins = new Pins(this);
     // Si esce da un edificio: la porta si richiude alle spalle.
     const from = this.transitions.find(t => t.type === 'door' && this.spawnId === `from_${t.p.targetMap}`);
-    if (from) this.doors.move(from.id, true, 0).then(() => this.time.delayedCall(FADE_MS, () => this.doors.move(from.id, false)));
+    if (from) this.doors.move(from.id, true, 0).then(() => this.time.delayedCall(FADE_MS, () => this.leaving || this.doors.move(from.id, false)));
 
     ctx.scene = this;
     ctx.save.place = { map: this.mapName, spawn: this.spawnId };
@@ -197,7 +202,8 @@ export class WorldScene extends Phaser.Scene {
     const title = prop(data, 'title');
     if (title) banner(ctx.mt(title));
     this.walkDots = this.add.graphics().setDepth(LAYER_DEPTH.decor + 1);   // sopra la mappa, sotto i personaggi
-    tourReady(this);
+    tourReady();
+    storyReady(this);
     refreshQuest();
     this.events.once('shutdown', () => { hint(null); bubble(null); actions(null, null); moving(false); if (ctx.scene === this) ctx.scene = null; });
   }
@@ -220,11 +226,11 @@ export class WorldScene extends Phaser.Scene {
     return s;
   }
 
-  // Gli NPC si muovono con scenes/npcs.js; mirtilla: si muove e parla con scenes/mirtilla.js
-  addNpc({ key, name, sprite, x, y, p, mirtilla = false }) {
+  // Gli NPC si muovono con scenes/npcs.js; driven: li muove qualcun altro (scenes/mirtilla.js, scenes/story.js)
+  addNpc({ key, name, sprite, x, y, p, driven = false }) {
     const s = this.makeChar(sprite, x, y);
     s.body.pushable = false;     // il giocatore non lo sposta, i muri sì
-    const npc = { s, key, name, p, mirtilla, home: { x, y }, wander: Number(p.wander) || 0,
+    const npc = { s, key, name, p, driven, home: { x, y }, wander: Number(p.wander) || 0,
       story: p.story === true || p.story === 'true', hp: Number(p.hp) || 0,
       hit: false, defeated: false, talking: false };
     this.npcs.push(npc);
@@ -283,7 +289,6 @@ export class WorldScene extends Phaser.Scene {
     this.mirtilla.update(dt);
     tourUpdate(this);
     this.shiftView(dt);
-    this.moveGates(dt);
     this.checkTransitions();
     this.checkAutoStart();
     this.updateHint();
@@ -311,24 +316,11 @@ export class WorldScene extends Phaser.Scene {
   }
 
   // ---------- porte e passaggi ----------
-  portalClosed(tr) {
-    return tr?.type === 'portal' && !FREE_TRAVEL && portalLocked(ctx.save, this.village, tr.p.targetMap);
-  }
-
-  // Sbarre animate: quando il loro `portal` è aperto si alzano se il giocatore è vicino, e si richiudono dietro di lui.
-  moveGates(dt) {
-    for (const g of this.gates) if (g.s) {
-      const near = Math.hypot(g.r.x + g.r.w / 2 - this.player.x, g.r.y + g.r.h / 2 - this.player.y) < GATE_TILES * TILE;
-      moveGate(g, near && !this.portalClosed(this.transitions.find(t => t.id === g.p.portal)), dt);
-    }
-  }
-
-  // Sbarre senza disegno animato: restano finché il loro `portal` è chiuso, poi se ne cancellano le tile.
+  // Cancelli (`gate`): chiusi, le loro tile si vedono e bloccano.
   updateGates() {
     for (const g of this.gates ?? []) {
-      if (g.s || g.open || this.portalClosed(this.transitions.find(t => t.id === g.p.portal))) continue;
-      g.open = true;
-      this.clearTiles(g.p.layers, g.r.x / TILE, g.r.y / TILE, g.r.w / TILE, g.r.h / TILE);
+      g.wall.z.body.enable = gateClosed();
+      g.tiles.forEach(t => t.setVisible(gateClosed()));
     }
   }
 
@@ -346,13 +338,6 @@ export class WorldScene extends Phaser.Scene {
     if (!tr) { this.armed = true; this.safe = { x: p.x, y: p.y }; return; }
     if (!this.armed) return;
     const { targetMap, targetSpawn } = tr.p;
-    if (this.portalClosed(tr)) {
-      this.armed = false;
-      p.setPosition(this.safe.x, this.safe.y).setVelocity(0);
-      const list = missing(ctx.save, this.village).map(id => `• ${ctx.t(`act.${id}`)}`).join('\n');
-      say({ lines: [`${ctx.t('portal.locked')}\n${list}`] });
-      return;
-    }
     if (this.time.now < tr.openAt) { this.armed = false; toast(ctx.t('door.wait')); return; }     // appena usciti dalla sua attività
     if (tr.type === 'door') this.enter(tr);
     else this.goTo(targetMap, targetSpawn);
@@ -443,16 +428,20 @@ export class WorldScene extends Phaser.Scene {
   }
 
   // Il candidato più vicino al punto (x, y) entro max px, misurando da metà altezza (dove si tocca un personaggio).
-  closest(x, y, max, mid = 0) {
+  closest(x, y, max, mid = 0, list = this.candidates()) {
     let best = null, bestD = max;
-    for (const c of this.candidates()) {
+    for (const c of list) {
       const d = Math.hypot(c.x - x, (c.y + c.top) / 2 * mid + c.y * (1 - mid) - y);
       if (d <= bestD) { best = c; bestD = d; }
     }
     return best;
   }
 
-  nearest() { return this.closest(this.player.x, this.player.y, REACH); }
+  // Si arriva sempre davanti al Varco: Mirtilla o Ghost, se ci raggiungono lì, hanno la precedenza.
+  nearest() {
+    const { x, y } = this.player, c = this.closest(x, y, REACH), guest = this.mirtilla.npc;
+    return (c?.kind === 'varco' && guest && this.closest(x, y, REACH, 0, this.candidates().filter(o => o.n === guest))) || c;
+  }
 
   // Tastiera: suggerimento di testo. Touch: fumetto sopra l'oggetto e tasti azione solo per le azioni possibili.
   updateHint() {
@@ -542,8 +531,8 @@ export class WorldScene extends Phaser.Scene {
     if (c.kind === 'npc') return this.talk(c.n);
     if (c.kind === 'activity') return this.startAt(c.pt.id);
     if (c.kind === 'terminal') return startActivity(TERMINAL_ACTIVITY);
-    // #TODO: nessuna mappa ha un oggetto `wardrobe`
     if (c.kind === 'wardrobe') return openWardrobe();
+    if (c.kind === 'varco') return useVarco(this);
     if (c.kind === 'sign' && c.pt.p.text) return say({ lines: splitLines(ctx.mt(c.pt.p.text)) });
   }
 
@@ -563,13 +552,14 @@ export class WorldScene extends Phaser.Scene {
   }
 
   async talk(n) {
-    if (n.mirtilla) return this.mirtilla.talk();
+    if (n === this.mirtilla.npc) return this.mirtilla.talk();
     n.talking = true;
     this.greet(n);
-    if (!(n.key === TOUR.npc && await tourTalk())) {
-      const lines = npcLines(n.p, { hit: n.hit, villageDone: isComplete(ctx.save, this.village) }).map(l => ctx.mt(l));
+    if (!await storyTalk(n)) {
+      // `tasks`: battute mentre si fanno le sfide del villaggio; `done`: quando bastano
+      const busy = n.p.tasks && storyVillage(ctx.save) === this.village && phase(ctx.save) === 'tasks';
+      const lines = npcLines(busy ? { ...n.p, lines: n.p.tasks } : n.p, { hit: n.hit, villageDone: isEnough(ctx.save, this.village) }).map(l => ctx.mt(l));
       await say({ name: n.name, lines, face: this.face(n.s.charName) });
-      if (n.key === TOUR.npc) ctx.emit('help');            // dopo il saluto Ada apre la sua chat
     }
     n.talking = false;
   }
@@ -581,7 +571,7 @@ export class WorldScene extends Phaser.Scene {
     const p = this.player, Clamp = Phaser.Math.Clamp;
     let best = null, bestD = HIT_REACH;
     const consider = t => { const d = Math.hypot(t.x - p.x, t.y - p.y); if (d <= bestD) { best = t; bestD = d; } };
-    for (const n of this.npcs) if (!n.defeated && !n.mirtilla && canHit(n)) consider({ npc: n, x: n.s.x, y: n.s.y });
+    for (const n of this.npcs) if (!n.defeated && !n.driven && canHit(n)) consider({ npc: n, x: n.s.x, y: n.s.y });
     for (const b of this.breakables) if (!b.broken) {
       const r = b.rect;
       consider({ b, x: Clamp(p.x, r.x, r.x + r.w), y: Clamp(p.y, r.y, r.y + r.h) });

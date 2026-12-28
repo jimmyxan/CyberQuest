@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activityMarkers, portalMarkers, fitZoom, clampView, zoomAt, toEdge } from '../src/logic/minimap.js';
+import { activityMarkers, varcoMarker, fitZoom, clampView, zoomAt, toEdge } from '../src/logic/minimap.js';
 
 const obj = (type, p, x = 0, y = 0, w = 0, h = 0) =>
   ({ type, x, y, width: w, height: h, properties: Object.entries(p).map(([name, value]) => ({ name, value })) });
@@ -14,20 +14,16 @@ test('segnaposto: attività, terminale e porte degli edifici con attività', () 
     obj('door', { targetMap: 'house_banca' }, 100, 200, 48, 48),      // interno esistente
     obj('door', { targetMap: 'house_bh_ssh' }, 300, 0, 48, 0),        // interno non ancora fatto: vale il nome
     obj('door', { targetMap: 'house_bh_sqli' }, 900, 900),            // stessa attività del terminale: un solo segnaposto
-    obj('door', { targetMap: 'house_casa' }), obj('sign', { id: 'x' }), obj('portal', { targetMap: 'blackhat' }));
+    obj('door', { targetMap: 'house_casa' }), obj('sign', { id: 'x' }), obj('varco', { id: 'varco' }));
   assert.deepEqual(activityMarkers(m, n => (n === 'house_banca' ? house : undefined)), [
     { id: 'wh_password', x: 10, y: 20 }, { id: 'bh_sqli', x: 30, y: 40 },
     { id: 'wh_crypto', x: 124, y: 224 }, { id: 'bh_ssh', x: 324, y: 0 }]);
 });
 
-test('passaggi verso altri villaggi: centro e bordo da cui si esce', () => {
-  const m = { width: 10, height: 8, tilewidth: 48, tileheight: 48, ...mapOf(
-    obj('portal', { id: 'a', targetMap: 'blackhat' }, 432, 96, 48, 96),     // bordo destro
-    obj('portal', { id: 'b', targetMap: 'whitehat' }, 192, 336, 96, 48),    // bordo basso
-    obj('door', { id: 'c', targetMap: 'house_x' }, 0, 0, 48, 48)) };
-  assert.deepEqual(portalMarkers(m), [
-    { id: 'a', target: 'blackhat', x: 456, y: 144, dir: 'right' },
-    { id: 'b', target: 'whitehat', x: 240, y: 360, dir: 'down' }]);
+test('Varco: sulla mappa o sulla porta dell\'edificio che lo contiene', () => {
+  assert.deepEqual(varcoMarker(mapOf(obj('varco', { id: 'varco' }, 456, 144)), 'redhat'), { x: 456, y: 144 });
+  assert.deepEqual(varcoMarker(mapOf(obj('door', { targetMap: 'house_x' }), obj('door', { targetMap: 'house_wh_lab' }, 192, 336, 96, 48)), 'house_wh_lab'), { x: 240, y: 360 });
+  assert.equal(varcoMarker(mapOf(obj('sign', { id: 'x' })), 'house_wh_lab'), null);
 });
 
 test('vista: mappa intera al minimo, centro dentro i limiti', () => {

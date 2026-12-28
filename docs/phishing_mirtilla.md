@@ -1,11 +1,11 @@
-# Phishing: le sfide di Mirtilla
+# Phishing: le sfide di Mirtilla e del Capitano Ghost
 
-Specifica delle due sfide di phishing, una a White Hat e una a Red Hat, **obbligatorie** per completare il villaggio. Parte da `docs/whitehat_attivita.md` §5. Dal 2026-12-28 (decisione di valx) Mirtilla non compare a Black Hat e Malware Groove; a White Hat c'è una email di phishing, a Red Hat una di phishing e una legittima.
+Specifica delle due sfide di phishing, una a White Hat e una a Red Hat, **obbligatorie** per completare il villaggio. Parte da `docs/whitehat_attivita.md` §5. Dal 2026-12-28 (decisione di valx) la sfida non c'è a Black Hat e Malware Groove. A White Hat la porta Mirtilla, con una email di phishing; a Red Hat la porta il Capitano Ghost, con due email arrivate al campo: una del nemico (phishing) e una degli alleati (legittima).
 
 **Obiettivo didattico:** riconoscere un messaggio ingannevole spiegando perché lo è, e non gridare al phishing quando è legittimo.
 
 ## Come parte
-1. Il giocatore esplora White Hat o Red Hat e non è impegnato in nessuna attività. Dopo 20–60 s Mirtilla entra da fuori schermo e lo raggiunge. In alto compare l'obiettivo *Mirtilla ti sta cercando: aspettala*.
+1. Il giocatore esplora White Hat o Red Hat e non è impegnato in nessuna attività. Dopo 20–60 s Mirtilla (a Red Hat il Capitano Ghost, con lo stesso comportamento) entra da fuori schermo e lo raggiunge. In alto compare l'obiettivo *Mirtilla ti sta cercando: aspettala*.
 2. Quando è accanto: *Ascolta cosa Mirtilla ha da dirti*. Il giocatore le parla con il tasto azione.
 3. Dopo il dialogo: *Aiuta Mirtilla a controllare la sua posta*, e si apre la sua posta.
 4. Sfida superata: *Obiettivo completato*, Mirtilla ringrazia e svanisce: in quel villaggio non torna più. Se il giocatore esce prima, lei aspetta lì: *Torna da Mirtilla e controlla la sua posta*.
@@ -31,7 +31,7 @@ Dal secondo errore sullo stesso messaggio compare un suggerimento su un indizio 
 | Villaggio | Tema | Phishing | Legittimi |
 |---|---|---|---|
 | White Hat | le basi: mittente, saluto, fretta, link, allegato | NinjaPay, conto da verificare | nessuno |
-| Red Hat | truffe su misura, con i dettagli tecnici (Rispondi a, SPF, DKIM) | cambio di IBAN di un fornitore | avviso di nuovo accesso |
+| Red Hat | truffe su misura, con i dettagli tecnici (Rispondi a, SPF, DKIM) | «Avamposto Nord» cambia le coordinate di consegna di un convoglio | avviso di nuovo accesso del Comando Alleato |
 
 Aziende, persone e siti sono inventati, i domini sono `.example`. I testi, in italiano e inglese, sono in `game/src/minigames/phishing/mails.js`.
 

@@ -340,8 +340,7 @@ export default {
 
     // ----- conclusione -----
     endNpc: 'Ce l\'abbiamo fatta! Gli uffici vulnerabili sono stati aggiornati, le zone della rete sono separate e il Server Archivio è al sicuro. Il tuo computer è il primo recuperato: gli altri seguiranno, uno alla volta, con gli stessi passi.',
-    medal: 'Medaglia della Protezione',
-    medalLabel: 'Medaglia della Protezione: uno scudo su un disco dorato',
+    endTitle: 'Il server dati è al sicuro',
     yourStars: 'Le tue stelle: puoi sempre rigiocare i livelli per migliorarle.',
     close: 'Torna al gioco',
   },
@@ -670,8 +669,7 @@ export default {
     },
 
     endNpc: 'We did it! The vulnerable offices have been updated, the network zones are separated and the Archive Server is safe. Your computer is the first one recovered: the others will follow, one at a time, with the same steps.',
-    medal: 'Protection Medal',
-    medalLabel: 'Protection Medal: a shield on a golden disc',
+    endTitle: 'The data centre is safe',
     yourStars: 'Your stars: you can always replay the levels to improve them.',
     close: 'Back to the game',
   },

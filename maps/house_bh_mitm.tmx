@@ -109,7 +109,7 @@
     <property name="gender" value="m"/>
     <property name="story" type="bool" value="true"/>
     <property name="dir" value="down"/>
-    <property name="lines" value="Benvenuto al Data Bar! Sono Bruno, il gestore.|Il Wi-Fi qui e' gratis, ed e' proprio questo che mi preoccupa: chiunque puo' creare una rete con lo stesso nome della mia.|Vuoi vedere che cosa puo' succedere? Ho ricostruito tutto sul telefono, qui sul tavolino accanto al bancone.|E' una ricostruzione: nessun messaggio vero viene letto."/>
+    <property name="lines" value="Benvenuto al Data Bar! Sono Bruno, il gestore.|Ieri qualcuno ha letto e cambiato i messaggi di Lena, una cliente. E le è sparita la bici.|Io so solo fare il caffè. Però ho notato una seconda rete, con lo stesso nome della mia.|Se vuoi indagare, guarda il telefono sul tavolino accanto al bancone."/>
    </properties>
    <point/>
   </object>

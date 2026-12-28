@@ -28,15 +28,10 @@ export function activityMarkers(mapData, interior = () => undefined) {
   return out.filter((m, i) => out.findIndex(n => n.id === m.id) === i);
 }
 
-// Passaggi verso altri villaggi: [{ id, target, x, y, dir }], in px; dir = bordo della mappa più vicino,
-// cioè la direzione in cui si esce (up, down, left, right).
-export function portalMarkers(mapData) {
-  const W = mapData.width * mapData.tilewidth, H = mapData.height * mapData.tileheight;
-  return objectLayer(mapData, 'interactive').filter(o => typeOf(o) === 'portal').map(o => {
-    const x = o.x + (o.width ?? 0) / 2, y = o.y + (o.height ?? 0) / 2;
-    const dir = Object.entries({ left: x, right: W - x, up: y, down: H - y }).sort((a, b) => a[1] - b[1])[0][0];
-    return { id: prop(o, 'id'), target: String(prop(o, 'targetMap') ?? ''), x, y, dir };
-  });
+// Il Varco di un villaggio, in px: { x, y }, sulla mappa o sulla porta dell'edificio che lo contiene (inside = nome dell'interno). null se non c'è.
+export function varcoMarker(mapData, inside) {
+  const o = objectLayer(mapData, 'interactive').find(o => typeOf(o) === 'varco' || (typeOf(o) === 'door' && prop(o, 'targetMap') === inside));
+  return o ? { x: o.x + (o.width ?? 0) / 2, y: o.y + (o.height ?? 0) / 2 } : null;
 }
 
 // Zoom che fa entrare tutta la mappa.

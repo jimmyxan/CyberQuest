@@ -108,7 +108,7 @@ Non aggiungere dettagli tecnici: la metafora è volutamente semplificata.
 - Scena: il laptop del giocatore sul Wi-Fi pubblico di un bar → router → Internet → sito. Un curioso intercetta vicino al router.
 - Interattivo: interruttore **HTTP / HTTPS** e pulsante *Invia login* (utente del giocatore e password di esempio).
 - HTTP: il curioso legge tutto in chiaro. HTTPS: busta con lucchetto, il curioso vede solo caratteri illeggibili; si riconosce dal lucchetto e da `https://`.
-- Chiusa con un richiamo al Black Hat, dove si vede lo stesso attacco dalla parte di chi intercetta.
+- Chiusa su che cosa vede chi intercetta quando c'è HTTPS (nessun riferimento agli altri villaggi, sceneggiatura del 2026-12-28).
 
 ### B. TCP e UDP
 - Due corsie parallele, stesso mittente e destinatario, 5 pacchetti numerati con uno schema di caselle che mostra quali sono arrivati.
@@ -458,7 +458,7 @@ Nelle email, `data-flag="x"` delimita l'indizio `x` (la spiegazione è in `clues
       },
       {
         "title": "Dall'altra parte",
-        "text": "Nel villaggio Black Hat vedrai questo attacco dal punto di vista di chi intercetta."
+        "text": "Chi intercetta vede ancora passare i pacchetti, ma con HTTPS trova solo dati cifrati: senza la chiave non li può leggere."
       }
     ]
   },
@@ -987,7 +987,7 @@ Nelle email, `data-flag="x"` delimita l'indizio `x` (la spiegazione è in `clues
       },
       {
         "title": "The other side",
-        "text": "In the Black Hat village you'll see this attack from the point of view of the one intercepting."
+        "text": "Whoever intercepts still sees the packets go by, but with HTTPS finds only encrypted data: without the key it cannot be read."
       }
     ]
   },

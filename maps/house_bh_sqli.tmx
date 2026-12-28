@@ -142,13 +142,13 @@
    </properties>
    <point/>
   </object>
-  <object id="9" name="Iris" type="npc" x="312" y="552">
+  <object id="9" name="Franklin" type="npc" x="312" y="552">
    <properties>
-    <property name="sprite" value="npc_iris"/>
-    <property name="gender" value="f"/>
+    <property name="sprite" value="npc_franklin"/>
+    <property name="gender" value="m"/>
     <property name="story" type="bool" value="true"/>
     <property name="dir" value="down"/>
-    <property name="lines" value="Ciao, sono Iris, responsabile dei dati di Boreale Archivi. Qui a Data teniamo il nostro archivio.|Voglio sapere se il nostro sito di prova resiste a una SQL injection, prima che lo scopra qualcun altro.|Ecco la mia autorizzazione scritta: puoi attaccare solo prova.boreale.example, che contiene dati finti.|Il terminale e' sulla scrivania qui accanto. E' tutto simulato: nessuna query esce da questa stanza."/>
+    <property name="lines" value="Sono Franklin. Qui a Data c'è l'archivio di Boreale, e a Trevor servono le email del suo personale.|Te lo dico chiaro: è un crimine. Se ci scoprono, finiamo dentro tutti e due.|Il loro sito si fida di quello che scrivi nella ricerca. Si entra da lì: si chiama SQL injection.|Il terminale è sulla scrivania qui accanto. Muoviti."/>
    </properties>
    <point/>
   </object>

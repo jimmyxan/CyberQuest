@@ -119,15 +119,14 @@
    </properties>
    <point/>
   </object>
-  <object id="15" name="Teo" type="npc" x="653" y="269">
+  <object id="15" name="Capitano Soap" type="npc" x="653" y="269">
    <properties>
-    <property name="sprite" value="npc_tecnico"/>
+    <property name="sprite" value="npc_soap"/>
     <property name="gender" value="m"/>
     <property name="dir" value="left"/>
-    <property name="hp" type="int" value="3"/>
-    <property name="lines" value="Benvenuto al deposito. Qui fa sempre freddo: i server, se si scaldano, si spengono.|Dal banco di controllo in fondo si vede tutta la rete. Se scatta l’allarme, si lavora da lì."/>
-    <property name="angry" value="Attento! Se cado su un rack si ferma mezzo campo!"/>
-    <property name="tip" value="Dai un nome chiaro a ogni server: durante un incidente devi trovare subito quello giusto."/>
+    <property name="lines" value="Capitano Soap, deposito server. Questi rack tengono in piedi tutto il campo.|Se suona l’allarme si lavora dal banco di controllo in fondo, e la missione è tua.|Niente panico: prima le prove, poi l’intruso."/>
+    <property name="story" type="bool" value="true"/>
+    <property name="done" value="Server salvo e intruso fuori. Bel lavoro, soldato.|Dai un nome chiaro a ogni server: durante un incidente devi trovare subito quello giusto."/>
    </properties>
    <point/>
   </object>

@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 9,
- "nextobjectid": 289,
+ "nextobjectid": 295,
  "properties": [
   {
    "name": "title",
@@ -73,6 +73,19 @@
    "tileheight": 48,
    "margin": 0,
    "spacing": 0
+  },
+  {
+   "name": "varco_props",
+   "firstgid": 14606,
+   "columns": 8,
+   "tilecount": 32,
+   "tilewidth": 48,
+   "tileheight": 48,
+   "margin": 0,
+   "spacing": 0,
+   "image": "../assets/tilesets/varco_props.png",
+   "imagewidth": 384,
+   "imageheight": 192
   }
  ],
  "layers": [
@@ -48490,9 +48503,9 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
+    14630,
+    14631,
+    14632,
     0,
     0,
     0,
@@ -50161,10 +50174,10 @@
     14561,
     14561,
     14561,
-    0,
-    0,
-    0,
-    0,
+    14561,
+    14561,
+    14561,
+    14561,
     14561,
     14561,
     14561,
@@ -64883,9 +64896,9 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
+    14606,
+    14607,
+    14608,
     0,
     0,
     0,
@@ -65023,6 +65036,9 @@
     0,
     0,
     0,
+    14614,
+    14615,
+    14616,
     0,
     0,
     0,
@@ -65160,12 +65176,9 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    14622,
+    14623,
+    14624,
     0,
     0,
     0,
@@ -70010,6 +70023,28 @@
      "height": 720,
      "x": 3612,
      "y": 2400
+    },
+    {
+     "id": 289,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 132,
+     "height": 40,
+     "x": 3702,
+     "y": 5044
+    },
+    {
+     "id": 293,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 192,
+     "height": 48,
+     "x": 3264,
+     "y": 5616
     }
    ]
   },
@@ -70039,25 +70074,6 @@
        "name": "id",
        "type": "string",
        "value": "default"
-      }
-     ]
-    },
-    {
-     "id": 236,
-     "name": "entrance",
-     "type": "player",
-     "rotation": 0,
-     "visible": true,
-     "width": 0,
-     "height": 0,
-     "x": 3360,
-     "y": 5496,
-     "point": true,
-     "properties": [
-      {
-       "name": "id",
-       "type": "string",
-       "value": "entrance"
       }
      ]
     },
@@ -70340,7 +70356,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_analista"
+       "value": "npc_rh_analista"
       },
       {
        "name": "gender",
@@ -70360,7 +70376,7 @@
       {
        "name": "angry",
        "type": "string",
-       "value": "Il mio caffè!"
+       "value": "Fermo! Sono in servizio!"
       },
       {
        "name": "tip",
@@ -70409,7 +70425,7 @@
       {
        "name": "angry",
        "type": "string",
-       "value": "Sono un medico, non un bersaglio!"
+       "value": "Sono della sanità militare! Giù le mani!"
       },
       {
        "name": "tip",
@@ -70654,7 +70670,7 @@
       {
        "name": "angry",
        "type": "string",
-       "value": "Il mio esperimento!"
+       "value": "Attento! In laboratorio entra solo chi è in divisa!"
       },
       {
        "name": "tip",
@@ -70703,7 +70719,7 @@
       {
        "name": "angry",
        "type": "string",
-       "value": "Il soufflé!"
+       "value": "Niente rancio per te, soldato!"
       },
       {
        "name": "tip",
@@ -71165,6 +71181,69 @@
        "value": 1600
       }
      ]
+    },
+    {
+     "id": 292,
+     "name": "varco",
+     "type": "player",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 3768,
+     "y": 5128,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "varco"
+      }
+     ]
+    },
+    {
+     "id": 294,
+     "name": "Capitano Price",
+     "type": "npc",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 3984,
+     "y": 5140,
+     "point": true,
+     "properties": [
+      {
+       "name": "sprite",
+       "type": "string",
+       "value": "npc_price"
+      },
+      {
+       "name": "gender",
+       "type": "string",
+       "value": "m"
+      },
+      {
+       "name": "story",
+       "type": "bool",
+       "value": true
+      },
+      {
+       "name": "dir",
+       "type": "string",
+       "value": "left"
+      },
+      {
+       "name": "lines",
+       "type": "string",
+       "value": "Le missioni sono sul telefono. Muoviti, soldato.|Noi intanto lavoriamo alla tua macchina."
+      },
+      {
+       "name": "done",
+       "type": "string",
+       "value": "Riposo, soldato."
+      }
+     ]
     }
    ]
   },
@@ -71197,7 +71276,7 @@
       {
        "name": "text",
        "type": "string",
-       "value": "Base Red Hat: qui si indaga sugli attacchi e si risponde agli incidenti. Per completarla supera tre sfide: analizza i pacchetti nel laboratorio cyber, rispondi all’incidente al deposito server e aiuta Mirtilla con la posta."
+       "value": "Grande guerra cyber, accampamento Red Hat. Zona militare: qui si indaga sugli attacchi e si risponde agli incidenti."
       }
      ],
      "point": true
@@ -71227,34 +71306,6 @@
        "name": "targetSpawn",
        "type": "string",
        "value": "default"
-      }
-     ]
-    },
-    {
-     "id": 240,
-     "name": "portal_malwaregroove",
-     "type": "portal",
-     "rotation": 0,
-     "visible": true,
-     "width": 192,
-     "height": 48,
-     "x": 3264,
-     "y": 5664,
-     "properties": [
-      {
-       "name": "id",
-       "type": "string",
-       "value": "portal_malwaregroove"
-      },
-      {
-       "name": "targetMap",
-       "type": "string",
-       "value": "malwaregroove"
-      },
-      {
-       "name": "targetSpawn",
-       "type": "string",
-       "value": "from_redhat"
       }
      ]
     },
@@ -71339,6 +71390,25 @@
        "name": "targetSpawn",
        "type": "string",
        "value": "default"
+      }
+     ]
+    },
+    {
+     "id": 291,
+     "name": "varco",
+     "type": "varco",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 3768,
+     "y": 5094,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "varco"
       }
      ]
     }
@@ -71564,6 +71634,24 @@
        "name": "slide",
        "type": "string",
        "value": "both"
+      }
+     ]
+    },
+    {
+     "id": 290,
+     "name": "varco",
+     "type": "anim",
+     "rotation": 0,
+     "visible": true,
+     "width": 144,
+     "height": 144,
+     "x": 3696,
+     "y": 4896,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "holo"
       }
      ]
     }

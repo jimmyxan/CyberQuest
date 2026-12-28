@@ -345,7 +345,7 @@ function start({ root, t, done, nick, finish, signal }) {
     }
   }
 
-  // ----- esito: il rapporto del test di sicurezza -----
+  // ----- esito: il rapporto per Michael -----
   function result(g) {
     hintBtn.hidden = true;
     scorePill.hidden = true;

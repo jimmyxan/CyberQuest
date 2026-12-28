@@ -29,7 +29,7 @@ export const GOALS = [
     ok: r => !!r.rows?.some(x => x.some(v => /@boreale\.example$/.test(v))) },
 ];
 export const FREE_FROM = 2;       // da questo obiettivo in poi, raggiungerne uno vale anche per i due iniziali
-export const OFFER_AFTER = 3;     // ricerche a vuoto prima che Iris proponga un aiuto
+export const OFFER_AFTER = 3;     // ricerche a vuoto prima che Franklin proponga un aiuto
 
 // ----- l'allenamento: un negozio di giochi, diverso dal database della missione -----
 const PRICES = [20, 0, 0, 15];
