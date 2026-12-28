@@ -901,3 +901,38 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 ## 2026-12-25 – `bh_sqli` collegata al gioco
 - Branch: `motore/gioco-completo-sqli` (valx)
 - Cosa: l'attività parte dal terminale della banca dati DATA; dettagli in `STORY_MOTORE.md`, stessa data.
+
+## 2026-12-27 – Attività bh_mitm: diventa una dimostrazione a passi, dal video
+- Branch: `claude/project-thread-ue4t5x`
+- Cosa: `bh_mitm` riproduce il video "Man in the middle" di claudio, diviso in 16 passi più un riepilogo. Ogni passo si ferma sulla sua frase e va avanti solo con *Avanti*, come `bh_dos`. Tolti storia iniziale, due livelli, punteggio e prova finale. Aggiunti rispetto al video: versione inglese, riepilogo in 4 punti, frase di Bruno. Aggiornati di conseguenza le ultime due battute di Bruno (invita a vedere la ricostruzione sul telefono del tavolino), il testo dell'obiettivo e gli aiuti di Ada. La voce dell'Enciclopedia non cambia.
+- Perché: richiesta di claudio ("facciamo la stessa cosa che ho fatto con DoS … lo riproduci identico, ma diviso in scene"); alla domanda se sostituire solo la storia o tutto ha scelto "Tutto, come il DoS".
+- File: `game/src/minigames/bh_mitm/` (riscritta; nuovi `story.js` e `pixel/`, tolto `scene.js`), `maps/house_bh_mitm.tmj` e `.tmx` (solo testi), `tools/gen_blackhat_interiors.py` (solo testi), `game/src/data/` (`maptext.en.js`, `it.js`, `en.js`, `hints.js`), `api/_knowledge.mjs` (rigenerato), `CREDITS.md` (font Micro 5), `docs/blackhat_mitm.md` (nota: superata), `docs/STORY_BLACKHAT.md`.
+- Regole applicate: `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md` (`play` e `prova.html` non modificati); CLAUDE.md §6.4, §6.7 (aiuti e conoscenza di Ada), §6.8, §8.1. Eccezione, come per `bh_dos`: disegno su `canvas` e font incluso nella cartella.
+- Controlli: disegni uguali a quelli del video (23 istanti confrontati, nessun pixel diverso, prima della divisione in passi); 12 test di `bh_mitm`; `npm test` 388 su 388; `python3 tools/check_map.py` senza errori. Con Chromium: italiano e inglese a 1280 × 720 e 844 × 390, animazioni guardate per intero, solo tastiera, tocco, Esci, Esc, clic veloci, "riduci movimento", e nel gioco dal tavolino del Data Bar.
+- Da fare / aperto: prova su uno smartphone vero; audio. Nessuna pull request senza conferma di claudio.
+
+## 2026-12-27 – Attività bh_sqli: tolta la prova finale
+- Branch: `claude/project-thread-86mz5r`
+- Cosa: via la terza parte (palestra, biblioteca, mercatino): dopo la difesa si torna al gioco. Chi aveva salvato l'arrivo alla prova finale (`sqli.part` = 2) riprende dalla difesa. Aggiornati gli aiuti di Ada e la scheda per la chat. Corretto un difetto: all'inizio della difesa la pagina del sito mostrava ancora le email uscite con l'attacco.
+- Perché: richiesta di claudio ("leviamo la prova finale").
+- File: `game/src/minigames/bh_sqli/` (tolti `final.js` e `final.test.js`; `index.js`, `texts.js`, `style.css`, `logic.test.js`, `MANUALE.md`), `game/src/minigames/index.js` e `game/src/logic/save.js` (commenti), `game/src/data/hints.js`, `api/_knowledge.mjs`, `docs/blackhat_sqli.md`.
+- Regole applicate: CLAUDE.md §6.5, §6.7 (scheda della chat rigenerata con `tools/gen_chat_knowledge.mjs`); `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`.
+- Controlli: `npm test` 390 superati. Con Chromium: partita completa in italiano e inglese a 1280 × 720 e 844 × 390, solo tastiera, Esci, Esc, clic veloci, ripresa dalla difesa. Nessuna mappa toccata.
+- Da fare / aperto: migliorare la difesa (proposta a claudio).
+
+## 2026-12-27 – CLAUDE.md: tolta la prova finale di bh_sqli dal salvataggio
+- Branch: `claude/project-thread-86mz5r`
+- Cosa: nel §6.5 il campo `sqli` ha un solo valore, 1 = difesa.
+- Perché: la prova finale non c'è più. Correzione confermata da claudio.
+- File: `CLAUDE.md`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: CLAUDE.md §10 (il file si aggiorna quando cambia un campo del salvataggio).
+- Controlli: solo testo, nessun codice toccato.
+
+## 2026-12-27 – Attività bh_sqli: difesa rifatta, «ripara la riga»
+- Branch: `claude/project-thread-86mz5r`
+- Cosa: la parte 2 ha una sola idea. Il giocatore toglie il testo dalla query, mette `?` al suo posto e manda il testo a parte; poi dal sito rifà i suoi due attacchi, che non fanno uscire più niente, e cerca «L'isola», che prima dava errore. Tolti le quattro correzioni da accendere, il collaudo, la previsione e la vecchia pagina; i permessi minimi restano in una riga del riepilogo. Il sito scrive «Nessun risultato» al posto di «0 risultati». Un pulsante già tolto dalla schermata non risponde più ai clic.
+- Perché: richiesta di claudio, che voleva una difesa più semplice da capire e ha scelto questa tra tre proposte ("la 2 mi piace, vai con quella").
+- File: `game/src/minigames/bh_sqli/` (`data.js`, `logic.js`, `sql.js`, `index.js`, `texts.js`, `style.css`, `logic.test.js`, `MANUALE.md`), `game/src/data/hints.js`, `api/_knowledge.mjs`, `docs/blackhat_sqli.md`.
+- Regole applicate: CLAUDE.md §6.4, §6.6, §6.7 (scheda della chat rigenerata con `tools/gen_chat_knowledge.mjs`), §6.8; `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`. `play()` e il contratto con il motore non sono toccati.
+- Controlli: `npm test` 390 superati. Con Chromium: partita completa in italiano e inglese da computer (1280 × 680 e 1280 × 720) e in touch (844 × 350, 844 × 390), solo tastiera, Esci, Esc, clic veloci, ripresa dalla difesa. Nessuna mappa toccata.
+- Da fare / aperto: prova su uno smartphone vero, nel gioco completo e con chi non conosce SQL. Pull request aperta il 2026-12-27 con la conferma di claudio, dopo aver unito `main` (`npm test` 377 superati).

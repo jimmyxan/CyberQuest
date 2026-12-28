@@ -552,10 +552,9 @@ def interior_mitm():
         lines='Benvenuto al Data Bar! Sono Bruno, il gestore.'
               '|Il Wi-Fi qui e\' gratis, ed e\' proprio questo che mi preoccupa: chiunque puo\' creare una rete con lo '
               'stesso nome della mia.'
-              '|Ti autorizzo a provare un attacco man in the middle sulla rete di prova. Il telefono di prova e\' sul '
-              'tavolino accanto al bancone.'
-              '|E\' tutto simulato: si prova solo con il telefono di prova e con il mio collega Teo, mai con i '
-              'clienti veri.')))
+              '|Vuoi vedere che cosa puo\' succedere? Ho ricostruito tutto sul telefono, qui sul tavolino accanto al '
+              'bancone.'
+              '|E\' una ricostruzione: nessun messaggio vero viene letto.')))
     r.npc('Gaia', 11.5, 7.5, 'npc_bh_cliente1', 'f', wander=900,
           lines='Vengo qui per il Wi-Fi gratis. Il caffè è una scusa.|Oggi vedo due reti con lo stesso nome. Strano, no?',
           angry='Ma sei fuori? Mi hai fatto cadere il telefono!',

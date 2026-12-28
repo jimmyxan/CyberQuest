@@ -47,7 +47,7 @@ export const MINIGAMES = {
   bh_ssh: c => bhSsh(args(c, 'bh_ssh')),
   bh_dos: c => bhDos(args(c, 'bh_dos')),
   bh_mitm: c => bhMitm(args(c, 'bh_mitm')),
-  // part: ultima parte raggiunta (1 = difesa, 2 = prova finale), così chi esce a metà non ricomincia da capo
+  // part: ultima parte raggiunta (1 = difesa), così chi esce a metà non ricomincia da capo
   bh_sqli: c => bhSqli({ ...args(c, 'bh_sqli'), part: c.save.sqli?.part, reach: part => { c.save.sqli = { part }; c.persist(); } }),
   // wallpaper: la foto di Windows XP al posto della collina disegnata
   mg_trojan: c => mgTrojan({ ...args(c, 'mg_trojan'), wallpaper: ASSETS.wallpaper_adware }),

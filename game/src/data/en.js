@@ -182,7 +182,7 @@ export default {
   'goal.wh_protocols': 'Watch the three animations and pass the quiz',
   'goal.wh_2fa': 'Find out who is getting into your account and stop them',
   'goal.bh_ssh': 'Find the weak password and get into the server',
-  'goal.bh_mitm': 'Intercept the test network, then secure it',
+  'goal.bh_mitm': 'Find out who is reading Lena\'s messages',
   'goal.bh_dos': 'Find out why the New Club\'s site went down',
   'goal.bh_sqli': 'Find out how the emails leaked, then close the hole',
   'goal.bh_phishing': 'Write a convincing email and learn why it works',
