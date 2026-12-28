@@ -6,20 +6,21 @@ import { readFileSync } from 'node:fs';
 import { MAPS, CHARACTERS, TILED_TILESETS } from '../src/config/assets.config.js';
 import { MAP_ANIMS, TILE_ANIMS, FX, EMOTES } from '../src/config/animations.config.js';
 import { prop, typeOf, objectLayer, mapTexts } from '../src/logic/tiled.js';
-import { ACTIVITIES } from '../src/logic/progress.js';
+import { ACTIVITIES, VILLAGES } from '../src/logic/progress.js';
+import { STORY } from '../src/config/game.config.js';
 import mapEn from '../src/data/maptext.en.js';
 
 const TYPES = {
   collisions: [''],
   spawn: ['player', 'npc', 'point'],
-  interactive: ['activity', 'terminal', 'wardrobe', 'sign', 'door', 'exit', 'portal'],
+  interactive: ['activity', 'terminal', 'wardrobe', 'sign', 'door', 'exit', 'varco'],
   objects: ['breakable', 'anim', 'fx', 'gate', 'leaf', 'seat'],
 };
 const REQUIRED = {
   player: ['id'], npc: ['sprite', 'lines', 'gender'],
   activity: ['id'], terminal: ['id'], wardrobe: ['id'], sign: ['id', 'text'],
-  door: ['id', 'targetMap', 'targetSpawn'], exit: ['id', 'targetMap', 'targetSpawn'], portal: ['id', 'targetMap', 'targetSpawn'],
-  breakable: ['hp', 'layers', 'tx', 'ty', 'tw', 'th', 'cx', 'cy', 'cw', 'ch'], anim: ['kind'], fx: ['kind'], gate: ['portal', 'layers'], leaf: ['door'], seat: ['dir'],
+  door: ['id', 'targetMap', 'targetSpawn'], exit: ['id', 'targetMap', 'targetSpawn'], varco: ['id'],
+  breakable: ['hp', 'layers', 'tx', 'ty', 'tw', 'th', 'cx', 'cy', 'cw', 'ch'], anim: ['kind'], fx: ['kind'], gate: ['layers'], leaf: ['door'], seat: ['dir'],
 };
 
 for (const name of MAPS) {
@@ -38,7 +39,7 @@ for (const name of MAPS) {
           if (prop(o, 'emote') && !EMOTES[prop(o, 'emote')]) errs.push(`${what}: emote ${prop(o, 'emote')} non in EMOTES`);
           if (prop(o, 'story') !== true && !(prop(o, 'hp') > 0)) errs.push(`${what}: serve hp (o story = true)`);
         }
-        if (['activity', 'terminal', 'wardrobe', 'sign'].includes(t) && !o.point) errs.push(`${what}: deve essere un punto`);
+        if (['activity', 'terminal', 'wardrobe', 'sign', 'varco'].includes(t) && !o.point) errs.push(`${what}: deve essere un punto`);
         if (t === 'anim' && !MAP_ANIMS[prop(o, 'kind')] && !TILE_ANIMS[prop(o, 'kind')]) errs.push(`${what}: kind ${prop(o, 'kind')} non in MAP_ANIMS o TILE_ANIMS`);
         if (t === 'anim' && TILE_ANIMS[prop(o, 'kind')] && [o.x, o.y, o.width, o.height].some(v => v % 48)) errs.push(`${what}: deve coprire tile intere`);
         if (t === 'door' && prop(o, 'activity')) {
@@ -46,9 +47,6 @@ for (const name of MAPS) {
           if (!objectLayer(m, 'spawn').some(s => prop(s, 'id') === `from_${prop(o, 'targetMap')}`)) errs.push(`${what}: manca lo spawn from_${prop(o, 'targetMap')}`);
         }
         if (t === 'fx' && !FX[prop(o, 'kind')]) errs.push(`${what}: kind ${prop(o, 'kind')} non in FX`);
-        if (t === 'gate' && prop(o, 'kind') && !MAP_ANIMS[prop(o, 'kind')]) errs.push(`${what}: kind ${prop(o, 'kind')} non in MAP_ANIMS`);
-        if (t === 'gate' && !objectLayer(m, 'interactive').some(p => typeOf(p) === 'portal' && prop(p, 'id') === prop(o, 'portal')))
-          errs.push(`${what}: portal ${prop(o, 'portal')} non esiste nella mappa`);
       }
     }
     const ids = objectLayer(m, 'interactive').map(o => prop(o, 'id'));
@@ -84,5 +82,15 @@ test('animazioni: lente (RNF-9.1), fumetti con righe della stessa lunghezza e co
   for (const [k, rows] of Object.entries(pics)) {
     assert.equal(new Set(rows.map(r => r.length)).size, 1, k);
     for (const c of rows.join('')) assert.ok(c === '.' || palette[c], `${k}: colore ${c}`);
+  }
+});
+
+test('ogni villaggio ha il suo Varco, lo spawn davanti e chi lo guida, nella stessa mappa', () => {
+  for (const v of VILLAGES) {
+    const varchi = MAPS.filter(n => { const m = JSON.parse(readFileSync(new URL(`../../maps/${n}.tmj`, import.meta.url))); return prop(m, 'village') === v && objectLayer(m, 'interactive').some(o => typeOf(o) === 'varco'); });
+    assert.deepEqual(varchi, [STORY.varco[v]]);
+    const m = JSON.parse(readFileSync(new URL(`../../maps/${STORY.varco[v]}.tmj`, import.meta.url)));
+    assert.ok(objectLayer(m, 'spawn').some(o => typeOf(o) === 'player' && prop(o, 'id') === 'varco'), v);
+    assert.ok(objectLayer(m, 'spawn').some(o => typeOf(o) === 'npc' && o.name === STORY.host[v]), v);
   }
 });

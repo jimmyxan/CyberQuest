@@ -123,32 +123,6 @@
    </properties>
    <point/>
   </object>
-  <object id="7" name="Fulvia" type="npc" x="360" y="365">
-   <properties>
-    <property name="sprite" value="npc_mg_pubblicitaria"/>
-    <property name="gender" value="f"/>
-    <property name="lines" value="Qui dentro inventavamo gli slogan di tutta la città. Poi le pubblicità hanno cominciato a farsi da sole.|Ho provato a spegnere quei televisori. Si riaccendono, e ce n’è sempre uno in più."/>
-    <property name="hp" type="int" value="3"/>
-    <property name="wander" type="int" value="900"/>
-    <property name="sit" type="bool" value="false"/>
-    <property name="angry" value="Ehi! Neanche il mio vecchio capo era così maleducato!"/>
-    <property name="tip" value="Se installi un programma gratuito, leggi ogni schermata: la pubblicità in più è spesso già spuntata."/>
-   </properties>
-   <point/>
-  </object>
-  <object id="8" name="Ivano" type="npc" x="744" y="461">
-   <properties>
-    <property name="sprite" value="npc_mg_custode"/>
-    <property name="gender" value="m"/>
-    <property name="lines" value="Chiudi una finestra e se ne aprono due. Lo dico da anni!|La X grande è finta: quella vera è piccola, in alto. Me l’ha insegnato quel computer là."/>
-    <property name="hp" type="int" value="3"/>
-    <property name="wander" type="int" value="900"/>
-    <property name="sit" type="bool" value="false"/>
-    <property name="angry" value="Attento alla schiena, ragazzi!"/>
-    <property name="tip" value="Non cliccare mai sulla pubblicità che dice di aver trovato un virus: il virus è lei."/>
-   </properties>
-   <point/>
-  </object>
  </objectgroup>
  <objectgroup id="8" name="interactive">
   <object id="9" name="mg_adware" type="activity" x="528" y="394">

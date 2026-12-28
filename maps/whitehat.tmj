@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 10,
- "nextobjectid": 277,
+ "nextobjectid": 285,
  "properties": [
   {
    "name": "title",
@@ -73,6 +73,19 @@
    "tileheight": 48,
    "margin": 0,
    "spacing": 0
+  },
+  {
+   "name": "varco_props",
+   "firstgid": 12606,
+   "columns": 8,
+   "tilecount": 32,
+   "tilewidth": 48,
+   "tileheight": 48,
+   "margin": 0,
+   "spacing": 0,
+   "image": "../assets/tilesets/varco_props.png",
+   "imagewidth": 384,
+   "imageheight": 192
   }
  ],
  "layers": [
@@ -37890,8 +37903,8 @@
     10677,
     10678,
     10679,
-    10680,
-    10681,
+    12612,
+    12613,
     10682,
     10683,
     10684,
@@ -38010,8 +38023,8 @@
     10757,
     10758,
     10759,
-    10760,
-    10761,
+    12620,
+    12621,
     10762,
     10763,
     10764,
@@ -38130,8 +38143,8 @@
     10837,
     10838,
     10839,
-    10840,
-    10841,
+    12628,
+    12629,
     10842,
     10843,
     10844,
@@ -38250,8 +38263,8 @@
     10917,
     10918,
     10919,
-    10920,
-    10921,
+    12636,
+    12637,
     10922,
     10923,
     10924,
@@ -61987,6 +62000,17 @@
      "height": 48,
      "x": 1248,
      "y": 4272
+    },
+    {
+     "id": 284,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 24,
+     "height": 192,
+     "x": 5520,
+     "y": 2208
     }
    ]
   },
@@ -62016,25 +62040,6 @@
        "name": "id",
        "type": "string",
        "value": "default"
-      }
-     ]
-    },
-    {
-     "id": 165,
-     "name": "from_blackhat",
-     "type": "player",
-     "rotation": 0,
-     "visible": true,
-     "width": 0,
-     "height": 0,
-     "x": 5400,
-     "y": 2328,
-     "point": true,
-     "properties": [
-      {
-       "name": "id",
-       "type": "string",
-       "value": "from_blackhat"
       }
      ]
     },
@@ -62092,57 +62097,6 @@
        "name": "id",
        "type": "string",
        "value": "from_house_wh_protocols"
-      }
-     ]
-    },
-    {
-     "id": 169,
-     "name": "phishingNpc",
-     "type": "point",
-     "rotation": 0,
-     "visible": true,
-     "width": 0,
-     "height": 0,
-     "x": 3864,
-     "y": 2640,
-     "point": true
-    },
-    {
-     "id": 170,
-     "name": "Ada",
-     "type": "npc",
-     "rotation": 0,
-     "visible": true,
-     "width": 0,
-     "height": 0,
-     "x": 2616,
-     "y": 2304,
-     "point": true,
-     "properties": [
-      {
-       "name": "sprite",
-       "type": "string",
-       "value": "npc_assistente"
-      },
-      {
-       "name": "gender",
-       "type": "string",
-       "value": "f"
-      },
-      {
-       "name": "story",
-       "type": "bool",
-       "value": true
-      },
-      {
-       "name": "lines",
-       "type": "string",
-       "value": "Ciao! Sono Ada, l'assistente del villaggio.|Se ti blocchi in una sfida, chiedi pure a me."
-      },
-      {
-       "name": "dir",
-       "type": "string",
-       "value": "down"
       }
      ]
     },
@@ -62929,6 +62883,44 @@
        "value": 1100
       }
      ]
+    },
+    {
+     "id": 281,
+     "name": "from_house_wh_lab",
+     "type": "player",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 4080,
+     "y": 900,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "from_house_wh_lab"
+      }
+     ]
+    },
+    {
+     "id": 282,
+     "name": "from_house_wh_home",
+     "type": "player",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 1659,
+     "y": 3306,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "from_house_wh_home"
+      }
+     ]
     }
    ]
   },
@@ -63154,7 +63146,7 @@
       {
        "name": "text",
        "type": "string",
-       "value": "Villaggio White Hat: qui si impara a difendersi. Per aprire la strada verso Black Hat completa cinque sfide: password, verifica in due passaggi, crittografia, protocolli sicuri e la posta di Mirtilla."
+       "value": "Villaggio White Hat: qui si impara a difendersi. Il Laboratorio Ozymandias è sotto la torre dell’orologio, a nord-est."
       }
      ]
     },
@@ -63178,35 +63170,7 @@
       {
        "name": "text",
        "type": "string",
-       "value": "Verso Black Hat. Strada chiusa finché non completi le sfide di White Hat."
-      }
-     ]
-    },
-    {
-     "id": 237,
-     "name": "portal_blackhat",
-     "type": "portal",
-     "rotation": 0,
-     "visible": true,
-     "width": 48,
-     "height": 192,
-     "x": 5616,
-     "y": 2208,
-     "properties": [
-      {
-       "name": "id",
-       "type": "string",
-       "value": "portal_blackhat"
-      },
-      {
-       "name": "targetMap",
-       "type": "string",
-       "value": "blackhat"
-      },
-      {
-       "name": "targetSpawn",
-       "type": "string",
-       "value": "entrance"
+       "value": "Strada chiusa."
       }
      ]
     },
@@ -63319,6 +63283,86 @@
        "name": "targetSpawn",
        "type": "string",
        "value": "default"
+      }
+     ]
+    },
+    {
+     "id": 277,
+     "name": "lab_door",
+     "type": "door",
+     "rotation": 0,
+     "visible": true,
+     "width": 60,
+     "height": 48,
+     "x": 4050,
+     "y": 816,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "lab_door"
+      },
+      {
+       "name": "targetMap",
+       "type": "string",
+       "value": "house_wh_lab"
+      },
+      {
+       "name": "targetSpawn",
+       "type": "string",
+       "value": "default"
+      }
+     ]
+    },
+    {
+     "id": 279,
+     "name": "home_door",
+     "type": "door",
+     "rotation": 0,
+     "visible": true,
+     "width": 60,
+     "height": 48,
+     "x": 1629,
+     "y": 3216,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "home_door"
+      },
+      {
+       "name": "targetMap",
+       "type": "string",
+       "value": "house_wh_home"
+      },
+      {
+       "name": "targetSpawn",
+       "type": "string",
+       "value": "default"
+      }
+     ]
+    },
+    {
+     "id": 283,
+     "name": "sign_lab",
+     "type": "sign",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 3960,
+     "y": 912,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "sign_lab"
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Laboratorio Ozymandias, sotto la torre dell’orologio. Direttrice: dottoressa Ada."
       }
      ]
     }
@@ -65999,34 +66043,6 @@
      ]
     },
     {
-     "id": 238,
-     "name": "barrier",
-     "type": "gate",
-     "rotation": 0,
-     "visible": true,
-     "width": 96,
-     "height": 240,
-     "x": 5472,
-     "y": 2160,
-     "properties": [
-      {
-       "name": "kind",
-       "type": "string",
-       "value": "barrier"
-      },
-      {
-       "name": "layers",
-       "type": "string",
-       "value": "above"
-      },
-      {
-       "name": "portal",
-       "type": "string",
-       "value": "portal_blackhat"
-      }
-     ]
-    },
-    {
      "id": 239,
      "name": "fountain",
      "type": "anim",
@@ -66494,6 +66510,47 @@
        "name": "kind",
        "type": "string",
        "value": "pigeons"
+      }
+     ]
+    },
+    {
+     "id": 278,
+     "name": "leaf",
+     "type": "leaf",
+     "rotation": 0,
+     "visible": true,
+     "width": 60,
+     "height": 96,
+     "x": 4050,
+     "y": 735,
+     "properties": [
+      {
+       "name": "door",
+       "type": "string",
+       "value": "lab_door"
+      }
+     ]
+    },
+    {
+     "id": 280,
+     "name": "leaf",
+     "type": "leaf",
+     "rotation": 0,
+     "visible": true,
+     "width": 60,
+     "height": 81,
+     "x": 1629,
+     "y": 3135,
+     "properties": [
+      {
+       "name": "door",
+       "type": "string",
+       "value": "home_door"
+      },
+      {
+       "name": "slide",
+       "type": "string",
+       "value": "left"
       }
      ]
     }

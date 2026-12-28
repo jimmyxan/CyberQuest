@@ -2,7 +2,7 @@
 // si accorgono del giocatore e gli lasciano il passo (CLAUDE.md §8.3). Cosa fare lo decide logic/npclife.js; qui si muovono.
 import { ctx } from '../context.js';
 import { TILE } from '../config/assets.config.js';
-import { SPEED, NPC, TOUR, ALARM, LAYER_DEPTH, charDepth } from '../config/game.config.js';
+import { SPEED, NPC, ALARM, LAYER_DEPTH, charDepth } from '../config/game.config.js';
 import { EMOTES } from '../config/animations.config.js';
 import { traits, keepClear, placesOf, nextAct, nextPlace, naturalPath, steady, asideTile, seatsOf } from '../logic/npclife.js';
 import { routeGrid, findRoute } from '../logic/route.js';
@@ -43,7 +43,7 @@ export class NpcLife {
     for (const seat of seats) {
       if (Math.random() > NPC.seated) continue;
       const spotOf = n => n.places?.spots.find(p => p.seat && p.seat.x === seat.x && p.seat.y === seat.y);
-      const n = scene.npcs.filter(m => !m.seat && m.key !== TOUR.npc && spotOf(m)).sort((a, b) => gap(a.s, seat) - gap(b.s, seat))[0];
+      const n = scene.npcs.filter(m => !m.seat && !m.story && spotOf(m)).sort((a, b) => gap(a.s, seat) - gap(b.s, seat))[0];
       if (!n) continue;
       const to = spotOf(n), p = feet(to);
       n.s.setPosition(p.x, p.y);
@@ -57,7 +57,7 @@ export class NpcLife {
     const busy = ctx.busy();
     this.checkAlarm();
     for (const n of this.scene.npcs) {
-      if (n.mirtilla || n.defeated) continue;
+      if (n.driven || n.defeated) continue;
       n.s.setDepth(charDepth(n.s.y, this.scene.H));
       if (busy || n.talking) { n.s.setVelocity(0); this.show(n, 'idle'); this.emote(n, null); continue; }
       this.live(n, dt);
@@ -70,7 +70,7 @@ export class NpcLife {
     if (panic === this.panic) return;
     this.panic = panic;
     for (const n of this.scene.npcs) {
-      if (n.mirtilla || n.defeated || n.talking) continue;
+      if (n.driven || n.defeated || n.talking) continue;
       if (n.wander) this.standUp(n);
       this.emote(n, null);
       n.act = { kind: 'look', left: Math.random() * 1200, turn: 400 };
@@ -106,10 +106,10 @@ export class NpcLife {
     n.act = { kind, left: between({ phone: NPC.phoneMs, read: NPC.readMs }[kind] ?? NPC.lookMs), turn: Math.random() * 1500 };
   }
 
-  available(m) { return !m.mirtilla && !m.defeated && !m.talking && m.key !== TOUR.npc && ['look', 'phone', 'read'].includes(m.act.kind); }
+  available(m) { return !m.driven && !m.defeated && !m.talking && !m.story && ['look', 'phone', 'read'].includes(m.act.kind); }
 
   nextFor(n) {
-    const taken = this.scene.npcs.filter(m => m !== n && !m.mirtilla && !m.defeated).map(m => m.act.to ?? tileOf(m.s));
+    const taken = this.scene.npcs.filter(m => m !== n && !m.driven && !m.defeated).map(m => m.act.to ?? tileOf(m.s));
     return nextPlace(n.places, tileOf(n.s), n.seen, taken);
   }
 

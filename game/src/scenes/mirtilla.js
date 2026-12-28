@@ -1,4 +1,4 @@
-// Mirtilla e la sua sfida di phishing, solo in PHISHING_VILLAGES (logic/progress.js; CLAUDE.md §6.7, docs/phishing_mirtilla.md).
+// Mirtilla (White Hat) e Capitano Ghost (Red Hat) con la loro sfida di phishing: CLAUDE.md §6.7, docs/phishing_mirtilla.md. Chi è lo dice PHISHING_NPC.
 // Arriva correndo da fuori schermo dopo un po' di esplorazione libera, segue il giocatore finché non le parla e gli apre
 // la sua posta. Chi esce dalla sfida la ritrova dove l'ha lasciata; superata la sfida ringrazia e scompare.
 // Nessun campo nel salvataggio, oltre all'attività completata: dopo una ricarica arriva di nuovo.
@@ -7,6 +7,7 @@ import { TILE, PHISHING_NPC } from '../config/assets.config.js';
 import { MIRTILLA, REACH, charDepth } from '../config/game.config.js';
 import { splitLines } from '../logic/i18n.js';
 import { phishingOf } from '../logic/progress.js';
+import { isBriefed } from '../logic/story.js';
 import { routeGrid, findRoute } from '../logic/route.js';
 import { approachTile, delay } from '../logic/mirtilla.js';
 import { startActivity, isPlayable } from '../minigames/index.js';
@@ -28,6 +29,7 @@ export class Mirtilla {
     this.scene = scene;
     this.village = scene.village;
     this.id = phishingOf(this.village);
+    this.who = PHISHING_NPC[this.village];                     // undefined dove non c'è nessuno
     this.state = 'away';                                       // away, coming, waiting (uscito dalla sfida), done (se n'è andata)
     this.outdoor = scene.mapName === this.village;             // negli interni non entra
     wait[this.village] ??= hurry ? 1000 : delay(MIRTILLA.firstMs);
@@ -36,11 +38,13 @@ export class Mirtilla {
     scene.events.once('shutdown', () => objective(null));
   }
 
+  goalKey(k) { return `objective.${this.who.key}.${k}`; }
+
   get grid() { return (this._grid ??= routeGrid(this.scene.mapData, 1)); }
 
   appear({ x, y }) {
-    this.npc = this.scene.addNpc({ key: 'phishingNpc', name: ctx.t('mirtilla.name'), sprite: PHISHING_NPC.sprite, x, y,
-      p: { gender: PHISHING_NPC.gender, story: true }, mirtilla: true });
+    this.npc = this.scene.addNpc({ key: 'phishingNpc', name: ctx.t(`${this.who.key}.name`), sprite: this.who.sprite, x, y,
+      p: { gender: this.who.gender, story: true }, driven: true });
     this.path = [];
     this.goal = null;
   }
@@ -49,13 +53,13 @@ export class Mirtilla {
   marker() { return this.npc ? { x: this.npc.s.x, y: this.npc.s.y, name: this.npc.name } : null; }
 
   update(dt) {
-    if (!this.outdoor || !this.village || this.state === 'done') return;
+    if (!this.outdoor || !this.who || this.state === 'done') return;
     const s = this.npc?.s;
     if (this.state === 'waiting') this.stand();
     if (alarmOn()) return this.leave();                        // l'allarme ha la precedenza: torna dopo
     if (ctx.busy()) { if (s) this.stand(); return; }
     if (this.state === 'coming') return this.follow(dt);
-    if (this.state === 'away' && !tourStep() && isPlayable(this.id) && (wait[this.village] -= dt) <= 0) this.arrive();
+    if (this.state === 'away' && !tourStep() && isBriefed(ctx.save, this.village) && isPlayable(this.id) && (wait[this.village] -= dt) <= 0) this.arrive();
   }
 
   entry() {
@@ -71,7 +75,7 @@ export class Mirtilla {
     wait[this.village] = delay(MIRTILLA.againMs);              // se cambia mappa senza ascoltarla, torna presto
     this.state = 'coming';
     this.appear(from);
-    objective('objective.mirtilla.coming');
+    objective(this.goalKey('coming'));
   }
 
   // Svanisce sul posto. Fuori da scene.npcs, durante la dissolvenza non le si può più parlare.
@@ -101,7 +105,7 @@ export class Mirtilla {
     const { s } = this.npc, { scene } = this, p = scene.player;
     const gap = Math.hypot(p.x - s.x, p.y - s.y);
     if (gap <= TILE || (this.near && gap <= REACH)) {
-      if (!this.near) objective('objective.mirtilla.listen');
+      if (!this.near) objective(this.goalKey('listen'));
       this.near = true;
       return this.stand();
     }
@@ -132,25 +136,25 @@ export class Mirtilla {
 
   // Dialogo, sfida, ringraziamenti. 'quest' tiene occupato il gioco anche tra una finestra e l'altra.
   async talk() {
-    const { scene, npc } = this;
+    const { scene, npc } = this, k = this.who.key;
     const speak = (key, vars) => say({ name: npc.name, lines: splitLines(ctx.t(key, vars)), face: scene.face(npc.s.charName) });
     const nick = ctx.save.nick;
     ctx.open('quest');
     try {
       scene.greet(npc);
-      objective('objective.mirtilla.listen');
-      await speak(`mirtilla.ask.${this.village}`, { nick });
-      objective('objective.mirtilla.help');
+      objective(this.goalKey('listen'));
+      await speak(`${k}.ask`, { nick });
+      objective(this.goalKey('help'));
       const ok = await startActivity(this.id);
       if (!ok) {
         this.state = 'waiting';
-        await speak('mirtilla.wait');
-        objective('objective.mirtilla.back');
+        await speak(`${k}.wait`);
+        objective(this.goalKey('back'));
         return;
       }
       this.state = 'done';
-      objective('objective.mirtilla.help', true);
-      await speak(`mirtilla.thanks.${this.village}`);
+      objective(this.goalKey('help'), true);
+      await speak(`${k}.thanks`);
       this.vanish(MIRTILLA.vanishMs);
     } finally { ctx.close('quest'); }
   }

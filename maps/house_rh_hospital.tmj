@@ -3229,7 +3229,12 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Buongiorno, accettazione. Si ricordi la mascherina, se ha la tosse.|L\u2019anno scorso un ransomware ci ha bloccato i computer per due giorni. Abbiamo lavorato con carta e penna.|Oggi facciamo una copia dei dati ogni notte e la teniamo scollegata dalla rete."
+       "value": "Accettazione dell\u2019ospedale da campo. Nome e reparto. E mascherina, se hai la tosse.|L\u2019anno scorso un ransomware ci ha bloccato i computer per due giorni. Abbiamo lavorato con carta e penna.|Oggi facciamo una copia dei dati ogni notte e la teniamo scollegata dalla rete."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Sergente Dario"
       }
      ]
     },
@@ -3278,7 +3283,12 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Sto facendo il giro dei pazienti. Le loro cartelle sono dati delicati: le apre solo chi li cura.|Quando mi alzo dal computer blocco sempre lo schermo. Anche per un minuto."
+       "value": "Sto facendo il giro dei feriti. Le loro cartelle sono dati delicati: le apre solo chi li cura.|Quando mi alzo dal computer blocco sempre lo schermo. Anche per un minuto."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Tenente medico Conti"
       }
      ]
     },
@@ -3327,7 +3337,12 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Scusi, vado di fretta: giro delle medicine!|Ognuna di noi ha il suo accesso al computer. Se condividi la password, non si sa pi\u00f9 chi ha fatto cosa."
+       "value": "Fate largo: giro delle medicine!|Ognuna di noi ha il suo accesso al computer. Se condividi la password, non si sa pi\u00f9 chi ha fatto cosa."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Caporale Marta"
       }
      ]
     },
@@ -3376,7 +3391,12 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Ha bisogno di aiuto? L\u2019accettazione \u00e8 in alto a sinistra, il reparto a destra.|Ieri ho trovato una chiavetta USB nel corridoio. Non l\u2019ho collegata: l\u2019ho portata ai tecnici."
+       "value": "Ti serve aiuto, soldato? L\u2019accettazione \u00e8 in alto a sinistra, il reparto a destra.|Ieri ho trovato una chiavetta USB nel corridoio. Non l\u2019ho collegata: l\u2019ho portata al laboratorio cyber."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Caporale Sofia"
       }
      ]
     },
@@ -3426,6 +3446,11 @@
        "name": "lines",
        "type": "string",
        "value": "Porto questi esami in accettazione e torno.|Prima di stampare una cartella controllo il nome due volte. Un foglio sbagliato \u00e8 gi\u00e0 una fuga di dati."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Sergente Lucia"
       }
      ]
     },
@@ -3444,7 +3469,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_nonna"
+       "value": "npc_rh_veterana"
       },
       {
        "name": "gender",
@@ -3469,7 +3494,12 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Aspetto l\u2019esito degli esami.|Mi ha scritto uno che diceva di essere l\u2019ospedale e voleva la mia password. Gli ho risposto di aspettare in fila, come me!"
+       "value": "Trent\u2019anni di servizio, e aspetto ancora in fila l\u2019esito degli esami.|Mi ha scritto uno che diceva di essere l\u2019ospedale e voleva la mia password. Gli ho risposto di mettersi in riga, come me!"
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Maresciallo Adele"
       }
      ]
     },
@@ -3488,7 +3518,7 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_corridore"
+       "value": "npc_rh_recluta"
       },
       {
        "name": "gender",
@@ -3518,7 +3548,7 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Caviglia storta. Correvo guardando il telefono.|Il codice del mio esame arriva solo sull\u2019app ufficiale: i messaggi con i link non li apro."
+       "value": "Caviglia storta in addestramento. Correvo guardando il telefono.|Il codice del mio esame arriva solo sull\u2019app ufficiale: i messaggi con i link non li apro."
       },
       {
        "name": "angry",
@@ -3529,6 +3559,11 @@
        "name": "tip",
        "type": "string",
        "value": "Un ospedale non chiede mai la password per messaggio."
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Recluta Milo"
       }
      ]
     }

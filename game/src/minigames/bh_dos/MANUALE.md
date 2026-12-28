@@ -48,9 +48,9 @@ I tempi dentro `story.js` sono istanti assoluti: spostare una scena vuol dire ca
 ## 5. Per l'integrazione
 - **Nome:** Denial of Service / Denial of Service
 - **Voce dell'Enciclopedia**, massimo 60 parole per lingua:
-  - IT: Un attacco Denial of Service riempie un servizio di richieste finché nessuno riesce più a usarlo. Non ruba dati. Se arriva da un solo indirizzo basta un limite di richieste per indirizzo; se arriva da migliaia di dispositivi è un DDoS e serve una rete più grande che filtri il traffico. Lanciarlo o pagarlo è un reato.
-  - EN: A Denial of Service attack fills a service with requests until nobody can use it. It steals no data. If it comes from a single address, a request limit per address is enough; if it comes from thousands of devices it is a DDoS, and a larger network must filter the traffic. Launching or paying for one is a crime.
-- **Dove metterla nella mappa:** c'è già: `house_bh_dos` (New Club), oggetto `activity` con `id = bh_dos` sulla console della cabina tecnica, accanto a Nadia.
+  - IT: Un attacco Denial of Service riempie un servizio di richieste finché nessuno riesce più a usarlo. Non ruba dati. Se arriva da un solo indirizzo basta un limite di richieste per indirizzo; se arriva da migliaia di dispositivi è un DDoS e serve una rete più grande che filtri il traffico.
+  - EN: A Denial of Service attack fills a service with requests until nobody can use it. It steals no data. If it comes from a single address, a request limit per address is enough; if it comes from thousands of devices it is a DDoS, and a larger network must filter the traffic.
+- **Dove metterla nella mappa:** c'è già: `house_bh_dos` (New Club), oggetto `activity` con `id = bh_dos` sulla console della cabina tecnica, accanto a Vicky.
 - **Richieste al motore:** nessuna.
 - **Crediti** (da riportare in `CREDITS.md`): font Jersey 10, 15 e 25, da Google Fonts, licenza SIL Open Font License 1.1 (testo in `pixel/OFL-Jersey.txt`, da pubblicare insieme al font). Disegni generati dal codice, dal video di claudio: nessuna immagine.
 
@@ -69,7 +69,7 @@ I tempi dentro `story.js` sono istanti assoluti: spostare una scena vuol dire ca
 - **Niente parti da giocare:** scelta di claudio, diversa dagli altri minigiochi.
 - **Disegno su `canvas`:** la guida dice "HTML, CSS e SVG". Il canvas serve per la grafica a pixel del video; non carica immagini.
 - **Font incluso:** la guida vieta materiale dall'esterno. È dentro la cartella, come dati, con la sua licenza.
-- **Rispetto al video:** aggiunti la versione inglese, il riepilogo finale (con il DDoS e il reato) e la frase di Nadia; il resto della storia è uguale.
+- **Rispetto al video:** aggiunti la versione inglese, il riepilogo finale (con il DDoS e il registro) e la frase di Vicky; il resto della storia è uguale.
 - **Avanza il giocatore, non il tempo:** richiesta di claudio dopo la prima versione, che scorreva da sola e non lasciava il tempo di leggere e capire.
 - **"Riduci movimento":** di ogni passo si vede solo l'immagine finale, ferma.
 - **Lettori di schermo:** i sottotitoli sono anche testo nascosto (`.spoken`).

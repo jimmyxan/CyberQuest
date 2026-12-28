@@ -6,7 +6,7 @@
 - **Specifica:** nessun documento in `docs/` per ora. Il percorso viene dal piano concordato in chat il 2026-12-12 (allarme, countdown, 4 fasi della risposta a un incidente).
 
 ## 1. In breve
-Suona un allarme: il server `web-07` di **Hostaria Srl**, un'azienda di hosting, manda dati a un indirizzo sconosciuto. Nella console **Bastione**, guidato da Ada, il giocatore segue le 4 fasi della risposta a un incidente:
+Suona un allarme: il server `web-07` di **Hostaria Srl**, un'azienda di hosting, manda dati a un indirizzo sconosciuto. Nella console **Bastione**, guidato dal Capitano Price, il giocatore segue le 4 fasi della risposta a un incidente:
 1. mettere in protezione;
 2. individuare l'intruso;
 3. isolare il server;
@@ -16,7 +16,7 @@ Un **countdown** di 10 minuti scorre sempre. Ogni scelta sbagliata toglie 15 sec
 
 ## 2. Come si gioca
 1. **Tutorial** in 2 schede: le 4 fasi e la console. Si può saltare con *Salta* solo se l'attività è già completata. Il countdown scorre già durante il tutorial.
-2. **Passi.** La guida di Ada sta a destra. Su schermo basso si apre con *Guida* e si apre da sola a ogni passo nuovo, a ogni domanda e a ogni spiegazione. Le schede si sbloccano una alla volta.
+2. **Passi.** La guida del Capitano Price sta a destra. Su schermo basso si apre con *Guida* e si apre da sola a ogni passo nuovo, a ogni domanda e a ogni spiegazione. Le schede si sbloccano una alla volta.
    1. *Metti in protezione*, scheda **Server**. Prima c'è la domanda: «Qual è la prima mossa?». La risposta giusta è salvare le prove. Poi si avvia lo *Snapshot di disco e memoria* (dura 3 s) e si accende la *Pagina di manutenzione*.
    2. *Trova l'intruso*, scheda **Terminale**. I pulsanti dei comandi (`last`, `ps`, `ss`, `auth.log`) mostrano le loro uscite. Accanto a ogni comando un pulsante **i** apre la spiegazione (cosa fa, a cosa serve qui), per chi non conosce Linux; testi in `texts.js`, `term.info`. Si toccano le righe sospette per segnarle e servono 3 indizi: l'account, il processo e la connessione. Le righe normali sono esche. Poi la domanda: «Come è entrato?».
    3. *Isola il server*, scheda **Rete**. Si sceglie la rete del server, si spuntano le misure e si preme *Applica*.

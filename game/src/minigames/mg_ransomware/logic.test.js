@@ -5,7 +5,7 @@ import * as L from './logic.js';
 import texts from './texts.js';
 
 test('il falso login accetta solo le credenziali inventate', () => {
-  assert.ok(L.loginOk(' Giulio.Ferrante@Villaggio.example ', D.CREDS.pass));
+  assert.ok(L.loginOk(' Tommy.Miller@Villaggio.example ', D.CREDS.pass));
   assert.ok(!L.loginOk(D.CREDS.mail, 'un-altra'));
   assert.ok(!L.loginOk('io@posta.example', D.CREDS.pass));
   assert.ok(!L.loginOk('', ''));

@@ -50,10 +50,10 @@ export function registerCharAnims(anims, name, scale) {
 
 export const isCharTexture = key => Object.keys(CHARACTERS).some(n => key === charKey(n, 48) || key === charKey(n, 32));
 
-// Oggetti animati delle mappe (`anim`, e `gate` con `kind`; CLAUDE.md §8.3, scenes/objects.js). Nella mappa resta il disegno
+// Oggetti animati delle mappe (`anim`; CLAUDE.md §8.3, scenes/objects.js). Nella mappa resta il disegno
 // fermo, fatto di tile: il gioco lo nasconde e al suo posto mette questo. image: chiave in ASSETS; w, h: fotogramma in px;
 // dx: spostamento in px del fotogramma dal bordo sinistro del rettangolo; base: tile del disegno nel livello `decor`, dentro
-// il rettangolo (in tile, dal basso), le altre sono in `above`. frames: quelli usati, in ordine; per un `gate`, da chiuso ad aperto.
+// il rettangolo (in tile, dal basso), le altre sono in `above`. frames: quelli usati, in ordine.
 export const MAP_ANIMS = {
   turbine: { image: 'anim_turbine', w: 336, h: 480, dx: -45, base: { x: 2, w: 1, h: 2 }, frames: [0, 1, 2, 3, 4, 5, 6, 7], frameRate: 7 },
   fountain: { image: 'anim_fountain', w: 192, h: 240, dx: 0, base: { x: 0, w: 4, h: 3 }, frames: [0, 1, 2, 3, 4, 5], frameRate: 8 },
@@ -61,7 +61,6 @@ export const MAP_ANIMS = {
   windmill: { image: 'anim_windmill', w: 192, h: 384, dx: 0, base: { x: 0, w: 4, h: 2 }, frames: [0, 1, 2, 3], frameRate: 6 },
   campfire: { image: 'anim_campfire', w: 96, h: 96, dx: 0, base: { x: 0, w: 2, h: 1 }, frames: [0, 1, 2, 3, 4, 5], frameRate: 8 },
   brazier: { image: 'anim_brazier', w: 48, h: 48, dx: 0, base: { x: 0, w: 0, h: 0 }, frames: [0, 1, 2, 3, 4, 5], frameRate: 9 },   // solo la fiamma, in `above`
-  barrier: { image: 'anim_barrier', w: 240, h: 240, dx: 0, base: { x: 0, w: 2, h: 1 }, frames: [7, 6, 5, 4, 3, 2, 1, 0], frameRate: 14 },
 };
 // Oggetti `anim` senza immagine: il gioco copia le tile del rettangolo. hover: fluttua di tanti px; dim: i colori accesi si
 // attenuano fino a questa parte e tornano pieni. ms: durata di un'oscillazione intera, ogni oggetto con un po' di scarto; sempre lenta (RNF-9.1).
@@ -71,7 +70,6 @@ export const TILE_ANIMS = {
   neon: { dim: 0.5, ms: 3600 },
   dancefloor: { dim: 0.6, ms: 1800, layers: ['floor'] },      // piastrelle luminose della pista da ballo
 };
-export const GATE_TILES = 5;      // una sbarra sbloccata si apre quando il giocatore è entro queste tile
 
 // Fumetti degli NPC (scenes/npcs.js), a pixel grandi come quelli del personaggio.
 export const EMOTES = {

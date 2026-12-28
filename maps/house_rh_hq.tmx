@@ -218,6 +218,7 @@
     <property name="lines" value="Controllo gli schermi: verde tutto bene, rosso guai.|Mille avvisi al giorno, quasi tutti falsi allarmi. Il lavoro è riconoscere quello vero."/>
     <property name="angry" value="Ehi! Questo lo segno come incidente!"/>
     <property name="tip" value="Un accesso alle tre di notte da un altro Paese merita sempre un controllo."/>
+    <property name="label" value="Caporale Vittoria"/>
    </properties>
    <point/>
   </object>
@@ -232,6 +233,7 @@
     <property name="lines" value="Le radio funzionano anche se la rete cade. Un piano B serve sempre.|Per le cose importanti usiamo parole d’ordine: chi non le sa, non è dei nostri."/>
     <property name="angry" value="Mayday, mayday! Sono sotto attacco!"/>
     <property name="tip" value="Se un collega ti scrive una richiesta strana, richiamalo a un numero che conosci già."/>
+    <property name="label" value="Caporale Mirko"/>
    </properties>
    <point/>
   </object>
@@ -245,6 +247,7 @@
     <property name="lines" value="Scrivo i rapporti: cosa è successo, quando, cosa abbiamo fatto. Senza accuse, solo fatti.|Quando mi alzo blocco lo schermo. Qui dentro è la prima regola."/>
     <property name="angry" value="E ora chi lo compila, il modulo?"/>
     <property name="tip" value="Dopo un incidente scrivi tutto subito: la memoria inganna."/>
+    <property name="label" value="Soldato Pietro"/>
    </properties>
    <point/>
   </object>
@@ -259,6 +262,7 @@
     <property name="lines" value="In archivio teniamo i registri per un anno. Certi attacchi si scoprono dopo mesi.|I documenti con dati personali non vanno nel cestino: prima passano dal tritacarte."/>
     <property name="angry" value="Shhh! E giù le mani!"/>
     <property name="tip" value="Prima di buttare un foglio, controlla che non ci siano nomi, codici o password."/>
+    <property name="label" value="Sergente Selma"/>
    </properties>
    <point/>
   </object>

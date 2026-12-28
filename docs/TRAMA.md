@@ -1,5 +1,7 @@
 # CyberQuest – Trama del gioco
 
+> Il gioco segue la sceneggiatura del gruppo: personaggi, anni e dialoghi sono in `storia.md`. Dove questo testo è diverso (Trevor e la sua base, Joel Miller, il capitano Price, Ghost), vale `storia.md`.
+
 ## Prologo – White Hat
 
 White Hat è una cittadina tranquilla che da pochi anni ha scoperto la rete. Le lezioni si seguono da casa, i negozi accettano pagamenti dal telefono, i messaggi arrivano in un istante. La vita migliora, e quasi nessuno si chiede cosa potrebbe andare storto.
@@ -47,5 +49,5 @@ Lui invece resta, per combattere la cyberguerra dall'interno. Il futuro si può 
 Alcuni elementi del gioco attraversano tutti i villaggi. Ecco come inserirli nella storia.
 
 - **Il telefono.** È l'oggetto che gli ingegneri consegnano al protagonista prima della partenza, e diventa il filo che lega le epoche. Contiene l'Enciclopedia, che si arricchisce a ogni scoperta, e mostra gli avvisi e le nuove missioni. Nell'epilogo è proprio il telefono a tornare nel passato.
-- **L'assistente.** È l'intelligenza artificiale del laboratorio installata nel telefono, che accompagna il protagonista e lo aiuta con suggerimenti quando si blocca. Corrisponde all'NPC assistente collegato al chatbot.
-- **L'NPC del phishing.** È un truffatore misterioso, chiamato "??????", che compare in ogni epoca sotto un travestimento diverso e prova a ingannare il protagonista con mail e messaggi falsi. Le sue esche cambiano con il villaggio: più semplici nel White Hat, più subdole nei futuri successivi. Ogni sfida superata lo smaschera un po' di più.
+- **L'assistente.** È l'intelligenza artificiale del laboratorio installata nel telefono: porta il nome della dottoressa Ada e aiuta con suggerimenti quando il protagonista si blocca.
+- **Il phishing.** A White Hat lo affronta Mirtilla, che ha ricevuto un'email sospetta; a Red Hat il capitano Ghost, a cui il nemico scrive fingendosi un alleato.

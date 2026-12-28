@@ -52,7 +52,7 @@ export default {
     disk: ['Backup (E:)', 'Il disco dei backup. È collegato sempre, così è più comodo.'],
     lockedExt: '.bloccato', lockedTitle: 'Impossibile aprire il file', lockedBody: 'Il contenuto è cifrato. Senza la chiave è solo una sequenza illeggibile.',
     emptyFolder: 'La cartella è vuota: i dati vanno ancora ripristinati.',
-    notes: { title: 'Note di Giulio Ferrante, sindaco', head: 'Accesso a Posta Civica', mail: 'Mail', pass: 'Password', foot: 'Comprare una lampadina per lo studio.' },
+    notes: { title: 'Note di Tommy Miller, sindaco', head: 'Accesso a Posta Civica', mail: 'Mail', pass: 'Password', foot: 'Comprare una lampadina per lo studio.' },
     tips: {
       mail: 'Nuovo messaggio da Posta Civica: «Azione richiesta».', openMail: 'Apri la posta',
       creds: 'Non ricordi le credenziali? Il sindaco le ha scritte nel file Note, sul desktop.', openNotes: 'Apri le Note',
@@ -230,7 +230,7 @@ export default {
     disk: ['Backup (E:)', 'The backup disk. It is always connected, because it is handier.'],
     lockedExt: '.locked', lockedTitle: 'Cannot open the file', lockedBody: 'The content is encrypted. Without the key it is just an unreadable sequence.',
     emptyFolder: 'The folder is empty: the data still has to be restored.',
-    notes: { title: 'Notes of Giulio Ferrante, mayor', head: 'Posta Civica login', mail: 'Email', pass: 'Password', foot: 'Buy a light bulb for the office.' },
+    notes: { title: 'Notes of Tommy Miller, mayor', head: 'Posta Civica login', mail: 'Email', pass: 'Password', foot: 'Buy a light bulb for the office.' },
     tips: {
       mail: 'New message from Posta Civica: "Action required".', openMail: 'Open the mail',
       creds: 'Can\'t remember the login details? The mayor wrote them in the Notes file on the desktop.', openNotes: 'Open the Notes',

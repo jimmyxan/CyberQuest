@@ -122,7 +122,7 @@
    <properties>
     <property name="sprite" value="npc_bh_assistente"/>
     <property name="gender" value="f"/>
-    <property name="lines" value="Catalogo messaggi truffa per Vera. Ce n’è uno per ogni debolezza: fretta, paura, curiosità.|Il più riuscito? «Il tuo pacco è fermo». Ci casca chiunque aspetti un pacco."/>
+    <property name="lines" value="Catalogo messaggi truffa per Lucia. Ce n’è uno per ogni debolezza: fretta, paura, curiosità.|Il più riuscito? «Il tuo pacco è fermo». Ci casca chiunque aspetti un pacco."/>
     <property name="hp" type="int" value="3"/>
     <property name="wander" type="int" value="900"/>
     <property name="sit" type="bool" value="false"/>
@@ -131,13 +131,13 @@
    </properties>
    <point/>
   </object>
-  <object id="10" name="Vera" type="npc" x="744" y="240">
+  <object id="10" name="Lucia" type="npc" x="744" y="240">
    <properties>
     <property name="sprite" value="npc_vera"/>
     <property name="gender" value="f"/>
     <property name="story" type="bool" value="true"/>
     <property name="dir" value="left"/>
-    <property name="lines" value="Se cerchi un dottore, hai sbagliato porta. Io sono Vera: qui si studiano le persone, non le malattie.|Sulla bacheca ci sono sei profili. Leggi che cosa raccontano di sé e capirai chi cliccherebbe, e perché.|La postazione è la scrivania sotto la bacheca. È una simulazione: le persone sono inventate e nessuna mail esce da questa stanza."/>
+    <property name="lines" value="Se cerchi un dottore, hai sbagliato porta. Io sono Lucia, e lavoro per Trevor.|Oggi devi fregare qualcuno con il phishing: una mail falsa, scritta apposta per chi la riceve.|Sulla bacheca ci sono sei profili. Leggi che cosa raccontano di sé e capirai chi cliccherebbe, e perché.|La postazione è la scrivania sotto la bacheca."/>
    </properties>
    <point/>
   </object>

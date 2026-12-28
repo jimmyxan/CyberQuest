@@ -1619,7 +1619,7 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Catalogo messaggi truffa per Vera. Ce n\u2019\u00e8 uno per ogni debolezza: fretta, paura, curiosit\u00e0.|Il pi\u00f9 riuscito? \u00abIl tuo pacco \u00e8 fermo\u00bb. Ci casca chiunque aspetti un pacco."
+       "value": "Catalogo messaggi truffa per Lucia. Ce n\u2019\u00e8 uno per ogni debolezza: fretta, paura, curiosit\u00e0.|Il pi\u00f9 riuscito? \u00abIl tuo pacco \u00e8 fermo\u00bb. Ci casca chiunque aspetti un pacco."
       },
       {
        "name": "hp",
@@ -1650,7 +1650,7 @@
     },
     {
      "id": 10,
-     "name": "Vera",
+     "name": "Lucia",
      "type": "npc",
      "rotation": 0,
      "visible": true,
@@ -1683,7 +1683,7 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Se cerchi un dottore, hai sbagliato porta. Io sono Vera: qui si studiano le persone, non le malattie.|Sulla bacheca ci sono sei profili. Leggi che cosa raccontano di s\u00e9 e capirai chi cliccherebbe, e perch\u00e9.|La postazione \u00e8 la scrivania sotto la bacheca. \u00c8 una simulazione: le persone sono inventate e nessuna mail esce da questa stanza."
+       "value": "Se cerchi un dottore, hai sbagliato porta. Io sono Lucia, e lavoro per Trevor.|Oggi devi fregare qualcuno con il phishing: una mail falsa, scritta apposta per chi la riceve.|Sulla bacheca ci sono sei profili. Leggi che cosa raccontano di s\u00e9 e capirai chi cliccherebbe, e perch\u00e9.|La postazione \u00e8 la scrivania sotto la bacheca."
       }
      ]
     }

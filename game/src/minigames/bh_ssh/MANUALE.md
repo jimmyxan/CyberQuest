@@ -9,7 +9,7 @@
 Il giocatore usa un terminale simulato per entrare nel server del magazzino di un'azienda inventata (Nebula Logistica): trova le macchine della rete con `nmap`, scopre che il server ha SSH, legge il nome utente nel messaggio di benvenuto, prova a entrare a mano (fallisce), arricchisce una lista di password con gli indizi pubblici sulla vittima e la fa provare a `hydra`. Con la password trovata entra e legge il file riservato. Impara che SSH è uno strumento legittimo e che l'attacco riesce solo perché la password è debole. Dura circa 5–10 minuti.
 
 ## 2. Come si gioca
-1. **Tutorial, 3 schede** con un disegno e Sally, l'istruttrice (l'NPC che nel gioco avvia l'attività): cos'è SSH, la missione, come muoversi (`help` e Suggerimento). Con "già completata" c'è *Salta il tutorial*.
+1. **Tutorial, 3 schede** con un disegno e Michael, uomo di Trevor (l'NPC che nel gioco avvia l'attività): cos'è SSH, la missione, come muoversi (`help` e Suggerimento). Con "già completata" c'è *Salta il tutorial*.
 2. **Postazione.** Intestazione con luogo, titolo, punteggio in tempo reale, *Suggerimento* ed *Esci*; ai lati i rack della server farm Port22 (spie fisse, nessun lampeggio).
    - **Monitor** (a sinistra): il terminale, la riga del comando con *Invio* e la barra dei pulsanti: **Comandi** (scrivono l'inizio del comando; quelli completi come `help` partono subito) e **Scoperte** (pezzi già noti: rete, indirizzi, `mario@10.0.0.5`, file, `>>`, `-P`, la password trovata durante la richiesta di password; si aggiungono alla riga con un tocco). Freccia su/giù richiamano i comandi precedenti.
    - **Pannello Missione** (a destra): gli 8 obiettivi (✓ fatto, numero = attuale, 🔒 futuro) con la barra di avanzamento, il **taccuino del bersaglio** (rete, server, servizio, utente, password, che si riempiono man mano) e il **suggerimento** con i due livelli.
@@ -28,7 +28,7 @@ Il giocatore usa un terminale simulato per entrare nel server del magazzino di u
 | 7 | Entra | `ssh mario@10.0.0.5` + `pixel1998` | prompt `mario@magazzino:~$` |
 | 8 | Leggi il file riservato | `cat segreto.txt` (anche `ls`, `whoami`, `pwd`, `exit`) | fine: pulsante *Vedi il risultato* |
 
-4. **Esito:** "Rapporto del test di sicurezza" con il timbro *Superato*: bersaglio, password trovata e perché era debole, tre difese che avrebbero fermato l'attacco, frase sull'etica, punteggio. *Torna al gioco* → `play` restituisce `true`.
+4. **Esito:** "Rapporto per Michael" con il timbro *Riuscito*: bersaglio, password trovata e perché era debole, tre difese che avrebbero fermato l'attacco, le informazioni che un criminale prova per prime, punteggio. *Torna al gioco* → `play` restituisce `true`.
 
 **Errori (spec §8):** comando inesistente → "comando non trovato, scrivi help"; argomenti mancanti → forma con i vuoti; comando di un passo futuro → indizio sul passo corrente; `>` invece di `>>` → avviso che sovrascrive; hydra senza la password giusta → spiega cosa aggiungere. Nessun errore blocca.
 
@@ -65,9 +65,8 @@ Il giocatore usa un terminale simulato per entrare nel server del magazzino di u
 - **Voce dell'Enciclopedia**, massimo 60 parole per lingua:
   - IT: SSH permette di usare il terminale di un altro computer con un collegamento cifrato: non è un attacco. L'attacco a dizionario prova automaticamente molte password finché una funziona, partendo da quelle comuni e da quelle costruite con informazioni pubbliche sulla vittima. Lo fermano password lunghe e casuali, il blocco dopo pochi tentativi e l'accesso a sola chiave.
   - EN: SSH lets you use another computer's terminal over an encrypted connection: it is not an attack. A dictionary attack automatically tries many passwords until one works, starting from common ones and ones built from public information about the victim. Long random passwords, lockout after a few attempts and key-only login stop it.
-- **Dove metterla nella mappa:** interno `house_bh_ssh` (la server farm **Port22**, porta `door_bh_ssh` già nella mappa `blackhat`; davanti all'edificio un `sign` "Port22 - Server farm"), oggetto `activity` su una postazione davanti ai rack, accanto all'NPC **Sally** (`story = true`, `gender = f`) che avvia l'attività. L'interno è in lavorazione in un altro branch.
+- **Dove metterla nella mappa:** interno `house_bh_ssh` (la server farm **Port22**, porta `door_bh_ssh` già nella mappa `blackhat`; davanti all'edificio un `sign` "Port22 - Server farm"), oggetto `activity` su una postazione davanti ai rack, accanto all'NPC **Michael** (`story = true`, `gender = m`) che avvia l'attività. L'interno è in lavorazione in un altro branch.
 - **Richieste al motore:**
-  - La specifica chiede che le battute dell'NPC e l'avviso etico (`bhEthics`) vengano dal motore: l'attività ripete l'etica solo nell'esito.
   - Il punteggio è solo mostrato: se il gruppo vuole salvarlo serve un campo nel salvataggio (oggi l'attività non salva nulla, come chiede la guida).
 - **Crediti:** nessun materiale di terzi. `nmap`, `hydra`, `ssh` sono nomi di comandi reali usati come esempio nella specifica; host, persone, aziende e il social Snapmatic sono inventati.
 
@@ -111,3 +110,4 @@ Il giocatore usa un terminale simulato per entrare nel server del magazzino di u
 | 7. Solo tastiera | ✅ | Claude, 2026-12-16 | Tab/Invio nel tutorial, comandi digitati, Invio sul risultato |
 | 8. 844 × 390 | ✅ (browser) | Claude, 2026-12-15 | solo clic, comandi, scoperte e tendina Missione; pulsanti ≥ 44 px; manca il telefono vero |
 | 9. Clic veloci | ✅ | Claude, 2026-12-16 | nessun passo saltato, nessun errore |
+- **Storia (2026-12-28, valx):** dalla sceneggiatura, Sally diventa Michael, un criminale; via gli avvisi su simulazione e autorizzazione.

@@ -194,6 +194,36 @@
   #dialog .next { align-self: flex-end; min-width: 52px; min-height: 52px; padding: 0 16px; font-size: 20px; border-radius: 8px;
                   border: 1px solid var(--line); background: var(--panel-2); }
 
+  #dialog .choices { display: flex; gap: 12px; margin-top: 12px; }
+  #dialog .choices:empty { display: none; }
+  #dialog .choices button { min-width: 110px; min-height: 48px; font-size: 20px; font-weight: 700; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); }
+
+  /* ---------- il Varco (ui/varco.js): data-mode = panel, trip, end ---------- */
+  #varco { overflow: hidden; }
+  #varco:not([data-mode="panel"]) { background: #04060d; }
+  #varco .v-swirl { position: absolute; width: 150vmax; height: 150vmax; border-radius: 50%; opacity: .55;
+    background: repeating-conic-gradient(from 0deg, #0b1d4a 0 20deg, #1d4ed8 30deg, #38bdf8 40deg, #0b1d4a 60deg);
+    -webkit-mask: radial-gradient(circle, transparent 0 8%, #000 30%, transparent 70%); mask: radial-gradient(circle, transparent 0 8%, #000 30%, transparent 70%);
+    animation: varco-spin 9s linear infinite; }
+  #varco:not([data-mode="trip"]) .v-swirl { display: none; }
+  @keyframes varco-spin { to { transform: rotate(360deg); } }
+  #varco .v-card { position: relative; width: min(680px, 92vw); max-height: 94vh; overflow-y: auto; padding: 22px; text-align: center; }
+  #varco[data-mode="panel"] .v-card { background: #10141f; border: 4px solid #3b4561; border-radius: 10px; }
+  #varco .v-title { margin: 0 0 12px; font-size: 24px; }
+  #varco .v-year { margin: 0 auto 10px; font: 700 64px/1.15 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; color: #fbbf24; text-shadow: 0 0 14px rgba(251,191,36,.6); }
+  #varco[data-mode="panel"] .v-year { width: max-content; padding: 4px 18px; background: #07090b; border: 3px solid #3b4561; }
+  #varco[data-mode="trip"] .v-year { font-size: min(150px, 36vh); }
+  #varco .v-text { margin: 0 auto 16px; max-width: 32em; font-size: 20px; line-height: 1.45; }
+  #varco[data-mode="trip"] :is(.v-title, .v-text) { width: max-content; max-width: 100%; margin-inline: auto; padding: 4px 14px; border-radius: 8px; background: rgba(4,6,13,.8); }
+  #varco :is(.v-title, .v-year, .v-text):empty { display: none; }
+  #varco[data-mode="end"] .v-title { font-size: min(110px, 28vh); letter-spacing: .15em; color: #fbbf24; }
+  #varco .v-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  #varco .v-buttons button { display: grid; gap: 2px; align-content: center; min-width: 200px; min-height: 60px; padding: 8px 18px; font-size: 19px; border-radius: 10px; border: 2px solid #3b82f6; background: #14305f; }
+  #varco .v-buttons b { font: 700 30px/1.1 ui-monospace, Menlo, Consolas, monospace; color: #fbbf24; }
+  #varco .v-buttons .prev b::before { content: "◀ "; } #varco .v-buttons .next b::after { content: " ▶"; }
+  #varco .v-buttons .no { flex-basis: 100%; min-height: 48px; border-color: var(--line); background: var(--panel-2); }
+  @media (max-height: 420px) { #varco .v-card { padding: 10px 22px; } #varco[data-mode="panel"] .v-title { margin-bottom: 6px; } #varco[data-mode="panel"] .v-year { font-size: 48px; } #varco .v-text { margin-bottom: 8px; font-size: 18px; } #varco .v-buttons { gap: 8px; } }
+
   /* ---------- telefono ---------- */
   /* ---------- telefono: dispositivo "rugged" in stile pixel ----------
      Altezza in % dello schermo, tra un minimo (smartphone in orizzontale) e un massimo; larghezza in proporzione,
@@ -232,22 +262,30 @@
   .ph-back[hidden] + .ph-title { margin-left: 3em; }
   .ph-view { flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-color: var(--ph-accent) var(--scr); padding: .7em; touch-action: pan-y; user-select: text; -webkit-user-select: text; }
   /* pulsanti: angoli vivi, bordo scuro, rilievo a gradini */
-  .ph-head button, #phone .app, #phone .row, #phone .notif, #phone .pill {
+  .ph-head button, #phone .row, #phone .pill {
     color: var(--scr-text); background: #12211a; border: 2px solid var(--ink); border-radius: 2px;
     box-shadow: inset 2px 2px 0 #24402f, inset -2px -2px 0 #07100b; }
   #phone button:hover, #phone button:focus { background: #1a3325; }
   #phone button:active { box-shadow: inset 2px 2px 0 #07100b, inset -2px -2px 0 #24402f; }
-  #phone .apps { display: grid; gap: .6em; }               /* menu a voci, come i terminali rugged */
-  #phone .app { width: 100%; min-height: max(52px, 3.6em); display: flex; align-items: center; gap: .8em; padding: .5em .8em;
-         text-align: left; text-transform: uppercase; letter-spacing: .06em; }
-  #phone .app span:not(.badge) { flex: 1; }
-  @media (max-height: 450px) { #phone .apps { gap: 5px; } #phone .app { min-height: 44px; padding-block: 0; } #phone .ph-view:has(.apps) { padding-block: 6px; } }   /* 5 app senza scorrere */
-  #phone .app svg { width: 2em; height: 2em; flex: none; color: var(--ph-accent); }
+  #phone .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em .5em; padding: 1em 0; }      /* icone quadrate con il nome sotto */
+  #phone .app { --tile: clamp(72px, calc(var(--ph-h) * .15), 120px); display: grid; justify-items: center; gap: .4em; padding: .3em 0;
+         color: var(--scr-text); background: none; border: 0; }
+  #phone .app:hover, #phone .app:focus { background: none; }
+  #phone .app:focus { outline: none; }
+  #phone .app:focus .tile { outline: 3px solid var(--ph-accent); outline-offset: 3px; }
+  #phone .tile { position: relative; width: var(--tile); height: var(--tile); display: grid; place-items: center; color: #fff;
+         background: var(--app); border: 2px solid var(--ink); border-radius: 22%; box-shadow: inset 0 3px 0 rgba(255,255,255,.25), inset 0 -4px 0 rgba(0,0,0,.3); }
+  #phone .app:hover .tile { filter: brightness(1.15); }
+  #phone .app:active .tile { transform: translateY(2px); }
+  #phone .tile svg { width: 56%; height: 56%; }
+  #phone .tile .badge { position: absolute; top: -.5em; right: -.5em; }
+  #phone .app[data-app="ada"] { --app: #7c3aed; } #phone .app[data-app="ency"] { --app: #b45309; }
+  #phone .app[data-app="map"] { --app: #15803d; } #phone .app[data-app="settings"] { --app: #475569; }
+  @media (max-height: 450px) { #phone .apps { gap: .4em; padding: .2em 0; } }      /* 4 app senza scorrere */
   #phone .badge { min-width: 1.6em; height: 1.6em; border-radius: 0; font-size: .75em; border: 2px solid var(--ink); }
   #phone .tag { font-size: .7em; border-radius: 0; background: var(--ph-accent); color: #062010; text-transform: uppercase; }
   #phone .list { list-style: none; margin: 0; padding: 0; display: grid; gap: .45em; }
-  #phone .row, #phone .notif { width: 100%; min-height: max(48px, 3em); display: flex; align-items: center; gap: .6em; text-align: left; padding: .55em .7em; }
-  #phone .notif .nt, #phone .notif .muted { display: block; }
+  #phone .row { width: 100%; min-height: max(48px, 3em); display: flex; align-items: center; gap: .6em; text-align: left; padding: .55em .7em; }
   .grow { flex: 1; }
   .muted { color: var(--muted); font-size: 13px; }
   #phone .muted { color: var(--scr-muted); font-size: .8em; }
@@ -285,7 +323,7 @@
   #phone .msg.user { align-self: flex-end; background: #1d3a4a; } #phone .msg.user .who { color: #a5e3ff; }
   #phone .msg.wait { color: var(--scr-muted); }
   #phone .chat .choices { gap: .35em; } #phone .chat .choices .pill { flex: 1 1 auto; padding: 0 .5em; }
-  #phone .chat form { display: flex; gap: .35em; }
+  #phone .chat form { display: flex; gap: .35em; } #phone .chat form .pill { min-width: 44px; }
   #phone .chat input { flex: 1; min-width: 0; min-height: 44px; padding: 0 .6em; font: inherit; font-size: max(16px, 1em); color: var(--scr-text); background: #050a07;
                        border: 2px solid var(--scr-line); border-radius: 2px; user-select: text; -webkit-user-select: text; }
   #phone .chat input:focus { border-color: var(--ph-accent); outline: none; }
@@ -359,8 +397,10 @@
   @keyframes st-in { from { transform: translateX(36px); opacity: 0; } }
   @keyframes st-out { to { transform: translateX(-36px); opacity: 0; } }
   @media (max-height: 450px) {
-    #start .st-stage { grid-template-columns: 1fr 1fr; width: min(900px, 96vw); align-items: center; overflow-y: auto; overflow-x: hidden; }
-    #start .st-title { font-size: clamp(36px, 7vw, 64px); }
+    #start .st-stage { grid-template-columns: auto minmax(0, 1fr); width: min(900px, 96vw); align-items: center; overflow-y: auto; overflow-x: hidden; }
+    #start .st-title { font-size: clamp(32px, 6vw, 64px); }
+    #start .st-tagline { width: min-content; min-width: 100%; }
+    #start .st-btn { padding: 0 10px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #start *, #start { animation: none !important; transition: none !important; }
@@ -431,7 +471,7 @@
 
 <section id="dialog" role="dialog" aria-live="polite" hidden>
   <canvas class="face" width="88" height="88" aria-hidden="true"></canvas>
-  <div class="body"><p class="name"></p><p class="text"></p></div>
+  <div class="body"><p class="name"></p><p class="text"></p><div class="choices"></div></div>
   <button type="button" class="next" data-t-aria="dialog.next">▶</button>
 </section>
 
@@ -463,7 +503,7 @@
     <span><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#e11d74" stroke="#fff" stroke-width="2"/><path d="M9 3.5l4 9-4-2-4 2z" fill="#fff"/></svg><span data-t="map.you"></span></span>
     <span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 17.5L4.3 10.4a5.6 5.6 0 1 1 9.4 0z" fill="#facc15" stroke="#07090b" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.1 3.9h1.8v3.8H8.1zM8.1 8.7h1.8v1.8H8.1z" fill="#07090b"/></svg><span data-t="map.todo"></span></span>
     <span><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.6" fill="#15803d" stroke="#fff" stroke-width="1.2"/><path d="M5.4 9.2l2.6 2.8 4.8-5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="map.done"></span></span>
-    <span><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" rx="3" fill="#38bdf8" stroke="#07090b" stroke-width="1.5"/><path d="M15 9l-5-5v3H4v4h6v3z" fill="#07090b"/></svg><span data-t="map.portal"></span></span>
+    <span><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#38bdf8" stroke="#07090b" stroke-width="1.5"/><path d="M9 5a4 4 0 1 1-4 4M9 7a2 2 0 1 0 2 2" fill="none" stroke="#07090b" stroke-width="1.6" stroke-linecap="round"/></svg><span data-t="varco.name"></span></span>
   </div>
 </section>
 
@@ -472,6 +512,16 @@
     <h2 data-t="wardrobe.title"></h2>
     <div class="skins"></div>
     <button type="button" class="big close" data-t="phone.close"></button>
+  </div>
+</section>
+
+<section id="varco" class="modal" role="dialog" aria-labelledby="varco-t" hidden>
+  <div class="v-swirl" aria-hidden="true"></div>
+  <div class="v-card" aria-live="assertive">
+    <h2 id="varco-t" class="v-title"></h2>
+    <p class="v-year"></p>
+    <p class="v-text"></p>
+    <div class="v-buttons"></div>
   </div>
 </section>
 

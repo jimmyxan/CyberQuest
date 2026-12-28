@@ -36,6 +36,10 @@ export const ASSETS = {
   tileset_house_wh_crypto: TS + 'house_wh_crypto_props.png',
   tileset_house_rh_serverdepot_props: TS + 'house_rh_serverdepot_props.png',
   tileset_house_rh_hospital_props: TS + 'house_rh_hospital_props.png',
+  tileset_house_wh_home: TS + 'house_wh_home_props.png',
+  tileset_house_wh_lab: TS + 'house_wh_lab_props.png',
+  tileset_house_bh_base: TS + 'house_bh_base_props.png',
+  tileset_varco: TS + 'varco_props.png',                     // il Varco nelle mappe esterne (tools/varco_art.py)
   tileset_whitehat_compact: TS + 'whitehat_compact.png',       // LIGHT
   tileset_blackhat_compact: TS + 'blackhat_compact.png',
   tileset_malwaregroove_compact: TS + 'malwaregroove_compact.png',
@@ -43,7 +47,6 @@ export const ASSETS = {
   // oggetti animati delle mappe (MAP_ANIMS in animations.config.js), dal pack Modern Exteriors
   anim_turbine: '../assets/objects/wind_turbine.png',
   anim_fountain: '../assets/objects/fountain.png',
-  anim_barrier: '../assets/objects/barrier.png',
   // creati da tools/gen_objects.py
   anim_flag: '../assets/objects/flag.png',
   anim_windmill: '../assets/objects/windmill.png',
@@ -103,6 +106,10 @@ export const TILED_TILESETS = {
   house_wh_crypto_props: 'tileset_house_wh_crypto',
   house_rh_serverdepot_props: 'tileset_house_rh_serverdepot_props',
   house_rh_hospital_props: 'tileset_house_rh_hospital_props',
+  house_wh_home_props: 'tileset_house_wh_home',
+  house_wh_lab_props: 'tileset_house_wh_lab',
+  house_bh_base_props: 'tileset_house_bh_base',
+  varco_props: 'tileset_varco',
   whitehat_compact: 'tileset_whitehat_compact',
   blackhat_compact: 'tileset_blackhat_compact',
   malwaregroove_compact: 'tileset_malwaregroove_compact',
@@ -110,7 +117,7 @@ export const TILED_TILESETS = {
 };
 
 // Mappe disponibili (CLAUDE.md §8.1).
-export const MAPS = ['whitehat', 'blackhat', 'malwaregroove', 'redhat', 'house_wh_password', 'house_rh_cyberlab', 'house_rh_serverdepot', 'house_rh_hospital', 'house_rh_hq', 'house_wh_protocols', 'house_wh_crypto', 'house_mg_podio', 'house_mg_adware', 'house_mg_ransomware', 'house_mg_botnet', 'house_mg_worm', 'house_bh_phishing', 'house_bh_dos', 'house_bh_mitm', 'house_bh_ssh', 'house_bh_sqli'];
+export const MAPS = ['whitehat', 'blackhat', 'malwaregroove', 'redhat', 'house_wh_home', 'house_wh_lab', 'house_bh_base', 'house_wh_password', 'house_rh_cyberlab', 'house_rh_serverdepot', 'house_rh_hospital', 'house_rh_hq', 'house_wh_protocols', 'house_wh_crypto', 'house_mg_podio', 'house_mg_adware', 'house_mg_ransomware', 'house_mg_botnet', 'house_mg_worm', 'house_bh_phishing', 'house_bh_dos', 'house_bh_mitm', 'house_bh_ssh', 'house_bh_sqli'];
 export const mapPath = name => `../maps/${name}.tmj`;
 
 // Personaggi del Character Generator di LimeZu: stessa disposizione dei frame a 48 e a 32 (§7.2).
@@ -135,6 +142,7 @@ export const CHARACTERS = Object.fromEntries([
     .map(n => [n, limezu(n)]),
   // NPC delle mappe, disegnati da tools/gen_characters.py
   ...['npc_assistente', 'npc_cittadina', 'npc_sportiva', 'npc_cittadino', 'npc_pescatore', 'npc_guardia', 'npc_studente', 'npc_bambino',
+    'npc_claudio', 'npc_alessandro', 'npc_valerio', 'npc_trevor', 'npc_michael', 'npc_franklin', 'npc_joel', 'npc_ellie', 'npc_price', 'npc_ghost', 'npc_gaz', 'npc_mason', 'npc_soap', 'npc_rh_analista', 'npc_rh_veterana', 'npc_rh_recluta',
     'npc_venditrice', 'npc_postino', 'npc_pompiera', 'npc_segnaposto', 'npc_sally', 'npc_nadia', 'npc_barista', 'npc_vera', 'npc_iris', 'npc_club1',
     'npc_club2', 'npc_club3', 'npc_club4', 'npc_runner', 'npc_tecnico', 'npc_superstite1', 'npc_superstite2', 'npc_superstite3',
     'npc_esploratrice', 'npc_meccanica', 'npc_ragazzo', 'npc_soldato1', 'npc_soldato2', 'npc_generale', 'npc_analista', 'npc_medico', 'npc_forense', 'npc_ricercatore', 'npc_tirocinante', 'npc_infermiera', 'npc_infermiera2', 'npc_infermiera3', 'npc_accettazione', 'npc_dottore', 'npc_hq_comandante', 'npc_hq_piantone', 'npc_hq_tenente', 'npc_hq_operatrice', 'npc_hq_radio', 'npc_hq_impiegato', 'npc_hq_archivista', 'npc_operaio', 'npc_mirtilla',
@@ -155,4 +163,7 @@ export const charKey = (name, scale) => `char_${name}_${scale}`;
 export const PLAYER_SKINS = ['scout1', 'scout2', 'scout3', 'scout4', 'scout5', 'scout6'];
 
 // Mirtilla, l'NPC del phishing: raggiunge lei il giocatore (scenes/mirtilla.js).
-export const PHISHING_NPC = { sprite: LIGHT ? 'npc_mirtilla' : 'postman2', gender: 'f' };
+export const PHISHING_NPC = {     // per villaggio (PHISHING_VILLAGES); key = prefisso dei testi
+  whitehat: { key: 'mirtilla', sprite: LIGHT ? 'npc_mirtilla' : 'postman2', gender: 'f' },
+  redhat: { key: 'ghost', sprite: 'npc_ghost', gender: 'm' },
+};

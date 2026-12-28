@@ -1,10 +1,12 @@
 // Telefono simulato (CLAUDE.md §1): sale dal basso con T o con l'icona.
-// App: Ada (chat, ui/chat.js), Enciclopedia (capitoli per villaggio + Phishing), Notifiche, Mappa, Impostazioni.
-// Le notifiche di un'attività con una domanda (PROMPTS, es. wh_2fa) aprono il telefono da sole sulla domanda:
+// App: Ada (chat, ui/chat.js), Enciclopedia (capitoli per villaggio + Phishing), Mappa, Impostazioni.
+// Le notifiche aprono l'Enciclopedia sulla voce o sul capitolo a cui si riferiscono (openNotif).
+// Eccezione: quelle di un'attività con una domanda (PROMPTS, es. wh_2fa) aprono il telefono da sole sulla domanda:
 // finché non si risponde il telefono non si chiude; la risposta avvia il minigioco.
 import { ctx } from '../context.js';
 import * as Ency from '../logic/encyclopedia.js';
 import * as Notif from '../logic/notifications.js';
+import { villageOf } from '../logic/progress.js';
 import { LANGS, CONTROL_MODES, MINIMAP_SIZES, MOVE_MODES, HANDS } from '../logic/save.js';
 import { startActivity, isPlayable, isBroken, PROMPTS } from '../minigames/index.js';
 import { applyMode, haptic, input } from './input.js';
@@ -22,12 +24,10 @@ const t = (k, v) => ctx.t(k, v);
 
 export function notifText(n) {
   switch (n.key) {
-    case 'welcome': return t('notif.welcome', { nick: ctx.save.nick });
     case 'tour': return t('notif.tour', { nick: ctx.save.nick });
     case 'ency': return t('notif.ency', { title: t(`ency.${n.ref}.title`) });
-    case 'village': return t('notif.village', { village: t(`village.${n.ref}`) });
     case 'debug': case 'debugact': return t(`notif.${n.key}`, { n: n.ref });
-    default: return t(`notif.${n.key}.${n.ref}`);
+    default: return t(`notif.${n.key}.${n.ref}`, { nick: ctx.save.nick });
   }
 }
 
@@ -43,7 +43,6 @@ const VIEWS = {
   home: () => [null, el('div', { class: 'apps' },
     appButton('ada', 0),
     appButton('ency', Ency.unreadCount(ctx.save)),
-    appButton('notif', Notif.unreadCount(ctx.save)),
     appButton('map', 0, () => { closePhone(); openMap(); }),
     appButton('settings', 0))],
 
@@ -70,29 +69,14 @@ const VIEWS = {
     return [t(`ency.${id}.title`), el('article', { class: 'entry' }, el('p', {}, t(`ency.${id}.body`)))];
   },
 
-  notif: () => {
-    const items = Notif.list(ctx.save);
-    if (!items.length) return [t('app.notif'), el('p', { class: 'empty' }, t('notif.empty'))];
-    return [t('app.notif'), el('ul', { class: 'list' }, ...items.map(n =>
-      el('li', {}, el('button', { class: 'row notif', onclick: () => go('notifItem', n.id) },
-        el('span', { class: 'grow' }, el('span', { class: 'nt' }, notifText(n)), el('span', { class: 'muted' }, time(n.at))),
-        n.read ? null : newTag()))))];
-  },
-
-  // Una notifica aperta: testo completo e, se ha un'attività non ancora fatta, il pulsante per avviarla.
-  notifItem: id => {
+  // Notifica che non porta all'Enciclopedia: il messaggio di Ada nel tutorial e le attività che partono dal telefono (es. la 2FA).
+  message: id => {
     const n = ctx.save.notif[id];
-    if (!n) return [t('app.notif'), el('p', { class: 'empty' }, t('notif.empty'))];
-    Notif.markRead(ctx.save, id);
-    ctx.persist();
-    refreshBadge();
-    if (asking(n)) { modal = true; return [t('app.notif'), askCard(id, n)]; }
-    if (n.key === 'tour' && tourStep() === 'phone' && input.mode === 'touch') { modal = true; return [t('app.notif'), moveCard()]; }
-    return [t('app.notif'), el('article', { class: 'entry' },
+    if (asking(n)) { modal = true; return [null, askCard(id, n)]; }
+    if (n.key === 'tour' && tourStep() === 'phone' && input.mode === 'touch') { modal = true; return ['Ada', moveCard()]; }
+    return [n.key === 'tour' ? 'Ada' : null, el('article', { class: 'entry' },
       el('p', {}, notifText(n)), el('p', { class: 'muted' }, time(n.at)),
-      pending(n) ? el('button', { class: 'pill', onclick: () => { closePhone(); startActivity(n.action); } }, t('notif.open'))
-        : n.action && !ctx.save.act[n.action]
-          ? el('p', { class: 'muted' }, t(isBroken(n.action) ? 'activity.error' : 'activity.unavailable')) : null)];
+      pending(n) && el('button', { class: 'pill', onclick: () => { closePhone(); startActivity(n.action); } }, t('notif.open')))];
   },
 
   settings: () => [t('app.settings'), el('div', { class: 'settings' },
@@ -121,16 +105,16 @@ const VIEWS = {
 };
 
 // Icone pixel 9x9 ('#' = pixel acceso), coerenti con la grafica del gioco.
+const BELL = ['....#....', '...###...', '..#####..', '..#####..', '..#####..', '.#######.', '#########', '.........', '...###...'];
 const ICONS = {
   ada: ['....#....', '....#....', '.#######.', '.#.....#.', '##.#.#.##', '##.....##', '.#.###.#.', '.#.....#.', '.#######.'],
   ency: ['.###.###.', '#...#...#', '#.#.#.#.#', '#...#...#', '#.#.#.#.#', '#...#...#', '#.#.#.#.#', '#########', '....#....'],
-  notif: ['....#....', '...###...', '..#####..', '..#####..', '..#####..', '.#######.', '#########', '.........', '...###...'],
   map: ['..#####..', '.##...##.', '.#.....#.', '.##...##.', '..#####..', '...###...', '...###...', '....#....', '....#....'],
   settings: ['....#....', '.#.###.#.', '..#####..', '.###.###.', '###...###', '.###.###.', '..#####..', '.#.###.#.', '....#....'],
 };
 
 function appButton(id, unread, onclick = () => go(id)) {
-  return el('button', { class: 'app', 'data-app': id, onclick }, pixelIcon(ICONS[id]), el('span', {}, t(`app.${id}`)), badge(unread));
+  return el('button', { class: 'app', 'data-app': id, onclick }, el('span', { class: 'tile' }, pixelIcon(ICONS[id]), badge(unread)), el('span', {}, t(`app.${id}`)));
 }
 
 function choice(labelKey, values, current, keyOf, onPick) {
@@ -177,7 +161,7 @@ function tryAsk() {
   if (!toAsk || tourStep() === 'ency' || [...ctx.overlays].some(o => o !== 'phone')) return;
   const id = toAsk;
   toAsk = null;
-  if (asking(ctx.save.notif[id])) openPhone('notifItem', id);
+  if (asking(ctx.save.notif[id])) openPhone('message', id);
 }
 
 function render() {
@@ -205,13 +189,27 @@ function updateClock() {
   $('phone').querySelector('.ph-time').textContent = time(Date.now());
 }
 
+const chapterOf = id => Ency.chapters(ctx.save).find(c => c.entries.some(e => e.id === id))?.id;
+
+// Dove porta una notifica: la voce nuova, il capitolo del villaggio di cui parla, oppure il suo messaggio (vedi VIEWS.message).
+function openNotif(id) {
+  const n = ctx.save.notif[id], chapter = villageOf(n.ref) ?? n.ref;
+  Notif.markRead(ctx.save, id);
+  ctx.persist();
+  if (n.key === 'tour' || pending(n)) openPhone('message', id);
+  else if (n.key === 'ency' && chapterOf(n.ref)) openPhone('entry', n.ref);
+  else if (Ency.CHAPTERS.includes(chapter)) openPhone('chapter', chapter);
+  else openPhone('ency');
+}
+
 // Sopra un minigioco si apre solo la chat con Ada, senza le altre app.
 export function openPhone(view = 'home', arg) {
   const over = ctx.overlays.has('minigame');
   if (ctx.overlays.has('offline') || ctx.overlays.has('dialog') || (over && view !== 'ada') || ctx.overlays.has('wardrobe') || ctx.overlays.has('map')) return;
   stack.length = 0;
   if (!over) stack.push({ view: 'home' });
-  if (view === 'notifItem') stack.push({ view: 'notif' });      // «indietro» porta alla lista
+  if (view === 'entry' || view === 'chapter') stack.push({ view: 'ency' });      // «indietro» risale l'Enciclopedia
+  if (view === 'entry') stack.push({ view: 'chapter', arg: chapterOf(arg) });
   if (view !== 'home') stack.push({ view, arg });
   render();
   returnTo = over ? document.activeElement : null;
@@ -239,10 +237,10 @@ export function closePhone(force = false) {
 }
 
 // Navigazione con le frecce: il focus va al pulsante più vicino in quella direzione.
-export function phoneNav(dir) {
-  const items = [...$('phone').querySelectorAll('button:not([hidden])')];
+export function phoneNav(dir, root = $('phone')) {
+  const items = [...root.querySelectorAll('button:not([hidden])')];
   const cur = document.activeElement;
-  if (!items.includes(cur)) { focusFirst(); return; }
+  if (!items.includes(cur)) { root.id === 'phone' ? focusFirst() : items[0]?.focus(); return; }
   const c = cur.getBoundingClientRect(), cx = c.x + c.width / 2, cy = c.y + c.height / 2;
   const [dx, dy] = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
   let best = null, bestScore = Infinity;
@@ -261,32 +259,33 @@ export function phoneNav(dir) {
 // Durante lo squillo del tutorial il telefono si apre sul messaggio di Ada.
 export function togglePhone() {
   if (isOpen()) closePhone();
-  else if (tourStep() === 'phone' && ctx.save.notif['tour:']) { $('banners').querySelector('[data-id="tour:"]')?.remove(); openPhone('notifItem', 'tour:'); }
+  else if (tourStep() === 'phone' && ctx.save.notif['tour:']) { $('banners').querySelector('[data-id="tour:"]')?.remove(); openNotif('tour:'); }
   else openPhone();
 }
 
 // ---------- banner delle notifiche ----------
-// Compare in alto a destra. Clic, tocco o Spazio (su computer) apre il telefono su quella notifica.
-// Se nessuno lo apre sparisce dopo BANNER_MS e la notifica resta nell'app Notifiche, tranne quelle che avviano
-// un'attività (es. 2FA): restano finché l'attività non è completata.
+// Compare in alto a destra. Clic, tocco o Spazio (su computer) lo apre (openNotif).
+// Se nessuno lo apre sparisce dopo BANNER_MS, contati solo quando si vede; quelli che avviano
+// un'attività (es. 2FA) restano finché l'attività non è completata.
 function showBanner(id) {
   const n = ctx.save.notif[id];
   const box = $('banners');
   if (!n || box.querySelector(`[data-id="${CSS.escape(id)}"]`)) return;
   const b = el('button', { type: 'button', class: 'nbanner', 'data-id': id, onclick: () => openBanner(id) },
-    pixelIcon(ICONS.notif),
+    pixelIcon(BELL),
     el('span', { class: 'grow' }, notifText(n)),
     el('span', { class: 'nb-key' }, el('kbd', {}, `␣ ${t('key.space')}`), el('span', {}, t('banner.open'))));
   box.prepend(b);
   if (n.action && !pending(n) && !ctx.save.act[n.action]) console.warn(`notifica ${id}: l'attività ${n.action} non si può giocare, il banner non resta a schermo`);
-  if (!pending(n)) setTimeout(() => b.remove(), BANNER_MS);
+  const expire = () => (box.hidden ? setTimeout(expire, BANNER_MS) : b.remove());
+  if (!pending(n)) setTimeout(expire, BANNER_MS);
 }
 
 function openBanner(id) {
   const b = $('banners').querySelector(`[data-id="${CSS.escape(id)}"]`);
   if (b && !pending(ctx.save.notif[id])) b.remove();
   b?.blur();
-  openPhone('notifItem', id);
+  openNotif(id);
 }
 
 // Spazio: apre il banner più recente. Ritorna false se non ce n'è nessuno.
@@ -300,7 +299,7 @@ export function openNewestBanner() {
 }
 
 function refreshBadge() {
-  const n = Notif.unreadCount(ctx.save) + Ency.unreadCount(ctx.save);
+  const n = Ency.unreadCount(ctx.save);
   const b = $('phone-btn').querySelector('.badge');
   b.hidden = !n;
   b.textContent = String(n);
@@ -336,7 +335,7 @@ export function initPhone() {
   ctx.on('activity', id => {
     for (const b of $('banners').children) if (ctx.save.notif[b.dataset.id]?.action === id) b.remove();
   });
-  // attività andata in errore: il suo banner non resta più a schermo (la notifica resta nell'app)
+  // attività andata in errore: il suo banner non resta più a schermo
   ctx.on('activityError', id => {
     for (const b of $('banners').children) if (ctx.save.notif[b.dataset.id]?.action === id) b.remove();
   });

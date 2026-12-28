@@ -6,9 +6,9 @@ Autore: claudio (scritta con Claude Code). Rifatta il 2026-12-23: la versione a 
 
 ## 1. In breve
 
-Il giocatore usa un **PC simulato**: sopra il sito di prova di **Boreale Archivi** (azienda inventata), sotto il **registro del suo server**. Quello che scrive nella ricerca viene incollato nella query del sito ed **eseguito davvero** da un piccolo database dentro la pagina.
+Il giocatore usa un **PC simulato**: sopra il sito di **Boreale Archivi** (azienda inventata), sotto il **registro del suo server**. Quello che scrive nella ricerca viene incollato nella query del sito ed **eseguito davvero** da un piccolo database dentro la pagina.
 
-- **Una sola storia:** stanotte dalla ricerca del catalogo sono uscite le email del personale. Iris, dell'archivio, chiede di scoprire come e dà un'autorizzazione scritta, solo per il sito di prova.
+- **Una sola storia:** Franklin, criminale al servizio di Trevor, vuole le email del personale: si prendono dalla ricerca del catalogo. Poi si chiude il buco, perché non le prenda nessun altro.
 - **Idea centrale:** la falla nasce quando il sito **incolla** il testo dell'utente dentro la query. Il database non sa più che cosa è un dato e che cosa è un comando.
 - **Tutto è simulato** nella finestra: nessuna rete, dati inventati.
 
@@ -17,17 +17,16 @@ Il giocatore usa un **PC simulato**: sopra il sito di prova di **Boreale Archivi
 1. Che cos'è una query e a che cosa servono `SELECT`, `FROM`, `WHERE`, `AND`, `--` e `UNION`.
 2. Perché un apostrofo può trasformare un testo in un comando.
 3. Che cosa può uscire da una ricerca non protetta.
-4. Che si prova solo con un'autorizzazione.
-5. Che la **query parametrizzata** chiude la falla, perché il testo viaggia separato dalla query.
-6. Che i **permessi minimi** limitano il danno (solo nel riepilogo finale e nell'Enciclopedia).
+4. Che la **query parametrizzata** chiude la falla, perché il testo viaggia separato dalla query.
+5. Che i **permessi minimi** limitano il danno (solo nel riepilogo finale e nell'Enciclopedia).
 
 ## 3. Le schermate
 
-1. **Messaggi di Iris:** che cosa è successo, che cosa c'è sul PC, l'autorizzazione.
+1. **Messaggi di Franklin:** che cosa serve alla banda, che cosa c'è sul PC.
 2. **Allenamento 1 di 2:** `SELECT`, `FROM`, `WHERE`, `AND`.
 3. **Allenamento 2 di 2:** `--` e `UNION`, con una **previsione** prima di accendere `--`.
 4. **Parte 1, attacca:** 5 obiettivi.
-5. **Ecco come hanno fatto:** riepilogo e promemoria sull'autorizzazione.
+5. **Ecco perché ha funzionato:** riepilogo.
 6. **Parte 2, difendi:** 4 obiettivi.
 7. **Il buco è chiuso:** riepilogo e ritorno al gioco.
 
@@ -39,7 +38,7 @@ Usa un database diverso, un negozio di giochi, così si imparano i comandi senza
 ### Parte 1: attacca
 ```
 ┌ BLACK HAT  SQL injection          📖 Comandi  💡 Aiuto  ✕ Esci ┐
-│ ┌ sito: prova.boreale.example ───────────┐ ┌ Iris: esito ─────┐ │
+│ ┌ sito: www.boreale.example ─────────────┐ ┌ Franklin: esito ─┐ │
 │ │ [ Cerca nel catalogo        ] [ Cerca ]│ ├ Missione ────────┤ │
 │ │ risultati                              │ │ ✓ …              │ │
 │ ├ server: registro delle query ──────────┤ │ 3 richiesta e    │ │
@@ -65,7 +64,7 @@ Query del sito: `SELECT title, author FROM documents WHERE title LIKE '%…%' AN
 - **L'apostrofo si deve notare:** nel registro il testo appare prima tutto dentro le virgolette, poi l'apostrofo le chiude («fine del testo») e il resto esce e diventa un comando.
 - **Pezzi pronti:** si può giocare senza tastiera. Ognuno dice a che cosa serve; dal secondo obiettivo ce n'è almeno uno che non serve.
 - **«Il server capisce: …»** è generata dalla query letta dal database, non è un testo già scritto.
-- **Aiuto:** due indizi, poi la soluzione. Dopo 3 ricerche a vuoto lo propone Iris.
+- **Aiuto:** due indizi, poi la soluzione. Dopo 3 ricerche a vuoto lo propone Franklin.
 - **Errori:** ogni ricerca a vuoto ha una spiegazione (testo rimasto tra le virgolette, colonne diverse, nome che non esiste…). Nessun punteggio, nessuna penalità.
 
 ### Parte 2: difendi
@@ -107,5 +106,5 @@ Le tabelle: `documents` (title, author, public; 4 pubblici e 2 riservati) e `sta
 ## 6. Regole da non perdere
 
 - Colori dato e comando, sempre con un secondo segnale (bordo, etichetta o testo barrato).
-- Le spiegazioni degli errori, la ricerca con l'apostrofo, il promemoria sull'autorizzazione, il tono di Iris.
+- Le spiegazioni degli errori, la ricerca con l'apostrofo, il tono di Franklin.
 - Italiano e inglese con le stesse chiavi; SQL, tabelle e colonne in inglese in tutte e due le lingue.

@@ -8,7 +8,7 @@ export const TUNE = {
 };
 
 // Credenziali inventate: il falso login accetta solo queste.
-export const CREDS = { mail: 'giulio.ferrante@villaggio.example', pass: 'Giulio1968' };
+export const CREDS = { mail: 'tommy.miller@villaggio.example', pass: 'Tommy1998' };
 export const URLS = { fake: 'https://posta-clvica-accesso.example/conferma', real: 'https://posta-civica.example/accesso' };
 
 export const FILES = ['medical', 'finance', 'identity'];      // più il disco E:, quarto a essere cifrato
@@ -29,7 +29,7 @@ export const ORDER = ['pass', 'wipe', 'check', 'restore'];
 
 // Scelte pratiche: ok = quella giusta. label: scritta uguale nelle due lingue.
 export const PASSWORDS = [
-  { id: 'old', label: 'Giulio1968' }, { id: 'variant', label: 'Giulio1969' },
+  { id: 'old', label: 'Tommy1998' }, { id: 'variant', label: 'Tommy1999' },
   { id: 'strong', label: 'vento-lampada-ruscello-47', ok: true }, { id: 'short', label: 'sindaco1' },
 ];
 export const BOOTS = [{ id: 'disk' }, { id: 'key', ok: true }];

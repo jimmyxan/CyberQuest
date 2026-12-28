@@ -64,7 +64,7 @@ export function mapTexts(mapData) {
   for (const o of objectLayer(mapData, 'interactive')) if (typeOf(o) === 'sign' && prop(o, 'text')) out.add(prop(o, 'text'));
   for (const o of objectLayer(mapData, 'spawn')) {
     if (typeOf(o) !== 'npc') continue;
-    for (const k of ['lines', 'angry', 'done', 'tip'])
+    for (const k of ['lines', 'tasks', 'angry', 'done', 'tip'])
       for (const line of String(prop(o, k) ?? '').split('|').map(s => s.trim()).filter(Boolean)) out.add(line);
   }
   return [...out];

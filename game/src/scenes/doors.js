@@ -64,6 +64,7 @@ export class Doors {
   // Apre o chiude le ante di una porta. La Promise si risolve alla fine (subito, se la porta non ha ante).
   move(id, open, ms = DOOR_MS) {
     const own = this.leaves.filter(l => l.door === id);
+    this.scene.tweens.killTweensOf(own);             // chi rientra subito trova la porta che si sta ancora chiudendo
     for (const l of own) if (!l.parts) this.build(l);
     return Promise.all(own.map(l => new Promise(end => {
       this.scene.tweens.add({ targets: l, k: open ? 1 : 0, duration: ms, onUpdate: () => this.draw(l), onComplete: () => {

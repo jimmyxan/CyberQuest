@@ -18,7 +18,7 @@ Il giocatore siede al computer del sindaco, subisce un ransomware che cifra i da
 
 Gli errori sono sempre spiegati e mai bloccanti. Non si perde: anche con 6 computer colpiti si prosegue.
 
-**Soluzione completa:** Avanti, Avanti, Accendi il computer. Apri la posta, Conferma il tuo account. Mail `giulio.ferrante@villaggio.example`, password `Giulio1968`, Accedi; riscrivi la password, Accedi. Avanti fino alla nota, Reagisci. Rete → Disconnetti; Disco E: → Espelli; Fotografa, Chiama l'assistenza, Denuncia; Passa al recupero. Ordine: password, reinstalla, controlla il backup, ripristina. Portatile pulito → `vento-lampada-ruscello-47`. Chiavetta → Chiavetta di installazione → Disco C:. Disco del cassetto → Collega, Cerca minacce, Domenica 2 marzo. Di nuovo Disco del cassetto → tre volte Ripristina. Rete → Riconnetti → `sync.posta-clvica-accesso.example`. Scegli Controllare e segnalare, Allarmi, Backup. Accesso di notte, Segnala, Scollegato nel cassetto (nell'ordine in cui si aprono). Lancia i 3 attacchi, Concludi.
+**Soluzione completa:** Avanti, Avanti, Accendi il computer. Apri la posta, Conferma il tuo account. Mail `tommy.miller@villaggio.example`, password `Tommy1998`, Accedi; riscrivi la password, Accedi. Avanti fino alla nota, Reagisci. Rete → Disconnetti; Disco E: → Espelli; Fotografa, Chiama l'assistenza, Denuncia; Passa al recupero. Ordine: password, reinstalla, controlla il backup, ripristina. Portatile pulito → `vento-lampada-ruscello-47`. Chiavetta → Chiavetta di installazione → Disco C:. Disco del cassetto → Collega, Cerca minacce, Domenica 2 marzo. Di nuovo Disco del cassetto → tre volte Ripristina. Rete → Riconnetti → `sync.posta-clvica-accesso.example`. Scegli Controllare e segnalare, Allarmi, Backup. Accesso di notte, Segnala, Scollegato nel cassetto (nell'ordine in cui si aprono). Lancia i 3 attacchi, Concludi.
 
 ## 3. Com'è fatta
 | File | Cosa contiene |
@@ -54,7 +54,7 @@ Cornice, `windows()` e barra vengono da `mg_adware`: la guida vieta di condivide
 - **Voce dell'Enciclopedia**, massimo 60 parole per lingua:
   - IT: Il ransomware è un malware che cifra i file e chiede un riscatto. Spesso ruba anche i dati e minaccia di pubblicarli. Se colpisce: stacca la rete, conserva le prove, chiedi aiuto e non pagare. Poi reinstalla e ripristina da un backup precedente all'intrusione. La difesa migliore è a strati: secondo fattore, aggiornamenti e un backup scollegato.
   - EN: Ransomware is malware that encrypts files and demands a ransom. Often it also steals the data and threatens to publish it. If it strikes: disconnect the network, keep the evidence, ask for help and do not pay. Then reinstall and restore from a backup made before the break-in. The best defence is layered: second factor, updates and a disconnected backup.
-- **Dove sta nella mappa:** nell'interno `house_mg_ransomware` (Casa del sindaco), davanti alla scrivania con il lucchetto, con il sindaco Giulio Ferrante accanto. La porta sbarrata è a ovest della piazza di `malwaregroove` (`ransom_house`).
+- **Dove sta nella mappa:** nell'interno `house_mg_ransomware` (Casa del sindaco), davanti alla scrivania con il lucchetto, con il sindaco Tommy Miller accanto. La porta sbarrata è a ovest della piazza di `malwaregroove` (`ransom_house`).
 - **Richieste al motore:** Nessuna. Come `mg_adware`, `play` accetta il parametro facoltativo `wallpaper` (percorso della foto dello sfondo); senza, resta la collina disegnata.
 - **Crediti:** Nessun materiale di terzi. Tutto è disegnato in CSS e SVG.
 

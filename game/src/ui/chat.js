@@ -5,6 +5,7 @@ import { ctx } from '../context.js';
 import { HINTS } from '../data/hints.js';
 import { el, fillTexts } from './dom.js';
 import { nextUp } from './quest.js';
+import { storyGoal } from '../scenes/story.js';
 
 const MAX_LEN = 500;             // come MAX.question in api/chat.mjs
 const HISTORY = 7;               // messaggi mandati all'AI, domanda compresa
@@ -37,9 +38,9 @@ function ask(question, answer) {
 function questions() {
   const id = ctx.activity, H = HINTS[id]?.[ctx.language];
   if (!H) {
-    const next = nextUp();
+    const goal = storyGoal(), next = nextUp();
     return [
-      ['ada.q.next', () => (next ? t('ada.next', { title: t(`act.${next}`), where: HINTS[next]?.[ctx.language][0] ?? '' }) : t('ada.none'))],
+      ['ada.q.next', () => (goal ? t('ada.story', { goal: t(goal) }) : next ? t('ada.next', { title: t(`act.${next}`), where: HINTS[next]?.[ctx.language][0] ?? '' }) : t('ada.none'))],
       ['ada.q.game', () => t('ada.game')],
     ];
   }

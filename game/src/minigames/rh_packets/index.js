@@ -183,7 +183,7 @@ function start({ root, t, done, nick, finish, signal }) {
   function renderGuide() {
     const st = STEPS[S.step], tx = t.steps[S.step], hadFocus = guide.contains(document.activeElement);
     const inStep = S.phase !== 'tut' && S.phase !== 'report';
-    let h = `<div class="who"><div class="face" aria-hidden="true">A</div><div><b>${esc(t.ada.name)}</b><small>${esc(t.ada.role)}</small></div>
+    let h = `<div class="who"><div class="face" aria-hidden="true">P</div><div><b>${esc(t.ada.name)}</b><small>${esc(t.ada.role)}</small></div>
       <button type="button" class="gclose" data-a="guide-close" aria-label="${esc(t.guideClose)}">✕</button></div>`;
     h += '<ol class="steps">' + t.steps.map((s, i) => {
       const ok = S.phase === 'report' || i < S.step || (i === S.step && S.phase === 'after'), now = i === S.step && inStep;
@@ -305,7 +305,7 @@ function start({ root, t, done, nick, finish, signal }) {
   function win(html, layer = dlg) {
     if (layer === dlg) back = document.activeElement;
     layer.innerHTML = html; layer.hidden = false;
-    (layer.querySelector('button.def') ?? layer.querySelector('button.main') ?? layer.querySelector('button'))?.focus();
+    (layer.querySelector('button.def') ?? layer.querySelector('button.main') ?? layer.querySelector('button'))?.focus({ preventScroll: true });
     return layer;
   }
   function closeWin(layer = dlg) {
@@ -524,5 +524,5 @@ function start({ root, t, done, nick, finish, signal }) {
   tutorial(0);
   render();
   app.focus();
-  dlg.querySelector('button.main')?.focus();
+  dlg.querySelector('button.main')?.focus({ preventScroll: true });
 }

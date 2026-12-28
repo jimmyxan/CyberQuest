@@ -151,7 +151,7 @@ function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
     if (first) first.focus(); else if (mouse) box.focus(); else root.focus();
   }
 
-  // ----- messaggi di Iris. L'ultimo pulsante è quello che continua -----
+  // ----- messaggi di Franklin. L'ultimo pulsante è quello che continua -----
   function message(title, nodes, ...buttons) {
     cover(el('div', { class: 'chat' }, el('div', { class: 'win' }, el('div', { class: 'tb' }, ...lights(), title),
       el('div', { class: 'msgs' }, ...nodes, el('div', { class: 'row' }, ...buttons)))), buttons.at(-1));
@@ -160,7 +160,7 @@ function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
     ...(done ? [button(t.chat.skip, () => cover(null))] : []), ...(done || saved >= 1 ? [button(t.chat.defend, defend)] : []), button(t.chat.go, () => lessons(false), { class: 'go' }));
   const recap = (w, law, label, fn) => message(t.chat.title, [el('h3', {}, w.title), ...w.lines.map(x => el('p', {}, x)), el('p', { class: 'law' }, say(law))], button(label, fn, { class: 'go' }));
 
-  // Il riquadro di Iris: che cosa è successo, la richiesta (su smartphone la missione non ci sta) e i pulsanti.
+  // Il riquadro di Franklin: che cosa è successo, la richiesta (su smartphone la missione non ci sta) e i pulsanti.
   function tell(text, step, act, good) {
     irisBox.className = `box iris${good ? ' good' : ''}`;
     irisBox.replaceChildren(el('div', { class: 'say' }, el('p', {}, el('b', {}, t.iris), say(text)), ...(step ? [el('p', { class: 'next' }, el('b', {}, `▸ ${step[0]} `), step[1])] : [])),
@@ -309,7 +309,7 @@ function start({ root, t, done, nick, part: saved, reach, finish, signal }) {
   const archivePage = { url, out, host: t.host, inputs: [input],
     view: r => [el('p', { class: 'count' }, count(r.rows.length, t.site) + (r.text ? say(t.site.about, { x: r.text }) : '')), found(r.rows)] };
 
-  // Una ricerca dal sito di Iris. ask: esegue la ricerca con le regole della parte in corso.
+  // Una ricerca dal sito di Boreale. ask: esegue la ricerca con le regole della parte in corso.
   function browse(ask, after) {
     if (busy) return;
     const r = ask(input.value);

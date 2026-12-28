@@ -2,7 +2,7 @@
 
 - **Autore:** AndreaGio2243
 - **Stato:** pronta (manca la prova su smartphone vero, vedi §9)
-- **Aggiornato il:** 2026-12-23
+- **Aggiornato il:** 2026-12-28
 - **Specifica:** `docs/malwaregroove_worm.md` (pull request #15), aggiornata il 2026-12-22 con la storia in quattro fasi e il recupero dell'ufficio.
 
 ## 1. In breve
@@ -39,7 +39,7 @@ La barra in alto mostra le quattro fasi (✓ fatte, numero evidenziato per l'att
    - **Avviso:** la stessa operazione va ripetuta su ogni dispositivo infetto prima di ricollegarlo.
    - Le risposte sono mescolate; ogni errore mostra la spiegazione e si riprova.
 9. **Da ricordare:** tre riquadri: cos'è un worm, come proteggersi (anche con la segmentazione), come prevenirlo. *Concludi la missione*.
-10. **Fine:** Medaglia della Protezione, riepilogo delle stelle, *Torna al gioco* → `play` restituisce `true`.
+10. **Fine:** saluto del tecnico, riepilogo delle stelle, *Torna al gioco* → `play` restituisce `true`.
 
 **Soluzione completa (9 stelle):**
 - **Simulazione:** *Inizia la simulazione* → tavolino → *Raccogli la chiavetta* → tua scrivania → *Inserisci la chiavetta* → *Continua* → tua scrivania → *Invia* → *Continua* → *Continua* → *Continua* → *Torna al server dati*.
@@ -102,12 +102,11 @@ Le lettere delle risposte cambiano a ogni partita: per questo la soluzione indic
 - **Voce dell'Enciclopedia**, massimo 60 parole per lingua:
   - IT: Un worm è un malware che si copia da solo da un dispositivo all'altro attraverso la rete, sfruttando le vulnerabilità, senza bisogno di un file ospite come un virus. Le patch chiudono le vulnerabilità prima dell'infezione ma non guariscono un dispositivo già infetto. Isolare i collegamenti e dividere la rete in zone (segmentazione) ferma la propagazione. (55 parole)
   - EN: A worm is malware that copies itself from one device to another across a network, exploiting vulnerabilities, without needing a host file like a virus. Patches close vulnerabilities before infection but do not cure a device that is already infected. Isolating links and splitting the network into zones (segmentation) stops the spread. (52 parole)
+- **Come parte:** dal 2026-12-28 si avvia appena si entra nel server dati, senza mostrare l'interno (`activity` sulla porta `door_mg_worm`, CLAUDE.md §8.3). All'uscita si è davanti alla porta, chiusa per 12 s. L'interno si vede solo se l'attività va in errore. Il tecnico si presenta dentro la finestra.
 - **Dove sta nella mappa:** nell'interno `house_mg_worm` (Server dati), al terminale **subito dentro la porta**, con Sandro, il tecnico informatico, accanto (NPC `story = true`). L'ingresso è il palazzo del worm (`worm_house`), negli uffici in basso a destra di `malwaregroove`: è il terzo stabilimento della storia.
 - **Richieste al motore:**
-  - **Avvio entrando:** la storia chiede che tutto parta appena si entra nel server dati. Oggi un'attività parte solo con il tasto azione vicino all'oggetto `activity`. Servirebbe un'opzione per far partire un'attività quando il giocatore arriva sul suo punto (come fa già `rh_incident` durante l'allarme di Red Hat, §6.7 di CLAUDE.md), da concordare con il responsabile del motore. **Soluzione provvisoria:** oggetto `activity` subito dentro la porta, così basta un tasto.
   - **Camminare negli uffici:** ufficio e server dati sono esplorabili **dentro la finestra** (come mg_botnet), non nelle mappe del gioco, perché la guida vieta di toccare motore e mappe.
   - Le **stelle** dei livelli non si salvano (la guida vieta `localStorage`): chiudendo l'attività a metà si riparte da 0 stelle e dalla simulazione. Se il gioco deve ricordarle, servirebbe un campo del salvataggio e un parametro in più per `play`.
-  - La "Medaglia della Protezione" (§2.5 della specifica) è solo mostrata a schermo: se il gioco deve conservarla, va aggiunta dal motore.
 - **Crediti:** nessuno. Tutta la grafica è SVG e CSS disegnati qui (ufficio, server dati e quartiere sono ridisegnati nello stile di mg_botnet, senza immagini dei pack).
 
 ## 6. ⚠️ Attenzione
@@ -133,7 +132,7 @@ Le lettere delle risposte cambiano a ogni partita: per questo la soluzione indic
   1. *Il tuo ufficio (simulazione):* ufficio con più postazioni; si prende una chiavetta e la si inserisce nella propria; il worm infetta in silenzio tutto l'ufficio.
   2. *Il contagio:* il giocatore manda inconsapevolmente una mail al secondo stabilimento del quartiere degli uffici, che con un'animazione viene infettato; il prossimo obiettivo del worm è il terzo stabilimento, il server dati.
   3. *Il server dati:* l'interno è il server dati già colpito dal malware, diroccato; dopo aver parlato con il tecnico, una postazione apre tutorial e livelli della versione precedente, invariati.
-  4. *Il recupero* (richiesta del 2026-12-22, vedi sotto), riquadri riassuntivi, medaglia e ritorno al gioco.
+  4. *Il recupero* (richiesta del 2026-12-22, vedi sotto), riquadri riassuntivi e ritorno al gioco.
   Tutto comincia entrando nel terzo stabilimento (il palazzo `worm_house`, che resta l'ingresso): per questo la copertina dice "sei appena entrato nel server dati" e la simulazione è un ricordo del tecnico.
 - **Modifiche del 2026-12-22 (richiesta di Andrea), ora nella specifica:**
   - *Tanto tempo dopo* nella fase 2, come in mg_botnet: il quartiere in rovina.

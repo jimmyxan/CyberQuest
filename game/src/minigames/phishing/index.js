@@ -1,4 +1,4 @@
-// Finestra della sfida di phishing di Mirtilla, una per villaggio (attività `ph_<villaggio>`, modulo unico).
+// Finestra della sfida di phishing: Mirtilla a White Hat, il Capitano Ghost a Red Hat (attività `ph_<villaggio>`, modulo unico).
 // Contratto: LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md §3, più il parametro `village`. Specifica: docs/phishing_mirtilla.md.
 import texts from './texts.js';
 import mails from './mails.js';
@@ -97,7 +97,8 @@ const fileIcon = type => svg(`<path d="M6 2h14l8 8v20H6z" fill="#fff" stroke="#6
 const AVATARS = ['#7c3aed', '#be185d', '#0369a1'];
 
 function start({ root, t, lang, village, finish, signal }) {
-  const { show } = shell({ root, t, finish, signal, icon: ICON });
+  const owner = t.owner[village];                        // di chi è la posta
+  const { show } = shell({ root, t: { ...t, title: owner.title }, finish, signal, icon: ICON });
   const L = lang === 'en' ? 1 : 0, tx = pair => pair[L];
   // stato di ogni messaggio: parti segnate, errori fatti, esito dell'ultimo giudizio
   const state = mails[village].map(mail => ({ mail, marked: new Set(), errors: 0, out: null, open: false }));
@@ -165,7 +166,7 @@ function start({ root, t, lang, village, finish, signal }) {
       }));
 
     // ---------- messaggio ----------
-    const rows = [['from', part(mail.address, 'addr')], ['to', t.me], ...(mail.headers ?? []).map(h => [h.label, part(h.value)])];
+    const rows = [['from', part(mail.address, 'addr')], ['to', owner.mail], ...(mail.headers ?? []).map(h => [h.label, part(h.value)])];
     const details = mail.headers && el('dl', { class: 'details', hidden: !(s.open || over) }, rows.slice(2).flatMap(([k, v]) => [el('dt', {}, t.headers[k]), el('dd', {}, v)]));
     const toggle = mail.headers && !over && btn(`${t.details} ${s.open ? '▴' : '▾'}`, e => {
       s.open = !s.open;
@@ -176,16 +177,16 @@ function start({ root, t, lang, village, finish, signal }) {
     const paper = el('article', { class: 'paper' },
       el('h3', { class: 'subject' }, part(mail.subject)),
       el('header', { class: 'mhead' }, avatar(mail, i),
-        el('div', { class: 'who' }, el('p', {}, el('b', {}, tx(mail.from)), ' ', el('span', { class: 'addr' }, '<', rows[0][1], '>')), el('p', { class: 'to' }, `${t.to} ${t.me}`)),
+        el('div', { class: 'who' }, el('p', {}, el('b', {}, tx(mail.from)), ' ', el('span', { class: 'addr' }, '<', rows[0][1], '>')), el('p', { class: 'to' }, `${t.to} ${owner.mail}`)),
         el('time', {}, mail.time), toggle),
       details,
       el('div', { class: 'mbody' }, mail.brand && el('p', { class: 'brand', style: `--brand:${mail.brand.color}` }, el('span', { 'aria-hidden': 'true' }, mail.brand.mark), mail.brand.name),
         mail.body.map(block)));
 
-    // ---------- colonna di Mirtilla ----------
+    // ---------- colonna di chi chiede aiuto ----------
     const count = el('p', { class: 'count', 'aria-live': 'polite' }, fill(t.ask.count, { n: s.marked.size }));
     const clear = btn(t.ask.clear, () => { s.marked.clear(); open(i); }, 'clear', { disabled: !s.marked.size });
-    const says = (...c) => el('div', { class: 'says' }, el('span', { class: 'avatar me', 'aria-hidden': 'true' }, 'M'), el('div', {}, el('p', { class: 'speaker' }, t.ask.who), c));
+    const says = (...c) => el('div', { class: 'says' }, el('span', { class: 'avatar me', 'aria-hidden': 'true' }, owner.initial), el('div', {}, el('p', { class: 'speaker' }, owner.name), c));
     const judge = verdict => {
       s.out = evaluate(mail, verdict, s.marked);
       if (!passed(s.out.result)) s.errors++;

@@ -23,14 +23,13 @@ Messaggio di fondo: SSH non è un attacco; l'attacco è indovinare una password 
 
 ## 3. Principio di interazione
 - **Terminale simulato** a tutto schermo (overlay HTML). Il giocatore digita comandi **reali** (`nmap`, `ssh`, `hydra`, `whoami`, `ls`, `cat`, `exit`, `help`).
-- Tutto è **simulato**: i comandi rispondono solo sui bersagli della sfida, non fanno alcuna richiesta di rete reale (**RNF-10.3**). Una riga a schermo lo dice all'inizio.
+- Tutto è **simulato**: i comandi rispondono solo sui bersagli della sfida, non fanno alcuna richiesta di rete reale (**RNF-10.3**).
 - Il giocatore non conosce i comandi: lo guidano **la missione**, il comando **`help`** (sensibile al contesto) e il **pulsante Suggerimento** (a due livelli).
 - **Una missione guidata a obiettivi**: il terminale accetta solo i comandi utili al passo corrente; quando il giocatore ne dà uno corretto, l'obiettivo si spunta e compare il successivo.
 
 ### Messaggio iniziale (prima schermata del terminale)
 ```
-Terminale di addestramento CyberQuest — ambiente simulato.
-Nessun comando esce da questa macchina: tutti i bersagli sono finti.
+Postazione di Port22. Bersaglio: Nebula Logistica, rete 10.0.0.0/24.
 
 Non conosci i comandi? Scrivi  help  per vedere cosa puoi fare adesso.
 Sei bloccato? Usa il pulsante Suggerimento.
@@ -41,7 +40,7 @@ Sei bloccato? Usa il pulsante Suggerimento.
 ## 4. Tutorial (max 3 schermate, RNF-4.5)
 Saltabile se `bh_ssh` è già completata.
 1. **Cos'è SSH:** "SSH serve a collegarti a un altro computer e usarne il terminale da remoto, come fa chi amministra un server. Il collegamento è cifrato."
-2. **La missione di oggi:** "Devi entrare in un server protetto da una password debole. Prima lo trovi, poi scopri l'utente, infine indovini la password."
+2. **La missione di oggi:** "Michael vuole leggere un file segreto di Nebula Logistica. Devi entrare in un server protetto da una password debole. Prima lo trovi, poi scopri l'utente, infine indovini la password."
 3. **Come muoverti:** "Scrivi `help` per i comandi disponibili. Il pulsante Suggerimento ti dà prima la forma del comando, poi quello completo. Puoi sbagliare quanto vuoi."
 
 ---

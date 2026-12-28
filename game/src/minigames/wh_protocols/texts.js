@@ -33,7 +33,7 @@ export default {
         { title: 'La scena', text: 'Il tuo laptop è collegato al Wi-Fi pubblico di un bar. Accanto al router c\'è un curioso che intercetta il traffico. Scegli HTTP o HTTPS e premi «Invia login».' },
         { title: 'HTTP', text: 'Con HTTP i dati viaggiano in chiaro: chiunque sia sulla stessa rete può leggerli.' },
         { title: 'HTTPS', text: 'HTTPS cifra la comunicazione tra il tuo dispositivo e il sito. Nel browser lo riconosci dal lucchetto e dall\'indirizzo che inizia con https://.' },
-        { title: 'Dall\'altra parte', text: 'Nel villaggio Black Hat vedrai questo attacco dal punto di vista di chi intercetta.' },
+        { title: 'Dall\'altra parte', text: 'Chi intercetta vede ancora passare i pacchetti, ma con HTTPS trova solo dati cifrati: senza la chiave non li può leggere.' },
       ],
     },
     tcp: {
@@ -147,7 +147,7 @@ export default {
         { title: 'The scene', text: 'Your laptop is connected to a café\'s public Wi-Fi. Next to the router there\'s a snoop intercepting the traffic. Choose HTTP or HTTPS and press “Send login”.' },
         { title: 'HTTP', text: 'With HTTP data travels in clear text: anyone on the same network can read it.' },
         { title: 'HTTPS', text: 'HTTPS encrypts the communication between your device and the website. In the browser you recognise it by the padlock and the address starting with https://.' },
-        { title: 'The other side', text: 'In the Black Hat village you\'ll see this attack from the point of view of the one intercepting.' },
+        { title: 'The other side', text: 'Whoever intercepts still sees the packets go by, but with HTTPS finds only encrypted data: without the key it cannot be read.' },
       ],
     },
     tcp: {

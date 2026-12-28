@@ -80,7 +80,6 @@ I bot della fase 2 sono sempre `TUNE.bots` elementi SVG con `animateMotion` infi
   3. `src/data/it.js` ed `en.js`: `act.mg_botnet`, `ency.mg_botnet.title`, `ency.mg_botnet.body` (testi qui sopra).
   4. **Notifica del telefono** (chiesta dal prompt): oggi la finestra mostra una notifica **simulata** prima del riepilogo. Per quella vera aggiungere a `NOTIFY_ON_COMPLETE` in `progress.js` una voce `mg_botnet`, con la sua chiave e i testi in `it.js`/`en.js`: "Stanotte il tuo router ha inviato 48.000 richieste a un sito che non conosci. Da adesso non più." / "Last night your router sent 48,000 requests to a site you don't know. Not any more." Se arriva quella vera, si può togliere la schermata `notify` in `index.js`, oppure tenerla come anticipo.
   5. Mappa: oggetto `activity` con `id = mg_botnet` (punto sopra).
-  6. **Medaglie (RF-6.17):** nel codice non esiste un sistema di medaglie, quindi non è stato creato (come chiede il prompt).
 - **Crediti:** nessuno. Tutti i disegni sono SVG scritti a mano in `index.js`. Niente asset dei pack, marchi o servizi reali. Gli indirizzi IP sono della rete privata `10.0.0.0/8` (RFC 1918): la città è una rete chiusa, server in `10.0.0.x` e un quartiere per casa in `10.N.x.x`. Nessun caso reale (per esempio Mirai): il team li aggiungerà dopo averli verificati.
 
 ## 6. ⚠️ Attenzione

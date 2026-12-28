@@ -1,13 +1,16 @@
 // Testi della sfida di phishing, in italiano e inglese con le stesse chiavi. I messaggi stanno in mails.js.
 export default {
   it: {
-    title: 'Posta di Mirtilla',
+    owner: {                       // di chi è la posta, per villaggio
+      whitehat: { title: 'Posta di Mirtilla', name: 'Mirtilla', initial: 'M', mail: 'mirtilla@fogliaverde.example' },
+      redhat: { title: 'Posta del Capitano Ghost', name: 'Capitano Ghost', initial: 'G', mail: 'ghost@campo-redhat.example' },
+    },
     exit: 'Esci',
     tutorial: {
       title: 'Vera o falsa?',
       intro: {
         whitehat: 'Un servizio di pagamento scrive a Mirtilla che il suo conto sta per chiudere. Guarda mittente, saluto, tono, link e allegati.',
-        redhat: 'Due email curate: non è detto che siano tutte e due una truffa. Apri «Dettagli» per vedere a chi vanno le risposte e se il mittente è verificato.',
+        redhat: 'Due email al Capitano Ghost: una può venire dal nemico, una da un reparto alleato. Apri «Dettagli» per vedere a chi vanno le risposte e se il mittente è verificato.',
       },
       steps: [
         ['Segna', 'Tocca le parti che ti insospettiscono: si evidenziano. Toccale di nuovo per togliere il segno.'],
@@ -19,14 +22,13 @@ export default {
     },
     inbox: 'Posta in arrivo',
     to: 'a',
-    me: 'mirtilla@fogliaverde.example',
     unread: 'da controllare',
     checked: { phish: 'Phishing', ok: 'Affidabile' },
     details: 'Dettagli',
     headers: { from: 'Da', to: 'A', replyTo: 'Rispondi a', auth: 'Verifica mittente' },
     status: { idle: 'Qui vedi dove porta un link o che file è', link: 'Porta a: {x}', file: '{x}' },
     types: { exe: 'Programma (.exe): si avvia quando lo apri', docm: 'Documento Word con macro (.docm)', pdf: 'Documento PDF (.pdf)' },
-    ask: { title: 'Mi fido o no?', who: 'Mirtilla', mark: 'Tocca nel messaggio le parti che ti insospettiscono, poi decidi.', count: 'Parti segnate: {n}',
+    ask: { title: 'Mi fido o no?', mark: 'Tocca nel messaggio le parti che ti insospettiscono, poi decidi.', count: 'Parti segnate: {n}',
            clear: 'Togli i segni', phish: 'È phishing', ok: 'È affidabile', hint: 'Suggerimento' },
     hints: {
       sender: 'Leggi l\'indirizzo del mittente lettera per lettera, soprattutto la fine.',
@@ -53,13 +55,16 @@ export default {
     retry: 'Riguarda il messaggio', next: 'Prossimo messaggio', finish: 'Finito!',
   },
   en: {
-    title: 'Mirtilla\'s mail',
+    owner: {
+      whitehat: { title: 'Mirtilla\'s mail', name: 'Mirtilla', initial: 'M', mail: 'mirtilla@fogliaverde.example' },
+      redhat: { title: 'Captain Ghost\'s mail', name: 'Captain Ghost', initial: 'G', mail: 'ghost@campo-redhat.example' },
+    },
     exit: 'Exit',
     tutorial: {
       title: 'Real or fake?',
       intro: {
         whitehat: 'A payment service tells Mirtilla her account is about to be closed. Look at the sender, greeting, tone, links and attachments.',
-        redhat: 'Two well-made emails: they are not necessarily both scams. Open «Details» to see where replies go and whether the sender is verified.',
+        redhat: 'Two emails to Captain Ghost: one may come from the enemy, one from an allied unit. Open «Details» to see where replies go and whether the sender is verified.',
       },
       steps: [
         ['Mark', 'Tap the parts that look suspicious: they get highlighted. Tap them again to remove the mark.'],
@@ -71,14 +76,13 @@ export default {
     },
     inbox: 'Inbox',
     to: 'to',
-    me: 'mirtilla@fogliaverde.example',
     unread: 'to check',
     checked: { phish: 'Phishing', ok: 'Trustworthy' },
     details: 'Details',
     headers: { from: 'From', to: 'To', replyTo: 'Reply to', auth: 'Sender check' },
     status: { idle: 'Shows where a link leads or what a file is', link: 'Leads to: {x}', file: '{x}' },
     types: { exe: 'Program (.exe): it runs when you open it', docm: 'Word document with macros (.docm)', pdf: 'PDF document (.pdf)' },
-    ask: { title: 'Can I trust it?', who: 'Mirtilla', mark: 'Tap the parts of the message that look suspicious, then decide.', count: 'Marked parts: {n}',
+    ask: { title: 'Can I trust it?', mark: 'Tap the parts of the message that look suspicious, then decide.', count: 'Marked parts: {n}',
            clear: 'Clear marks', phish: 'It\'s phishing', ok: 'It\'s trustworthy', hint: 'Hint' },
     hints: {
       sender: 'Read the sender\'s address letter by letter, especially the end.',

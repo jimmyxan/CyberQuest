@@ -110,13 +110,13 @@
    </properties>
    <point/>
   </object>
-  <object id="7" name="Nadia" type="npc" x="264" y="216">
+  <object id="7" name="Vicky" type="npc" x="264" y="216">
    <properties>
     <property name="sprite" value="npc_nadia"/>
     <property name="gender" value="f"/>
     <property name="story" type="bool" value="true"/>
     <property name="dir" value="down"/>
-    <property name="lines" value="Benvenuto al New Club! Sono Nadia, la gestrice.|L'ultima volta che ho aperto la vendita dei biglietti, il sito e' caduto. Nessuno ha rubato niente, ma nessuno riusciva a comprare.|Vuoi vedere che cosa e' successo dentro il server? Ho ricostruito tutto sulla console, qui in cabina.|E' una ricostruzione: nessuna richiesta esce da questa cabina."/>
+    <property name="lines" value="Sono Vicky, il New Club è mio. Agli uomini di Trevor non ho voluto pagare, e me l'hanno fatta pagare loro.|Il giorno dei biglietti hanno sommerso il mio sito di richieste false. Nessuno riusciva più a comprare.|Si chiama Denial of Service: non rubano niente, ma riempiono il server finché non risponde più a nessuno.|Ho ricostruito tutto sulla console, qui in cabina. Guarda con i tuoi occhi."/>
    </properties>
    <point/>
   </object>

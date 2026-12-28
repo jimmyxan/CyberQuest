@@ -1816,7 +1816,7 @@
     },
     {
      "id": 9,
-     "name": "Iris",
+     "name": "Franklin",
      "type": "npc",
      "rotation": 0,
      "visible": true,
@@ -1829,12 +1829,12 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_iris"
+       "value": "npc_franklin"
       },
       {
        "name": "gender",
        "type": "string",
-       "value": "f"
+       "value": "m"
       },
       {
        "name": "story",
@@ -1849,7 +1849,7 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Ciao, sono Iris, responsabile dei dati di Boreale Archivi. Qui a Data teniamo il nostro archivio.|Voglio sapere se il nostro sito di prova resiste a una SQL injection, prima che lo scopra qualcun altro.|Ecco la mia autorizzazione scritta: puoi attaccare solo prova.boreale.example, che contiene dati finti.|Il terminale e' sulla scrivania qui accanto. E' tutto simulato: nessuna query esce da questa stanza."
+       "value": "Sono Franklin. Qui a Data c'\u00e8 l'archivio di Boreale, e a Trevor servono le email del suo personale.|Te lo dico chiaro: \u00e8 un crimine. Se ci scoprono, finiamo dentro tutti e due.|Il loro sito si fida di quello che scrivi nella ricerca. Si entra da l\u00ec: si chiama SQL injection.|Il terminale \u00e8 sulla scrivania qui accanto. Muoviti."
       }
      ]
     }

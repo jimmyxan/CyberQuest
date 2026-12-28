@@ -32,7 +32,7 @@ export default {
     bytesDec: 'Decrypted TLS ({n} bytes)',
     status: { total: 'Pacchetti: {n}', shown: 'Visualizzati: {n} ({p}%)', marked: 'Segnati: {n}' },
 
-    ada: { name: 'Ada', role: 'analista Red Hat' },
+    ada: { name: 'Price', role: 'Capitano Red Hat' },
     guideTut: 'Leggi le istruzioni per iniziare l\'indagine.',
     guideReport: 'Indagine conclusa: leggi il rapporto.',
     stepOf: 'Passo {i} di {n} · {title}',
@@ -177,7 +177,7 @@ export default {
       of: 'Istruzioni {i} di 3', skip: 'Salta', back: 'Indietro', next: 'Avanti', start: 'Inizia',
       pages: [
         { title: 'Il caso',
-          body: '<p>Ciao {nick}, sono Ada. La ditta <b>Vellutina Srl</b> ha trovato il suo elenco clienti in vendita online. Il firewall ha registrato il traffico dell\'ufficio: trova il PC infetto, il pacchetto con cui i dati sono usciti e cosa conteneva.</p><p>In rete i dati viaggiano divisi in <b>pacchetti</b>, come lettere con mittente e destinatario. <b>PacketScope</b> funziona come <b>Wireshark</b>, lo strumento usato dagli analisti veri: mostra tutti i pacchetti, uno per riga.</p>' },
+          body: '<p>{nick}, qui Price. La ditta <b>Vellutina Srl</b> ha trovato il suo elenco clienti in vendita online. Il firewall ha registrato il traffico dell\'ufficio: trova il PC infetto, il pacchetto con cui i dati sono usciti e cosa conteneva.</p><p>In rete i dati viaggiano divisi in <b>pacchetti</b>, come lettere con mittente e destinatario. <b>PacketScope</b> funziona come <b>Wireshark</b>, lo strumento usato dagli analisti veri: mostra tutti i pacchetti, uno per riga.</p>' },
         { title: 'I tre riquadri',
           body: '<div class="tmini"><div>1 · Elenco: scegli un pacchetto</div><div>2 · Dettagli: i suoi livelli (indirizzi, porte, contenuto)</div><div>3 · Byte: i dati grezzi</div></div><p>Su uno schermo piccolo i riquadri diventano tre schede.</p>' },
         { title: 'I filtri',
@@ -217,7 +217,7 @@ export default {
     bytesDec: 'Decrypted TLS ({n} bytes)',
     status: { total: 'Packets: {n}', shown: 'Displayed: {n} ({p}%)', marked: 'Marked: {n}' },
 
-    ada: { name: 'Ada', role: 'Red Hat analyst' },
+    ada: { name: 'Price', role: 'Red Hat captain' },
     guideTut: 'Read the instructions to start the investigation.',
     guideReport: 'Investigation closed: read the report.',
     stepOf: 'Step {i} of {n} · {title}',
@@ -362,7 +362,7 @@ export default {
       of: 'Instructions {i} of 3', skip: 'Skip', back: 'Back', next: 'Next', start: 'Start',
       pages: [
         { title: 'The case',
-          body: '<p>Hi {nick}, I am Ada. The company <b>Vellutina Srl</b> found its customer list for sale online. The firewall recorded the office traffic: find the infected PC, the packet the data left with, and what it contained.</p><p>On a network, data travels split into <b>packets</b>, like letters with a sender and a recipient. <b>PacketScope</b> works like <b>Wireshark</b>, the tool real analysts use: it shows every packet, one per row.</p>' },
+          body: '<p>{nick}, Price here. The company <b>Vellutina Srl</b> found its customer list for sale online. The firewall recorded the office traffic: find the infected PC, the packet the data left with, and what it contained.</p><p>On a network, data travels split into <b>packets</b>, like letters with a sender and a recipient. <b>PacketScope</b> works like <b>Wireshark</b>, the tool real analysts use: it shows every packet, one per row.</p>' },
         { title: 'The three panes',
           body: '<div class="tmini"><div>1 · List: choose a packet</div><div>2 · Details: its layers (addresses, ports, content)</div><div>3 · Bytes: the raw data</div></div><p>On a small screen the panes become three tabs.</p>' },
         { title: 'Filters',

@@ -1649,7 +1649,7 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Benvenuto al Data Bar! Sono Bruno, il gestore.|Il Wi-Fi qui e' gratis, ed e' proprio questo che mi preoccupa: chiunque puo' creare una rete con lo stesso nome della mia.|Vuoi vedere che cosa puo' succedere? Ho ricostruito tutto sul telefono, qui sul tavolino accanto al bancone.|E' una ricostruzione: nessun messaggio vero viene letto."
+       "value": "Benvenuto al Data Bar! Sono Bruno, il gestore.|Ieri qualcuno ha letto e cambiato i messaggi di Lena, una cliente. E le \u00e8 sparita la bici.|Io so solo fare il caff\u00e8. Per\u00f2 ho notato una seconda rete, con lo stesso nome della mia.|Se vuoi indagare, guarda il telefono sul tavolino accanto al bancone."
       }
      ]
     },

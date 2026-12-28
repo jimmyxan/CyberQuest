@@ -168,7 +168,8 @@
     <property name="gender" value="m"/>
     <property name="dir" value="down"/>
     <property name="story" type="bool" value="true"/>
-    <property name="lines" value="Buongiorno, accettazione. Si ricordi la mascherina, se ha la tosse.|L’anno scorso un ransomware ci ha bloccato i computer per due giorni. Abbiamo lavorato con carta e penna.|Oggi facciamo una copia dei dati ogni notte e la teniamo scollegata dalla rete."/>
+    <property name="lines" value="Accettazione dell’ospedale da campo. Nome e reparto. E mascherina, se hai la tosse.|L’anno scorso un ransomware ci ha bloccato i computer per due giorni. Abbiamo lavorato con carta e penna.|Oggi facciamo una copia dei dati ogni notte e la teniamo scollegata dalla rete."/>
+    <property name="label" value="Sergente Dario"/>
    </properties>
    <point/>
   </object>
@@ -180,7 +181,8 @@
     <property name="story" type="bool" value="true"/>
     <property name="wander" type="int" value="900"/>
     <property name="sit" type="bool" value="false"/>
-    <property name="lines" value="Sto facendo il giro dei pazienti. Le loro cartelle sono dati delicati: le apre solo chi li cura.|Quando mi alzo dal computer blocco sempre lo schermo. Anche per un minuto."/>
+    <property name="lines" value="Sto facendo il giro dei feriti. Le loro cartelle sono dati delicati: le apre solo chi li cura.|Quando mi alzo dal computer blocco sempre lo schermo. Anche per un minuto."/>
+    <property name="label" value="Tenente medico Conti"/>
    </properties>
    <point/>
   </object>
@@ -192,7 +194,8 @@
     <property name="story" type="bool" value="true"/>
     <property name="wander" type="int" value="900"/>
     <property name="sit" type="bool" value="false"/>
-    <property name="lines" value="Scusi, vado di fretta: giro delle medicine!|Ognuna di noi ha il suo accesso al computer. Se condividi la password, non si sa più chi ha fatto cosa."/>
+    <property name="lines" value="Fate largo: giro delle medicine!|Ognuna di noi ha il suo accesso al computer. Se condividi la password, non si sa più chi ha fatto cosa."/>
+    <property name="label" value="Caporale Marta"/>
    </properties>
    <point/>
   </object>
@@ -204,7 +207,8 @@
     <property name="story" type="bool" value="true"/>
     <property name="wander" type="int" value="900"/>
     <property name="sit" type="bool" value="false"/>
-    <property name="lines" value="Ha bisogno di aiuto? L’accettazione è in alto a sinistra, il reparto a destra.|Ieri ho trovato una chiavetta USB nel corridoio. Non l’ho collegata: l’ho portata ai tecnici."/>
+    <property name="lines" value="Ti serve aiuto, soldato? L’accettazione è in alto a sinistra, il reparto a destra.|Ieri ho trovato una chiavetta USB nel corridoio. Non l’ho collegata: l’ho portata al laboratorio cyber."/>
+    <property name="label" value="Caporale Sofia"/>
    </properties>
    <point/>
   </object>
@@ -217,31 +221,34 @@
     <property name="wander" type="int" value="1200"/>
     <property name="sit" type="bool" value="false"/>
     <property name="lines" value="Porto questi esami in accettazione e torno.|Prima di stampare una cartella controllo il nome due volte. Un foglio sbagliato è già una fuga di dati."/>
+    <property name="label" value="Sergente Lucia"/>
    </properties>
    <point/>
   </object>
   <object id="11" name="Adele" type="npc" x="384" y="451">
    <properties>
-    <property name="sprite" value="npc_nonna"/>
+    <property name="sprite" value="npc_rh_veterana"/>
     <property name="gender" value="f"/>
     <property name="dir" value="down"/>
     <property name="story" type="bool" value="true"/>
     <property name="wander" type="int" value="500"/>
-    <property name="lines" value="Aspetto l’esito degli esami.|Mi ha scritto uno che diceva di essere l’ospedale e voleva la mia password. Gli ho risposto di aspettare in fila, come me!"/>
+    <property name="lines" value="Trent’anni di servizio, e aspetto ancora in fila l’esito degli esami.|Mi ha scritto uno che diceva di essere l’ospedale e voleva la mia password. Gli ho risposto di mettersi in riga, come me!"/>
+    <property name="label" value="Maresciallo Adele"/>
    </properties>
    <point/>
   </object>
   <object id="12" name="Milo" type="npc" x="379" y="317">
    <properties>
-    <property name="sprite" value="npc_corridore"/>
+    <property name="sprite" value="npc_rh_recluta"/>
     <property name="gender" value="m"/>
     <property name="dir" value="down"/>
     <property name="hp" type="int" value="3"/>
     <property name="wander" type="int" value="700"/>
     <property name="sit" type="bool" value="false"/>
-    <property name="lines" value="Caviglia storta. Correvo guardando il telefono.|Il codice del mio esame arriva solo sull’app ufficiale: i messaggi con i link non li apro."/>
+    <property name="lines" value="Caviglia storta in addestramento. Correvo guardando il telefono.|Il codice del mio esame arriva solo sull’app ufficiale: i messaggi con i link non li apro."/>
     <property name="angry" value="Ahi! Sono già qui per farmi curare!"/>
     <property name="tip" value="Un ospedale non chiede mai la password per messaggio."/>
+    <property name="label" value="Recluta Milo"/>
    </properties>
    <point/>
   </object>

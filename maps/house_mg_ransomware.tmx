@@ -124,11 +124,11 @@
    </properties>
    <point/>
   </object>
-  <object id="7" name="Sindaco Ferrante" type="npc" x="658" y="379">
+  <object id="7" name="Tommy Miller" type="npc" x="658" y="379">
    <properties>
     <property name="sprite" value="npc_mg_sindaco"/>
     <property name="gender" value="m"/>
-    <property name="lines" value="Benvenuto a casa mia. Sono Giulio Ferrante, il sindaco… di quello che resta.|Un clic su una mail falsa, e i dati di tutto il villaggio sono finiti sotto chiave. Chiedono un riscatto.|Non voglio pagare. Siediti al mio computer e aiutami a riprenderli."/>
+    <property name="lines" value="Benvenuto a casa mia. Sono Tommy Miller, il sindaco… di quello che resta.|Un clic su una mail falsa, e i dati di tutto il villaggio sono finiti sotto chiave. Chiedono un riscatto.|Non voglio pagare. Siediti al mio computer e aiutami a riprenderli."/>
     <property name="story" type="bool" value="true"/>
     <property name="dir" value="down"/>
     <property name="done" value="I registri sono tornati, tutti! E adesso il backup lo tengo in un cassetto, scollegato."/>

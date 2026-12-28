@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="21" height="14" tilewidth="48" tileheight="48" infinite="0" nextlayerid="9" nextobjectid="43">
+ <properties>
+  <property name="title" value="Base criminale"/>
+  <property name="village" value="blackhat"/>
+  <property name="charScale" type="int" value="32"/>
+  <property name="viewHeight" type="int" value="540"/>
+ </properties>
+ <tileset firstgid="1" source="tilesets/house_bh_base_props.tsx"/>
+ <layer id="1" name="floor" width="21" height="14">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,1,2,2,2,2,2,2,3,4,4,4,5,2,2,2,2,2,2,6,0,
+0,7,8,8,8,8,8,8,3,4,4,4,5,8,8,8,8,8,8,9,0,
+0,7,8,8,8,8,8,8,3,4,4,4,5,8,8,8,8,8,8,9,0,
+0,7,8,8,8,8,8,8,3,4,4,4,5,8,8,8,8,8,8,9,0,
+0,7,8,8,8,8,8,8,3,4,4,4,5,8,8,8,8,8,8,9,0,
+0,7,8,8,8,8,8,8,8,8,8,8,8,8,10,11,11,11,11,12,0,
+0,7,8,8,8,8,8,8,8,8,8,8,8,8,13,14,14,14,14,15,0,
+0,7,8,8,8,8,8,8,8,8,8,8,8,8,13,14,14,14,14,15,0,
+0,7,8,8,8,8,8,8,8,8,8,8,8,8,16,17,17,17,17,18,0,
+0,19,20,20,20,20,20,20,20,8,8,21,20,20,20,20,20,20,20,22,0,
+0,0,0,0,0,0,0,0,0,7,8,9,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="2" name="walls" width="21" height="14">
+  <data encoding="csv">
+23,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,24,25,
+26,27,28,29,30,31,32,33,33,33,33,33,33,34,33,35,36,33,33,37,38,
+26,39,40,41,41,41,41,41,41,41,41,41,41,42,41,43,44,41,41,45,38,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,
+26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,38,
+46,47,47,47,47,47,47,47,48,0,0,0,49,47,47,47,47,47,47,47,50
+</data>
+ </layer>
+ <layer id="3" name="furniture" width="21" height="14">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,51,52,53,54,0,0,0,0,0,0,0,0,0,55,56,0,57,58,0,0,
+0,59,60,61,62,0,0,0,0,0,0,0,0,0,63,64,0,65,66,0,0,
+0,0,0,0,0,0,0,67,0,68,69,70,0,71,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,72,73,0,0,0,0,74,75,76,77,78,79,80,0,0,0,0,0,81,0,
+0,82,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,83,84,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,85,86,87,88,0,0,
+0,72,73,89,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,90,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <layer id="4" name="above" width="21" height="14">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,91,92,93,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,94,0,95,96,97,0,98,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,99,100,101,102,103,104,105,0,0,0,0,0,106,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,107,108,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,109,110,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="5" name="collisions">
+  <object id="1" x="0" y="0" width="1008" height="144"/>
+  <object id="2" x="0" y="144" width="48" height="528"/>
+  <object id="3" x="336" y="144" width="48" height="240"/>
+  <object id="4" x="624" y="144" width="48" height="240"/>
+  <object id="5" x="960" y="144" width="48" height="528"/>
+  <object id="6" x="48" y="624" width="384" height="48"/>
+  <object id="7" x="576" y="624" width="384" height="48"/>
+  <object id="17" x="454" y="249" width="100" height="34"/>
+  <object id="20" x="339" y="249" width="42" height="35"/>
+  <object id="21" x="339" y="345" width="42" height="35"/>
+  <object id="22" x="627" y="249" width="42" height="35"/>
+  <object id="23" x="627" y="345" width="42" height="35"/>
+  <object id="25" x="51" y="144" width="90" height="92"/>
+  <object id="26" x="147" y="144" width="90" height="92"/>
+  <object id="27" x="675" y="144" width="90" height="92"/>
+  <object id="28" x="819" y="144" width="90" height="92"/>
+  <object id="30" x="51" y="345" width="42" height="35"/>
+  <object id="31" x="99" y="345" width="42" height="35"/>
+  <object id="32" x="51" y="393" width="42" height="35"/>
+  <object id="33" x="51" y="537" width="42" height="35"/>
+  <object id="34" x="99" y="537" width="42" height="35"/>
+  <object id="35" x="147" y="537" width="42" height="35"/>
+  <object id="36" x="918" y="537" width="36" height="35"/>
+  <object id="37" x="771" y="489" width="90" height="35"/>
+  <object id="38" x="725" y="489" width="38" height="35"/>
+  <object id="39" x="873" y="489" width="30" height="35"/>
+  <object id="40" x="915" y="345" width="42" height="35"/>
+  <object id="41" x="199" y="441" width="81" height="35"/>
+ </objectgroup>
+ <objectgroup id="6" name="spawn">
+  <object id="8" name="default" type="player" x="504" y="586">
+   <properties>
+    <property name="id" value="default"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="9" name="varco" type="player" x="504" y="418">
+   <properties>
+    <property name="id" value="varco"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="10" name="Trevor" type="npc" x="696" y="418">
+   <properties>
+    <property name="sprite" value="npc_trevor"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="I lavoretti sono segnati sul telefono. Muoviti.|La tua macchina resta dietro il cancello finché non ho visto i risultati."/>
+    <property name="done" value="Un patto è un patto. La macchina è tua: sparisci."/>
+    <property name="story" type="bool" value="true"/>
+    <property name="dir" value="left"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="11" name="Spina" type="npc" x="264" y="355">
+   <properties>
+    <property name="sprite" value="npc_sally"/>
+    <property name="gender" value="f"/>
+    <property name="lines" value="Trevor non si fida di nessuno. Fa bene.|Qui dentro ogni computer è rubato. Il mio aveva ancora la password scritta sotto."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="dir" value="right"/>
+    <property name="angry" value="Sei nella base sbagliata per fare a botte!"/>
+    <property name="tip" value="Non scrivere mai le password su un foglietto: chi ruba il computer ruba anche quelle."/>
+   </properties>
+   <point/>
+  </object>
+  <object id="12" name="Volt" type="npc" x="792" y="350">
+   <properties>
+    <property name="sprite" value="npc_mg_custode"/>
+    <property name="gender" value="m"/>
+    <property name="lines" value="Una macchina che va nel tempo… E io che credevo di averle rubate tutte.|Il cancello? Una chiave sola, ce l’ha Trevor."/>
+    <property name="hp" type="int" value="3"/>
+    <property name="dir" value="left"/>
+    <property name="angry" value="Ehi! Lo dico a Trevor!"/>
+    <property name="tip" value="Chi ha una chiave sola la tiene d’occhio: vale anche per gli account da amministratore."/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="7" name="interactive">
+  <object id="13" name="exit_bh_base" type="exit" x="432" y="624" width="144" height="48">
+   <properties>
+    <property name="id" value="exit_bh_base"/>
+    <property name="targetMap" value="blackhat"/>
+    <property name="targetSpawn" value="from_house_bh_base"/>
+   </properties>
+  </object>
+  <object id="19" name="varco" type="varco" x="504" y="293">
+   <properties>
+    <property name="id" value="varco"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="8" name="objects">
+  <object id="14" name="neon" type="anim" x="96" y="48" width="48" height="96">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+  <object id="15" name="neon" type="anim" x="624" y="48" width="48" height="96">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+  <object id="16" name="neon" type="anim" x="720" y="48" width="96" height="96">
+   <properties>
+    <property name="kind" value="neon"/>
+   </properties>
+  </object>
+  <object id="18" name="holo" type="anim" x="432" y="144" width="144" height="96">
+   <properties>
+    <property name="kind" value="holo"/>
+   </properties>
+  </object>
+  <object id="24" name="cancello" type="gate" x="384" y="288" width="240" height="96">
+   <properties>
+    <property name="layers" value="furniture,above"/>
+   </properties>
+  </object>
+  <object id="29" name="holo" type="anim" x="816" y="144" width="96" height="96">
+   <properties>
+    <property name="kind" value="holo"/>
+   </properties>
+  </object>
+  <object id="42" name="holo" type="anim" x="192" y="384" width="96" height="96">
+   <properties>
+    <property name="kind" value="holo"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

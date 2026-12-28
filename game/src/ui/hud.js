@@ -79,6 +79,7 @@ const ICONS = {
   hit: ['.......##', '......###', '.....###.', '#...###..', '.#.###...', '..###....', '..##.....', '.#..#....', '#........'],
 };
 ICONS.terminal = ICONS.activity;
+ICONS.varco = ['..#####..', '.#.....#.', '#..###..#', '#.#...#.#', '#.#.#.#.#', '#.#.###.#', '#..#...#.', '.#......#', '..######.'];
 
 // Fumetto d'azione (solo touch, CLAUDE.md §6.7): sopra la cosa più vicina con cui si interagisce, con la sua icona.
 // Toccarlo fa l'azione. kind null = nessuno; x, y = punto dello schermo (px CSS) su cui poggia la punta del fumetto;

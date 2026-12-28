@@ -144,7 +144,7 @@ const LOCAL = {
     const targets = args.filter(a => !a.startsWith('-'));
     if (targets.length !== 1 || flags.some(f => !['-sn', '-sV'].includes(f))) return fail(g, out, msg('form', { form: FORMS.nmap }, 'err'));
     const [target] = targets;
-    out.lines.push(raw('Starting Nmap (simulated)'));
+    out.lines.push(raw('Starting Nmap'));
     if (flags.includes('-sn')) {
       if (target !== D.NETWORK) return fail(g, out, raw(`Nmap done: 0 hosts up`), msg('wrongNetwork', { network: D.NETWORK }, 'err'));
       for (const h of D.HOSTS) out.lines.push(raw(`Nmap scan report for ${h.name} (${h.ip})`), raw('Host is up.'));
@@ -250,7 +250,7 @@ const LOCAL = {
     const user = opt['-l'];
     const n = g.words.length;
     out.animate = true;
-    out.lines.push(raw('Hydra (simulated) - authorized training only'),
+    out.lines.push(raw('Hydra'),
       raw(`[DATA] ${n} login tries (l:1/p:${n}), ssh://${D.TARGET}:22`));
     let found = false;
     for (const [i, w] of g.words.entries()) {
@@ -279,7 +279,7 @@ function password(g, input, out) {
     g.pw = null;
     g.inside = true;
     g.found.password = true;
-    out.lines.push(raw(`Welcome to ${D.REMOTE_HOST} (simulated)`), raw('Last login: today from 10.0.0.42'), msg('loggedIn', {}, 'ok'));
+    out.lines.push(raw(`Welcome to ${D.REMOTE_HOST}`), raw('Last login: today from 10.0.0.42'), msg('loggedIn', {}, 'ok'));
     advance(g, out, S.read);
     return;
   }

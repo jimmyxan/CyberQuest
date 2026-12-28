@@ -1632,7 +1632,7 @@
     },
     {
      "id": 7,
-     "name": "Sally",
+     "name": "Michael",
      "type": "npc",
      "rotation": 0,
      "visible": true,
@@ -1645,12 +1645,12 @@
       {
        "name": "sprite",
        "type": "string",
-       "value": "npc_sally"
+       "value": "npc_michael"
       },
       {
        "name": "gender",
        "type": "string",
-       "value": "f"
+       "value": "m"
       },
       {
        "name": "story",
@@ -1665,7 +1665,7 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Ciao, sono Sally e mi occupo di Port22, la server farm del quartiere.|Uno dei nostri server ha una password debole: voglio sapere quanto resiste a un attacco.|Hai la mia autorizzazione scritta. Il terminale di addestramento e' sulla postazione davanti ai rack.|E' tutto simulato: nessun comando esce da questa stanza."
+       "value": "Ti manda Trevor? Bene, io sono Michael.|Il prossimo bersaglio \u00e8 Nebula Logistica. Sul suo server c'\u00e8 un file segreto, e io voglio leggerlo.|Lo protegge una password debole: trovala, entra e apri il file.|Usa la postazione davanti ai rack."
       }
      ]
     },

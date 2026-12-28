@@ -82,7 +82,6 @@ const ICON = {
   good: svg('<circle cx="12" cy="12" r="10.5" fill="#15803d"/><path d="m6.5 12.5 3.8 3.8L17.5 8.5" fill="none" stroke="#fff" stroke-width="2.8"/>'),
   bad: svg('<circle cx="12" cy="12" r="10.5" fill="#b91c1c"/><path d="m7.5 7.5 9 9m0-9-9 9" stroke="#fff" stroke-width="2.8"/>'),
   warn: svg('<path d="M12 2 23 21.5H1z" fill="#facc15" stroke="#713f12"/><path d="M12 9v6M12 17v2" stroke="#1f1300" stroke-width="2.6"/>'),
-  shield: svg('<path d="M12 1.5 21 5v6.5c0 5.5-4 9-9 11-5-2-9-5.5-9-11V5z" fill="#15803d" stroke="#052e16"/><path d="M12 1.5V22.5c-5-2-9-5.5-9-11V5z" fill="#22c55e"/><path d="m7.5 12 3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.4"/>'),
   bell: svg('<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z" fill="#fde68a" stroke="#1f2937" stroke-width="1.5"/><path d="M10 21h4" stroke="#1f2937" stroke-width="2"/>'),
 };
 const BUG = '<path d="M12 7V4M8 9 5 6M16 9l3-3M6 13H3M18 13h3M7 17l-3 3M17 17l3 3" stroke="#450a0a" stroke-width="2"/><ellipse cx="12" cy="13.5" rx="6" ry="6.5" fill="#ef4444" stroke="#450a0a" stroke-width="1.5"/><path d="M12 8v12M7 13h10" stroke="#450a0a" stroke-width="1.2"/>';
@@ -1051,7 +1050,7 @@ function start({ root, t, done, nick, finish, signal }) {
   const summary = () => {
     phase(0);
     show(el('div', { class: 'cover' }, el('div', { class: 'card intro' }, title(t.summaryTitle),
-      el('ol', { class: 'cards' }, t.summary.map((x, i) => el('li', {}, pic([ICON.net, ICON.warn, ICON.shield][i], 'ic'), el('p', {}, rich(x))))),
+      el('ol', { class: 'cards' }, t.summary.map((x, i) => el('li', {}, pic([ICON.net, ICON.warn, ICON.good][i], 'ic'), el('p', {}, rich(x))))),
       actions(btn(t.close, () => finish(true), 'main')))));
   };
 

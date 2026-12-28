@@ -70,7 +70,7 @@ I tempi dentro `story.js` sono istanti assoluti, gli stessi del video: spostare 
 - **Niente parti da giocare:** scelta di claudio (2026-12-27). Sostituisce i due livelli, il punteggio e la prova finale della versione precedente, che resta nella cronologia di Git.
 - **Disegno su `canvas`:** la guida dice "HTML, CSS e SVG". Il canvas serve per la grafica a pixel del video; non carica immagini.
 - **Font inclusi:** la guida vieta materiale dall'esterno. Sono dentro la cartella, come dati, con la loro licenza.
-- **Rispetto al video:** aggiunti la versione inglese, il riepilogo finale e la frase di Bruno. Tolti i pochi istanti di passaggio tra una scena e l'altra, coperti da una sfumatura; quando il ladro arriva alla bici, il passo si ferma con lui ancora in scena.
+- **Rispetto al video:** aggiunti la versione inglese, il riepilogo finale e la frase di chiusura. Tolti i pochi istanti di passaggio tra una scena e l'altra, coperti da una sfumatura; quando il ladro arriva alla bici, il passo si ferma con lui ancora in scena.
 - **"Riduci movimento":** di ogni passo si vede solo l'immagine finale, ferma.
 - **Lettori di schermo:** i sottotitoli sono anche testo nascosto (`.spoken`).
 

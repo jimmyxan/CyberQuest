@@ -10,22 +10,22 @@ export default {
     back: 'Indietro',
     skip: "Salta l'introduzione",
     begin: 'Apri la bacheca',
-    vera: 'Vera',
+    vera: 'Lucia',
     you: '{nick}',
     intro: [
       {
         title: 'Oltre il Varco',
         lines: [
-          { who: 'none', text: 'Il Varco ti ha lasciato in un futuro senza regole. Qui chi non sa attaccare resta ai margini, e nessuno risponde alle tue domande.' },
-          { who: 'none', text: "Una porta però si apre: la Cybernetics Clinic. L'insegna è quella di una clinica. Dentro, nessuno cura nessuno." },
+          { who: 'none', text: 'Il Varco ti ha lasciato in un futuro senza regole. Trevor ha la tua macchina del tempo: per riaverla devi lavorare per lui.' },
+          { who: 'none', text: "Il prossimo lavoro è alla Cybernetics Clinic. L'insegna è quella di una clinica. Dentro, nessuno cura nessuno." },
         ],
       },
       {
         title: 'Il patto',
         lines: [
-          { who: 'vera', text: 'Mi chiamo Vera. So cose sui programmi che si copiano da soli, quelli che cerchi tu. Ma io non regalo niente: prima dimostra che servi a qualcosa.' },
+          { who: 'vera', text: 'Io sono Lucia. Qui freghiamo le persone, e lo facciamo per posta. Trevor dice che impari in fretta: dimostralo.' },
           { who: 'you', text: 'E se rifiuto?' },
-          { who: 'vera', text: 'La porta è dietro di te. Le risposte restano qui.' },
+          { who: 'vera', text: 'La porta è dietro di te. La tua macchina del tempo resta qui.' },
         ],
       },
       {
@@ -74,7 +74,7 @@ export default {
       warn: 'Indirizzo falso',
       user: 'Utente',
       pass: 'Password',
-      sent: 'Dati inviati a: Vera',
+      sent: 'Dati inviati a: Lucia',
       next: 'Come poteva salvarsi?',
     },
     lesson: {
@@ -86,7 +86,7 @@ export default {
     end: {
       title: 'Lavoro concluso',
       lines: [
-        { who: 'vera', text: 'Hai mantenuto la tua parte. Avrai le tue informazioni. Ora sai cosa guardare quando la mail arriva a te.' },
+        { who: 'vera', text: 'Hai fatto la tua parte, e Trevor lo saprà. Ora sai cosa guardare quando la mail arriva a te.' },
         { who: 'you', text: "Dietro ogni mail c'è una persona. Questo nel rapporto al laboratorio lo scrivo per primo." },
       ],
       recap: [
@@ -106,22 +106,22 @@ export default {
     back: 'Back',
     skip: 'Skip the introduction',
     begin: 'Open the board',
-    vera: 'Vera',
+    vera: 'Lucia',
     you: '{nick}',
     intro: [
       {
         title: 'Beyond the Gate',
         lines: [
-          { who: 'none', text: 'The Gate has left you in a future without rules. Here, those who cannot attack are pushed aside, and nobody answers your questions.' },
-          { who: 'none', text: 'One door does open: the Cybernetics Clinic. The sign says clinic. Inside, nobody is healing anybody.' },
+          { who: 'none', text: 'The Gate has left you in a future without rules. Trevor has your time machine: to get it back you must work for him.' },
+          { who: 'none', text: 'The next job is at the Cybernetics Clinic. The sign says clinic. Inside, nobody is healing anybody.' },
         ],
       },
       {
         title: 'The deal',
         lines: [
-          { who: 'vera', text: 'My name is Vera. I know things about programs that copy themselves, the ones you are looking for. But I give nothing away: first prove you are useful.' },
+          { who: 'vera', text: 'I am Lucia. We con people here, and we do it by email. Trevor says you learn fast: prove it.' },
           { who: 'you', text: 'And if I refuse?' },
-          { who: 'vera', text: 'The door is behind you. The answers stay here.' },
+          { who: 'vera', text: 'The door is behind you. Your time machine stays here.' },
         ],
       },
       {
@@ -170,7 +170,7 @@ export default {
       warn: 'Fake address',
       user: 'User',
       pass: 'Password',
-      sent: 'Data sent to: Vera',
+      sent: 'Data sent to: Lucia',
       next: 'What could have saved them?',
     },
     lesson: {
@@ -182,7 +182,7 @@ export default {
     end: {
       title: 'Job done',
       lines: [
-        { who: 'vera', text: 'You kept your side of the deal. You will get your information. Now you know what to look for when the email comes to you.' },
+        { who: 'vera', text: 'You did your part, and Trevor will hear about it. Now you know what to look for when the email comes to you.' },
         { who: 'you', text: 'There is a person behind every email. That goes first in my report to the lab.' },
       ],
       recap: [

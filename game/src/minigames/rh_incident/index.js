@@ -222,7 +222,7 @@ function start({ root, t, done, nick, finish, signal, timer }) {
 
   function renderGuide() {
     const st = STEPS[S.step], tx = t.steps[S.step], hadFocus = guide.contains(document.activeElement);
-    let h = `<div class="who"><div class="face" aria-hidden="true">A</div><div><b>${esc(t.ada.name)}</b><small>${esc(t.ada.role)}</small></div>
+    let h = `<div class="who"><div class="face" aria-hidden="true">P</div><div><b>${esc(t.ada.name)}</b><small>${esc(t.ada.role)}</small></div>
       <button type="button" class="gclose" data-a="guide-close" aria-label="${esc(t.guideClose)}">✕</button></div>`;
     h += '<ol class="steps">' + t.steps.map((s, i) => {
       const ok = S.phase === 'report' || i < S.step || (i === S.step && S.phase === 'after'), now = i === S.step && inStep();
@@ -299,7 +299,7 @@ function start({ root, t, done, nick, finish, signal, timer }) {
   function win(html) {
     back = document.activeElement;
     dlg.innerHTML = html; dlg.hidden = false;
-    (dlg.querySelector('button.main') ?? dlg.querySelector('button'))?.focus();
+    (dlg.querySelector('button.main') ?? dlg.querySelector('button'))?.focus({ preventScroll: true });
   }
   function closeWin() {
     dlg.hidden = true; dlg.innerHTML = '';
@@ -438,5 +438,5 @@ function start({ root, t, done, nick, finish, signal, timer }) {
   tutorial(0);
   render();
   app.focus();
-  dlg.querySelector('button.main')?.focus();
+  dlg.querySelector('button.main')?.focus({ preventScroll: true });
 }

@@ -1,4 +1,4 @@
-# Manuale: sfide di phishing di Mirtilla (`ph_whitehat`, `ph_redhat`)
+# Manuale: sfide di phishing di Mirtilla e del Capitano Ghost (`ph_whitehat`, `ph_redhat`)
 
 - **Autore:** Claude Code (sessione di valx)
 - **Stato:** giocabile (tutte le prove nel browser passate; manca la prova su uno smartphone vero)
@@ -6,10 +6,10 @@
 - **Specifica:** `docs/phishing_mirtilla.md` (parte da `docs/whitehat_attivita.md` §5)
 
 ## 1. In breve
-Il giocatore aiuta Mirtilla a capire quali messaggi della sua posta sono phishing, segnando gli indizi e controllando link e allegati. Un modulo solo per due attività, a White Hat (1 messaggio) e a Red Hat (2 messaggi). A White Hat il messaggio è phishing; a Red Hat uno è phishing e uno è legittimo.
+Il giocatore aiuta Mirtilla (White Hat) e il Capitano Ghost (Red Hat) a capire quali messaggi della loro posta sono phishing, segnando gli indizi e controllando link e allegati. Un modulo solo per due attività, a White Hat (1 messaggio) e a Red Hat (2 messaggi). A White Hat il messaggio è phishing; a Red Hat uno è del nemico (phishing) e uno degli alleati (legittimo).
 
 ## 2. Come si gioca
-1. Una schermata di istruzioni (*Segna, Controlla, Giudica*), poi la posta: elenco a sinistra, messaggio al centro, Mirtilla e giudizio a destra.
+1. Una schermata di istruzioni (*Segna, Controlla, Giudica*), poi la posta: elenco a sinistra, messaggio al centro, chi chiede aiuto e giudizio a destra.
 2. Si vince giudicando bene tutti i messaggi. Il phishing richiede almeno 3 indizi diversi e al massimo 1 parte normale segnata.
 3. Chi sbaglia legge perché e riprova; dal secondo errore sullo stesso messaggio c'è un suggerimento.
 
@@ -17,7 +17,7 @@ Il giocatore aiuta Mirtilla a capire quali messaggi della sua posta sono phishin
 | Villaggio | Messaggio | Giudizio | Indizi |
 |---|---|---|---|
 | White Hat | URGENTE: verifica il tuo account | phishing | indirizzo, oggetto o frase «entro 24 ore», saluto, link, allegato |
-| Red Hat | Re: Fattura 2291 | phishing | indirizzo, nuovo IBAN, «entro oggi», centralino, Rispondi a, Verifica mittente |
+| Red Hat | Re: Convoglio 2291 | phishing | indirizzo, nuove coordinate, «entro oggi», radio in manutenzione, Rispondi a, Verifica mittente |
 | | Nuovo accesso al tuo account | affidabile | |
 
 ## 3. Com'è fatta
@@ -26,7 +26,7 @@ Il giocatore aiuta Mirtilla a capire quali messaggi della sua posta sono phishin
 | `index.js` | `play({ lang, village })`, aiuti comuni, `tutorial`, `open(i)` (disegna elenco, messaggio e colonna destra), `part` (parte che si può segnare), `askSide`, `resultSide` |
 | `logic.js` | `parts`, `cluesOf`, `evaluate`, `passed`, `hintFor`, `MIN_CLUES`, `MAX_WRONG` |
 | `mails.js` | i messaggi per villaggio, ogni testo come `[italiano, inglese]` |
-| `texts.js` | testi dell'interfaccia e suggerimenti IT/EN |
+| `texts.js` | testi dell'interfaccia e suggerimenti IT/EN; `owner`: di chi è la posta, per villaggio (titolo, nome, iniziale, indirizzo) |
 | `style.css` | base comune + programma di posta |
 | `logic.test.js` | test di regole e contenuti |
 
@@ -65,7 +65,7 @@ Un messaggio con almeno un indizio è phishing, senza indizi è legittimo: non c
 - Si segnano le frasi toccandole, invece di trascinare il mouse: funziona anche al tocco e da tastiera. La destinazione dei link sta in una barra in basso, come nei browser.
 - Anche le parti innocue si possono segnare: se fossero cliccabili solo gli indizi, la soluzione si vedrebbe.
 - Nessun *Più tardi*: se non le parli Mirtilla ti segue, se esci dalla sfida ti aspetta.
-- Dal 2026-12-28 solo White Hat (una email di phishing) e Red Hat (una di phishing e una legittima), scelta di valx. Le voci dell'Enciclopedia delle due sfide tolte restano nei testi, per i salvataggi che le hanno già.
+- Dal 2026-12-28 solo White Hat (una email di phishing) e Red Hat (una di phishing e una legittima), scelta di valx. A Red Hat la posta è del Capitano Ghost, in ambientazione militare (sceneggiatura, stessa data). Le voci dell'Enciclopedia delle due sfide tolte restano nei testi, per i salvataggi che le hanno già.
 - Una sola schermata di istruzioni, quindi niente da saltare.
 
 ## 9. Verifiche

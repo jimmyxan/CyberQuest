@@ -1909,7 +1909,7 @@
     },
     {
      "id": 7,
-     "name": "Sindaco Ferrante",
+     "name": "Tommy Miller",
      "type": "npc",
      "rotation": 0,
      "visible": true,
@@ -1932,7 +1932,7 @@
       {
        "name": "lines",
        "type": "string",
-       "value": "Benvenuto a casa mia. Sono Giulio Ferrante, il sindaco\u2026 di quello che resta.|Un clic su una mail falsa, e i dati di tutto il villaggio sono finiti sotto chiave. Chiedono un riscatto.|Non voglio pagare. Siediti al mio computer e aiutami a riprenderli."
+       "value": "Benvenuto a casa mia. Sono Tommy Miller, il sindaco\u2026 di quello che resta.|Un clic su una mail falsa, e i dati di tutto il villaggio sono finiti sotto chiave. Chiedono un riscatto.|Non voglio pagare. Siediti al mio computer e aiutami a riprenderli."
       },
       {
        "name": "story",

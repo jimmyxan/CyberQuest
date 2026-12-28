@@ -332,14 +332,6 @@
 #mg-mg_worm .feedback { display: grid; gap: 10px; justify-items: start; }
 #mg-mg_worm .feedback:empty { display: none; }
 
-/* ----- conclusione ----- */
-#mg-mg_worm .medal { display: grid; justify-items: center; gap: 8px; text-align: center; }
-#mg-mg_worm .medal svg { width: 90px; height: auto; filter: drop-shadow(0 0 10px rgba(155, 225, 93, .35)); }
-#mg-mg_worm .ribbon { fill: #4f8f2f; }
-#mg-mg_worm .disc { fill: #eab308; stroke: #a16207; stroke-width: 2; }
-#mg-mg_worm .disc-in { fill: #facc15; }
-#mg-mg_worm .shield { fill: #38bdf8; stroke: #075985; stroke-width: 2.5; stroke-linejoin: round; }
-
 /* ----- computer: la simulazione e il risultato stanno nello schermo, senza scorrere (guida §3) ----- */
 @media (min-height: 500px) and (min-width: 900px) {
   /* titolo e spiegazione del livello sulla stessa riga, schema e pannello più larghi */

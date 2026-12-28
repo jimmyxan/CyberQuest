@@ -76,7 +76,7 @@ export default {
       online: 'Rimetti online e togli la manutenzione',
     },
 
-    ada: { name: 'Ada', role: 'analista Red Hat' },
+    ada: { name: 'Price', role: 'Capitano Red Hat' },
     guideTut: 'Leggi le istruzioni: il tempo sta già scorrendo.',
     guideReport: 'Incidente chiuso: leggi il rapporto.',
     stepOf: 'Passo {i} di {n} · {title}',
@@ -182,7 +182,7 @@ export default {
       of: 'Istruzioni {i} di 2', skip: 'Salta', back: 'Indietro', next: 'Avanti', start: 'Inizia',
       pages: [
         { title: 'Allarme!',
-          body: '<p>{nick}, sono Ada. Il server <b>web-07</b> di <b>Hostaria Srl</b>, che ospita il negozio online di un cliente, sta mandando dati a un indirizzo sconosciuto.</p><p>La risposta a un incidente ha 4 fasi:</p><ol class="phases"><li><b>Proteggi</b>: salva le prove e metti al sicuro i clienti.</li><li><b>Individua</b> l\'intruso.</li><li><b>Isola</b> il server.</li><li><b>Ricostruisci</b> da zero (re-rolling).</li></ol>' },
+          body: '<p>{nick}, qui Price. Il server <b>web-07</b> di <b>Hostaria Srl</b>, che ospita il negozio online di un cliente, sta mandando dati a un indirizzo sconosciuto.</p><p>La risposta a un incidente ha 4 fasi:</p><ol class="phases"><li><b>Proteggi</b>: salva le prove e metti al sicuro i clienti.</li><li><b>Individua</b> l\'intruso.</li><li><b>Isola</b> il server.</li><li><b>Ricostruisci</b> da zero (re-rolling).</li></ol>' },
         { title: 'La console Bastione',
           body: '<p>Le schede <b>Server</b>, <b>Terminale</b>, <b>Rete</b> e <b>Ripristino</b> si sbloccano una alla volta. Nel terminale non si scrive: premi i comandi e tocca le righe sospette.</p><p>Il countdown non si ferma. Ogni scelta sbagliata costa <b>15 secondi</b>, i suggerimenti sono gratis. Se il tempo finisce puoi continuare, ma il danno cresce.</p>' },
       ],
@@ -263,7 +263,7 @@ export default {
       online: 'Go back online and remove maintenance',
     },
 
-    ada: { name: 'Ada', role: 'Red Hat analyst' },
+    ada: { name: 'Price', role: 'Red Hat captain' },
     guideTut: 'Read the instructions: time is already running.',
     guideReport: 'Incident closed: read the report.',
     stepOf: 'Step {i} of {n} · {title}',
@@ -369,7 +369,7 @@ export default {
       of: 'Instructions {i} of 2', skip: 'Skip', back: 'Back', next: 'Next', start: 'Start',
       pages: [
         { title: 'Alarm!',
-          body: '<p>{nick}, I am Ada. Server <b>web-07</b> of <b>Hostaria Srl</b>, which hosts a customer’s online shop, is sending data to an unknown address.</p><p>Incident response has 4 phases:</p><ol class="phases"><li><b>Protect</b>: save the evidence and keep customers safe.</li><li><b>Identify</b> the intruder.</li><li><b>Isolate</b> the server.</li><li><b>Rebuild</b> from scratch (re-rolling).</li></ol>' },
+          body: '<p>{nick}, Price here. Server <b>web-07</b> of <b>Hostaria Srl</b>, which hosts a customer’s online shop, is sending data to an unknown address.</p><p>Incident response has 4 phases:</p><ol class="phases"><li><b>Protect</b>: save the evidence and keep customers safe.</li><li><b>Identify</b> the intruder.</li><li><b>Isolate</b> the server.</li><li><b>Rebuild</b> from scratch (re-rolling).</li></ol>' },
         { title: 'The Bastion console',
           body: '<p>The <b>Server</b>, <b>Terminal</b>, <b>Network</b> and <b>Recovery</b> tabs unlock one at a time. You do not type in the terminal: press the commands and tap the suspicious rows.</p><p>The countdown never stops. Every wrong choice costs <b>15 seconds</b>, hints are free. If time runs out you can carry on, but the damage grows.</p>' },
       ],
