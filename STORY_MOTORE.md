@@ -501,7 +501,7 @@ Stato del motore all'inizio del diario.
 - **File:** `src/logic/story.js`, `src/scenes/story.js`, `src/ui/varco.js`, `tests/story.test.js`, `docs/storia.md`, `tools/varco_art.py`, `tools/gen_story_interiors.py` (nuovi); tre interni nuovi; le quattro mappe dei villaggi; `WorldScene.js`, `tutorial.js`, `mirtilla.js`, `minimap.js`, `dialog.js`, `quest.js`, `progress.js`, `save.js` (campo `story`), testi, manuali.
 - **Corretto:** rientrando in un edificio mentre la porta si chiudeva il gioco si bloccava (`doors.js`).
 - **Controlli:** `npm test` 385 su 385, `check_map.py` senza errori. Playwright: storia intera dalla casa a FINE e ritorno, porte, cancello, Ghost, worm all'ingresso; touch e inglese a 844 × 390.
-- **Aperto:** personaggi nuovi da mettere nella cartella condivisa (`assets/characters/`); disegno del Varco da approvare (§7.3).
+- **Aperto:** disegno del Varco da approvare (§7.3). I 32 file dei personaggi nuovi sono su GitHub, come eccezione uguale agli altri (PR #53); vanno anche nella cartella condivisa.
 
 ## 2026-12-28 – Telefono: via l'app Notifiche, icone quadrate
 - **Cosa:** tolta l'app Notifiche. Un banner apre l'Enciclopedia sulla voce nuova o, per i messaggi della storia e l'allarme, sul capitolo del villaggio. Eccezioni: 2FA e altre attività avviate da una notifica, messaggio di Ada nel tutorial. App in griglia, con icona quadrata colorata e nome sotto. Un banner arrivato con una finestra aperta aspetta che si chiuda prima di sparire. Il numero sull'icona del telefono conta solo le voci da leggere.
