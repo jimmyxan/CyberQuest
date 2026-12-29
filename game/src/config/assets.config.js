@@ -79,6 +79,24 @@ export const ASSETS = {
   osint_post_selfie: OS + 'post_selfie.jpg',
   osint_post_s_music: OS + 'storia_musica.jpg',
   osint_post_band: OS + 'storia_musica.jpg',             // stessa serata, stessa foto
+  osint_avatar_aunt: OS + 'avatar_aunt.jpg',
+  osint_avatar_cat: OS + 'avatar_cat.jpg',
+  osint_avatar_clay: OS + 'avatar_clay.jpg',
+  osint_avatar_prof: OS + 'avatar_prof.jpg',
+  osint_avatar_run: OS + 'avatar_run.jpg',
+  osint_avatar_vinyl: OS + 'avatar_vinyl.jpg',
+  osint_post_skate: OS + 'post_skate.jpg',
+  osint_post_coffee: OS + 'post_coffee.jpg',
+  osint_post_tables: OS + 'post_tables.jpg',
+  osint_post_meow: OS + 'post_gatto.jpg',
+  osint_post_s_cat: OS + 'post_gatto.jpg',
+  osint_post_morning: OS + 'post_buongiorno.jpg',
+  osint_post_s_aunt: OS + 'post_buongiorno.jpg',
+  osint_post_ad: OS + 'post_premio.jpg',
+  osint_post_crooked: OS + 'post_tazza.jpg',
+  osint_post_sunset: OS + 'post_tramonto.jpg',
+  osint_post_s_crowd: OS + 'storia_tavolini.jpg',
+  osint_post_s_sign: OS + 'storia_insegna.jpg',
   wallpaper_adware: '../assets/wallpapers/bliss.jpg',     // sfondo del desktop in mg_adware e mg_ransomware
 };
 

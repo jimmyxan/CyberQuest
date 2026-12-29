@@ -2,16 +2,10 @@
 
 Un prompt per ogni file. Sono in inglese perché i generatori lo capiscono meglio. **Bastano le 8 del primo gruppo, da aggiungere tutte insieme** (con alcune vere e altre disegnate i confronti non tornano): tutto quello che manca resta disegnato.
 
-## Stato (2026-12-26)
-Già nel gioco: tutti gli indispensabili, il video e i numeri 10, 11, 13–19, 21, 24, 27, 28, 29. `avatar_sosia1`, `avatar_leo` e `avatar_marti` sono ritagliati da `post_old` e `post_selfie`; `post_band` (20) riusa `storia_musica`.
+## Stato (2026-12-29)
+Nel gioco ci sono tutte le foto dell'elenco e il video. `avatar_sosia1`, `avatar_leo` e `avatar_marti` sono ritagliati da `post_old` e `post_selfie`; `post_band` (20) riusa `storia_musica`; gatto e buongiorno valgono anche per le storie.
 
-**Mancano, in ordine di utilità:**
-1. profilo del ragazzo: 12 `post_skate`;
-2. seguiti di Giada: 30 `avatar_aunt`, 31 `avatar_run`, 32 `avatar_prof`, 33 `avatar_clay`, 34 `avatar_vinyl`, 35 `avatar_cat`;
-3. home e Cerca: 36 `post_gatto`, 37 `post_buongiorno`, 38 `post_premio`, 39 `post_tazza`, 40 `post_tramonto`;
-4. bar: 22 `post_coffee`, 23 `post_tables`, 25 `storia_tavolini`, 26 `storia_insegna`.
-
-Si mettono in `foto_OSINT/` (jpg, jpeg o png, con quel nome), poi `python3 tools/gen_osint_photos.py` le riduce e si aggiungono ad `ASSETS`.
+Per cambiarne una: si mette in `foto_OSINT/` (jpg, jpeg o png, con quel nome), poi `python3 tools/gen_osint_photos.py` la riduce; quelle senza originale restano come sono. Una foto nuova va aggiunta ad `ASSETS`.
 
 ## Come usarli
 1. Genera per primo il **ritratto di riferimento** e allegalo a ogni prompt con «Allega: ragazzo». Senza riferimento il volto cambia da una foto all'altra e l'indagine non funziona.
