@@ -377,7 +377,6 @@ Stato del motore all'inizio del diario.
 
 **Da rifinire**
 - [ ] #TODO Prova su uno smartphone vero.
-- [ ] #TODO `rh_osint`: le foto che mancano (elenco in cima a `docs/prompt_immagini_osint.md`); poi `python3 tools/gen_osint_photos.py`.
 
 ## 2026-12-14 – Atlante di Malware Groove su GitHub (PR #10, da unire)
 - **Cosa:** caricato `assets/tilesets/malwaregroove_props.png`, mancante dopo la #5. Solo l'atlante: le modifiche locali alla mappa (strada a ovest, laghetto, `viewHeight`) restano non su GitHub.
@@ -528,3 +527,10 @@ Stato del motore all'inizio del diario.
 - **Causa corretta:** il `.gitignore` nascondeva personaggi, oggetti, foto e sfondi, quindi un asset nuovo poteva restare fuori senza avvisi. Ora Git li propone, e `npm test` fallisce se un asset usato non è in Git o se ce n'è uno di troppo.
 - **File:** `.gitignore`, `tools/gen_characters.py`, `tests/assets.test.js`, CLAUDE.md (§2.2, §3, §5, §6.1, §8.1, §9, §10, §11), README.md.
 - **Aperto:** togliere i 19 file mai usati; le licenze dei pack vanno verificate (CLAUDE.md §11).
+
+## 2026-12-29 – `rh_osint`: nome doppio e foto facoltative
+- **Cosa:** all'accettazione dell'ospedale di Red Hat ora c'è il «Sergente Elvio» (era «Sergente Dario», come il ragazzo dell'indagine). Cambia solo `label`: il nome dell'oggetto, che è la chiave nei salvataggi, resta `Dario`. `gen_osint_photos.py` salta le foto di cui manca l'originale: si possono aggiungere foto nuove senza avere tutta `foto_OSINT/`.
+- **File:** `maps/house_rh_hospital.*`, `tools/gen_osint_photos.py`, `MANUALE.md` di `rh_osint`.
+- **Foto:** aggiunte le 16 facoltative, generate da Alessandro con Gemini: skateboard, sei seguiti di Giada, post della home, bar. I file ridotti sono in `assets/osint/`; in `assets.config.js` 18 chiavi, perché gatto e buongiorno valgono anche per le storie. Restano disegnati il 67, la corsa di Bea, il disco e due avatar, come previsto.
+- **Layout** (`style.css`, PR #58 con le correzioni di valx): su smartphone la guida di Price sta accanto al telefono (metà e metà) e si chiude toccando il telefono; il campo del nome nel rapporto non si taglia più. **Il testo resta grande come prima** (16–22 px): la PR lo portava a 12–13 px su smartphone e 15–18 su PC. Con la guida aperta il contenuto del telefono va in una colonna, *Suggerimento* e *Avanti* restano sempre visibili; identikit su due colonne; nell'elenco dei seguiti, su smartphone, niente *Segui*, così i nomi utente si leggono interi.
+- **Controlli:** indagine intera nel browser fino al salvataggio a 1280 × 720 e 1536 × 730, e in touch a 810 × 330 e 667 × 331, in italiano e in inglese; con l'allarme acceso: chat con Ada, uscita e riavvio. Manca lo smartphone vero.
