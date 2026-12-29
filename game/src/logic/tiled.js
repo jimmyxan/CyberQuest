@@ -69,3 +69,8 @@ export function mapTexts(mapData) {
   }
   return [...out];
 }
+
+// Tile di una pianta (`breakable`), come rettangoli { layer, y, h }, in tile. Di un albero sono sue la chioma in `above` e la base, l'ultima
+// riga, in `decor` (CLAUDE.md §8.2): il resto del rettangolo è di ciò che gli sta dietro o davanti. Un cespuglio è di una tile sola.
+export const plantParts = ({ layers, ty, th }) => layers.split(',').map(s => s.trim())
+  .map(layer => (th === 1 ? { layer, y: ty, h: 1 } : layer === 'above' ? { layer, y: ty, h: th - 1 } : { layer, y: ty + th - 1, h: 1 }));

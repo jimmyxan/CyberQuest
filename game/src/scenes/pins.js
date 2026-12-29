@@ -7,6 +7,7 @@ import { LAYER_DEPTH, REACH } from '../config/game.config.js';
 import { activityMarkers } from '../logic/minimap.js';
 import { isBriefed } from '../logic/story.js';
 import { storyMarker } from './story.js';
+import { tooEarly } from '../ui/alarm.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const BOB = 6, BOB_MS = 1500;                        // px e durata di un'oscillazione (RNF-9.1)
@@ -39,7 +40,7 @@ export class Pins {
     const briefed = isBriefed(ctx.save, scene.village);
     for (const p of this.list) {
       const a = p.at.reduce((m, n) => (far(n) < far(m) ? n : m));
-      p.img.setPosition(a.x, a.y - up).setVisible(briefed && !ctx.save.act[p.id] && p.id !== hidden);
+      p.img.setPosition(a.x, a.y - up).setVisible(briefed && !ctx.save.act[p.id] && !tooEarly(p.id) && p.id !== hidden);
     }
     const g = scene.mirtilla?.marker() ?? storyMarker();
     this.guest.setVisible(!!g && Math.hypot(g.x - player.x, g.y - player.y) > REACH);

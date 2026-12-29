@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>CyberQuest</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   :root {
     --bg: #0b1020; --panel: #121a2e; --panel-2: #1b2540; --line: #33415f;
@@ -12,7 +17,11 @@
     /* altezza della banda nera sotto il gioco (16:9, Scale.FIT): i riquadri in basso stanno dentro l'area di gioco */
     --band: max(0px, (100dvh - 100vw * 9 / 16) / 2);
     --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    /* iPhone in orizzontale lascia lo stesso margine a destra e a sinistra: dal lato senza fotocamera (ui/screen.js) ne bastano 16 px */
+    --safe-l: env(safe-area-inset-left); --safe-r: env(safe-area-inset-right);
   }
+  .notch-left { --safe-r: min(16px, env(safe-area-inset-right)); }
+  .notch-right { --safe-l: min(16px, env(safe-area-inset-left)); }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #000; color: var(--text); font: 16px/1.4 var(--font);
                overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -20,6 +29,7 @@
   button { font: inherit; color: inherit; cursor: pointer; }
   button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   #game { position: fixed; inset: 0; }
+  body.touch { --band: 0px; }       /* in touch la visuale riempie lo schermo (WorldScene.fitView) */
   /* ---------- angolo in alto a sinistra: minimappa e legenda ----------
      --mm = larghezza della minimappa: in % dello schermo, con minimo e massimo, secondo la scelta nelle impostazioni. */
   #corner { --mm: clamp(150px, 36vmin, 400px); position: fixed; top: 8px; left: max(8px, env(safe-area-inset-left)); z-index: 10;
@@ -109,7 +119,7 @@
   body[data-tour="mapdone"] .wm-tour[data-for="mapdone"] { display: block; }
 
   /* ---------- icona del telefono ---------- */
-  #phone-btn { position: fixed; top: 12px; right: 12px; z-index: 15; width: 56px; height: 56px; border-radius: 2px;
+  #phone-btn { position: fixed; top: 12px; right: max(12px, env(safe-area-inset-right)); z-index: 15; width: 56px; height: 56px; border-radius: 2px;
                color: #8bf5a6; background: #2a2e34; border: 3px solid #07090b; display: grid; place-items: center;
                box-shadow: inset 3px 3px 0 #474d57, inset -3px -3px 0 #121418, 3px 3px 0 rgba(0,0,0,.45); }
   #phone-btn svg { width: 48px; height: 48px; }
@@ -123,7 +133,7 @@
 
   /* ---------- banner delle notifiche (stile del telefono) ---------- */
   /* Dimensione legata allo schermo (vh/vw) con minimo e massimo; dentro tutto è in em. */
-  #banners { position: fixed; top: 80px; right: 12px; z-index: 30; display: grid; gap: .5em;
+  #banners { position: fixed; top: 80px; right: max(12px, env(safe-area-inset-right)); z-index: 30; display: grid; gap: .5em;
              font: clamp(16px, min(2.4vh, 1.4vw), 21px)/1.35 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
              width: clamp(320px, 22em, min(50vw, 480px)); }
   .nbanner { display: flex; align-items: center; gap: .7em; width: 100%; min-height: max(48px, 3.2em); padding: .5em .7em;
@@ -228,7 +238,7 @@
   /* ---------- telefono: dispositivo "rugged" in stile pixel ----------
      Altezza in % dello schermo, tra un minimo (smartphone in orizzontale) e un massimo; larghezza in proporzione,
      anche lei con minimo e massimo. Dentro, tutto è in em e scala col font. */
-  #phone { --ph-h: clamp(360px, 84vh, 880px);
+  #phone { --ph-h: clamp(min(360px, 100dvh), 84dvh, 880px);
            --case: #2a2e34; --case-hi: #474d57; --case-lo: #121418; --ink: #07090b;
            --scr: #0a130e; --scr-line: #1f3a2a; --scr-text: #d6f5df; --scr-muted: #93b9a0; --ph-accent: #8bf5a6;
            position: fixed; left: 50%; bottom: 0; z-index: 25;
@@ -346,6 +356,7 @@
   .skin[aria-pressed="true"] { border: 3px solid var(--accent); }
   /* ---------- schermata iniziale: il villaggio White Hat che scorre dietro al titolo ---------- */
   #start { position: fixed; inset: 0; z-index: 40; overflow: hidden; display: grid; place-items: center;
+           padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);       /* il titolo non finisce sotto la fotocamera */
            background: radial-gradient(ellipse at 50% 30%, #16324a, #070b14 70%);       /* se la mappa non si carica */
            transition: opacity .6s; }
   #start.out { opacity: 0; }
@@ -394,7 +405,7 @@
   @keyframes st-in { from { transform: translateX(36px); opacity: 0; } }
   @keyframes st-out { to { transform: translateX(-36px); opacity: 0; } }
   @media (max-height: 450px) {
-    #start .st-stage { grid-template-columns: auto minmax(0, 1fr); width: min(900px, 96vw); align-items: center; overflow-y: auto; overflow-x: hidden; }
+    #start .st-stage { grid-template-columns: auto minmax(0, 1fr); width: min(900px, 96%); align-items: center; overflow-y: auto; overflow-x: hidden; }
     #start .st-title { font-size: clamp(32px, 6vw, 64px); }
     #start .st-tagline { width: min-content; min-width: 100%; }
     #start .st-btn { padding: 0 10px; }
@@ -414,39 +425,80 @@
   .wm-legend { gap: 4px 20px; justify-content: center; flex-wrap: wrap; font-size: 14px; }
   .wm-legend svg { width: 18px; height: 18px; vertical-align: -4px; margin-right: 6px; }
 
-  /* in verticale su smartphone: invito a ruotare */
-  #rotate { display: none; position: fixed; inset: 0; z-index: 100; background: var(--bg); place-items: center;
-            text-align: center; padding: 24px; font-size: 20px; }
+  /* schermi bassi: la mappa prende tutto lo schermo; titolo, pulsanti e legenda le galleggiano sopra, ai lati */
+  @media (max-height: 500px) {
+    #worldmap { padding: 0; }
+    .wm-head { position: absolute; top: 8px; right: max(8px, env(safe-area-inset-right)); flex-direction: column; padding: 0; background: none; }
+    .wm-head button { background: rgba(27,37,64,.9); }
+    .wm-close { order: -1; }
+    .wm-title { position: fixed; top: 8px; left: max(8px, env(safe-area-inset-left)); padding: 4px 12px; font-size: 17px; border-radius: 8px; background: rgba(18,26,46,.85); }
+    .wm-legend { position: absolute; bottom: 8px; left: max(8px, env(safe-area-inset-left)); flex-direction: column; align-items: flex-start; gap: 3px;
+                 padding: 6px 10px; border-radius: 8px; background: rgba(18,26,46,.85); pointer-events: none; }
+    .wm-tour { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 56vw; padding: 6px 12px; font-size: 16px; border-radius: 8px; }
+  }
+
+  /* ---------- smartphone e tablet: in orizzontale e a schermo intero (ui/screen.js) ----------
+     data-need = both, turn, full; data-how = button (pulsante) o home (iPhone: dalla schermata Home). */
+  #gate { position: fixed; inset: 0; z-index: 100; display: flex; align-items: safe center; justify-content: safe center; gap: 12px 28px; overflow-y: auto; touch-action: pan-y;
+          padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+          background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 50% 40%, #16324a, #070b14 75%); }
+  #gate canvas { flex: none; width: min(40vw, 90dvh, 432px); aspect-ratio: 72 / 56; image-rendering: pixelated; }
+  #gate .g-body { display: grid; gap: 10px; max-width: 460px; }
+  #gate h2 { margin: 0; font: 700 22px/1.2 ui-monospace, Menlo, Consolas, monospace; color: #8bf5a6; text-shadow: 2px 2px 0 #07090b; }
+  #gate p { margin: 0; font-size: 17px; line-height: 1.35; }
+  #gate ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 17px; line-height: 1.25; }
+  #gate li { display: flex; align-items: center; gap: 12px; }
+  #gate .ic { flex: none; width: 40px; height: 40px; padding: 5px; color: #8bf5a6; background: #12211a; border: 2px solid #07090b; box-shadow: inset 2px 2px 0 #24402f; }
+  #gate .ic svg { display: block; width: 100%; height: 100%; }
+  #gate .g-go { min-height: 56px; padding: 0 18px; font: 700 19px ui-monospace, Menlo, Consolas, monospace; color: #062010; background: #8bf5a6; border: 2px solid #07090b; border-radius: 2px; box-shadow: inset 2px 2px 0 #c9ffd6, 4px 4px 0 rgba(0,0,0,.45); }
+  #gate .g-skip { justify-self: start; min-height: 44px; padding: 0 4px; font-size: 16px; color: var(--muted); text-decoration: underline; background: none; border: 0; }
+  #gate .g-new { color: #fde68a; font-size: 16px; }
+  #gate[data-need="turn"] :is(ol, .g-home, .g-go, .g-skip, .g-new), #gate[data-how="button"] :is(ol, .g-home, .g-new), #gate[data-how="home"] :is(.g-go, .g-text) { display: none; }
+  @media (max-height: 360px) {       /* iPhone in orizzontale con le barre di Safari */
+    #gate { padding-block: 6px; }
+    #gate canvas { width: min(30vw, 80dvh); }
+    #gate .g-body { gap: 5px; max-width: 540px; }
+    #gate h2 { font-size: 19px; }
+    #gate p, #gate ol, #gate .g-new { font-size: 16px; line-height: 1.2; }
+    #gate ol { gap: 4px; }
+    #gate .ic { width: 32px; height: 32px; padding: 3px; }
+  }
+  @media (orientation: portrait) {
+    #gate { flex-direction: column; }
+    #gate canvas { width: min(84vw, 432px); }
+  }
   /* schermi bassi (smartphone in orizzontale): dialogo e avvisi grandi ma senza coprire la scena */
   @media (max-height: 500px) {
     #dialog { min-height: 0; padding: 10px 14px; gap: 12px; }
     #dialog .face { width: 64px; height: 64px; }
-    #dialog .name { font-size: 17px; margin-bottom: 2px; }
-    #dialog .text { font-size: 18px; line-height: 1.35; }
-    #hint, .toast { font-size: 17px; padding: 8px 14px; }
+    #dialog .name { font-size: 15px; margin-bottom: 2px; }
+    #dialog .text { font-size: 16px; line-height: 1.35; }
+    #hint, .toast { font-size: 15px; padding: 8px 14px; }
+    #banner { font-size: 18px; }
+    #banners { font-size: 14px; }
     #objective { padding: 4px 10px 4px 8px; gap: 8px; }
-    #objective .ot { font-size: 16px; }
+    #objective .ot { font-size: 14px; }
     #objective .ol { font-size: 12px; }
     body.playing { --goal: 30px; }
     body.alarm.objective #banners { top: 124px; }
     body.playing #objective .ol { display: none; }
-    body.playing #objective .ot { font-size: 16px; }
+    body.playing #objective .ot { font-size: 14px; }
   }
   /* minigiochi su smartphone in orizzontale: manca l'altezza e avanza la larghezza. La barra del minigioco (la riga che contiene .exit)
      diventa una colonna a destra e la striscia dell'obiettivo dopo 5 s lascia il suo spazio al minigioco: resta in «Chiedi ad Ada».
      bh_dos e bh_mitm hanno già una colonna loro. */
   @media (max-height: 499px) and (orientation: landscape) {
-    body.playing { --goal: 30px; --rail: calc(104px + env(safe-area-inset-right)); animation: goal-away .1s 5s forwards !important; }
+    body.playing { --goal: 30px; --rail: calc(76px + var(--safe-r)); animation: goal-away .1s 5s forwards !important; }
     body.playing #objective { overflow: hidden; padding-block: 0; border: 0; }
-    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) { padding: env(safe-area-inset-top) var(--rail) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) { padding: env(safe-area-inset-top) var(--rail) min(10px, env(safe-area-inset-bottom)) var(--safe-l); font-size: 14px;
       -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #05070d; }     /* con il filtro la colonna (fixed) si misurerebbe sulla finestra e non sullo schermo */
     body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) > .app { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
     body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) { position: fixed; inset: var(--goal) 0 0 auto; z-index: 30; width: var(--rail); height: auto;
-      display: flex; flex-flow: column; align-items: stretch; justify-content: flex-start; gap: 6px; margin: 0; padding: 4px calc(4px + env(safe-area-inset-right)) 4px 4px; border-width: 0 0 0 2px; }
+      display: flex; flex-flow: column; align-items: stretch; justify-content: flex-start; gap: 6px; margin: 0; padding: 4px calc(3px + var(--safe-r)) 4px 3px; border-width: 0 0 0 2px; }
     body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > :is(svg, h2, .name, .logo, .heading) { display: none; }
     body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) header:has(> * > .exit) { display: contents; }
     body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) header:has(> * > .exit) > :is(.logo, .heading) { display: none; }
-    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > button { flex: none; width: 100%; min-height: 48px; margin: 0; padding: 2px 4px; line-height: 1.15; white-space: normal; text-align: center; }
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > button { flex: none; width: 100%; min-height: 48px; margin: 0; padding: 2px; font-size: 13px; line-height: 1.15; white-space: normal; text-align: center; }
     body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > .phases { flex: none; grid-template-columns: 1fr 1fr; justify-content: stretch; }
     body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > .phases li { justify-content: center; padding: 4px 0; }
     body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > .phases li span { display: none; }
@@ -455,7 +507,6 @@
     body.playing > [id^="mg-"]:has(.scrim:not([hidden])) :has(> .exit) { pointer-events: none; opacity: .35; }     /* sotto una finestra non si preme */
   }
   @keyframes goal-away { to { --goal: 0px; } }
-  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: grid; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -586,7 +637,22 @@
   </div>
 </section>
 
-<div id="rotate"><p data-t="rotate"></p></div>
+<section id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+  <canvas width="72" height="56" aria-hidden="true"></canvas>
+  <div class="g-body">
+    <h2 id="gate-title"></h2>
+    <p class="g-text" data-t="gate.text"></p>
+    <p class="g-home" data-t="gate.home"></p>
+    <ol>
+      <li><span class="ic"></span><span data-t="gate.home.1"></span></li>
+      <li><span class="ic"></span><span data-t="gate.home.2"></span></li>
+      <li><span class="ic"></span><span data-t="gate.home.3"></span></li>
+    </ol>
+    <p class="g-new" data-t="gate.home.new" hidden></p>
+    <button type="button" class="g-go" data-t="gate.go"></button>
+    <button type="button" class="g-skip" data-t="gate.skip"></button>
+  </div>
+</section>
 
 <script src="vendor/phaser.min.js"></script>
 <script type="module" src="src/main.js"></script>

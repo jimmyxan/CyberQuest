@@ -4,25 +4,27 @@ import { ctx } from '../context.js';
 import COMPACT from '../data/compact.js';
 import { LIGHT, ASSETS, TILED_TILESETS, CHARACTERS, MAPS, TILE, DEFAULT_CHAR_SCALE, PHISHING_NPC, mapPath, charKey } from '../config/assets.config.js';
 import { registerCharAnims, charAnimKeys, animKey, stillFrame, isCharTexture, MAP_ANIMS, TILE_ANIMS, FX } from '../config/animations.config.js';
-import { LAYER_DEPTH, WIDTH, HEIGHT, SPEED, RUN, PHONE_SHIFT, DOOR_MS, DOOR_PAUSE_MS, DOOR_SLACK, EXIT_SLACK, REACH, HIT_REACH, FADE_MS, ALARM, TOUCH, charDepth } from '../config/game.config.js';
-import { prop, props, typeOf, objectLayer, openDoors, atExit, compactTiles } from '../logic/tiled.js';
+import { LAYER_DEPTH, WIDTH, HEIGHT, MIN_VIEW, SPEED, RUN, PHONE_SHIFT, DOOR_MS, DOOR_PAUSE_MS, DOOR_SLACK, EXIT_SLACK, REACH, HIT_REACH, GATE_REACH, BREAK, FADE_MS, ALARM, TOUCH, charDepth } from '../config/game.config.js';
+import { prop, props, typeOf, objectLayer, openDoors, atExit, compactTiles, plantParts } from '../logic/tiled.js';
 import { npcLines, splitLines } from '../logic/i18n.js';
 import { hit, canHit, inFront, distToRect, DIR_VEC } from '../logic/combat.js';
 import { isEnough, TERMINAL_ACTIVITY } from '../logic/progress.js';
 import { startActivity, isPlayable } from '../minigames/index.js';
 import { findRoute } from '../logic/route.js';
+import { viewSize } from '../logic/touch.js';
 import { input, haptic } from '../ui/input.js';
 import { say } from '../ui/dialog.js';
 import { toast, banner, hint, bubble, actions, moving, offline } from '../ui/hud.js';
 import { mapReady, redrawTiles, drawMaps } from '../ui/minimap.js';
 import { openWardrobe } from '../ui/wardrobe.js';
-import { startAlarm, alarmOn } from '../ui/alarm.js';
+import { startAlarm, alarmOn, tooEarly } from '../ui/alarm.js';
 import { refreshQuest, questUpdate } from '../ui/quest.js';
 import { Mirtilla, tileOf, feet } from './mirtilla.js';
 import { NpcLife } from './npcs.js';
 import { Doors } from './doors.js';
 import { Pins } from './pins.js';
-import { animSheets, addAnim, addTileAnim } from './objects.js';
+import { animSheets, addAnim, addTileAnim, addObject, moveBarrier } from './objects.js';
+import { shakePlant, fellPlant, fallOver } from './effects.js';
 import { Birds } from './birds.js';
 import { tourReady, tourUpdate } from './tutorial.js';
 import { storyReady, storyTalk, gateClosed, useVarco } from './story.js';
@@ -112,9 +114,6 @@ export class WorldScene extends Phaser.Scene {
     this.mapData = data;
     this.village = prop(data, 'village');
     if (this.village === ALARM.village) startAlarm();   // dopo una ricarica l'allarme riparte entrando nel villaggio
-    // Altezza della visuale della mappa: cambia la risoluzione interna, lo zoom resta 1 (§7.1).
-    const viewH = prop(data, 'viewHeight', HEIGHT), viewW = Math.round(viewH * WIDTH / HEIGHT);
-    this.scale.setGameSize(viewW, viewH);
     this.leaving = false;
     this.attacking = false;
     this.armed = false;          // le porte si attivano solo dopo esserne usciti una volta
@@ -167,11 +166,13 @@ export class WorldScene extends Phaser.Scene {
 
     this.breakables = [];
     this.gates = [];
+    this.barriers = [];
     this.doors = new Doors(this);
     this.birds = new Birds(this);
     for (const o of objectLayer(data, 'objects')) {
       const type = typeOf(o), p = props(o), r = rectOf(o);
       if (type === 'breakable') this.addBreakable(o.name, r, p);
+      else if (type === 'gate' && p.kind) this.addBarrier(p.kind, r);
       else if (type === 'gate') this.gates.push({ wall: this.addWall(r),
         tiles: p.layers.split(',').flatMap(l => map.getTilesWithin(r.x / TILE, r.y / TILE, r.w / TILE, r.h / TILE, { isNotEmpty: true }, l)) });
       else if (type === 'leaf') this.doors.add(r, p);
@@ -184,9 +185,9 @@ export class WorldScene extends Phaser.Scene {
     }
 
     this.physics.world.setBounds(0, 0, this.W, this.H);
-    // Mappe più piccole dello schermo (interni): centrate.
-    const bx = Math.min(0, (this.W - viewW) / 2), by = Math.min(0, (this.H - viewH) / 2);
-    this.cameras.main.setBounds(bx, by, Math.max(this.W, viewW), Math.max(this.H, viewH)).startFollow(this.player, true);
+    this.fitted = null;
+    this.fitView();
+    this.cameras.main.startFollow(this.player, true);
     this.cameras.main.fadeIn(FADE_MS);
 
     this.pins = new Pins(this);
@@ -206,6 +207,20 @@ export class WorldScene extends Phaser.Scene {
     storyReady(this);
     refreshQuest();
     this.events.once('shutdown', () => { hint(null); bubble(null); actions(null, null); moving(false); if (ctx.scene === this) ctx.scene = null; });
+  }
+
+  // Visuale della mappa: cambia la risoluzione interna, lo zoom resta 1 (§7.1). Da tastiera 16:9; in touch riempie lo schermo, e si rifà
+  // quando lo schermo cambia (schermo intero, rotazione, barre del browser).
+  fitView() {
+    const { scale } = this, { clientWidth, clientHeight } = scale.parent, touch = input.mode === 'touch', key = `${touch} ${clientWidth} ${clientHeight}`;
+    if (key === this.fitted) return;
+    this.fitted = key;
+    const base = prop(this.mapData, 'viewHeight', HEIGHT);
+    const { w, h } = touch ? viewSize(base, MIN_VIEW, this.W, this.H, clientWidth, clientHeight) : { w: Math.round(base * WIDTH / HEIGHT), h: base };
+    scale.getParentBounds();
+    scale.setGameSize(w, h);
+    // Mappe più piccole dello schermo (interni): centrate.
+    this.cameras.main.setBounds(Math.min(0, (this.W - w) / 2), Math.min(0, (this.H - h) / 2), Math.max(this.W, w), Math.max(this.H, h));
   }
 
   addWall(r) {
@@ -263,6 +278,7 @@ export class WorldScene extends Phaser.Scene {
   // ---------- ciclo di gioco ----------
   update(time, dt) {
     if (this.leaving || this.failed) return;
+    this.fitView();
     const p = this.player;
     if (ctx.busy() || this.attacking) {
       this.stopWalk();
@@ -285,6 +301,7 @@ export class WorldScene extends Phaser.Scene {
     if (isMoving !== this.moving) moving(this.moving = isMoving);
     p.setDepth(this.doors.raised ? LAYER_DEPTH.above + 0.9 : charDepth(p.y, this.H));
     this.life.update(dt);
+    this.moveBarriers(dt);
     this.birds.update(dt);
     this.mirtilla.update(dt);
     questUpdate(dt);
@@ -322,6 +339,24 @@ export class WorldScene extends Phaser.Scene {
     for (const g of this.gates ?? []) {
       g.wall.z.body.enable = gateClosed();
       g.tiles.forEach(t => t.setVisible(gateClosed()));
+    }
+  }
+
+  // Sbarra: a bloccare è la collisione della mappa che sta tutta dentro il rettangolo, cioè il braccio. Per chi cerca un percorso è
+  // aperta. Senza l'immagine resta il disegno fermo, chiuso.
+  addBarrier(kind, r) {
+    const wall = this.wallList.find(w => w.x >= r.x && w.y >= r.y && w.x + w.w <= r.x + r.w && w.y + w.h <= r.y + r.h), s = wall && addObject(this, kind, r);
+    if (!s) return;
+    this.barriers.push({ s, kind, wall, pos: 0 });
+    const { cost, w } = this.mirtilla.grid;
+    for (let y = wall.y / TILE; y < (wall.y + wall.h) / TILE; y++) for (let x = wall.x / TILE; x < (wall.x + wall.w) / TILE; x++) cost[y * w + x] = 1;
+  }
+
+  // Le sbarre si alzano per il giocatore e per chi lo raggiunge (Mirtilla), e si riabbassano quando sono passati.
+  moveBarriers(dt) {
+    for (const g of this.barriers) {
+      const near = [this.player, ...this.npcs.filter(n => n.driven).map(n => n.s)].some(s => distToRect(s.x, s.y, g.wall) <= GATE_REACH);
+      g.wall.z.body.enable = !moveBarrier(g, near, dt);
     }
   }
 
@@ -419,11 +454,12 @@ export class WorldScene extends Phaser.Scene {
   // ---------- interazione ----------
   // Ciò con cui si interagisce: x, y = piedi o punto; top = dove poggia il fumetto d'azione (sopra la testa).
   candidates() {
+    const points = this.points.filter(pt => !tooEarly(pt.id));
     return [
       ...this.npcs.filter(n => !n.defeated).map(n => ({ kind: 'npc', n, x: n.s.x, y: n.s.y, top: n.s.y - n.s.displayHeight * 0.75 })),
-      ...this.points.map(pt => ({ kind: pt.type, pt, x: pt.x, y: pt.y, top: pt.y - TILE })),
+      ...points.map(pt => ({ kind: pt.type, pt, x: pt.x, y: pt.y, top: pt.y - TILE })),
       // un'attività parte anche da davanti a ognuna delle sue porte
-      ...this.points.filter(pt => pt.type === 'activity').flatMap(pt => this.doors.entrances(pt.id)
+      ...points.filter(pt => pt.type === 'activity').flatMap(pt => this.doors.entrances(pt.id)
         .map(r => ({ kind: pt.type, pt, x: r.x + r.w / 2, y: r.y + r.h + TILE / 4, top: r.y + r.h - TILE }))),
     ];
   }
@@ -612,20 +648,21 @@ export class WorldScene extends Phaser.Scene {
     n.defeated = true;
     n.balloon?.destroy();
     n.s.body.enable = false;
-    this.tweens.add({ targets: n.s, alpha: 0, duration: 600, onComplete: () => n.s.destroy() });
+    fallOver(this, n.s, this.player.x);
     const lines = [ctx.t('npc.defeated', { name: n.name, gender: n.p.gender })];
     if (n.p.tip) lines.push(ctx.mt(n.p.tip));
-    say({ name: n.name, lines, face: this.face(n.s.charName) });
+    const face = this.face(n.s.charName);
+    this.time.delayedCall(BREAK.fallMs, () => say({ name: n.name, lines, face }));      // prima si vede la caduta
   }
 
   hitBreakable(b) {
     const r = hit(b);
     haptic('hit');
     this.cameras.main.shake(80, 0.002);
-    if (r !== 'defeated') return;
+    if (r !== 'defeated') return shakePlant(this, b);
     b.broken = true;
-    const { tx, ty, tw, th } = b.p;
-    this.clearTiles(b.p.layers, tx, ty, tw, th);
+    fellPlant(this, b, this.player.x);
+    for (const { layer, y, h } of plantParts(b.p)) this.clearTiles(layer, b.p.tx, y, b.p.tw, h);
     if (b.wall) { this.walls.remove(b.wall.z, true, true); this.wallList.splice(this.wallList.indexOf(b.wall), 1); }
   }
 

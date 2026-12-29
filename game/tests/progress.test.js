@@ -22,19 +22,19 @@ test('sfida di phishing solo a White Hat e Red Hat, con la voce nel capitolo Phi
   }
 });
 
-test('sfide richieste: tre quarti del villaggio per eccesso, tutte a Red Hat', () => {
-  assert.deepEqual(VILLAGES.map(required), [4, 4, 4, ACTIVITIES.redhat.length]);
+test('sfide richieste: tutte, in ogni villaggio', () => {
+  assert.deepEqual(VILLAGES.map(required), VILLAGES.map(v => ACTIVITIES[v].length));
   const s = fresh();
-  for (const id of ACTIVITIES.whitehat.slice(0, 3)) completeActivity(s, id);
+  for (const id of ACTIVITIES.whitehat.slice(0, 4)) completeActivity(s, id);
   assert.ok(!isEnough(s, 'whitehat'));
-  assert.deepEqual(missing(s, 'whitehat'), ACTIVITIES.whitehat.slice(3));
-  completeActivity(s, ACTIVITIES.whitehat[3]);
-  assert.ok(isEnough(s, 'whitehat') && missing(s, 'whitehat').length === 1);
+  assert.deepEqual(missing(s, 'whitehat'), ACTIVITIES.whitehat.slice(4));
+  completeActivity(s, ACTIVITIES.whitehat[4]);
+  assert.ok(isEnough(s, 'whitehat') && !missing(s, 'whitehat').length);
 });
 
 test('completare un\'attività: prima volta, voce dell\'Enciclopedia, sfide sufficienti una volta sola', () => {
   const s = fresh(), ids = ACTIVITIES.whitehat;
-  assert.deepEqual(ids.map(id => completeActivity(s, id).unlocked), [null, null, null, 'whitehat', null]);
+  assert.deepEqual(ids.map(id => completeActivity(s, id).unlocked), [null, null, null, null, 'whitehat']);
   assert.deepEqual(completeActivity(s, ids[0]), { first: false, ency: false, unlocked: null });
 });
 

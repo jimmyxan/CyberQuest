@@ -7,12 +7,12 @@ import { isPlayable } from '../minigames/index.js';
 import { tourStep } from '../scenes/tutorial.js';
 import { storyGoal } from '../scenes/story.js';
 import { objective } from './hud.js';
-import { alarmOn, alarmPending } from './alarm.js';
+import { alarmOn, alarmPending, tooEarly } from './alarm.js';
 import { ALARM, PACE } from '../config/game.config.js';
 
 const todo = id => !ctx.save.act[id] && isPlayable(id);
 // Dentro un edificio: la sfida che è lì, se è ancora da fare.
-const here = () => (ctx.scene && ctx.scene.mapName !== ctx.scene.village ? ctx.scene.points?.find(p => p.type === 'activity' && todo(p.id))?.id : undefined);
+const here = () => (ctx.scene && ctx.scene.mapName !== ctx.scene.village ? ctx.scene.points?.find(p => p.type === 'activity' && todo(p.id) && !tooEarly(p.id))?.id : undefined);
 
 // Sfida da fare adesso: con l'allarme di Red Hat quella che lo spegne; altrimenti quella dell'edificio in cui si è, poi quelle del villaggio, poi degli altri villaggi in ordine.
 export const nextUp = () => (alarmOn() && todo(ALARM.activity) ? ALARM.activity : null) ?? here() ?? [ctx.scene?.village, ...VILLAGES].filter(Boolean).flatMap(v => missing(ctx.save, v)).find(id => isPlayable(id) && !SURPRISES[id]);

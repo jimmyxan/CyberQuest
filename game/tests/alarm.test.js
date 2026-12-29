@@ -32,6 +32,6 @@ test('shouldStart', () => {
   assert.equal(shouldStart({ act: { a: true, b: true } }, cfg), false);
 });
 
-test('ALARM punta ad attività del suo villaggio', () => {
-  for (const id of [ALARM.activity, ...ALARM.after]) assert.ok(ACTIVITIES[ALARM.village].includes(id), id);
+test('allarme: ultima missione, dopo tutte le altre del villaggio', () => {
+  assert.deepEqual([...ALARM.after, ALARM.activity], ACTIVITIES[ALARM.village]);
 });
