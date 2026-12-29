@@ -105,10 +105,10 @@ BOARD = 'Sulla bacheca: una foto del lago, la lista della spesa e un promemoria:
 def home_extra(r):
     """Cucina, tavolo, bacheca e oggetti personali: tutto disegnato da noi."""
     r.hang(poster(), 3.25, .4); r.hang(cork(), 8.2, 1)
-    r.put(kitchenette(), 7.75, 4.3, low=1, hit=54)
+    r.put(kitchenette(), 7.75, 4.3, low=3, hit=63)                  # contro la parete: dietro non si passa
     r.paint('rugs', 9 * T, 6 * T, rug(64, 32, '#e8c878', '#c89a48', '#fff0c0'))
-    r.put(breakfast(), 11, 7.4, low=1, hit=45)
-    r.put(backpack(), 2, 6.95, hit=24); r.put(ball(), 4.95, 9.6, hit=(24, 18))
+    r.put(breakfast(), 11, 7.4, hit=54, cut=51)
+    r.put(backpack(), 2, 6.95, hit=42, cut=99); r.put(ball(), 4.95, 9.6, hit=(24, 30), cut=99)
     r.extras.append(('interactive', dict(name='home_board', type='sign', x=round(8.85 * T), y=round(4.45 * T), point=True), dict(id='home_board', text=BOARD)))
 
 
@@ -141,12 +141,12 @@ def home():
     r.hang(mi(3, 13, 2, 2), 6, .9)                                  # finestra
     for x, y, a in ((1.6, 1, (0, 20, 2, 1)), (10.4, 1, (0, 22, 2, 1))): r.hang(mi(*a), x, y)
     r.paint('rugs', 5 * T, 5 * T + 24, rug(64, 48, '#7fa8d0', '#5b86b4', '#c4dbf0'))
-    r.put(bed(), 2.8, 5.9, low=2, hit=100)
-    r.put(mi(7, 48, 2, 3), 5.1, 4.2, low=1, hit=24)                 # armadio: cambia l'aspetto
+    r.put(bed(), 2.8, 5.9, low=3, hit=135)
+    r.put(mi(7, 48, 2, 3), 5.1, 4.2, low=4, hit=45)                 # armadio: cambia l'aspetto
     r.extras.append(('interactive', dict(name='wardrobe', type='wardrobe', x=round(5.1 * T), y=round(4.3 * T), point=True), dict(id='wardrobe')))
-    r.put(computer(), 11, 5, low=2, hit=54)
-    r.put(mi(1, 72, 3, 2), 3, 9.2, low=2, hit=48)                   # divano
-    r.put(mi(10, 44, 2, 3).crop((21, 24, 75, 120)), 12.4, 9.8, hit=(33, 27))
+    r.put(computer(), 11, 5, low=4, hit=96)
+    r.put(mi(1, 72, 3, 2), 3, 9.2, hit=51, cut=51)                 # divano
+    r.put(mi(10, 44, 2, 3).crop((21, 24, 75, 120)), 12.4, 9.8, hit=(33, 60))
     r.way_out(6); r.exits = [(*e[:5], 'whitehat', e[6]) for e in r.exits]
     r.spawns.append(('bed', round(5.3 * T), round(5.6 * T)))        # il gioco comincia qui
     home_extra(r)

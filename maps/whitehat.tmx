@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="120" height="100" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="291">
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="120" height="100" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="292">
  <properties>
   <property name="title" value="White Hat"/>
   <property name="village" value="whitehat"/>
@@ -644,7 +644,7 @@
   <object id="111" x="96" y="2832" width="720" height="432"/>
   <object id="112" x="4560" y="2880" width="96" height="48"/>
   <object id="113" x="4128" y="2928" width="336" height="240"/>
-  <object id="114" x="1536" y="2928" width="480" height="336"/>
+  <object id="114" x="1536" y="2928" width="480" height="312"/>
   <object id="115" x="3648" y="2976" width="240" height="192"/>
   <object id="116" x="2064" y="3024" width="96" height="48"/>
   <object id="117" x="4752" y="3024" width="96" height="48"/>
@@ -666,7 +666,7 @@
   <object id="133" x="1248" y="3744" width="384" height="432"/>
   <object id="134" x="5088" y="3744" width="384" height="432"/>
   <object id="135" x="768" y="3840" width="384" height="288"/>
-  <object id="136" x="4032" y="3840" width="768" height="336"/>
+  <object id="136" x="4044" y="3840" width="742" height="336"/>
   <object id="137" x="408" y="3888" width="48" height="48"/>
   <object id="138" x="2136" y="3936" width="48" height="48"/>
   <object id="139" x="3792" y="3936" width="96" height="48"/>
@@ -674,8 +674,8 @@
   <object id="141" x="768" y="4128" width="144" height="48"/>
   <object id="142" x="1008" y="4128" width="192" height="48"/>
   <object id="143" x="168" y="4176" width="48" height="48"/>
-  <object id="144" x="4032" y="4176" width="48" height="48"/>
-  <object id="145" x="4272" y="4176" width="48" height="48"/>
+  <object id="144" x="4053" y="4176" width="27" height="46"/>
+  <object id="145" x="4272" y="4176" width="27" height="46"/>
   <object id="146" x="4872" y="4176" width="48" height="48"/>
   <object id="147" x="2304" y="4224" width="192" height="96"/>
   <object id="148" x="2592" y="4224" width="192" height="96"/>
@@ -701,6 +701,7 @@
   <object id="284" x="5520" y="2208" width="24" height="192"/>
   <object id="285" x="1488" y="3216" width="48" height="48"/>
   <object id="287" x="4080" y="4176" width="192" height="27"/>
+  <object id="291" x="1813" y="3240" width="116" height="17"/>
  </objectgroup>
  <objectgroup id="7" name="spawn">
   <object id="164" name="default" type="player" x="2856" y="2712">

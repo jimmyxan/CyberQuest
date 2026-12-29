@@ -192,17 +192,17 @@ def station():
     truck = Image.open(ROOT / TRUCK).convert('RGBA'); truck = truck.crop(truck.getbbox())
     r.put(truck, 21, 13.6, low=8, hit=(141, 420))
     r.hang(axes(), 19.5, .75)
-    r.put(pole(), 16.7, 6.4, low=1, hit=(24, 24))
-    r.put(console(), 16.8, 10.2, low=1, hit=36)
+    r.put(pole(), 16.7, 6.4, hit=(24, 51), cut=51)
+    r.put(console(), 16.8, 10.2, hit=105, cut=51)
     # spogliatoio, manichette, centralino
     r.put(lockers(), 11.4, 3.9, low=1, hit=36); r.hang(bell(), 6.8, .9)
-    r.hang(town(), 2, .75); r.put(dispatch(), 4.1, 6, low=2, hit=45)
-    r.put(hoses(), 3, 11, low=1, hit=36)
+    r.hang(town(), 2, .75); r.put(dispatch(), 4.1, 6, low=3, hit=144)                         # contro la parete: dietro non si passa
+    r.put(hoses(), 3, 11, hit=102, cut=51)
     # riposo
     rug = Image.new('RGBA', (96, 56)); d = ImageDraw.Draw(rug); d.rectangle((0, 0, 95, 55), fill='#7a3038'); d.rectangle((2, 2, 93, 53), fill='#a8484a'); d.rectangle((5, 5, 90, 50), outline='#f0c878')
     r.paint('rugs', round(5.5 * T), 11 * T, rug.resize((288, 168), Image.NEAREST))
-    r.put(sofa(), 8.5, 12.2, low=1, hit=48); r.put(low_table(), 8.5, 14, low=1, hit=36)
-    r.put(dog(), 12.8, 11.4, low=1, hit=(36, 18)); r.put(art('extinguisher'), 14.4, 9, low=1, hit=(24, 18))
+    r.put(sofa(), 8.5, 12.2, hit=51, cut=51); r.put(low_table(), 8.5, 14, hit=51, cut=51)
+    r.put(dog(), 12.8, 11.4, hit=(36, 39), cut=99); r.put(art('extinguisher'), 14.4, 9, hit=(24, 33), cut=99)
     # uscita
     r.paint('rugs', 2 * T, 14 * T, r.mat); r.spawns.append(('default', 3 * T, 14 * T + 20))
     r.exits.append(('exit', 2, 14 + 28 / T, 2, 20 / T, 'whitehat', 'from_house_wh_firestation'))
