@@ -4,7 +4,7 @@ import { ctx } from '../context.js';
 import { TILE } from '../config/assets.config.js';
 import { KEYS, LAYER_DEPTH, MINIMAP, ALARM, TOUR, STORY } from '../config/game.config.js';
 import { prop } from '../logic/tiled.js';
-import { activityMarkers, varcoMarker, fitZoom, clampView, zoomAt, toEdge } from '../logic/minimap.js';
+import { activityMarkers, varcoMarker, doorMarker, fitZoom, clampView, zoomAt, toEdge } from '../logic/minimap.js';
 import { routeGrid, findRoute } from '../logic/route.js';
 import { alarmOn } from './alarm.js';
 import { tourTarget, tourStep } from '../scenes/tutorial.js';
@@ -15,7 +15,7 @@ import { input } from './input.js';
 import { $ } from './dom.js';
 
 const PX = MINIMAP.bitmapTile;
-const COLORS = { bg: '#0a130e', todo: '#facc15', done: '#15803d', varco: '#38bdf8', ink: '#07090b', player: '#e11d74', label: 'rgba(7,9,11,.85)', sonar: '124,255,160' };
+const COLORS = { bg: '#0a130e', todo: '#facc15', done: '#15803d', varco: '#38bdf8', home: '#fdba74', ink: '#07090b', player: '#e11d74', label: 'rgba(7,9,11,.85)', sonar: '124,255,160' };
 const ANGLE = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 };
 
 let map = null;                 // mappa attiva: immagine ridotta, dimensioni in tile, segnaposto
@@ -71,6 +71,7 @@ export function mapReady(scene) {
     layers: [...scene.map.layers].sort((a, b) => depth(a) - depth(b)),
     markers,
     varco: varcoMarker(scene.mapData, STORY.varco[scene.village]),
+    home: doorMarker(scene.mapData, STORY.start.map),
     // meta dell'allarme: il punto della sua attività o la porta dell'edificio che la contiene
     target: markers.find(m => m.id === ALARM.activity),
     data: scene.mapData, grid: null, inside: scene.mapName !== scene.village };
@@ -170,6 +171,20 @@ function drawVarco(g, x, y, r) {
   g.restore();
 }
 
+// La casa del giocatore: casetta arancione con la porta.
+function drawHome(g, x, y, r) {
+  g.save();
+  g.translate(x, y);
+  g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(0, -r * 1.2); g.lineTo(r * 1.25, 0); g.lineTo(r * 0.85, 0); g.lineTo(r * 0.85, r); g.lineTo(-r * 0.85, r); g.lineTo(-r * 0.85, 0); g.lineTo(-r * 1.25, 0);
+  g.closePath();
+  outline(g, COLORS.home);
+  g.fillStyle = COLORS.ink;
+  g.fillRect(-r * 0.25, r * 0.2, r * 0.5, r * 0.8);
+  g.restore();
+}
+
 function drawLabel(g, x, y, text, color = '#fff') {
   g.font = 'bold 13px system-ui, sans-serif';
   g.textAlign = 'center';
@@ -265,6 +280,11 @@ function drawMinimap(player) {
   drawMap(g, v, w, h);
   if (map.village === MINIMAP.sonar.village) drawSonar(g, w, h);
   drawRoute(g, routeFor(player), player, (x, y) => [w / 2 + (x - v.cx) * v.z, h / 2 + (y - v.cy) * v.z], Math.max(3, v.z * 0.4), v.z);
+  if (map.home) {
+    const x = w / 2 + (map.home.x / TILE - v.cx) * v.z, y = h / 2 + (map.home.y / TILE - v.cy) * v.z;
+    drawHome(g, x, y, r);
+    drawLabel(g, x, y + r + 4, ctx.t('map.home'));
+  }
   if (map.varco) drawVarco(g, w / 2 + (map.varco.x / TILE - v.cx) * v.z, h / 2 + (map.varco.y / TILE - v.cy) * v.z, r);
   // Segnaposto di (x, y) in px della mappa. Sul bordo solo ciò che resta da raggiungere, con la punta verso la direzione.
   const mark = (at, done, now) => {
@@ -289,6 +309,7 @@ function drawBig(player, dt) {
   const at = p => [w / 2 + (p.x / TILE - view.cx) * view.z, h / 2 + (p.y / TILE - view.cy) * view.z];
   drawMap(g, view, w, h);
   drawRoute(g, routeFor(player), player, (x, y) => at({ x: x * TILE, y: y * TILE }), Math.max(3, view.z * 0.4), view.z);
+  if (map.home) { const [x, y] = at(map.home); drawHome(g, x, y, 11); drawLabel(g, x, y + 16, ctx.t('map.home')); }
   if (map.varco) { const [x, y] = at(map.varco); drawVarco(g, x, y, 12); drawLabel(g, x, y + 18, ctx.t('varco.name')); }
   for (const m of sorted()) ctx.save.act[m.id] ? drawDone(g, ...at(m), 13) : drawTodo(g, ...at(m), 12, { now: m.id === map.now });
   for (const m of sorted()) { const [x, y] = at(m), now = m.id === map.now; drawLabel(g, x, y + (ctx.save.act[m.id] ? 16 : 6), m.label, now ? COLORS.todo : '#fff'); }
@@ -315,6 +336,7 @@ export function openMap() {
   for (const m of map.markers) m.label = ctx.t(`act.${m.id}`);
   view = null;
   const root = $('worldmap');
+  root.querySelector('.wm-home').hidden = !map.home;
   root.querySelector('.wm-title').textContent = ctx.mt(map.title);
   root.hidden = false;
   ctx.open('map');
