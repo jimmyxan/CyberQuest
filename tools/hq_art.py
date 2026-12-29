@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Arredi della base operativa di Red Hat, disegnati da noi a grana 3 px (own_art.lime, CLAUDE.md §7.3): 16 px per tile,
 ingranditi x3. Li usa gen_house_rh_hq.py.     Anteprima:  python3 tools/hq_art.py anteprima.png
-Insegne sulle facciate (in <mappa>_props.png):  python3 tools/hq_art.py insegna redhat|whitehat, poi python3 tools/compact_tilesets.py
+Insegne sulle facciate (in <mappa>_props.png):  python3 tools/hq_art.py insegna redhat|whitehat|casa, poi python3 tools/compact_tilesets.py
 """
 import json
 from pathlib import Path
@@ -403,8 +403,9 @@ LETTERS = {'R': ('11111.', '11..11', '11..11', '11111.', '11.11.', '11..11', '11
            'A': ('.1111.', '11..11', '11..11', '111111', '11..11', '11..11', '11..11'), 'T': ('111111', '..11..', '..11..', '..11..', '..11..', '..11..', '..11..'),
            'P': ('11111.', '11..11', '11..11', '11111.', '11....', '11....', '11....'), 'S': ('.11111', '11....', '11....', '.1111.', '....11', '....11', '11111.'),
            'W': ('11..11', '11..11', '11..11', '11..11', '111111', '111111', '11..11'), 'O': ('.1111.', '11..11', '11..11', '11..11', '11..11', '11..11', '.1111.'),
+           'M': ('11..11', '111111', '111111', '11..11', '11..11', '11..11', '11..11'),
            'Q': ('.1111.', '11..11', '11..11', '11..11', '11.111', '11..11', '.11111')}
-SIGNS = {'redhat': ('RED HAT HQ', 3093, 3033), 'whitehat': ('PASSWORD', 552, 1164)}           # testo e posizione nella mappa, in px
+SIGNS = {'redhat': ('RED HAT HQ', 3093, 3033), 'whitehat': ('PASSWORD', 552, 1164), 'casa': ('HOME', 1590, 3096)}           # testo e posizione nella mappa, in px
 
 
 def facade_sign(text, village):
@@ -427,9 +428,22 @@ def facade_sign(text, village):
     return im.resize((300, 42), Image.NEAREST)
 
 
-def put_sign(village):
+def home_sign():
+    """Targa sopra la porta della casa del giocatore, a White Hat: casetta gialla e HOME."""
+    im = Image.new('RGBA', (46, 12)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 45, 11), fill='#3a78b8', outline=INK); d.rectangle((1, 1, 44, 10), outline='#ffffff')
+    d.polygon([(4, 6), (8, 2), (9, 2), (13, 6)], fill=AMBER); d.rectangle((5, 6, 12, 9), fill=AMBER_L); d.rectangle((8, 7, 9, 9), fill=INK)
+    for n, ch in enumerate('HOME'):
+        for j, row in enumerate(LETTERS[ch]):
+            for i, c in enumerate(row):
+                if c == '1': d.point((16 + n * 7 + i, 2 + j), fill='#ffffff')
+    return im.resize((138, 36), Image.NEAREST)
+
+
+def put_sign(key):
     """Scrive l'insegna nelle tile della facciata, dentro <mappa>_props.png: la mappa non cambia. Poi: tools/compact_tilesets.py."""
-    m = json.loads(Path(f'maps/{village}.tmj').read_text()); T, (label, X, Y) = 48, SIGNS[village]; sign = facade_sign(label, village)
+    village = 'whitehat' if key == 'casa' else key
+    m = json.loads(Path(f'maps/{village}.tmj').read_text(encoding='utf-8')); T, (label, X, Y) = 48, SIGNS[key]; sign = home_sign() if key == 'casa' else facade_sign(label, village)
     ts = next(t for t in m['tilesets'] if t['name'] == f'{village}_props'); path = Path(f'assets/tilesets/{village}_props.png'); atlas = Image.open(path).convert('RGBA')
     tiles = [l for l in m['layers'] if l['type'] == 'tilelayer']; decor = next(l for l in tiles if l['name'] == 'decor')['data']
     for ty in range(Y // T, (Y + sign.height - 1) // T + 1):

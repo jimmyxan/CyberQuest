@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activityMarkers, varcoMarker, fitZoom, clampView, zoomAt, toEdge } from '../src/logic/minimap.js';
+import { activityMarkers, varcoMarker, doorMarker, fitZoom, clampView, zoomAt, toEdge } from '../src/logic/minimap.js';
 
 const obj = (type, p, x = 0, y = 0, w = 0, h = 0) =>
   ({ type, x, y, width: w, height: h, properties: Object.entries(p).map(([name, value]) => ({ name, value })) });
@@ -24,6 +24,12 @@ test('Varco: sulla mappa o sulla porta dell\'edificio che lo contiene', () => {
   assert.deepEqual(varcoMarker(mapOf(obj('varco', { id: 'varco' }, 456, 144)), 'redhat'), { x: 456, y: 144 });
   assert.deepEqual(varcoMarker(mapOf(obj('door', { targetMap: 'house_x' }), obj('door', { targetMap: 'house_wh_lab' }, 192, 336, 96, 48)), 'house_wh_lab'), { x: 240, y: 360 });
   assert.equal(varcoMarker(mapOf(obj('sign', { id: 'x' })), 'house_wh_lab'), null);
+});
+
+test('casa del giocatore: sulla sua porta, e solo dove c\'è', () => {
+  const home = obj('door', { targetMap: 'house_wh_home' }, 100, 200, 60, 48);
+  assert.deepEqual(doorMarker(mapOf(obj('door', { targetMap: 'house_x' }), home), 'house_wh_home'), { x: 130, y: 224 });
+  assert.equal(doorMarker(mapOf(obj('varco', { id: 'varco' }), obj('exit', { targetMap: 'house_wh_home' })), 'house_wh_home'), null);
 });
 
 test('vista: mappa intera al minimo, centro dentro i limiti', () => {

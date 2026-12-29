@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 10,
- "nextobjectid": 285,
+ "nextobjectid": 287,
  "properties": [
   {
    "name": "title",
@@ -44210,7 +44210,7 @@
     0,
     0,
     0,
-    1242,
+    12534,
     10970,
     10971,
     10972,
@@ -56103,7 +56103,7 @@
     0,
     0,
     0,
-    0,
+    12454,
     0,
     0,
     0,
@@ -62011,6 +62011,17 @@
      "height": 192,
      "x": 5520,
      "y": 2208
+    },
+    {
+     "id": 285,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 48,
+     "x": 1488,
+     "y": 3216
     }
    ]
   },
@@ -63363,6 +63374,30 @@
        "name": "text",
        "type": "string",
        "value": "Laboratorio Ozymandias, sotto la torre dell’orologio. Direttrice: dottoressa Ada."
+      }
+     ]
+    },
+    {
+     "id": 286,
+     "name": "sign_home",
+     "type": "sign",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 1512,
+     "y": 3264,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "sign_home"
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Casa tua: puoi tornarci quando vuoi. Nell’armadio trovi altri vestiti."
       }
      ]
     }

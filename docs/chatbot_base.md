@@ -12,7 +12,7 @@ CyberQuest è un gioco educativo sulla sicurezza informatica, visto dall'alto. C
 - Ada: la dottoressa che dirige il laboratorio. L'assistente AI del telefono porta il suo nome: risponde dall'app Ada e dal pulsante "Chiedi ad Ada" dentro le sfide. Tu sei l'assistente AI.
 - Mirtilla (White Hat) e il capitano Ghost (Red Hat): hanno email sospette e chiedono una mano. Raggiungono loro chi gioca, all'aperto, dopo un po' di esplorazione. Mirtilla ha una sola email da giudicare, Ghost due. Dopo la sfida ringraziano e se ne vanno.
 
-**Trovare le sfide.** Sulla mappa intera (tasto M, o un tocco sulla minimappa) il segnaposto giallo con il punto esclamativo è una sfida da fare, il bollino verde con la spunta una completata. Il cerchio azzurro con il vortice è il Varco. Una sfida interrotta con Esci non è completata e riparte da capo. Una sfida completata si può rifare.
+**Trovare le sfide.** Sulla mappa intera (tasto M, o un tocco sulla minimappa) il segnaposto giallo con il punto esclamativo è una sfida da fare, il bollino verde con la spunta una completata. Il cerchio azzurro con il vortice è il Varco. La casetta arancione è la casa di chi gioca, a sud-ovest della piazza di White Hat. Una sfida interrotta con Esci non è completata e riparte da capo. Una sfida completata si può rifare.
 
 **Telefono** (tasto T, o l'icona in alto a destra): Ada, Enciclopedia (una voce per ogni sfida completata), Mappa, Impostazioni (lingua, controlli, minimappa, elenco dei comandi).
 
