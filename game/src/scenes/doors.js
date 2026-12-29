@@ -5,17 +5,18 @@ import { DOOR_MS, LAYER_DEPTH } from '../config/game.config.js';
 
 const DARK = 0x12141c;
 
-// Le tile sotto il rettangolo r, copiate in una texture grande come lui. only: di un solo livello.
+// Le tile sotto il rettangolo r, copiate in una texture grande come lui. only(livello, riga): solo quelle per cui è vero.
 export function snapshot(scene, r, key, only) {
   if (scene.textures.exists(key)) scene.textures.remove(key);
   const tex = scene.textures.createCanvas(key, r.w, r.h), g = tex.getContext();
   for (const l of [...scene.map.layers].sort((a, b) => a.tilemapLayer.depth - b.tilemapLayer.depth)) {
-    if (only && l.name !== only) continue;
-    for (let y = Math.floor(r.y / TILE); y * TILE < r.y + r.h; y++)
+    for (let y = Math.floor(r.y / TILE); y * TILE < r.y + r.h; y++) {
+      if (only && !only(l.name, y)) continue;
       for (let x = Math.floor(r.x / TILE); x * TILE < r.x + r.w; x++) {
         const t = l.data[y]?.[x], src = t && t.index >= 0 && t.tileset?.getTileTextureCoordinates(t.index);
         if (src) g.drawImage(t.tileset.image.getSourceImage(), src.x, src.y, TILE, TILE, Math.round(x * TILE - r.x), Math.round(y * TILE - r.y), TILE, TILE);
       }
+    }
   }
   tex.refresh();
   return tex;

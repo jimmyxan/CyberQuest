@@ -12,6 +12,7 @@ import { startActivity, isPlayable, isBroken, PROMPTS } from '../minigames/index
 import { applyMode, haptic, input } from './input.js';
 import { tourStep } from '../scenes/tutorial.js';
 import { openMap } from './minimap.js';
+import { canGoFull, goFull } from './screen.js';
 import { chatView } from './chat.js';
 import { $, el, fillTexts, pixelIcon } from './dom.js';
 import ICONS from '../data/icons.js';
@@ -97,6 +98,7 @@ const VIEWS = {
     choice('settings.minimap', MINIMAP_SIZES, ctx.save.minimap, m => `minimap.${m}`, m => {
       ctx.save.minimap = m; ctx.persist(); ctx.emit('minimap');
     }),
+    canGoFull() && el('button', { class: 'row', onclick: () => { closePhone(); goFull(); } }, el('span', { class: 'grow' }, t('settings.full')), '⛶'),
     el('button', { class: 'row', onclick: () => go('commands') }, el('span', { class: 'grow' }, t('settings.commands')), '►'))],
 
   // Comandi della modalità in uso: una riga per comando, «tasto=azione» nei testi.

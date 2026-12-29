@@ -21,7 +21,7 @@ test('file degli asset presenti (se mancano, git pull)', () => {
 
 // Non usati, ma per ora restano (valx, 2026-12-29). Quando si tolgono, si svuota l'elenco.
 const TO_REMOVE = ['npc_iris', 'npc_esploratrice', 'npc_ragazzo', 'npc_mg_pubblicitaria', 'npc_boscaiolo', 'npc_erborista', 'npc_sentinella',
-  'postman1', 'postman3', 'assets/objects/barrier.png'];
+  'postman1', 'postman3'];
 
 // Chi clona deve poter giocare senza copiare niente, e in Git ci sono solo gli asset usati (CLAUDE.md §6.1).
 test('asset in Git: tutti e solo quelli usati', t => {

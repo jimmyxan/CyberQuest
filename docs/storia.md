@@ -8,7 +8,7 @@ Codice: `game/src/logic/story.js` (a che punto è), `game/src/scenes/story.js` (
 | Fase (`save.story`) | Cosa succede | Obiettivo |
 |---|---|---|
 | `<villaggio>:meet` | si parla con chi guida il villaggio, che affida le sfide | raggiungi quella persona |
-| `<villaggio>:tasks` | si fanno le sfide; quando bastano arriva la sua notifica e si torna da lei | la prossima sfida, poi «torna da…» |
+| `<villaggio>:tasks` | si fanno le sfide; finite tutte arriva la sua notifica e si torna da lei | la prossima sfida, poi «torna da…» |
 | `<villaggio>:go` | il Varco è pronto | usa il Varco |
 
 Dopo `redhat:go` c'è il finale, poi `end`.
@@ -22,9 +22,9 @@ Dopo `redhat:go` c'è il finale, poi `end`.
 
 ## 2. Quante sfide servono
 
-`UNLOCK_SHARE` in `game/src/logic/progress.js`: parte delle sfide del villaggio, arrotondata per eccesso. Oggi `3 / 4` (4 su 5) e, a Red Hat, tutte, perché chiudono la storia. **Per cambiarla basta quel numero**; una riga con il nome di un villaggio la cambia solo lì.
+`UNLOCK_SHARE` in `game/src/logic/progress.js`: parte delle sfide del villaggio, arrotondata per eccesso. Oggi `1`: tutte, in ogni villaggio. **Per cambiarla basta quel numero**; una riga con il nome di un villaggio la cambia solo lì.
 
-Le sfide saltate restano sulla mappa del villaggio e si possono fare anche dopo la fine.
+Tra quelle di White Hat ci sono anche la 2FA (arriva sul telefono) e Mirtilla (raggiunge lei il giocatore): non stanno sulla mappa, ma servono. Chi è già passato oltre con 4 sfide su 5 prosegue: quella saltata resta da fare e si recupera dopo la fine.
 
 ## 3. Il Varco
 

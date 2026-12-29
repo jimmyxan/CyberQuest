@@ -13,12 +13,12 @@ export const ACTIVITIES = {
   whitehat: ['wh_password', 'wh_crypto', 'wh_protocols', 'wh_2fa', phishingOf('whitehat')],
   blackhat: ['bh_ssh', 'bh_mitm', 'bh_dos', 'bh_phishing', 'bh_sqli'],
   malwaregroove: ['mg_trojan', 'mg_adware', 'mg_ransomware', 'mg_botnet', 'mg_worm'],
-  redhat: ['rh_osint', 'rh_packets', 'rh_incident', phishingOf('redhat')],
+  redhat: ['rh_osint', 'rh_packets', phishingOf('redhat'), 'rh_incident'],      // rh_incident per ultima: la porta l'allarme (ALARM)
 };
 
-// Quante sfide servono per passare al villaggio successivo: parte del totale, arrotondata per eccesso (3/4 di 5 = 4).
-// `default` vale per tutti; una riga con il nome di un villaggio lo cambia solo lì. Red Hat: tutte, perché chiude la storia.
-export const UNLOCK_SHARE = { default: 3 / 4, redhat: 1 };
+// Quante sfide servono per passare al villaggio successivo: parte del totale, arrotondata per eccesso (1 = tutte).
+// `default` vale per tutti; una riga con il nome di un villaggio lo cambia solo lì.
+export const UNLOCK_SHARE = { default: 1 };
 export const required = village => Math.ceil(ACTIVITIES[village].length * (UNLOCK_SHARE[village] ?? UNLOCK_SHARE.default));
 
 // Attività avviata dall'oggetto `terminal` (SQL injection).

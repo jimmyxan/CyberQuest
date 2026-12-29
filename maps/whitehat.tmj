@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 10,
- "nextobjectid": 292,
+ "nextobjectid": 293,
  "properties": [
   {
    "name": "title",
@@ -63482,6 +63482,24 @@
    "opacity": 1,
    "visible": true,
    "objects": [
+    {
+     "id": 292,
+     "name": "sbarra_parcheggio",
+     "type": "gate",
+     "rotation": 0,
+     "visible": true,
+     "width": 240,
+     "height": 240,
+     "x": 1584,
+     "y": 1056,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "barrier"
+      }
+     ]
+    },
     {
      "id": 194,
      "name": "tree",

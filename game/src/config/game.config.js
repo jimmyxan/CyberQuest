@@ -2,6 +2,7 @@
 import { TILE } from './assets.config.js';
 
 export const WIDTH = 1280, HEIGHT = 720;      // visuale normale; una mappa può averne una più bassa (proprietà viewHeight)
+export const MIN_VIEW = 7 * TILE;             // touch: altezza minima della visuale negli interni (viewSize in logic/touch.js)
 
 // Profondità dei livelli di tile (§8.2); i personaggi stanno tra 3 e 1000.
 export const LAYER_DEPTH = { ground: 0, path: 1, water: 2, decor: 3, above: 1000, floor: 0, rugs: 1, walls: 2, furniture: 3 };
@@ -16,6 +17,10 @@ export const DOOR_PAUSE_MS = 12_000;    // porta che avvia un'attività (proprie
 export const EXIT_SLACK = TILE;          // margine ai lati di un'uscita entro cui si esce, andando verso il basso (sopra e sotto la metà)
 export const REACH = 1.3 * TILE;        // distanza per interagire (dai piedi)
 export const HIT_REACH = 1.1 * TILE;    // distanza per colpire, davanti al giocatore
+export const GATE_REACH = 2.5 * TILE;   // una sbarra si alza quando qualcuno è entro questa distanza dal braccio
+// Piante e personaggi colpiti (scenes/effects.js): bit = lato in px di foglie e nuvolette, bits e hitBits = quante, sway = gradi del
+// tremolio, fallMs = durata della caduta, lieMs = quanto resta a terra un personaggio.
+export const BREAK = { bit: 7, bits: 20, hitBits: 8, sway: 2.5, fallMs: 500, lieMs: 500 };
 export const FADE_MS = 300;
 
 // Vita degli NPC (CLAUDE.md §8.3, scenes/npcs.js). Durate in ms, minimo e massimo; distanze in tile.
@@ -57,11 +62,11 @@ export const MINIMAP = {
 export const PACE = { next: [10_000, 15_000], surprise: [10_000, 20_000] };
 
 // Allarme di Red Hat (CLAUDE.md §6.7): parte `delaySeconds` secondi dopo che le attività di `after` sono completate
-// (se c'è una finestra aperta, appena si chiude), con un countdown di `seconds` secondi che continua dentro `activity`;
+// (tutte le altre del villaggio: è l'ultima missione; se c'è una finestra aperta, appena si chiude), con un countdown di `seconds` secondi che continua dentro `activity`;
 // si spegne quando `activity` è completata. Durante l'allarme minimappa e mappa intera mostrano il percorso verso
 // `activity` (strade del livello `path`; gli altri terreni costano `offRoad` volte di più, ogni svolta `turn`) e l'attività parte
 // da sola quando il giocatore arriva sul suo punto (`autoStart`).
-export const ALARM = { activity: 'rh_incident', village: 'redhat', after: ['rh_packets'], seconds: 600,
+export const ALARM = { activity: 'rh_incident', village: 'redhat', after: ['rh_osint', 'rh_packets', 'ph_redhat'], seconds: 600,
   delaySeconds: 20, autoStart: true, route: { color: '#ff2bd6', offRoad: 5, turn: 4, curve: 3 } };   // curve: raggio delle curve disegnate, in tile
 
 // Mirtilla e la sfida di phishing del villaggio (CLAUDE.md §6.7, scenes/mirtilla.js). Arriva dopo `firstMs` (minimo e

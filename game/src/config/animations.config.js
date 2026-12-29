@@ -50,15 +50,17 @@ export function registerCharAnims(anims, name, scale) {
 
 export const isCharTexture = key => Object.keys(CHARACTERS).some(n => key === charKey(n, 48) || key === charKey(n, 32));
 
-// Oggetti animati delle mappe (`anim`; CLAUDE.md §8.3, scenes/objects.js). Nella mappa resta il disegno
+// Oggetti animati delle mappe (`anim`, e `gate` con `kind`; CLAUDE.md §8.3, scenes/objects.js). Nella mappa resta il disegno
 // fermo, fatto di tile: il gioco lo nasconde e al suo posto mette questo. image: chiave in ASSETS; w, h: fotogramma in px;
 // dx: spostamento in px del fotogramma dal bordo sinistro del rettangolo; base: tile del disegno nel livello `decor`, dentro
-// il rettangolo (in tile, dal basso), le altre sono in `above`. frames: quelli usati, in ordine.
+// il rettangolo (in tile, dal basso), le altre sono in `above`. frames: quelli usati, in ordine;
+// per un `gate`, da chiuso ad aperto.
 export const MAP_ANIMS = {
   turbine: { image: 'anim_turbine', w: 336, h: 480, dx: -45, base: { x: 2, w: 1, h: 2 }, frames: [0, 1, 2, 3, 4, 5, 6, 7], frameRate: 7 },
   fountain: { image: 'anim_fountain', w: 192, h: 240, dx: 0, base: { x: 0, w: 4, h: 3 }, frames: [0, 1, 2, 3, 4, 5], frameRate: 8 },
   flag: { image: 'anim_flag', w: 144, h: 432, dx: 0, base: { x: 0, w: 3, h: 2 }, frames: [0, 1, 2, 3, 4, 5, 6, 7], frameRate: 7 },
   windmill: { image: 'anim_windmill', w: 192, h: 384, dx: 0, base: { x: 0, w: 4, h: 2 }, frames: [0, 1, 2, 3], frameRate: 6 },
+  barrier: { image: 'anim_barrier', w: 240, h: 240, dx: 0, base: { x: 0, w: 5, h: 2 }, frames: [0, 1, 2, 3, 4, 5, 6, 7], frameRate: 18 },   // `gate`
   campfire: { image: 'anim_campfire', w: 96, h: 96, dx: 0, base: { x: 0, w: 2, h: 1 }, frames: [0, 1, 2, 3, 4, 5], frameRate: 8 },
   brazier: { image: 'anim_brazier', w: 48, h: 48, dx: 0, base: { x: 0, w: 0, h: 0 }, frames: [0, 1, 2, 3, 4, 5], frameRate: 9 },   // solo la fiamma, in `above`
 };

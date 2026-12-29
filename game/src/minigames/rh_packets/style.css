@@ -262,16 +262,18 @@
   #mg-rh_packets .fbar { padding: 2px 4px; }
   #mg-rh_packets .status:not(:has(.err)) { display: none; }
   /* Info su due righe: niente scorrimento in orizzontale */
-  #mg-rh_packets .pl table { min-width: 0; font-size: 15px; }
+  #mg-rh_packets .pl table, #mg-rh_packets .pl th { min-width: 0; font-size: 13.5px; }
+  #mg-rh_packets :is(.menubar > div > button, .ptabs button, .fbtns button) { font-size: 14px; }
+  #mg-rh_packets .node { font-size: 14px; }
   #mg-rh_packets .pl td:last-child { white-space: normal; line-height: 1.2; }
   #mg-rh_packets .c-no { width: 40px; }
-  #mg-rh_packets .c-ip { width: 130px; }
-  #mg-rh_packets .c-p { width: 74px; }
-  #mg-rh_packets .pl :is(th, td):nth-child(6), #mg-rh_packets .c-len { width: 68px; }
+  #mg-rh_packets .c-ip { width: 120px; }
+  #mg-rh_packets .c-p { width: 70px; }
+  #mg-rh_packets .pl :is(th, td):nth-child(6), #mg-rh_packets .c-len { width: 62px; }
   #mg-rh_packets details.book td:first-child { width: 140px; }
   #mg-rh_packets .scrim > .card { width: min(700px, 98%); max-height: 98%; }
   #mg-rh_packets ol.steps { display: none; }
-  #mg-rh_packets .scrim > .card { font-size: 17px; line-height: 1.4; }
+  #mg-rh_packets .scrim > .card { font-size: 15px; line-height: 1.4; }
   #mg-rh_packets .scrim > .card :is(p, ol, ul) { margin-block: 6px; }
   #mg-rh_packets .scrim > .card h2 { margin-bottom: 4px; }
 }

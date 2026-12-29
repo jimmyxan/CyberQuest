@@ -214,7 +214,7 @@
   #mg-rh_incident .tlabel { display: none; }
   #mg-rh_incident .scrim > .card { width: min(700px, 98%); max-height: 98%; }
   #mg-rh_incident ol.steps { display: none; }
-  #mg-rh_incident .scrim > .card { font-size: 17px; line-height: 1.4; }
+  #mg-rh_incident .scrim > .card { font-size: 15px; line-height: 1.4; }
   #mg-rh_incident .scrim > .card :is(p, ol, ul) { margin-block: 6px; }
   #mg-rh_incident .scrim > .card h2 { margin-bottom: 4px; }
 }

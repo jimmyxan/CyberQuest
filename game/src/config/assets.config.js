@@ -49,6 +49,7 @@ export const ASSETS = {
   anim_turbine: '../assets/objects/wind_turbine.png',
   anim_fountain: '../assets/objects/fountain.png',
   // creati da tools/gen_objects.py
+  anim_barrier: '../assets/objects/barrier.png',
   anim_flag: '../assets/objects/flag.png',
   anim_windmill: '../assets/objects/windmill.png',
   anim_campfire: '../assets/objects/campfire.png',

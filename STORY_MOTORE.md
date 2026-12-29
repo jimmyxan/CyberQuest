@@ -541,3 +541,38 @@ Stato del motore all'inizio del diario.
 - **Ritocchi per gioco** (in fondo ai loro `style.css`): PacketScope con menu e schede su una riga e Info a capo, senza scorrimento orizzontale; schede e titolo affiancati in `wh_crypto` e `wh_protocols`; tre colonne in `bh_phishing` e `phishing`; passi della guida nascosti in `rh_packets` e `rh_incident`.
 - **Controlli:** `npm test` 395 su 395; a 1280 × 720 la geometria della prima schermata di 16 minigiochi è identica con e senza il blocco nuovo; a 810 × 330 e 667 × 331 touch (Chromium), prime schermate e percorsi a caso.
 - **Aperto:** da provare su un iPhone vero. Scorrono ancora le liste, le mail e le schermate finali più lunghe.
+
+## 2026-12-29 – Per cambiare villaggio servono tutte le sfide
+- **Decisione (valx):** si passa al villaggio successivo solo con il 100% delle sfide (prima 3/4, cioè 4 su 5; a Red Hat erano già tutte). A White Hat contano anche la 2FA e Mirtilla.
+- **Come:** `UNLOCK_SHARE = { default: 1 }`. Aggiornati i testi che parlavano di sfide «a scelta» o «che bastano» (Varco fermo, finale, Ada) e la conoscenza della chat.
+- **Salvataggi già avviati:** chi è già in un villaggio successivo con 4 sfide su 5 prosegue; quella saltata si recupera dopo la fine.
+- **Mirtilla ricontrollata nel browser** a 1280 × 720 (tempi veri: arrivata dopo 54 s) e a 810 × 330 touch (con `?mirtilla`): arrivo, dialogo, uscita e ritorno, sfida superata, saluto, salvataggio; poi Ada richiama al laboratorio.
+- **File:** `progress.js`, `it.js`, `en.js`, `progress.test.js`, `api/_knowledge.mjs`, CLAUDE.md §1 e §8.3, `docs/storia.md`, `docs/chatbot_base.md`.
+- **Controlli:** `npm test` 395 su 395.
+
+## 2026-12-29 – Smartphone: schermo intero, visuale piena, mappa senza barre
+- **Problema (valx, video da iPhone 14):** con le barre di Safari il gioco restava un riquadro 16:9 con bande nere, gli interni erano ancora più piccoli, le barre della mappa occupavano metà schermo e la X del telefono finiva sotto la barra di Safari.
+- **Schermo intero** (`ui/screen.js`, `#gate`): richiesta all'avvio insieme a quella di ruotare, con un'animazione pixel. Pulsante su Android e iPad; su iPhone Safari non lo permette alle pagine, quindi si spiega come aprire il gioco dalla schermata Home (`manifest.json`, `icons/`). Si può continuare lo stesso. Voce *Schermo intero* anche nelle impostazioni del telefono.
+- **Visuale** (`fitView`, `viewSize`): in touch riempie lo schermo e si adatta quando cambia; negli interni si avvicina finché la stanza lo copre. Su PC non cambia niente.
+- **Mappa intera** sotto i 500 px di altezza: occupa tutto lo schermo; titolo, pulsanti e legenda ai lati. **Telefono:** mai più alto dello schermo, la X si vede sempre.
+- **`?reset`** agisce una volta sola e sparisce dall'indirizzo: ricaricando la pagina i progressi restano.
+- **Controlli:** `npm test` 396 su 396; Chromium con 844 × 390, 844 × 290 e 390 × 664 touch, finto iPhone e Android, e PC a 1280 × 720.
+- **Aperto:** da provare su un iPhone vero (icona nella schermata Home, zona della fotocamera) e su Android vero (rotazione automatica).
+
+## 2026-12-29 – Smartphone: titolo, colonna di *Esci* e testo (seconda prova di valx su iPhone 14)
+- **Titolo iniziale:** la C di CyberQuest finiva sotto la fotocamera; la schermata iniziale ora rispetta i margini del telefono.
+- **Colonna di *Esci* e *Chiedi ad Ada*:** da 104 a 76 px. iPhone lascia 47 px di margine su tutti e due i lati: da quello senza fotocamera ora se ne usano 16 (`notch-left`, `notch-right` in `ui/screen.js`; `--safe-l`, `--safe-r` in `index.html`). In tutto da 151 a 92 px. `bh_dos` e `bh_mitm`, che hanno una colonna loro: da 148 a 112 px.
+- **Testo sotto i 500 px di altezza (chiesto da valx):** base dei minigiochi da 16–18 a 14 px, elenco di PacketScope 13,5; dialoghi 16, obiettivo 14, avvisi 15. Su PC non cambia niente.
+- **Controlli:** tutti i minigiochi in Chromium a 844 × 390 con i margini di iPhone simulati, telefono girato dai due lati per due di loro.
+
+## 2026-12-29 – Alberi che cadono, NPC che vanno a terra, sbarra del Centro Password (chiesti da valx)
+- **Piante:** un albero colpito trema e perde foglie; all'ultimo colpo cade dalla parte opposta al giocatore e svanisce. Un cespuglio va in foglie. **NPC sconfitti:** cadono, restano a terra mezzo secondo e svaniscono in una nuvoletta; il dialogo arriva dopo la caduta. Con *riduci movimento* svaniscono e basta.
+- **Come:** nei pack non ci sono questi disegni (solo un lampo rosso per chi è colpito, che gli NPC non hanno): si copiano le tile della mappa e i loro colori, senza immagini nuove.
+- **Difetto corretto:** a Malware Groove, rompendo un albero, sparivano anche muretti e piante dietro. Ora si tolgono solo le tile dell'albero (`plantParts` in `logic/tiled.js`).
+- **Sbarra:** quella con lo STOP nel parcheggio del Centro Password si alza quando ci si avvicina, dai due lati e anche correndo, e si richiude alle spalle. È il disegno animato già usato fino alla storia del Varco (`barrier.png`, che quindi non è più tra i file da togliere). Tocca e vai ci passa sotto; gli NPC che passeggiano la evitano come prima.
+- **File:** `scenes/effects.js` (nuovo), `scenes/objects.js`, `doors.js`, `WorldScene.js`, `logic/tiled.js`, `config/`; `maps/whitehat` (.tmj e .tmx, oggetto `sbarra_parcheggio`); test in `maps.test.js`.
+
+## 2026-12-29 – Red Hat: l'allarme è l'ultima missione (deciso da valx)
+- **Cosa:** l'allarme suona solo dopo OSINT, pacchetti e sfida di Ghost, non più subito dopo i pacchetti. Ghost arriva come Mirtilla (20–60 s di esplorazione libera), quindi sempre prima dell'allarme.
+- **Prima dell'allarme** la risposta all'incidente non si avvia e non ha segnaposto: prima si poteva fare andando al deposito server.
+- **File:** `ALARM.after` in `game.config.js`, `ACTIVITIES.redhat` in `logic/progress.js`, `tooEarly` in `ui/alarm.js` (usata da `quest.js`, `minimap.js`, `pins.js`, `WorldScene.js`); test in `alarm.test.js`.

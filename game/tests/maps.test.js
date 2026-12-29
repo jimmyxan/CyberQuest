@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MAPS, CHARACTERS, TILED_TILESETS } from '../src/config/assets.config.js';
 import { MAP_ANIMS, TILE_ANIMS, FX, EMOTES } from '../src/config/animations.config.js';
-import { prop, typeOf, objectLayer, mapTexts } from '../src/logic/tiled.js';
+import { prop, typeOf, objectLayer, mapTexts, plantParts } from '../src/logic/tiled.js';
 import { ACTIVITIES, VILLAGES } from '../src/logic/progress.js';
 import { STORY } from '../src/config/game.config.js';
 import mapEn from '../src/data/maptext.en.js';
@@ -20,7 +20,7 @@ const REQUIRED = {
   player: ['id'], npc: ['sprite', 'lines', 'gender'],
   activity: ['id'], terminal: ['id'], wardrobe: ['id'], sign: ['id', 'text'],
   door: ['id', 'targetMap', 'targetSpawn'], exit: ['id', 'targetMap', 'targetSpawn'], varco: ['id'],
-  breakable: ['hp', 'layers', 'tx', 'ty', 'tw', 'th', 'cx', 'cy', 'cw', 'ch'], anim: ['kind'], fx: ['kind'], gate: ['layers'], leaf: ['door'], seat: ['dir'],
+  breakable: ['hp', 'layers', 'tx', 'ty', 'tw', 'th', 'cx', 'cy', 'cw', 'ch'], anim: ['kind'], fx: ['kind'], gate: [], leaf: ['door'], seat: ['dir'],
 };
 
 for (const name of MAPS) {
@@ -45,6 +45,11 @@ for (const name of MAPS) {
         if (t === 'door' && prop(o, 'activity')) {
           if (!Object.values(ACTIVITIES).flat().includes(prop(o, 'activity'))) errs.push(`${what}: attività ${prop(o, 'activity')} sconosciuta`);
           if (!objectLayer(m, 'spawn').some(s => prop(s, 'id') === `from_${prop(o, 'targetMap')}`)) errs.push(`${what}: manca lo spawn from_${prop(o, 'targetMap')}`);
+        }
+        if (t === 'gate' && !prop(o, 'layers')) {
+          const a = MAP_ANIMS[prop(o, 'kind')], arm = objectLayer(m, 'collisions').filter(c => c.x >= o.x && c.y >= o.y && c.x + c.width <= o.x + o.width && c.y + c.height <= o.y + o.height);
+          if (!a || [o.x, o.y].some(v => v % 48) || o.width !== a.w || o.height !== a.h) errs.push(`${what}: serve layers, oppure un kind di MAP_ANIMS con il rettangolo grande come il suo disegno, su tile intere`);
+          if (arm.length !== 1 || [arm[0].x, arm[0].y, arm[0].width, arm[0].height].some(v => v % 48)) errs.push(`${what}: dentro il rettangolo serve una sola collisione, il braccio, su tile intere`);
         }
         if (t === 'fx' && !FX[prop(o, 'kind')]) errs.push(`${what}: kind ${prop(o, 'kind')} non in FX`);
       }
@@ -92,5 +97,20 @@ test('ogni villaggio ha il suo Varco, lo spawn davanti e chi lo guida, nella ste
     const m = JSON.parse(readFileSync(new URL(`../../maps/${STORY.varco[v]}.tmj`, import.meta.url)));
     assert.ok(objectLayer(m, 'spawn').some(o => typeOf(o) === 'player' && prop(o, 'id') === 'varco'), v);
     assert.ok(objectLayer(m, 'spawn').some(o => typeOf(o) === 'npc' && o.name === STORY.host[v]), v);
+  }
+});
+
+// Un albero che cade porta con sé solo le sue tile: quelle prese da plantParts sono tutte dello stesso disegno del tileset.
+test('alberi: chioma in above, base in decor, niente pezzi di altri oggetti', () => {
+  for (const name of MAPS) {
+    const m = JSON.parse(readFileSync(new URL(`../../maps/${name}.tmj`, import.meta.url))), layer = Object.fromEntries(m.layers.filter(l => l.type === 'tilelayer').map(l => [l.name, l.data]));
+    for (const o of objectLayer(m, 'objects').filter(o => typeOf(o) === 'breakable' && prop(o, 'th') > 1)) {
+      const { tx, tw, ty, th } = Object.fromEntries(o.properties.map(p => [p.name, p.value])), from = new Set();
+      for (const q of plantParts({ layers: prop(o, 'layers'), ty, th })) for (let y = q.y; y < q.y + q.h; y++) for (let x = tx; x < tx + tw; x++) {
+        const gid = layer[q.layer][y * m.width + x], id = gid & 0x1fffffff, ts = m.tilesets.findLast(t => t.firstgid <= id);
+        if (id) from.add(id - (gid & 0x80000000 ? tw - 1 - (x - tx) : x - tx) - (y - ty) * ts.columns);
+      }
+      assert.equal(from.size, 1, `${name}: albero in ${tx},${ty}`);
+    }
   }
 });

@@ -14,17 +14,23 @@ import { initMap, toggleMap, closeMap } from './ui/minimap.js';
 import { cancelVarco } from './ui/varco.js';
 import { runStart } from './ui/start.js';
 import { MINIGAMES } from './minigames/index.js';
+import { initScreen } from './ui/screen.js';
 import { startAlarm } from './ui/alarm.js';
 import { initTour } from './scenes/tutorial.js';
 import { hurryMirtilla } from './scenes/mirtilla.js';
 
 const q = new URLSearchParams(location.search);
-if (q.has('reset')) localStorage.removeItem(SAVE_KEY);
+if (q.has('reset')) {
+  localStorage.removeItem(SAVE_KEY);
+  q.delete('reset');                       // una volta sola: ricaricando la pagina i progressi restano
+  history.replaceState(null, '', `?${q}`);
+}
 const qLang = LANGS.includes(q.get('lang')) ? q.get('lang') : null;
 if (qLang) ctx.lang = qLang;
 
 fillTexts();
 initInput();
+initScreen();
 applyMode('auto');
 
 let { save, corrupt } = load(localStorage);

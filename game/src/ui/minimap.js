@@ -6,7 +6,7 @@ import { KEYS, LAYER_DEPTH, MINIMAP, ALARM, TOUR, STORY } from '../config/game.c
 import { prop } from '../logic/tiled.js';
 import { activityMarkers, varcoMarker, doorMarker, fitZoom, clampView, zoomAt, toEdge } from '../logic/minimap.js';
 import { routeGrid, findRoute } from '../logic/route.js';
-import { alarmOn } from './alarm.js';
+import { alarmOn, tooEarly } from './alarm.js';
 import { tourTarget, tourStep } from '../scenes/tutorial.js';
 import { storyMarker } from '../scenes/story.js';
 import { isBriefed } from '../logic/story.js';
@@ -270,7 +270,7 @@ function drawSonar(g, w, h) {
 
 // Prima le completate, poi quelle da fare e per ultima l'obiettivo attuale: resta sempre sopra.
 // Prima che qualcuno le affidi, le sfide non si segnano.
-const sorted = () => { const rank = m => (m.id === map.now ? 2 : ctx.save.act[m.id] ? 0 : 1); return (isBriefed(ctx.save, map.village) ? [...map.markers] : []).sort((a, b) => rank(a) - rank(b)); };
+const sorted = () => { const rank = m => (m.id === map.now ? 2 : ctx.save.act[m.id] ? 0 : 1); return (isBriefed(ctx.save, map.village) ? map.markers.filter(m => !tooEarly(m.id)) : []).sort((a, b) => rank(a) - rank(b)); };
 
 function drawMinimap(player) {
   const { g, w, h } = prepare($('minimap').querySelector('canvas'));

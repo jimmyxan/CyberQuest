@@ -7,7 +7,7 @@ import { objectLayer, prop } from '../logic/tiled.js';
 import { snapshot } from './doors.js';
 
 const DARK = 0x0b0d1c;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Disegni animati usati da una mappa (oggetti e uccelli): si caricano solo le loro immagini.
 export const animSheets = mapData => [...new Set(objectLayer(mapData, 'objects').map(o => MAP_ANIMS[prop(o, 'kind')] ?? FX[prop(o, 'kind')]))].filter(a => a?.image);
@@ -42,7 +42,7 @@ export function addTileAnim(scene, kind, r) {
     if (!scene.layers[layer]) continue;
     const tiles = scene.map.getTilesWithin(r.x / TILE, r.y / TILE, r.w / TILE, r.h / TILE, { isNotEmpty: true }, layer) ?? [];
     if (!tiles.length) continue;
-    const key = `tiles_${layer}_${r.x}_${r.y}`, tex = snapshot(scene, r, key, layer);
+    const key = `tiles_${layer}_${r.x}_${r.y}`, tex = snapshot(scene, r, key, l => l === layer);
     if (dim) onlyBright(tex, r);
     const img = scene.add.image(r.x, r.y, key).setOrigin(0).setDepth(LAYER_DEPTH[layer] + 0.5);
     if (dim) scene.tweens.add({ targets: img.setTintFill(DARK).setAlpha(0), alpha: dim, ...sway });
@@ -63,4 +63,12 @@ function onlyBright(tex, { w, h }) {
   }
   g.putImageData(im, 0, 0);
   tex.refresh();
+}
+
+// Sbarra (`gate` con `kind`): un passo verso aperta o chiusa. g = { s, kind, pos }, pos = posizione in `frames`. true se è alzata almeno a metà.
+export function moveBarrier(g, open, dt) {
+  const { frames, frameRate } = MAP_ANIMS[g.kind], last = frames.length - 1, step = calm.matches ? last : dt / 1000 * frameRate;
+  g.pos = Math.max(0, Math.min(last, g.pos + (open ? step : -step)));
+  g.s.setFrame(frames[Math.round(g.pos)]);
+  return g.pos >= last / 2;
 }
