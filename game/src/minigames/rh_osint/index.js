@@ -416,6 +416,8 @@ function start({ root, t, done, nick, media, finish, signal }) {
     if (on) guide.querySelector('.task .main, .gclose')?.focus(); else view.querySelector('button, input')?.focus({ preventScroll: true });
     keep();
   }
+  // su smartphone, con la guida aperta, il telefono è fermo e i tocchi arrivano a desk: toccarlo chiude la guida
+  desk.addEventListener('click', e => { if (e.target === desk && small.matches && guide.classList.contains('open')) openGuide(false); }, { signal });
   small.addEventListener('change', () => { phone.inert = small.matches && guide.classList.contains('open'); }, { signal });
 
   function say(text) { S.fb = text; drawGuide(); if (small.matches) openGuide(true); }

@@ -169,7 +169,7 @@
     <property name="dir" value="down"/>
     <property name="story" type="bool" value="true"/>
     <property name="lines" value="Accettazione dell’ospedale da campo. Nome e reparto. E mascherina, se hai la tosse.|L’anno scorso un ransomware ci ha bloccato i computer per due giorni. Abbiamo lavorato con carta e penna.|Oggi facciamo una copia dei dati ogni notte e la teniamo scollegata dalla rete."/>
-    <property name="label" value="Sergente Dario"/>
+    <property name="label" value="Sergente Elvio"/>
    </properties>
    <point/>
   </object>
