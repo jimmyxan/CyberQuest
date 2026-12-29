@@ -520,3 +520,11 @@ Stato del motore all'inizio del diario.
 - **File:** `src/logic/pace.js`, `src/data/icons.js`, `tests/pace.test.js` (nuovi); `quest.js`, `phone.js`, `minimap.js`, `alarm.js`, `dom.js`, `mirtilla.js`, `WorldScene.js`, `minigames/index.js`, `progress.js` (`SURPRISES` al posto di `NOTIFY_ON_COMPLETE`), `game.config.js`, `index.html`, testi; le tre mappe con i due atlanti e i generatori; CLAUDE.md §1, §6.7, §8.2; manuali e conoscenza di Ada.
 - **Controlli:** `npm test` 394 su 394, `check_map.py` senza errori. Playwright a 1280 × 720 in italiano: tempi dopo una sfida, dopo la quarta, dopo una ricarica, nel tutorial saltato e a Red Hat; 2FA con risposta sbagliata e giusta; Mirtilla; porte e collisioni. A 844 × 390 touch in inglese: telefono e domanda della 2FA.
 - **Aperto:** mai provato su uno smartphone vero. Gli altri interni non sono stati ricontrollati con la regola nuova. Nella cartella condivisa vanno aggiornati `house_wh_home_props.png` e `house_wh_firestation_props.png`.
+
+## 2026-12-29 – Asset su GitHub: controllati, regola nuova
+- **Decisione (valx):** per ora la repository resta pubblica e contiene gli asset, come eccezione: solo quelli che il gioco usa. I pack originali restano fuori.
+- **Controllo su un clone pulito di `main`:** nessun asset mancante, atlanti allineati alle mappe, fogli compatti aggiornati. Aperte nel browser tutte le mappe (anche con `?full`) e tutti i minigiochi: nessun file non trovato.
+- **Tolti perché nessuno li usava** (19 file, 0,8 MB; restano nella cronologia di Git): `npc_iris`, `npc_esploratrice`, `npc_ragazzo`, `npc_mg_pubblicitaria`, `npc_boscaiolo`, `npc_erborista`, `npc_sentinella`, `postman1`, `postman3`, `barrier.png`. Il generatore di `house_bh_sqli` cita ancora `npc_iris`: era già rimasto indietro rispetto alla mappa, dove c'è Franklin.
+- **Causa corretta:** il `.gitignore` nascondeva personaggi, oggetti, foto e sfondi, quindi un asset nuovo poteva restare fuori senza avvisi. Ora Git li propone, e `npm test` fallisce se un asset usato non è in Git o se ce n'è uno di troppo.
+- **File:** `.gitignore`, `assets.config.js`, `tools/gen_characters.py`, `tests/assets.test.js`, CLAUDE.md (§2.2, §3, §5, §6.1, §8.1, §9, §10, §11), README.md, CREDITS.md.
+- **Aperto:** le licenze dei pack vanno verificate (CLAUDE.md §11).

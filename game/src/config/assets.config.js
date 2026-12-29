@@ -140,19 +140,19 @@ const limezu = (name, pack = null) => ({
 
 // ponytail: personaggi premade del pack come segnaposto, finché non arrivano quelli del Character Generator (§11).
 export const CHARACTERS = Object.fromEntries([
-  ...['scout1', 'scout2', 'scout3', 'scout4', 'scout5', 'scout6', 'postman1', 'postman2', 'postman3']
+  ...['scout1', 'scout2', 'scout3', 'scout4', 'scout5', 'scout6', 'postman2']
     .map(n => [n, limezu(n)]),
   // NPC delle mappe, disegnati da tools/gen_characters.py
   ...['npc_assistente', 'npc_cittadina', 'npc_sportiva', 'npc_cittadino', 'npc_pescatore', 'npc_guardia', 'npc_studente', 'npc_bambino',
     'npc_claudio', 'npc_alessandro', 'npc_valerio', 'npc_trevor', 'npc_michael', 'npc_franklin', 'npc_joel', 'npc_ellie', 'npc_price', 'npc_ghost', 'npc_gaz', 'npc_mason', 'npc_soap', 'npc_rh_analista', 'npc_rh_veterana', 'npc_rh_recluta',
-    'npc_venditrice', 'npc_postino', 'npc_pompiera', 'npc_pompiere', 'npc_centralinista', 'npc_segnaposto', 'npc_sally', 'npc_nadia', 'npc_barista', 'npc_vera', 'npc_iris', 'npc_club1',
+    'npc_venditrice', 'npc_postino', 'npc_pompiera', 'npc_pompiere', 'npc_centralinista', 'npc_segnaposto', 'npc_sally', 'npc_nadia', 'npc_barista', 'npc_vera', 'npc_club1',
     'npc_club2', 'npc_club3', 'npc_club4', 'npc_runner', 'npc_tecnico', 'npc_superstite1', 'npc_superstite2', 'npc_superstite3',
-    'npc_esploratrice', 'npc_meccanica', 'npc_ragazzo', 'npc_soldato1', 'npc_soldato2', 'npc_generale', 'npc_analista', 'npc_medico', 'npc_forense', 'npc_ricercatore', 'npc_tirocinante', 'npc_infermiera', 'npc_infermiera2', 'npc_infermiera3', 'npc_accettazione', 'npc_dottore', 'npc_hq_comandante', 'npc_hq_piantone', 'npc_hq_tenente', 'npc_hq_operatrice', 'npc_hq_radio', 'npc_hq_impiegato', 'npc_hq_archivista', 'npc_operaio', 'npc_mirtilla',
+    'npc_meccanica', 'npc_soldato1', 'npc_soldato2', 'npc_generale', 'npc_analista', 'npc_medico', 'npc_forense', 'npc_ricercatore', 'npc_tirocinante', 'npc_infermiera', 'npc_infermiera2', 'npc_infermiera3', 'npc_accettazione', 'npc_dottore', 'npc_hq_comandante', 'npc_hq_piantone', 'npc_hq_tenente', 'npc_hq_operatrice', 'npc_hq_radio', 'npc_hq_impiegato', 'npc_hq_archivista', 'npc_operaio', 'npc_mirtilla',
     'npc_nonna', 'npc_corridore', 'npc_giardiniere', 'npc_bambina', 'npc_professore', 'npc_turista',
     'npc_fattorino', 'npc_gamer', 'npc_artista', 'npc_musicista', 'npc_guardianotte',
     'npc_bh_sistemista', 'npc_bh_manutentrice', 'npc_bh_cliente1', 'npc_bh_cliente2', 'npc_bh_cliente3', 'npc_bh_cliente4', 'npc_bh_dj', 'npc_bh_ballo1', 'npc_bh_ballo2', 'npc_bh_ballo3', 'npc_bh_ballo4', 'npc_bh_buttafuori', 'npc_bh_paziente', 'npc_bh_assistente', 'npc_bh_archivista', 'npc_bh_visitatrice',
-    'npc_mg_pubblicitaria', 'npc_mg_custode', 'npc_mg_sindaco', 'npc_mg_segretaria', 'npc_mg_impiegato', 'npc_mg_responsabile', 'npc_mg_elettricista', 'npc_mg_radioamatore', 'npc_mg_tecnico', 'npc_mg_archivista', 'npc_mg_manovale',
-    'npc_cuoca', 'npc_boscaiolo', 'npc_erborista', 'npc_bimbo', 'npc_sentinella',
+    'npc_mg_custode', 'npc_mg_sindaco', 'npc_mg_segretaria', 'npc_mg_impiegato', 'npc_mg_responsabile', 'npc_mg_elettricista', 'npc_mg_radioamatore', 'npc_mg_tecnico', 'npc_mg_archivista', 'npc_mg_manovale',
+    'npc_cuoca', 'npc_bimbo', 
     'npc_wh_direttrice', 'npc_wh_fabbro', 'npc_wh_custode', 'npc_wh_cliente', 'npc_wh_preside', 'npc_wh_bibliotecaria', 'npc_wh_allievo', 'npc_wh_allieva', 'npc_wh_impiegata', 'npc_wh_smistatore', 'npc_wh_signora', 'npc_wh_spedizioniere',
     'npc_soldato3', 'npc_soldato4', 'npc_soldato5', 'npc_soldato6', 'npc_soldato7', 'npc_soldato8', 'npc_soldato9', 'npc_soldato10', 'npc_soldato11', 'npc_pilota', 'npc_cadetta', 'npc_elettricista', 'npc_scienziata', 'npc_cuoco']
     .map(n => [n, limezu(n, NPC_SHEET)]),
