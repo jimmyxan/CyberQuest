@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 10,
- "nextobjectid": 287,
+ "nextobjectid": 291,
  "properties": [
   {
    "name": "title",
@@ -62022,6 +62022,17 @@
      "height": 48,
      "x": 1488,
      "y": 3216
+    },
+    {
+     "id": 287,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 192,
+     "height": 27,
+     "x": 4080,
+     "y": 4176
     }
    ]
   },
@@ -62932,6 +62943,25 @@
        "value": "from_house_wh_home"
       }
      ]
+    },
+    {
+     "id": 288,
+     "name": "from_house_wh_firestation",
+     "type": "player",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 4176,
+     "y": 4308,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "from_house_wh_firestation"
+      }
+     ]
     }
    ]
   },
@@ -63398,6 +63428,34 @@
        "name": "text",
        "type": "string",
        "value": "Casa tua: puoi tornarci quando vuoi. Nell’armadio trovi altri vestiti."
+      }
+     ]
+    },
+    {
+     "id": 289,
+     "name": "firestation_door",
+     "type": "door",
+     "rotation": 0,
+     "visible": true,
+     "width": 120,
+     "height": 27,
+     "x": 4116,
+     "y": 4176,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "firestation_door"
+      },
+      {
+       "name": "targetMap",
+       "type": "string",
+       "value": "house_wh_firestation"
+      },
+      {
+       "name": "targetSpawn",
+       "type": "string",
+       "value": "default"
       }
      ]
     }
@@ -66586,6 +66644,29 @@
        "name": "slide",
        "type": "string",
        "value": "left"
+      }
+     ]
+    },
+    {
+     "id": 290,
+     "name": "leaf",
+     "type": "leaf",
+     "rotation": 0,
+     "visible": true,
+     "width": 120,
+     "height": 42,
+     "x": 4116,
+     "y": 4161,
+     "properties": [
+      {
+       "name": "door",
+       "type": "string",
+       "value": "firestation_door"
+      },
+      {
+       "name": "slide",
+       "type": "string",
+       "value": "both"
       }
      ]
     }
