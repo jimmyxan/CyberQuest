@@ -502,6 +502,8 @@ export default {
   'Noi intanto lavoriamo alla tua macchina.': 'Meanwhile, we are working on your machine.',
   'Riposo, soldato.': 'At ease, soldier.',
   'Casa tua': 'Your home',
+  'Casa tua: puoi tornarci quando vuoi. Nell’armadio trovi altri vestiti.': 'Your home: come back whenever you like. There are more clothes in the wardrobe.',
+  'Sulla bacheca: una foto del lago, la lista della spesa e un promemoria: «Le password non si scrivono sui bigliettini!»': 'On the board: a photo of the lake, the shopping list and a reminder: “Never write passwords on sticky notes!”',
   'Laboratorio Ozymandias': 'Ozymandias Laboratory',
   'Le sfide sono segnate sulla mappa del telefono.': 'The challenges are marked on your phone\'s map.',
   'Se ti blocchi, chiedi alla mia assistente: ha il mio nome e risponde sempre.': 'If you get stuck, ask my assistant: she has my name and always answers.',

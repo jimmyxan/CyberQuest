@@ -8,8 +8,11 @@
 White Hat: Modern Interiors free e arredi disegnati da noi (grana 3 px). Black Hat: Cyberpunk City (grana 1 px).
 Dopo la prima generazione la fonte e' il .tmx: senza --force non lo sovrascrive (con --force ne salva una copia .bak).
 Uso: python3 tools/gen_story_interiors.py home|lab|base [--force]
+     python3 tools/gen_story_interiors.py arreda   aggiunge home_extra() alla casa gia' fatta, senza i pack (una volta sola)
 """
+import json
 import sys
+from pathlib import Path
 from PIL import Image, ImageDraw
 import cyberlab_art as cl
 import gen_blackhat_interiors as bh
@@ -40,6 +43,98 @@ def lab_sign(d):
     d.ellipse((9, 9, 21, 21), outline='#ffc84a'); d.line((15, 15, 15, 11), fill='#ffc84a'); d.line((15, 15, 18, 15), fill='#ffc84a')
 
 
+WOOD, WOOD_L, WOOD_D = '#c08850', '#e2b078', '#94623c'
+
+
+@lime(3, 2)
+def kitchenette(d):
+    """Angolo cottura: lavello, piano con la pentola, forno."""
+    box(d, 0, 8, 41, 31, '#e8ecf4', '#ffffff', '#b9c2d4', INK); box(d, 0, 6, 41, 12, WOOD_L, '#f4cf9c', WOOD, INK)
+    d.rectangle((4, 8, 15, 10), fill='#8e9ab6', outline=INK); d.line((9, 2, 9, 7), fill=MID); d.line((9, 2, 12, 2), fill=MID); d.point((12, 3), fill=MID)
+    box(d, 24, 1, 35, 8, '#d8433b', '#ff9a8a', '#8a2430', INK); d.line((22, 3, 23, 3), fill=INK); d.line((36, 3, 37, 3), fill=INK); d.point([(29, 0), (30, 0)], fill=INK)
+    for x in (2, 11): d.rectangle((x, 15, x + 7, 28), outline='#b9c2d4'); d.line((x + 3, 17, x + 4, 17), fill=MID)
+    d.rectangle((22, 14, 39, 29), fill='#c3cbdb', outline=INK); d.rectangle((25, 19, 36, 26), fill='#2a3350', outline=MID); d.line((27, 21, 30, 21), fill='#5b6b98')
+    d.point([(25, 16), (28, 16), (31, 16)], fill=INK); d.rectangle((34, 16, 36, 16), fill='#58d68a')
+
+
+@lime(4, 2)
+def breakfast(d):
+    """Tavolo della colazione con due sgabelli: tazza, ciotola, pane."""
+    for x in (0, 51):
+        d.rectangle((x + 2, 19, x + 3, 29), fill=WOOD_D, outline=INK); d.rectangle((x + 9, 19, x + 10, 29), fill=WOOD_D, outline=INK); box(d, x, 15, x + 12, 20, BLUE, BLUE_L, '#34568c', INK)
+    for x in (18, 43): d.rectangle((x, 18, x + 3, 31), fill=WOOD_D, outline=INK)
+    box(d, 13, 9, 50, 20, WOOD_L, '#f4cf9c', WOOD, INK); d.line((14, 17, 49, 17), fill=INK)
+    d.rectangle((17, 8, 22, 13), fill='#d8433b', outline=INK); d.point([(23, 10), (23, 11)], fill=INK); d.point([(18, 6), (20, 5)], fill=WHITE)
+    d.ellipse((27, 9, 36, 14), fill=WHITE, outline=INK); d.line((29, 11, 34, 11), fill='#f4b42a')
+    d.rounded_rectangle((40, 9, 47, 13), 2, fill='#d99a52', outline=INK); d.line((42, 10, 45, 10), fill='#f4cf9c')
+
+
+@lime(2, 1)
+def cork(d):
+    """Bacheca di sughero: foto, lista, promemoria."""
+    box(d, 0, 0, 31, 15, WOOD_L, '#f4cf9c', WOOD, INK); d.rectangle((2, 2, 29, 13), fill='#d7a468', outline=WOOD_D)
+    d.rectangle((4, 4, 11, 10), fill='#ffffff'); d.rectangle((5, 5, 10, 7), fill=BLUE_L); d.rectangle((5, 8, 10, 8), fill='#58a868')
+    d.rectangle((14, 3, 19, 11), fill='#ffffff')
+    for y in (5, 7, 9): d.line((15, y, 18, y), fill=GREY)
+    d.rectangle((22, 5, 27, 10), fill='#fff2a8'); d.line((23, 7, 26, 7), fill=MID)
+    d.point([(7, 4), (16, 3), (24, 5)], fill='#d8433b')
+
+
+@lime(1, 2)
+def poster(d):
+    """Poster con il lucchetto."""
+    d.rectangle((0, 2, 15, 23), fill='#1f2c48', outline=INK); d.rectangle((1, 3, 14, 22), outline='#4d6da8')
+    d.arc((4, 6, 11, 14), 180, 360, fill=WHITE, width=2); d.rectangle((3, 11, 12, 18), fill='#f4b42a', outline=INK); d.rectangle((7, 13, 8, 15), fill=INK); d.line((4, 20, 11, 20), fill='#7ce8ff')
+
+
+@lime(1, 1)
+def backpack(d):
+    """Zaino."""
+    d.arc((5, 0, 10, 5), 180, 360, fill=INK); d.rounded_rectangle((2, 2, 13, 15), 3, fill='#d8433b', outline=INK); d.rectangle((4, 9, 11, 13), fill='#ff9a8a', outline='#8a2430'); d.line((4, 6, 11, 6), fill='#8a2430'); d.point((8, 10), fill='#f4b42a')
+
+
+@lime(1, 1)
+def ball(d):
+    """Pallone da basket, per il campo della Zona Sport."""
+    d.ellipse((3, 4, 13, 14), fill='#e8853a', outline=INK); d.line((8, 5, 8, 13), fill='#94482a'); d.line((4, 9, 12, 9), fill='#94482a'); d.point((6, 6), fill='#ffc890')
+
+
+BOARD = 'Sulla bacheca: una foto del lago, la lista della spesa e un promemoria: «Le password non si scrivono sui bigliettini!»'
+
+
+def home_extra(r):
+    """Cucina, tavolo, bacheca e oggetti personali: tutto disegnato da noi."""
+    r.hang(poster(), 3.25, .4); r.hang(cork(), 8.2, 1)
+    r.put(kitchenette(), 7.75, 4.3, low=1, hit=54)
+    r.paint('rugs', 9 * T, 6 * T, rug(64, 32, '#e8c878', '#c89a48', '#fff0c0'))
+    r.put(breakfast(), 11, 7.4, low=1, hit=45)
+    r.put(backpack(), 2, 6.95, hit=24); r.put(ball(), 4.95, 9.6, hit=(24, 18))
+    r.extras.append(('interactive', dict(name='home_board', type='sign', x=round(8.85 * T), y=round(4.45 * T), point=True), dict(id='home_board', text=BOARD)))
+
+
+def opened(name):
+    """Stanza gia' generata, riletta da maps/<nome>.tmj con il suo atlante: si puo' aggiungere un pezzo senza i pack."""
+    root = Path(__file__).resolve().parent.parent
+    m = json.loads((root / f'maps/{name}.tmj').read_text(encoding='utf-8')); ts = m['tilesets'][0]; W, H = m['width'], m['height']
+    atlas = Image.open(root / f'assets/tilesets/{name}_props.png').convert('RGBA'); p = {q['name']: q['value'] for q in m['properties']}
+    r = Room.__new__(Room); r.name, r.W, r.H, r.title, r.VILLAGE = name, W, H, p['title'], p['village']
+    r.img = {n: Image.new('RGBA', (W * T, H * T)) for n in r.LAYERS}; r.solid = [[False] * W for _ in range(H)]
+    r.spawns, r.npcs, r.activities, r.terminals, r.exits, r.extras = [], [], [], [], [], []
+    for l in m['layers']:
+        for i, g in enumerate(l.get('data', ())):
+            if g: k = g - 1; x, y = k % ts['columns'] * T, k // ts['columns'] * T; r.img[l['name']].paste(atlas.crop((x, y, x + T, y + T)), (i % W * T, i // W * T))
+        for o in l.get('objects', ()):
+            r.extras.append((l['name'], {k: v for k, v in o.items() if k not in ('id', 'properties')}, {q['name']: q['value'] for q in o.get('properties', ())}))
+    return r
+
+
+def arreda():
+    r = opened('house_wh_home')
+    if any(e[2].get('id') == 'home_board' for e in r.extras): sys.exit('la casa e\' gia\' arredata')
+    home_extra(r)
+    return r
+
+
 def home():
     r = Room('house_wh_home', 14, 11, 'Casa tua', lambda im: im, wall_h=3); r.VILLAGE = 'whitehat'
     wood = (plank(0), plank(1)); r.floor(lambda x, y: wood[x % 2]); r.shade(3)
@@ -54,6 +149,7 @@ def home():
     r.put(mi(10, 44, 2, 3).crop((21, 24, 75, 120)), 12.4, 9.8, hit=(33, 27))
     r.way_out(6); r.exits = [(*e[:5], 'whitehat', e[6]) for e in r.exits]
     r.spawns.append(('bed', round(5.3 * T), round(5.6 * T)))        # il gioco comincia qui
+    home_extra(r)
     return r
 
 
@@ -125,5 +221,5 @@ def base():
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    if len(args) != 1 or args[0] not in ('home', 'lab', 'base'): sys.exit(__doc__)
-    globals()[args[0]]().write('--force' in sys.argv)
+    if len(args) != 1 or args[0] not in ('home', 'lab', 'base', 'arreda'): sys.exit(__doc__)
+    globals()[args[0]]().write('--force' in sys.argv or args[0] == 'arreda')
