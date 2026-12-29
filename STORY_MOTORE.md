@@ -524,7 +524,7 @@ Stato del motore all'inizio del diario.
 ## 2026-12-29 – Asset su GitHub: controllati, regola nuova
 - **Decisione (valx):** per ora la repository resta pubblica e contiene gli asset, come eccezione: solo quelli che il gioco usa. I pack originali restano fuori.
 - **Controllo su un clone pulito di `main`:** nessun asset mancante, atlanti allineati alle mappe, fogli compatti aggiornati. Aperte nel browser tutte le mappe (anche con `?full`) e tutti i minigiochi: nessun file non trovato.
-- **Tolti perché nessuno li usava** (19 file, 0,8 MB; restano nella cronologia di Git): `npc_iris`, `npc_esploratrice`, `npc_ragazzo`, `npc_mg_pubblicitaria`, `npc_boscaiolo`, `npc_erborista`, `npc_sentinella`, `postman1`, `postman3`, `barrier.png`. Il generatore di `house_bh_sqli` cita ancora `npc_iris`: era già rimasto indietro rispetto alla mappa, dove c'è Franklin.
+- **Mai usati, ma per ora restano** (deciso da valx; 19 file, 0,8 MB): `npc_iris`, `npc_esploratrice`, `npc_ragazzo`, `npc_mg_pubblicitaria`, `npc_boscaiolo`, `npc_erborista`, `npc_sentinella`, `postman1`, `postman3`, `barrier.png`. Sono in `TO_REMOVE` di `tests/assets.test.js`. Il generatore di `house_bh_sqli` cita ancora `npc_iris`, ma nella mappa c'è Franklin.
 - **Causa corretta:** il `.gitignore` nascondeva personaggi, oggetti, foto e sfondi, quindi un asset nuovo poteva restare fuori senza avvisi. Ora Git li propone, e `npm test` fallisce se un asset usato non è in Git o se ce n'è uno di troppo.
-- **File:** `.gitignore`, `assets.config.js`, `tools/gen_characters.py`, `tests/assets.test.js`, CLAUDE.md (§2.2, §3, §5, §6.1, §8.1, §9, §10, §11), README.md, CREDITS.md.
-- **Aperto:** le licenze dei pack vanno verificate (CLAUDE.md §11).
+- **File:** `.gitignore`, `tools/gen_characters.py`, `tests/assets.test.js`, CLAUDE.md (§2.2, §3, §5, §6.1, §8.1, §9, §10, §11), README.md.
+- **Aperto:** togliere i 19 file mai usati; le licenze dei pack vanno verificate (CLAUDE.md §11).

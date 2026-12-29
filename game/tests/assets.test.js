@@ -19,6 +19,10 @@ test('file degli asset presenti (se mancano, git pull)', () => {
   assert.deepEqual(paths.filter(p => !exists(p)), []);
 });
 
+// Non usati, ma per ora restano (valx, 2026-12-29). Quando si tolgono, si svuota l'elenco.
+const TO_REMOVE = ['npc_iris', 'npc_esploratrice', 'npc_ragazzo', 'npc_mg_pubblicitaria', 'npc_boscaiolo', 'npc_erborista', 'npc_sentinella',
+  'postman1', 'postman3', 'assets/objects/barrier.png'];
+
 // Chi clona deve poter giocare senza copiare niente, e in Git ci sono solo gli asset usati (CLAUDE.md §6.1).
 test('asset in Git: tutti e solo quelli usati', t => {
   let inGit;
@@ -26,9 +30,9 @@ test('asset in Git: tutti e solo quelli usati', t => {
   if (!inGit?.length) return t.skip('non è una copia Git');
   const used = [...Object.values(ASSETS), ...Object.values(CHARACTERS).flatMap(c => [c[48].path, c[32].path])].map(p => p.replace('../', ''));
   assert.deepEqual(used.filter(p => !inGit.includes(p)), [], 'usati ma non in Git: git add');
-  assert.deepEqual(inGit.filter(p => !used.includes(p)), [], 'in Git ma non in assets.config.js');
+  assert.deepEqual(inGit.filter(p => !used.includes(p) && !TO_REMOVE.includes(p)), [], 'in Git ma non in assets.config.js');
   const maps = MAPS.map(m => readFileSync(new URL(mapPath(m), GAME), 'utf8')).join();
-  const other = [...PLAYER_SKINS, ...Object.values(PHISHING_NPC).map(n => n.sprite), 'postman2'];     // postman2: Mirtilla con ?full
+  const other = [...PLAYER_SKINS, ...Object.values(PHISHING_NPC).map(n => n.sprite), 'postman2', ...TO_REMOVE];     // postman2: Mirtilla con ?full
   assert.deepEqual(Object.keys(CHARACTERS).filter(c => !other.includes(c) && !maps.includes(`"${c}"`)), [], 'personaggi che nessuna mappa usa');
 });
 
