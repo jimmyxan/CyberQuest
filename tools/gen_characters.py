@@ -7,7 +7,7 @@ respiro, camminata, seduta, telefono, libro, seduta con il libro), uno dopo l'al
 nella memoria video degli smartphone. FRAMES e PACK sono uguali a NPC_SHEET in game/src/config/assets.config.js.
 
 Uso, dalla radice:  python3 tools/gen_characters.py [anteprima.png]
-Per un NPC nuovo: una riga in PEOPLE, il nome in assets.config.js, i due file nella cartella condivisa degli asset.
+Per un NPC nuovo: una riga in PEOPLE, il nome in assets.config.js, i due file in Git.
 """
 import sys
 from PIL import Image

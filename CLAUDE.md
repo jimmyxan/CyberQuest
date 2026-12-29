@@ -28,7 +28,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 4. **Dopo la sincronizzazione:**
    - file `.md` cambiati: **rileggili da capo**, questo compreso. Quelli letti a inizio sessione sono la versione vecchia;
    - mappe o atlanti cambiati: `python3 tools/check_map.py`;
-   - `assets.config.js` o `CREDITS.md` cambiati: avvisa la persona che forse deve aggiornare la copia degli asset (§6.1).
+   - `assets.config.js` o `CREDITS.md` cambiati: con il `git pull` arrivano anche gli asset (§6.1); chi usa gli script controlli di avere i pack originali nuovi.
 5. **Prima di modificare una mappa**, controlla che nessuno ci stia già lavorando: guarda le pull request aperte (`gh pr list`, o la pagina GitHub). Se una tocca la stessa mappa, fermati e chiedi.
 
 ---
@@ -82,12 +82,11 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 |---|---|---|---|
 | Codice (`game/`, `api/`, `tools/`), documenti (`docs/`, `CLAUDE.md`, `CREDITS.md`) | sì | sì, con `git pull` | solo `game/` e `api/` |
 | Mappe (`maps/`) | sì | sì, con `git pull` | solo i `.tmj` |
-| Asset del gioco (`assets/`: tileset, personaggi, audio) | **no** (licenze), tranne gli atlanti delle mappe (§6.1) | sì, copiati dalla cartella condivisa | sì, caricati da chi pubblica |
-| Atlanti delle mappe (`assets/tilesets/*.png`) | sì, insieme alla mappa (§6.1) | sì, con `git pull` | sì |
+| Asset usati dal gioco (`assets/`: atlanti, personaggi, oggetti, foto, audio) | sì, insieme a ciò che li usa (§6.1) | sì, con `git pull` | sì |
 | Pack originali, come scaricati (servono solo agli script di `tools/`) | **no** (licenze) | sì, copiati dalla cartella condivisa | **no** |
 | Segreti della chat (contatori Upstash; il modello non ha chiavi) | **mai** | **mai** | solo nelle variabili d'ambiente |
 
-**Cartella condivisa degli asset:** una cartella privata (es. Google Drive) con esattamente il contenuto di `assets/` e, a parte, i pack originali. La gestisce il responsabile degli asset.
+**Cartella condivisa degli asset:** una cartella privata (es. Google Drive) con i pack originali. La gestisce il responsabile degli asset. La copia di `assets/` che vale è quella in Git: non copiarci sopra versioni prese dalla cartella condivisa.
 
 ---
 
@@ -99,14 +98,14 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
    git clone <url della repository>
    cd <nome della repository>
    ```
-3. Dalla cartella condivisa copia il contenuto di `assets/` dentro `assets/` e i pack originali nella radice del progetto (per esempio `modernexteriors-win/`). Nomi e struttura **identici**, maiuscole e minuscole comprese.
+3. Gli asset del gioco arrivano con il clone. Solo se usi gli script che generano mappe e personaggi, copia dalla cartella condivisa i pack originali nella radice del progetto (per esempio `modernexteriors-win/`), con nomi e struttura **identici**.
 4. Controlla che tutto sia a posto:
    ```bash
    python3 tools/check_map.py
    cd game
    npm test
    ```
-   Se `assets.test.js` segnala file mancanti, la tua copia degli asset non è completa o aggiornata.
+   Se `assets.test.js` segnala file mancanti, la tua copia non è aggiornata: `git pull`.
 5. Avvia il gioco: dalla radice `python3 serve.py`, poi apri http://localhost:8000/game/. Il gioco va aperto da un server, non come file.
 
 ---
@@ -141,7 +140,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 ├── .vercelignore
 ├── .env.example        nomi delle variabili d'ambiente, senza valori
 ├── api/                funzione serverless del chatbot
-├── assets/             asset del gioco (fuori da Git, dalla cartella condivisa, tranne gli atlanti: §6.1)
+├── assets/             asset usati dal gioco (§6.1)
 │   ├── tilesets/       immagini dei tileset, con il nome del tileset di Tiled
 │   ├── characters/     personaggi, in versione 48 e 32 (§7.2)
 │   ├── objects/        oggetti animati delle mappe (§8.3, `anim`)
@@ -168,12 +167,8 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 
 **`.gitignore`**
 ```
-# Asset e pack originali: non vanno su GitHub (licenze). Ogni nuovo pack va aggiunto qui e in .vercelignore
-assets/*
-# Eccezione (§6.1): gli atlanti usati dalle mappe
-!assets/tilesets/
-assets/tilesets/*
-!assets/tilesets/*.png
+# Gli asset usati dal gioco (assets/) vanno su GitHub (§6.1). I pack originali no: ogni nuovo pack va aggiunto qui e in .vercelignore
+assets/varianti/
 modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/
@@ -235,14 +230,14 @@ game/src/minigames/*/*.test.js
 - Il codice usa **solo nomi logici** degli asset (`player`, `npc_phishing`, `tileset_town`…), definiti in `src/config/assets.config.js`: percorsi, dimensioni dei frame, dimensione delle tile (`TILE`), formato dei personaggi nelle due scale (§7.2), tileset di Tiled, elenco delle mappe.
 - Tutte le animazioni stanno in `src/config/animations.config.js`, registrate una volta all'avvio.
 - Fuori da questi file non devono comparire percorsi di asset, numeri di frame, dimensioni degli sprite o delle tile.
-- **Nessun file di `assets/` o dei pack originali va aggiunto a Git, tranne gli atlanti delle mappe** (punto seguente). Se Git propone di aggiungerne un altro, il `.gitignore` non funziona: fermati e chiedi.
-- **Eccezione: gli atlanti delle mappe vanno in Git.** Chiunque lavori a una mappa carica le immagini dei tileset che usa, `assets/tilesets/<nome del tileset>.png`, nello stesso branch e nella stessa pull request della mappa: senza, gli altri non la vedono correttamente. Il `.gitignore` lo permette già: basta `git add`. Un atlante contiene solo i pezzi usati dalla mappa (§7.4): i fogli completi dei pack, i personaggi e l'audio restano fuori da Git.
+- **Gli asset usati dal gioco vanno in Git, tutti e solo quelli** (eccezione decisa da valx il 2026-12-29, finché la repository resta pubblica): chi clona deve poter giocare senza copiare niente. Atlanti, personaggi, oggetti, foto e audio nuovi o cambiati vanno nello stesso branch e nella stessa pull request di ciò che li usa. Un asset che non serve più si toglie da Git e da `assets.config.js`. Lo controlla `npm test` (`tests/assets.test.js`): fallisce se un asset usato non è in Git o se in Git ce n'è uno che nessuno usa.
+- **I pack originali restano fuori da Git.** Un atlante contiene solo i pezzi usati dalla mappa (§7.4). `me_terrains.png` e `me_city_terrains.png` sono fogli interi del pack: servono a Tiled e a `?full`, il gioco carica quelli compatti.
 - Nomi dei file in `assets/`: minuscole, niente spazi, definitivi. I pack originali mantengono i nomi con cui sono stati scaricati: non li carica il gioco, solo gli script.
 - **Per aggiungere o cambiare un asset:**
-  1. il file va nella cartella condivisa, nella posizione giusta (lo fa o lo concorda il responsabile degli asset); se è un atlante, va anche in Git insieme alla mappa;
+  1. il file va in `assets/`, nella cartella giusta, e in Git (`git add`);
   2. nel tuo branch aggiorni `assets.config.js` (ed eventualmente `animations.config.js`) e `CREDITS.md` con pack, autore, link e licenza;
-  3. avvisi il gruppo: tutti aggiornano la propria copia **prima** di fare `git pull` del codice che lo usa.
-- Non si rinomina né si sposta un asset già usato senza averlo concordato. Nella cartella condivisa vanno solo i file usati dal gioco, più i pack originali.
+  3. asset e codice che lo usa stanno nella stessa pull request.
+- Non si rinomina né si sposta un asset già usato senza averlo concordato.
 - Ogni asset di terze parti ha una licenza compatibile (V-6). `CREDITS.md` è l'elenco ufficiale; la schermata dei crediti del gioco lo riprende.
 - Per usare pezzi di pack diversi nella stessa mappa valgono le regole del §7.3.
 
@@ -422,7 +417,7 @@ Regole:
 - Il **nome del tileset dentro Tiled** (non il nome del file) va aggiunto a `TILED_TILESETS` in `assets.config.js`, che lo collega all'immagine in `ASSETS`. Il percorso dell'immagine scritto nel `.tmj` non conta.
 - **Nomi delle mappe:** villaggi `whitehat`, `blackhat`, `malwaregroove`, `redhat`. Gli interni iniziano con `house_` seguito dal nome del luogo (per esempio `house_wh_password`): il codice riconosce gli interni da questo prefisso.
 - Una mappa può essere generata da uno script in `tools/`. Una mappa rifinita a mano in Tiled non si rigenera più: lo script non deve sovrascriverla (senza `--force` si rifiuta, e con `--force` salva prima una copia `.bak`).
-- **La mappa e il suo atlante vanno insieme.** Se uno script costruisce un atlante (es. `assets/tilesets/redhat_props.png`), le tile della mappa puntano alle posizioni dentro l'atlante: rigenerando l'atlante con un pezzo in più le posizioni cambiano e la mappa si rovina. Quando la mappa passa a Tiled, il suo atlante si congela. Se proprio va cambiato, si aggiornano insieme: atlante e mappa nello stesso branch, e atlante anche nella cartella condivisa, con il gruppo avvisato (§6.1).
+- **La mappa e il suo atlante vanno insieme.** Se uno script costruisce un atlante (es. `assets/tilesets/redhat_props.png`), le tile della mappa puntano alle posizioni dentro l'atlante: rigenerando l'atlante con un pezzo in più le posizioni cambiano e la mappa si rovina. Quando la mappa passa a Tiled, il suo atlante si congela. Se proprio va cambiato, si aggiornano insieme: atlante e mappa nello stesso branch, con il gruppo avvisato (§6.1).
 - Le varianti di prova di una mappa stanno in `maps/varianti/` e non si pubblicano.
 - Due persone non modificano la stessa mappa nello stesso momento: i file di Tiled sono difficili da unire.
 
@@ -563,10 +558,10 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 1. Installa lo strumento di Vercel (versione 54.17.2 o successiva, necessaria per `--dry`) e accedi: `npm install -g vercel`, poi `vercel login`.
 2. Dalla radice collega la cartella al progetto: `vercel link`.
 3. Attiva la chat con Ada: i passaggi sono in `docs/chatbot_ada.md`, §9.
-4. **Non collegare il progetto Vercel alla repository GitHub:** Vercel pubblicherebbe da solo a ogni push, senza asset.
+4. **Non collegare il progetto Vercel alla repository GitHub:** Vercel pubblicherebbe da solo a ogni push, anche versioni non provate.
 
 **Ogni pubblicazione:**
-1. `git checkout main` e `git pull`; controlla di avere l'ultima versione della cartella condivisa degli asset.
+1. `git checkout main` e `git pull` (arrivano anche gli asset).
 2. `python3 tools/check_map.py`, poi `cd game && npm test`, poi torna alla radice.
 3. Controlla cosa verrebbe caricato, senza caricare nulla: `vercel deploy --dry`. Devono esserci `game/`, `api/`, `assets/` e `maps/` (solo i `.tmj`); non devono esserci `docs/`, `tools/`, i test, i `.tmx`, i `.tsx`, `maps/varianti/`, i pack originali e i file `.env`.
 4. Pubblica: `vercel deploy --prod`.
@@ -581,9 +576,8 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 - Hai provato la tua parte da computer e in modalità touch.
 - Testi presenti in italiano e inglese.
 - Nessun percorso di asset, frame, coordinata o testo scritto nel codice.
-- Nessun asset, pack originale o segreto nel commit, tranne gli atlanti delle mappe (§6.1).
-- Se hai aggiunto o cambiato una mappa: i suoi atlanti sono nel branch (§6.1).
-- Se hai aggiunto un asset: `assets.config.js` e `CREDITS.md` aggiornati, gruppo avvisato.
+- Nessun pack originale o segreto nel commit.
+- Se hai aggiunto o cambiato una mappa o un asset: i file sono nel branch, `assets.config.js` e `CREDITS.md` aggiornati (§6.1).
 - Se hai usato pezzi ingranditi, ridotti o di un pack diverso dal principale: approvati dal gruppo, con l'immagine accanto al personaggio nella pull request (§7.3).
 - Se hai cambiato una mappa generata da uno script: atlante e mappa aggiornati insieme (§8.1).
 - Se hai cambiato una regola o aggiunto un tipo, una proprietà o un campo del salvataggio, hai aggiornato questo file.
@@ -596,6 +590,6 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 - Asset pack definitivo: nomi dei tileset e dei personaggi in `assets.config.js`; conferma del pack principale di White Hat, Black Hat e Malware Groove (§7.2).
 - Character Generator di LimeZu: è un prodotto separato (nel progetto ci sono solo gli add-on) e serve per esportare i personaggi a 48 e a 32.
 - Velocità del personaggio nelle mappe a 32: uguale in tile al secondo (stessi tempi di percorrenza) oppure ridotta in proporzione. Da decidere dopo una prova.
-- Licenze: verificare per ogni pack acquistato se un solo acquisto permette di condividere i file tra i membri del gruppo tramite la cartella condivisa. Se la licenza non è chiara, chiedere all'autore o far acquistare il pack a ciascun membro. Per Green Apocalypse e Cyberpunk City nel progetto manca il file di licenza: va recuperato. L'eccezione dei tileset di Red Hat in Git (§6.1) va confermata con le licenze: Modern Exteriors vieta di distribuire gli asset e `redhat_props.png` contiene anche pezzi di Green Apocalypse e Cyberpunk City. Intanto la repository resta privata.
+- Licenze: verificare per ogni pack acquistato se un solo acquisto permette di condividere i file tra i membri del gruppo tramite la cartella condivisa. Se la licenza non è chiara, chiedere all'autore o far acquistare il pack a ciascun membro. Per Green Apocalypse e Cyberpunk City nel progetto manca il file di licenza: va recuperato. L'eccezione dei tileset di Red Hat in Git (§6.1) va confermata con le licenze: Modern Exteriors vieta di distribuire gli asset e `redhat_props.png` contiene anche pezzi di Green Apocalypse e Cyberpunk City. Dal 2026-12-29 la repository è pubblica con gli asset usati dal gioco, come eccezione temporanea decisa da valx: le licenze vanno verificate prima possibile.
 - Nomi nella tabella dei ruoli (§2.1).
 - Chat con Ada: manca l'attivazione su Vercel e la prova con il modello vero (`docs/chatbot_ada.md`, §9). Gemini non ammette app usate da minorenni: se il pubblico cambia, va cambiato il modello.
