@@ -1,9 +1,5 @@
-# Asset e pack originali: non vanno su GitHub (licenze). Ogni nuovo pack va aggiunto qui e in .vercelignore
-assets/*
-# Eccezione (§6.1): gli atlanti usati dalle mappe
-!assets/tilesets/
-assets/tilesets/*
-!assets/tilesets/*.png
+# Gli asset usati dal gioco (assets/) vanno su GitHub (§6.1). I pack originali no: ogni nuovo pack va aggiunto qui e in .vercelignore
+assets/varianti/
 modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/

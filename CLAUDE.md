@@ -28,7 +28,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 4. **Dopo la sincronizzazione:**
    - file `.md` cambiati: **rileggili da capo**, questo compreso. Quelli letti a inizio sessione sono la versione vecchia;
    - mappe o atlanti cambiati: `python3 tools/check_map.py`;
-   - `assets.config.js` o `CREDITS.md` cambiati: avvisa la persona che forse deve aggiornare la copia degli asset (§6.1).
+   - `assets.config.js` o `CREDITS.md` cambiati: con il `git pull` arrivano anche gli asset (§6.1); chi usa gli script controlli di avere i pack originali nuovi.
 5. **Prima di modificare una mappa**, controlla che nessuno ci stia già lavorando: guarda le pull request aperte (`gh pr list`, o la pagina GitHub). Se una tocca la stessa mappa, fermati e chiedi.
 
 ---
@@ -45,7 +45,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 
 | Villaggio | Mappa | Tema | Ambientazione | Attività (id) |
 |---|---|---|---|---|
-| White Hat | `whitehat` | difesa e buone pratiche | quartiere moderno, chiaro e ordinato | `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` (notifica sul telefono, non sulla mappa) |
+| White Hat | `whitehat` | difesa e buone pratiche | quartiere moderno, chiaro e ordinato | `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` (evento a sorpresa sul telefono, non sulla mappa) |
 | Black Hat | `blackhat` | attacchi simulati | quartiere notturno, cyberpunk, neon | `bh_ssh`, `bh_mitm`, `bh_dos`, `bh_phishing`, `bh_sqli` (SQL injection, oggetto `terminal`) |
 | Malware Groove | `malwaregroove` | tipi di malware | foresta | `mg_trojan`, `mg_adware`, `mg_ransomware`, `mg_botnet`, `mg_worm`. Il podio dei malware (`house_mg_podio`) è una visita facoltativa, non un'attività |
 | Red Hat | `redhat` | investigazione e risposta agli incidenti | centro investigativo | `rh_osint` (indagine OSINT), `rh_packets` (analisi dei pacchetti), analisi dei log (id da definire), `rh_incident` (risposta all'incidente, con l'allarme) |
@@ -82,12 +82,11 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 |---|---|---|---|
 | Codice (`game/`, `api/`, `tools/`), documenti (`docs/`, `CLAUDE.md`, `CREDITS.md`) | sì | sì, con `git pull` | solo `game/` e `api/` |
 | Mappe (`maps/`) | sì | sì, con `git pull` | solo i `.tmj` |
-| Asset del gioco (`assets/`: tileset, personaggi, audio) | **no** (licenze), tranne gli atlanti delle mappe (§6.1) | sì, copiati dalla cartella condivisa | sì, caricati da chi pubblica |
-| Atlanti delle mappe (`assets/tilesets/*.png`) | sì, insieme alla mappa (§6.1) | sì, con `git pull` | sì |
+| Asset usati dal gioco (`assets/`: atlanti, personaggi, oggetti, foto, audio) | sì, insieme a ciò che li usa (§6.1) | sì, con `git pull` | sì |
 | Pack originali, come scaricati (servono solo agli script di `tools/`) | **no** (licenze) | sì, copiati dalla cartella condivisa | **no** |
 | Segreti della chat (contatori Upstash; il modello non ha chiavi) | **mai** | **mai** | solo nelle variabili d'ambiente |
 
-**Cartella condivisa degli asset:** una cartella privata (es. Google Drive) con esattamente il contenuto di `assets/` e, a parte, i pack originali. La gestisce il responsabile degli asset.
+**Cartella condivisa degli asset:** una cartella privata (es. Google Drive) con i pack originali. La gestisce il responsabile degli asset. La copia di `assets/` che vale è quella in Git: non copiarci sopra versioni prese dalla cartella condivisa.
 
 ---
 
@@ -99,14 +98,14 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
    git clone <url della repository>
    cd <nome della repository>
    ```
-3. Dalla cartella condivisa copia il contenuto di `assets/` dentro `assets/` e i pack originali nella radice del progetto (per esempio `modernexteriors-win/`). Nomi e struttura **identici**, maiuscole e minuscole comprese.
+3. Gli asset del gioco arrivano con il clone. Solo se usi gli script che generano mappe e personaggi, copia dalla cartella condivisa i pack originali nella radice del progetto (per esempio `modernexteriors-win/`), con nomi e struttura **identici**.
 4. Controlla che tutto sia a posto:
    ```bash
    python3 tools/check_map.py
    cd game
    npm test
    ```
-   Se `assets.test.js` segnala file mancanti, la tua copia degli asset non è completa o aggiornata.
+   Se `assets.test.js` segnala file mancanti, la tua copia non è aggiornata: `git pull`.
 5. Avvia il gioco: dalla radice `python3 serve.py`, poi apri http://localhost:8000/game/. Il gioco va aperto da un server, non come file.
 
 ---
@@ -141,7 +140,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 ├── .vercelignore
 ├── .env.example        nomi delle variabili d'ambiente, senza valori
 ├── api/                funzione serverless del chatbot
-├── assets/             asset del gioco (fuori da Git, dalla cartella condivisa, tranne gli atlanti: §6.1)
+├── assets/             asset usati dal gioco (§6.1)
 │   ├── tilesets/       immagini dei tileset, con il nome del tileset di Tiled
 │   ├── characters/     personaggi, in versione 48 e 32 (§7.2)
 │   ├── objects/        oggetti animati delle mappe (§8.3, `anim`)
@@ -168,12 +167,8 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 
 **`.gitignore`**
 ```
-# Asset e pack originali: non vanno su GitHub (licenze). Ogni nuovo pack va aggiunto qui e in .vercelignore
-assets/*
-# Eccezione (§6.1): gli atlanti usati dalle mappe
-!assets/tilesets/
-assets/tilesets/*
-!assets/tilesets/*.png
+# Gli asset usati dal gioco (assets/) vanno su GitHub (§6.1). I pack originali no: ogni nuovo pack va aggiunto qui e in .vercelignore
+assets/varianti/
 modernexteriors-win/
 Green Apocalypse/
 Cyberpunk City-5/
@@ -235,14 +230,14 @@ game/src/minigames/*/*.test.js
 - Il codice usa **solo nomi logici** degli asset (`player`, `npc_phishing`, `tileset_town`…), definiti in `src/config/assets.config.js`: percorsi, dimensioni dei frame, dimensione delle tile (`TILE`), formato dei personaggi nelle due scale (§7.2), tileset di Tiled, elenco delle mappe.
 - Tutte le animazioni stanno in `src/config/animations.config.js`, registrate una volta all'avvio.
 - Fuori da questi file non devono comparire percorsi di asset, numeri di frame, dimensioni degli sprite o delle tile.
-- **Nessun file di `assets/` o dei pack originali va aggiunto a Git, tranne gli atlanti delle mappe** (punto seguente). Se Git propone di aggiungerne un altro, il `.gitignore` non funziona: fermati e chiedi.
-- **Eccezione: gli atlanti delle mappe vanno in Git.** Chiunque lavori a una mappa carica le immagini dei tileset che usa, `assets/tilesets/<nome del tileset>.png`, nello stesso branch e nella stessa pull request della mappa: senza, gli altri non la vedono correttamente. Il `.gitignore` lo permette già: basta `git add`. Un atlante contiene solo i pezzi usati dalla mappa (§7.4): i fogli completi dei pack, i personaggi e l'audio restano fuori da Git.
+- **Gli asset usati dal gioco vanno in Git, tutti e solo quelli** (eccezione decisa da valx il 2026-12-29, finché la repository resta pubblica): chi clona deve poter giocare senza copiare niente. Atlanti, personaggi, oggetti, foto e audio nuovi o cambiati vanno nello stesso branch e nella stessa pull request di ciò che li usa. Un asset che non serve più si toglie da Git e da `assets.config.js`. Lo controlla `npm test` (`tests/assets.test.js`): fallisce se un asset usato non è in Git o se in Git ce n'è uno che nessuno usa.
+- **I pack originali restano fuori da Git.** Un atlante contiene solo i pezzi usati dalla mappa (§7.4). `me_terrains.png` e `me_city_terrains.png` sono fogli interi del pack: servono a Tiled e a `?full`, il gioco carica quelli compatti.
 - Nomi dei file in `assets/`: minuscole, niente spazi, definitivi. I pack originali mantengono i nomi con cui sono stati scaricati: non li carica il gioco, solo gli script.
 - **Per aggiungere o cambiare un asset:**
-  1. il file va nella cartella condivisa, nella posizione giusta (lo fa o lo concorda il responsabile degli asset); se è un atlante, va anche in Git insieme alla mappa;
+  1. il file va in `assets/`, nella cartella giusta, e in Git (`git add`);
   2. nel tuo branch aggiorni `assets.config.js` (ed eventualmente `animations.config.js`) e `CREDITS.md` con pack, autore, link e licenza;
-  3. avvisi il gruppo: tutti aggiornano la propria copia **prima** di fare `git pull` del codice che lo usa.
-- Non si rinomina né si sposta un asset già usato senza averlo concordato. Nella cartella condivisa vanno solo i file usati dal gioco, più i pack originali.
+  3. asset e codice che lo usa stanno nella stessa pull request.
+- Non si rinomina né si sposta un asset già usato senza averlo concordato.
 - Ogni asset di terze parti ha una licenza compatibile (V-6). `CREDITS.md` è l'elenco ufficiale; la schermata dei crediti del gioco lo riprende.
 - Per usare pezzi di pack diversi nella stessa mappa valgono le regole del §7.3.
 
@@ -277,14 +272,16 @@ Ogni minigioco segue la sua specifica in `docs/` e queste regole comuni:
 7. La logica di valutazione ha test automatici, con copertura di almeno il 70% (RNF-7.2).
 
 ### 6.7 Controlli e dispositivi
-- Tastiera: frecce o WASD per muoversi, Shift per correre, E (o Spazio, Invio) per interagire, F per colpire, T per il telefono, M per la mappa, Esc per chiudere. I tasti sono in `KEYS` di `src/config/game.config.js`. A telefono aperto frecce o WASD spostano il focus tra i pulsanti, Invio o Spazio li premono. In alto a sinistra c'è la minimappa (dimensione o disattivazione nelle impostazioni del telefono; negli interni non c'è) e sotto la legenda dei comandi (solo in modalità tastiera). La mappa intera si apre con M, toccando la minimappa o dall'app Mappa del telefono; si sposta con frecce, WASD o trascinando e si ingrandisce con + e −, rotella o due dita. Segna le attività da fare (segnaposto giallo con «!»; quella dell'obiettivo attuale è più grande, con un alone) e quelle completate (bollino verde con la spunta); nella minimappa quelle da fare fuori dal riquadro stanno sul bordo, con la punta verso la direzione. Vale anche per le attività dentro gli edifici: sulla porta compare l'attività dell'interno oppure, se l'interno non esiste ancora, quella del nome `house_<id attività>`. Segna anche il Varco (cerchio azzurro con il vortice) e, con lo stesso segnaposto giallo dell'obiettivo e il percorso, la persona o il luogo a cui manda la storia. Le sfide compaiono solo dopo che chi guida il villaggio le ha affidate. Quando arriva una notifica compare un banner in alto a destra: Spazio, un clic o un tocco apre l'Enciclopedia sulla voce nuova o sul capitolo del villaggio di cui parla (`openNotif` in `src/ui/phone.js`); senza risposta sparisce dopo qualche secondo. Non c'è un'app delle notifiche. Fanno eccezione il messaggio di Ada nel tutorial e le notifiche che avviano un'attività (es. `wh_2fa`), che aprono una schermata propria. Le notifiche che avviano un'attività (es. `wh_2fa`) restano a schermo finché l'attività non è completata, ma solo se l'attività ha un minigioco registrato. Se il minigioco va in errore, l'attività resta non completata, compare un avviso e per il resto della sessione non si riavvia; la notifica smette di restare a schermo. Un'attività registrata in `PROMPTS` (`src/minigames/index.js`, oggi `wh_2fa`) comincia con una domanda nel telefono: alla notifica il telefono si apre da solo sulla domanda (appena non ci sono altre finestre aperte) e non si chiude finché non si risponde; la risposta avvia il minigioco, e se l'attività non risulta completata la domanda torna.
+- Tastiera: frecce o WASD per muoversi, Shift per correre, E (o Spazio, Invio) per interagire, F per colpire, T per il telefono, M per la mappa, Esc per chiudere. I tasti sono in `KEYS` di `src/config/game.config.js`. A telefono aperto frecce o WASD spostano il focus tra i pulsanti, Invio o Spazio li premono. In alto a sinistra c'è la minimappa (dimensione o disattivazione nelle impostazioni del telefono; negli interni non c'è) e sotto la legenda dei comandi (solo in modalità tastiera). La mappa intera si apre con M, toccando la minimappa o dall'app Mappa del telefono; si sposta con frecce, WASD o trascinando e si ingrandisce con + e −, rotella o due dita. Segna le attività da fare (segnaposto giallo con «!»; quella dell'obiettivo attuale è più grande, con un alone) e quelle completate (bollino verde con la spunta); nella minimappa quelle da fare fuori dal riquadro stanno sul bordo, con la punta verso la direzione. Vale anche per le attività dentro gli edifici: sulla porta compare l'attività dell'interno oppure, se l'interno non esiste ancora, quella del nome `house_<id attività>`. Segna anche la casa del giocatore (casetta arancione con il nome, sulla porta che dà su `STORY.start.map`), il Varco (cerchio azzurro con il vortice) e, con lo stesso segnaposto giallo dell'obiettivo e il percorso, la persona o il luogo a cui manda la storia. Le sfide compaiono solo dopo che chi guida il villaggio le ha affidate. Quando arriva una notifica compare un banner in alto a destra: Spazio, un clic o un tocco apre l'Enciclopedia sulla voce nuova o sul capitolo del villaggio di cui parla (`openNotif` in `src/ui/phone.js`); senza risposta sparisce dopo qualche secondo. Non c'è un'app delle notifiche. Fanno eccezione il messaggio di Ada nel tutorial e le notifiche che avviano un'attività, che aprono una schermata propria e restano a schermo finché l'attività non è completata, ma solo se l'attività ha un minigioco registrato. Se il minigioco va in errore, l'attività resta non completata, compare un avviso e per il resto della sessione non si riavvia; la notifica smette di restare a schermo.
+- **Eventi a sorpresa** (`SURPRISES` in `src/logic/progress.js`, oggi `wh_2fa`): capitano mentre si esplora, 10–20 s (a caso) dopo la fine di una missione, da quando l'attività `after` è completata. Niente banner, niente squillo, nessun segnaposto sulla mappa e mai come obiettivo: il telefono si apre da solo sulla domanda (`PROMPTS` in `src/minigames/index.js`) e non si chiude finché non si risponde; la risposta avvia il minigioco, e se l'attività non risulta completata la domanda torna. Dopo una ricarica l'evento capita di nuovo.
+- **Pause fra le missioni** (`PACE` in `src/config/game.config.js`, `src/logic/pace.js`, `src/ui/quest.js`): finita una missione, l'obiettivo di quella dopo, la notifica di chi richiama il giocatore e l'arrivo di Mirtilla o Ghost aspettano 10–15 s di esplorazione libera; il tempo non scorre con finestre aperte, nel tutorial, con l'allarme o mentre Mirtilla arriva. I passi della stessa missione (tutorial, Mirtilla, «vai al Varco» dopo aver parlato con chi guida il villaggio) si susseguono subito. Se c'è un evento a sorpresa in arrivo prende il posto dell'obiettivo, che compare una pausa dopo la sua fine.
 - **Segnaposto nel mondo** (`src/scenes/pins.js`): sopra ogni attività da fare (o sulla porta dell'edificio che la contiene) c'è un segnaposto giallo con «!» che ondeggia, con la punta appena dentro la porta disegnata; lo stesso sopra chi aspetta il giocatore (Mirtilla, Ghost, chi guida il villaggio) e sul Varco quando è ora di partire. Completata l'attività sparisce: la spunta resta solo nella minimappa e nella mappa. In touch lascia il posto al fumetto d'azione.
 - **Varco** (`STORY` in `src/config/game.config.js`, `src/scenes/story.js`, `src/ui/varco.js`): il tasto azione apre la finestra con l'anno e i viaggi possibili; se non è il momento dice cosa manca. Poi «3… 2… 1…» e si arriva allo spawn `varco` dell'altro villaggio. Trevor e Price, all'arrivo, raggiungono loro il giocatore. Nei dialoghi con una domanda le risposte sono pulsanti (`choices` di `say()`).
 - **Telefono in mano:** quando si apre il telefono il giocatore lo tira fuori; la finestra sale dopo circa mezzo secondo e la visuale si sposta, così si vede.
-- **Tutorial iniziale** (`TOUR` in `src/config/game.config.js`, `src/scenes/tutorial.js`; specifica in `docs/tutorial_iniziale.md`): a casa il telefono squilla ed è Ada, che aspetta al laboratorio. Nove passi nel riquadro Obiettivo, ognuno completato facendo la cosa: rispondere (in touch si sceglie qui tra joystick e tocca e vai), raggiungere Ada, parlarle, mappa intera con zoom, impostazioni, fare una domanda ad Ada nella chat, avviare `wh_password`, leggere la voce nell'Enciclopedia. L'elemento da usare pulsa in giallo e il percorso compare in giallo sulla minimappa. Si vede una volta sola per salvataggio: chi lo finisce, lo salta (*Salta*) o ha già completato un'attività non lo rivede; chi ricarica a metà ricomincia dall'inizio, o dal passo della mappa se ha già parlato con Ada. Fuori da White Hat è in pausa; negli edifici di White Hat valgono tutti i passi tranne la mappa. Finché dura, Mirtilla non arriva; la domanda della 2FA aspetta la fine del tutorial. I comandi della modalità in uso si rileggono in *Impostazioni → Comandi* del telefono (`cmd.*` nei testi: se cambi un tasto, aggiornali).
+- **Tutorial iniziale** (`TOUR` in `src/config/game.config.js`, `src/scenes/tutorial.js`; specifica in `docs/tutorial_iniziale.md`): a casa il telefono squilla ed è Ada, che aspetta al laboratorio. Nove passi nel riquadro Obiettivo, ognuno completato facendo la cosa: rispondere (in touch si sceglie qui tra joystick e tocca e vai), raggiungere Ada, parlarle, mappa intera con zoom, impostazioni, fare una domanda ad Ada nella chat, avviare `wh_password`, leggere la voce nell'Enciclopedia. L'elemento da usare pulsa in giallo e il percorso compare in giallo sulla minimappa. Si vede una volta sola per salvataggio: chi lo finisce, lo salta (*Salta*) o ha già completato un'attività non lo rivede; chi ricarica a metà ricomincia dall'inizio, o dal passo della mappa se ha già parlato con Ada. Fuori da White Hat è in pausa; negli edifici di White Hat valgono tutti i passi tranne la mappa. Finché dura, Mirtilla e gli eventi a sorpresa non arrivano. I comandi della modalità in uso si rileggono in *Impostazioni → Comandi* del telefono (`cmd.*` nei testi: se cambi un tasto, aggiornali).
 - **Chat con Ada** (`src/ui/chat.js`, `api/chat.mjs`; specifica in `docs/chatbot_ada.md`): app *Ada* del telefono, pulsante *Chiedi ad Ada* che il motore mette accanto a *Esci* (`.exit`) in ogni minigioco. Sopra un minigioco si apre solo la chat; il minigioco (e il countdown di `rh_incident`) continua. I pulsanti danno aiuti già scritti (`src/data/hints.js`): cosa fare, due indizi e, solo dopo un indizio, la soluzione. Le domande scritte vanno all'AI; senza risposta Ada lo dice e i pulsanti restano. È sempre indicato che Ada è un'AI. La conversazione sta solo in memoria. **Se aggiungi o cambi un minigioco** (`MANUALE.md`, `hints.js`), il testo di un cartello o un comando: `node tools/gen_chat_knowledge.mjs`, altrimenti `npm test` fallisce.
 - **Allarme di Red Hat** (`ALARM` in `src/config/game.config.js`, `src/ui/alarm.js`): 20 s dopo il completamento di `rh_packets` (se c'è una finestra aperta, appena si chiude) il bordo dello schermo pulsa in rosso come una sirena (ogni 1,2 s; fermo con *riduci movimento*), in alto al centro parte un countdown di 10 minuti, arriva una notifica e il capitano Price dice di correre al deposito server. Durante l'allarme minimappa e mappa intera mostrano in fucsia il percorso fino alla porta del deposito server, dove sta l'oggetto `activity` di `rh_incident` (`house_rh_serverdepot`), ricalcolato mentre il giocatore si muove (`src/logic/route.js`): segue le tile del livello `path` ed evita le collisioni. `rh_incident` parte da sola quando il giocatore arriva sul suo punto; se la si chiude senza completarla, riparte solo dopo essersi allontanati (o con il tasto azione). Il countdown continua dentro `rh_incident` (parametro `timer` di `play`): ogni errore toglie 15 s, a zero si passa al tempo supplementare (countdown negativo). Completata `rh_incident`, l'allarme si spegne. Lo stato è solo in memoria: dopo una ricarica l'allarme riparte da 10:00 entrando in una mappa di Red Hat, se `rh_incident` non è ancora completata.
-- **Obiettivo** (`objective(chiave, fatto, livello)` in `src/ui/hud.js`): riquadro in alto al centro, sempre presente finché resta qualcosa da fare; raggiunto, mostra la spunta per 4 s. Tre livelli, vince il primo che c'è: `activity` = attività aperta (testo `goal.<id>`), `step` = tutorial e Mirtilla, `next` = prossimo passo della storia (`quest.story.<villaggio>.<fase>`) o prossima sfida (`src/ui/quest.js`, testo `quest.<id>`: dove andare; dentro un edificio `goal.<id>` della sua sfida). Durante un'attività è una striscia in cima (`body.playing`, alta `--goal`) e la finestra `#mg-<id>` comincia sotto: se un minigioco usa `vh` per riempire lo schermo, deve togliere `var(--goal, 0px)`. **Un'attività nuova ha bisogno di `quest.<id>` e `goal.<id>`** in `it.js` ed `en.js`, al massimo 64 caratteri. Titolo della mappa e avvisi si spostano più in basso.
+- **Obiettivo** (`objective(chiave, fatto, livello)` in `src/ui/hud.js`): riquadro in alto al centro, presente finché resta qualcosa da fare, tranne nelle pause fra le missioni; raggiunto, mostra la spunta per 4 s. Tre livelli, vince il primo che c'è: `activity` = attività aperta (testo `goal.<id>`), `step` = tutorial e Mirtilla, `next` = prossimo passo della storia (`quest.story.<villaggio>.<fase>`) o prossima sfida (`src/ui/quest.js`, testo `quest.<id>`: dove andare; dentro un edificio `goal.<id>` della sua sfida). Durante un'attività è una striscia in cima (`body.playing`, alta `--goal`) e la finestra `#mg-<id>` comincia sotto: se un minigioco usa `vh` per riempire lo schermo, deve togliere `var(--goal, 0px)`. **Un'attività nuova ha bisogno di `quest.<id>` e `goal.<id>`** in `it.js` ed `en.js`, al massimo 64 caratteri. Titolo della mappa e avvisi si spostano più in basso.
 - **Mirtilla e Ghost** (chi compare dove: `PHISHING_NPC` in `assets.config.js`; testi `mirtilla.*` e `ghost.*`; quello che segue vale per tutti e due; `MIRTILLA` in `src/config/game.config.js`, `src/scenes/mirtilla.js`): a White Hat e a Red Hat (`PHISHING_VILLAGES` in `src/logic/progress.js`), finché la sua sfida non è completata, dopo che le sfide sono state affidate compare da fuori schermo dopo 20–60 s di esplorazione libera all'aperto e raggiunge il giocatore. Il tempo non scorre con finestre aperte, negli interni o con l'allarme di Red Hat; se l'allarme parte mentre c'è, va via e torna dopo. Gli obiettivi sono: aspettala, ascoltala (tasto azione), aiutala con la posta. Chi esce dalla sfida la ritrova dove l'ha lasciata, segnata nella minimappa e nella mappa; chi cambia mappa la rivede arrivare dopo pochi secondi. Superata la sfida ringrazia, svanisce e in quel villaggio non torna più. Nessun campo nel salvataggio oltre a `act`.
 - Touch (`TOUCH` in `src/config/game.config.js`, `src/ui/input.js`): icona del telefono in alto a destra; in basso a destra i **tasti azione**, che compaiono solo quando l'azione è possibile, con icona e nome: *Parla*, *Avvia*, *Usa*, *Armadio*, *Leggi* (la cosa più vicina con cui si interagisce) e *Colpisci* (NPC che si possono colpire o vegetazione entro `HIT_REACH`, in qualunque direzione: il personaggio si gira verso il bersaglio). Lontano da tutto non c'è nessun tasto. Il telefono si apre con l'icona o da solo dove lo prevedono le attività: nessun gesto. Movimento a scelta nelle impostazioni del telefono:
   - **joystick** (`stick`): compare dove si appoggia il pollice nella metà sinistra dello schermo; con il dito oltre il bordo si corre;
@@ -420,7 +417,7 @@ Regole:
 - Il **nome del tileset dentro Tiled** (non il nome del file) va aggiunto a `TILED_TILESETS` in `assets.config.js`, che lo collega all'immagine in `ASSETS`. Il percorso dell'immagine scritto nel `.tmj` non conta.
 - **Nomi delle mappe:** villaggi `whitehat`, `blackhat`, `malwaregroove`, `redhat`. Gli interni iniziano con `house_` seguito dal nome del luogo (per esempio `house_wh_password`): il codice riconosce gli interni da questo prefisso.
 - Una mappa può essere generata da uno script in `tools/`. Una mappa rifinita a mano in Tiled non si rigenera più: lo script non deve sovrascriverla (senza `--force` si rifiuta, e con `--force` salva prima una copia `.bak`).
-- **La mappa e il suo atlante vanno insieme.** Se uno script costruisce un atlante (es. `assets/tilesets/redhat_props.png`), le tile della mappa puntano alle posizioni dentro l'atlante: rigenerando l'atlante con un pezzo in più le posizioni cambiano e la mappa si rovina. Quando la mappa passa a Tiled, il suo atlante si congela. Se proprio va cambiato, si aggiornano insieme: atlante e mappa nello stesso branch, e atlante anche nella cartella condivisa, con il gruppo avvisato (§6.1).
+- **La mappa e il suo atlante vanno insieme.** Se uno script costruisce un atlante (es. `assets/tilesets/redhat_props.png`), le tile della mappa puntano alle posizioni dentro l'atlante: rigenerando l'atlante con un pezzo in più le posizioni cambiano e la mappa si rovina. Quando la mappa passa a Tiled, il suo atlante si congela. Se proprio va cambiato, si aggiornano insieme: atlante e mappa nello stesso branch, con il gruppo avvisato (§6.1).
 - Le varianti di prova di una mappa stanno in `maps/varianti/` e non si pubblicano.
 - Due persone non modificano la stessa mappa nello stesso momento: i file di Tiled sono difficili da unire.
 
@@ -439,6 +436,7 @@ Nomi in minuscolo. Il nome decide l'ordine di disegno rispetto ai personaggi:
 | `walls` | 2 | pareti |
 | `furniture` | 3 | mobili |
 
+- **Mobili e oggetti alti:** la parte in `above` copre sempre il personaggio, anche quando ci sta davanti. In una mappa a 48 `above` comincia almeno 50 px sopra il bordo basso della collisione, e la collisione arriva fin lì: chi sta davanti si vede intero, chi sta dietro non ci cammina sopra. Un mobile contro la parete ha la collisione fino alla parete e niente in `above` (negli script: `cut` e `hit` di `Room.put`).
 - Usa solo i livelli che ti servono. Un nome diverso non è ammesso (lo segnala `check_map.py`).
 - Le tile **non bloccano** il passaggio: i blocchi si disegnano nel livello `collisions`.
 - Gli oggetti grandi (edifici, alberi) si disegnano con le tile: la base in `decor`, la parte alta in `above`.
@@ -560,10 +558,10 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 1. Installa lo strumento di Vercel (versione 54.17.2 o successiva, necessaria per `--dry`) e accedi: `npm install -g vercel`, poi `vercel login`.
 2. Dalla radice collega la cartella al progetto: `vercel link`.
 3. Attiva la chat con Ada: i passaggi sono in `docs/chatbot_ada.md`, §9.
-4. **Non collegare il progetto Vercel alla repository GitHub:** Vercel pubblicherebbe da solo a ogni push, senza asset.
+4. **Non collegare il progetto Vercel alla repository GitHub:** Vercel pubblicherebbe da solo a ogni push, anche versioni non provate.
 
 **Ogni pubblicazione:**
-1. `git checkout main` e `git pull`; controlla di avere l'ultima versione della cartella condivisa degli asset.
+1. `git checkout main` e `git pull` (arrivano anche gli asset).
 2. `python3 tools/check_map.py`, poi `cd game && npm test`, poi torna alla radice.
 3. Controlla cosa verrebbe caricato, senza caricare nulla: `vercel deploy --dry`. Devono esserci `game/`, `api/`, `assets/` e `maps/` (solo i `.tmj`); non devono esserci `docs/`, `tools/`, i test, i `.tmx`, i `.tsx`, `maps/varianti/`, i pack originali e i file `.env`.
 4. Pubblica: `vercel deploy --prod`.
@@ -578,9 +576,8 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 - Hai provato la tua parte da computer e in modalità touch.
 - Testi presenti in italiano e inglese.
 - Nessun percorso di asset, frame, coordinata o testo scritto nel codice.
-- Nessun asset, pack originale o segreto nel commit, tranne gli atlanti delle mappe (§6.1).
-- Se hai aggiunto o cambiato una mappa: i suoi atlanti sono nel branch (§6.1).
-- Se hai aggiunto un asset: `assets.config.js` e `CREDITS.md` aggiornati, gruppo avvisato.
+- Nessun pack originale o segreto nel commit.
+- Se hai aggiunto o cambiato una mappa o un asset: i file sono nel branch, `assets.config.js` e `CREDITS.md` aggiornati (§6.1).
 - Se hai usato pezzi ingranditi, ridotti o di un pack diverso dal principale: approvati dal gruppo, con l'immagine accanto al personaggio nella pull request (§7.3).
 - Se hai cambiato una mappa generata da uno script: atlante e mappa aggiornati insieme (§8.1).
 - Se hai cambiato una regola o aggiunto un tipo, una proprietà o un campo del salvataggio, hai aggiornato questo file.
@@ -593,6 +590,6 @@ La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` agg
 - Asset pack definitivo: nomi dei tileset e dei personaggi in `assets.config.js`; conferma del pack principale di White Hat, Black Hat e Malware Groove (§7.2).
 - Character Generator di LimeZu: è un prodotto separato (nel progetto ci sono solo gli add-on) e serve per esportare i personaggi a 48 e a 32.
 - Velocità del personaggio nelle mappe a 32: uguale in tile al secondo (stessi tempi di percorrenza) oppure ridotta in proporzione. Da decidere dopo una prova.
-- Licenze: verificare per ogni pack acquistato se un solo acquisto permette di condividere i file tra i membri del gruppo tramite la cartella condivisa. Se la licenza non è chiara, chiedere all'autore o far acquistare il pack a ciascun membro. Per Green Apocalypse e Cyberpunk City nel progetto manca il file di licenza: va recuperato. L'eccezione dei tileset di Red Hat in Git (§6.1) va confermata con le licenze: Modern Exteriors vieta di distribuire gli asset e `redhat_props.png` contiene anche pezzi di Green Apocalypse e Cyberpunk City. Intanto la repository resta privata.
+- Licenze: verificare per ogni pack acquistato se un solo acquisto permette di condividere i file tra i membri del gruppo tramite la cartella condivisa. Se la licenza non è chiara, chiedere all'autore o far acquistare il pack a ciascun membro. Per Green Apocalypse e Cyberpunk City nel progetto manca il file di licenza: va recuperato. L'eccezione dei tileset di Red Hat in Git (§6.1) va confermata con le licenze: Modern Exteriors vieta di distribuire gli asset e `redhat_props.png` contiene anche pezzi di Green Apocalypse e Cyberpunk City. Dal 2026-12-29 la repository è pubblica con gli asset usati dal gioco, come eccezione temporanea decisa da valx: le licenze vanno verificate prima possibile.
 - Nomi nella tabella dei ruoli (§2.1).
 - Chat con Ada: manca l'attivazione su Vercel e la prova con il modello vero (`docs/chatbot_ada.md`, §9). Gemini non ammette app usate da minorenni: se il pubblico cambia, va cambiato il modello.

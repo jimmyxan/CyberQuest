@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 10,
- "nextobjectid": 285,
+ "nextobjectid": 292,
  "properties": [
   {
    "name": "title",
@@ -44210,7 +44210,7 @@
     0,
     0,
     0,
-    1242,
+    12534,
     10970,
     10971,
     10972,
@@ -56103,7 +56103,7 @@
     0,
     0,
     0,
-    0,
+    12454,
     0,
     0,
     0,
@@ -61414,7 +61414,7 @@
      "rotation": 0,
      "visible": true,
      "width": 480,
-     "height": 336,
+     "height": 312,
      "x": 1536,
      "y": 2928
     },
@@ -61655,9 +61655,9 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 768,
+     "width": 742,
      "height": 336,
-     "x": 4032,
+     "x": 4044,
      "y": 3840
     },
     {
@@ -61743,9 +61743,9 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 48,
-     "height": 48,
-     "x": 4032,
+     "width": 27,
+     "height": 46,
+     "x": 4053,
      "y": 4176
     },
     {
@@ -61754,8 +61754,8 @@
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 48,
-     "height": 48,
+     "width": 27,
+     "height": 46,
      "x": 4272,
      "y": 4176
     },
@@ -62011,6 +62011,39 @@
      "height": 192,
      "x": 5520,
      "y": 2208
+    },
+    {
+     "id": 285,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 48,
+     "height": 48,
+     "x": 1488,
+     "y": 3216
+    },
+    {
+     "id": 287,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 192,
+     "height": 27,
+     "x": 4080,
+     "y": 4176
+    },
+    {
+     "id": 291,
+     "name": "",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 116,
+     "height": 17,
+     "x": 1813,
+     "y": 3240
     }
    ]
   },
@@ -62921,6 +62954,25 @@
        "value": "from_house_wh_home"
       }
      ]
+    },
+    {
+     "id": 288,
+     "name": "from_house_wh_firestation",
+     "type": "player",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 4176,
+     "y": 4308,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "from_house_wh_firestation"
+      }
+     ]
     }
    ]
   },
@@ -63363,6 +63415,58 @@
        "name": "text",
        "type": "string",
        "value": "Laboratorio Ozymandias, sotto la torre dell’orologio. Direttrice: dottoressa Ada."
+      }
+     ]
+    },
+    {
+     "id": 286,
+     "name": "sign_home",
+     "type": "sign",
+     "rotation": 0,
+     "visible": true,
+     "width": 0,
+     "height": 0,
+     "x": 1512,
+     "y": 3264,
+     "point": true,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "sign_home"
+      },
+      {
+       "name": "text",
+       "type": "string",
+       "value": "Casa tua: puoi tornarci quando vuoi. Nell’armadio trovi altri vestiti."
+      }
+     ]
+    },
+    {
+     "id": 289,
+     "name": "firestation_door",
+     "type": "door",
+     "rotation": 0,
+     "visible": true,
+     "width": 120,
+     "height": 27,
+     "x": 4116,
+     "y": 4176,
+     "properties": [
+      {
+       "name": "id",
+       "type": "string",
+       "value": "firestation_door"
+      },
+      {
+       "name": "targetMap",
+       "type": "string",
+       "value": "house_wh_firestation"
+      },
+      {
+       "name": "targetSpawn",
+       "type": "string",
+       "value": "default"
       }
      ]
     }
@@ -66551,6 +66655,29 @@
        "name": "slide",
        "type": "string",
        "value": "left"
+      }
+     ]
+    },
+    {
+     "id": 290,
+     "name": "leaf",
+     "type": "leaf",
+     "rotation": 0,
+     "visible": true,
+     "width": 120,
+     "height": 42,
+     "x": 4116,
+     "y": 4161,
+     "properties": [
+      {
+       "name": "door",
+       "type": "string",
+       "value": "firestation_door"
+      },
+      {
+       "name": "slide",
+       "type": "string",
+       "value": "both"
       }
      ]
     }

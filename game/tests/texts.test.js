@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import it from '../src/data/it.js';
 import en from '../src/data/en.js';
-import { ACTIVITIES, VILLAGES, NOTIFY_ON_COMPLETE } from '../src/logic/progress.js';
+import { ACTIVITIES, VILLAGES, SURPRISES } from '../src/logic/progress.js';
 import { HINTS } from '../src/data/hints.js';
 import { CHAPTERS, MAX_WORDS, wordCount } from '../src/logic/encyclopedia.js';
 
@@ -21,7 +21,7 @@ for (const [lang, T] of Object.entries({ it, en })) {
   test(`${lang}: villaggi, capitoli, notifiche`, () => {
     for (const v of VILLAGES) assert.ok(T[`village.${v}`], `village.${v}`);
     for (const c of CHAPTERS) assert.ok(T[`chapter.${c}`], `chapter.${c}`);
-    for (const n of Object.values(NOTIFY_ON_COMPLETE).flat()) assert.ok(T[`notif.${n.key}.${n.ref}`], `notif.${n.key}.${n.ref}`);
+    for (const { notif: n } of Object.values(SURPRISES)) assert.ok(T[`notif.${n.key}.${n.ref}`], `notif.${n.key}.${n.ref}`);
   });
   test(`${lang}: obiettivo a schermo per ogni attività giocabile: dove andare e cosa fare`, () => {
     for (const id of Object.keys(HINTS)) for (const k of [`quest.${id}`, `goal.${id}`]) assert.ok(T[k]?.length <= 64, `${lang}: ${k} manca o è lungo`);

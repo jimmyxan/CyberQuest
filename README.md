@@ -42,9 +42,9 @@ Comandi principali: frecce o WASD per muoversi, Shift per correre, E per interag
 
 ## Asset e licenze
 
-Gli asset usati dal gioco sono nella repository come **eccezione, per i test**. Sono di terze parti e hanno licenze proprie, elencate in [CREDITS.md](CREDITS.md): non si possono riusare o ridistribuire fuori dal progetto.
+Gli asset usati dal gioco sono nella repository come **eccezione temporanea**. Sono di terze parti e hanno licenze proprie, elencate in [CREDITS.md](CREDITS.md): non si possono riusare o ridistribuire fuori dal progetto.
 
-La regola per i file nuovi non cambia (CLAUDE.md §6.1): il `.gitignore` esclude ancora `assets/characters/`, `assets/objects/` e `assets/wallpapers/`, quindi un file nuovo in queste cartelle non viene proposto da Git.
+Un asset nuovo o cambiato va in Git insieme al codice o alla mappa che lo usa, e uno che non serve più si toglie (CLAUDE.md §6.1). `npm test` segnala quelli mancanti e quelli di troppo. I pack originali non si caricano.
 
 ## File utili
 

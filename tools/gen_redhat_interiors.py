@@ -88,13 +88,15 @@ class Room(BaseRoom):
         for j in range(y, y + h):
             for i in range(x, x + w): self.solid[j][i] = True
 
-    def put(self, im, x, y, solid=None, low=1, hit=None):
+    def put(self, im, x, y, solid=None, low=1, hit=None, cut=None):
         """Mobile con il centro in x e la base in y, in tile. Le ultime `low` righe di tile stanno sotto i personaggi, quelle
         sopra vanno in `above`: ci si passa dietro. Collisione: solid = (x, y, w, h) in tile, oppure hit = altezza in px dal
-        basso del disegno, larga quanto lui, o (larghezza, altezza): aderente al mobile."""
+        basso del disegno, larga quanto lui, o (larghezza, altezza): aderente al mobile.
+        cut = px dal basso del disegno che stanno sotto i personaggi, al posto di `low`. Con cut = 51 e hit di almeno 51 chi sta
+        davanti al mobile non ne viene coperto e chi sta dietro non ci cammina sopra (a 48 la figura e' alta 66-70 px)."""
         px, py = round(x * T - im.width / 2) // 3 * 3, round(y * T) - im.height
         layer = Image.new('RGBA', self.img['floor'].size); layer.paste(im, (px, py))
-        split = (-(-round(y * T) // T) - low) * T
+        split = (-(-round(y * T) // T) - low) * T if cut is None else py + im.getbbox()[3] - cut
         self.img['furniture'].alpha_composite(layer.crop((0, split, *layer.size)), (0, split))
         if split > 0: self.img['above'].alpha_composite(layer.crop((0, 0, layer.width, split)))
         if solid: self.block(*solid)

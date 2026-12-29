@@ -25,17 +25,17 @@ export function el(tag, attrs = {}, ...children) {
 
 export const $ = id => document.getElementById(id);
 
-// Icona pixel ('#' = pixel acceso, una stringa per riga), coerente con la grafica del gioco.
-export function pixelIcon(rows) {
+// Icona pixel quadrata, una stringa per riga: '#' = pixel acceso, del colore del testo. Con colors (carattere -> colore) è a colori.
+export function pixelIcon(rows, colors = { '#': 'currentColor' }) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 9 9');
+  svg.setAttribute('viewBox', `0 0 ${rows.length} ${rows.length}`);
   svg.setAttribute('shape-rendering', 'crispEdges');
   svg.setAttribute('aria-hidden', 'true');
   rows.forEach((row, y) => [...row].forEach((c, x) => {
-    if (c !== '#') return;
+    if (!colors[c]) return;
     const r = document.createElementNS(NS, 'rect');
-    for (const [k, v] of Object.entries({ x, y, width: 1, height: 1, fill: 'currentColor' })) r.setAttribute(k, v);
+    for (const [k, v] of Object.entries({ x, y, width: 1, height: 1, fill: colors[c] })) r.setAttribute(k, v);
     svg.append(r);
   }));
   return svg;

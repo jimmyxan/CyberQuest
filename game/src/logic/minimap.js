@@ -34,6 +34,12 @@ export function varcoMarker(mapData, inside) {
   return o ? { x: o.x + (o.width ?? 0) / 2, y: o.y + (o.height ?? 0) / 2 } : null;
 }
 
+// La porta che dà su `target`, in px: { x, y }. null se in questa mappa non c'è.
+export function doorMarker(mapData, target) {
+  const o = objectLayer(mapData, 'interactive').find(o => typeOf(o) === 'door' && prop(o, 'targetMap') === target);
+  return o ? { x: o.x + (o.width ?? 0) / 2, y: o.y + (o.height ?? 0) / 2 } : null;
+}
+
 // Zoom che fa entrare tutta la mappa.
 export const fitZoom = (mapW, mapH, w, h) => Math.min(w / mapW, h / mapH);
 

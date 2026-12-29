@@ -7,7 +7,7 @@ respiro, camminata, seduta, telefono, libro, seduta con il libro), uno dopo l'al
 nella memoria video degli smartphone. FRAMES e PACK sono uguali a NPC_SHEET in game/src/config/assets.config.js.
 
 Uso, dalla radice:  python3 tools/gen_characters.py [anteprima.png]
-Per un NPC nuovo: una riga in PEOPLE, il nome in assets.config.js, i due file nella cartella condivisa degli asset.
+Per un NPC nuovo: una riga in PEOPLE, il nome in assets.config.js, i due file in Git.
 """
 import sys
 from PIL import Image
@@ -44,6 +44,8 @@ PEOPLE = {
     'npc_venditrice': ('Alex', BROWN, '6b2f2a', '7c4aa0', 'd9cdb8', []),
     'npc_postino': ('Bob', TAN, '4a342a', '8a5a30', None, [('Accessory_22_Scout_Snapback', '8a5a30')]),    # corriere: con la divisa del pack era uguale a Mirtilla
     'npc_pompiera': ('Amelia', ROSE, '8a3f24', None, None, ['Outfit_Firefighter']),
+    'npc_pompiere': ('Adam', TAN, '5a4a40', '5f7050', '4a4438', ['Outfit_Firefighter senza casco']),
+    'npc_centralinista': ('Alex', PALE, 'e0b050', 'b23a3a', '3a4358', ['Outfit_Firefighter senza casco']),
     'npc_nonna': ('Amelia', ROSE, 'd8d4cf', '9a6fb0', '6a5a70', []),
     'npc_corridore': ('Alex', TAN, '1f1c22', 'e8d84a', '2f3a4a', []),
     'npc_giardiniere': ('Bob', BROWN, '3a2c26', '4f8a3a', None, [('Accessory_22_Scout_Snapback', 'c9b27a')]),
@@ -196,6 +198,10 @@ def ramp(sources, target):
 
 
 def addon(name):
+    if name.endswith(' senza casco'):                     # solo la divisa: via la testa di ogni fotogramma
+        im = addon(name.removesuffix(' senza casco'))
+        for y in range(0, im.height, 32): im.paste((0, 0, 0, 0), (0, y, im.width, y + 21))
+        return im
     for suffix in ('', '_1'):
         try:
             return Image.open(ADDON.format(name, suffix)).convert('RGBA')

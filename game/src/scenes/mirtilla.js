@@ -4,7 +4,7 @@
 // Nessun campo nel salvataggio, oltre all'attività completata: dopo una ricarica arriva di nuovo.
 import { ctx } from '../context.js';
 import { TILE, PHISHING_NPC } from '../config/assets.config.js';
-import { MIRTILLA, REACH, charDepth } from '../config/game.config.js';
+import { MIRTILLA, PACE, REACH, charDepth } from '../config/game.config.js';
 import { splitLines } from '../logic/i18n.js';
 import { phishingOf } from '../logic/progress.js';
 import { isBriefed } from '../logic/story.js';
@@ -15,6 +15,7 @@ import { alarmOn } from '../ui/alarm.js';
 import { say } from '../ui/dialog.js';
 import { tourStep } from './tutorial.js';
 import { objective } from '../ui/hud.js';
+import { resting } from '../ui/quest.js';
 
 const wait = {};                 // villaggio -> ms di esplorazione libera prima che arrivi, conservati tra una mappa e l'altra
 let hurry = false;
@@ -59,6 +60,7 @@ export class Mirtilla {
     if (alarmOn()) return this.leave();                        // l'allarme ha la precedenza: torna dopo
     if (ctx.busy()) { if (s) this.stand(); return; }
     if (this.state === 'coming') return this.follow(dt);
+    if (resting()) { wait[this.village] = Math.max(wait[this.village], PACE.next[0]); return; }      // appena finita una missione: più tardi
     if (this.state === 'away' && !tourStep() && isBriefed(ctx.save, this.village) && isPlayable(this.id) && (wait[this.village] -= dt) <= 0) this.arrive();
   }
 

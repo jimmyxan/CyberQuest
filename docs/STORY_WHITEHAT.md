@@ -260,3 +260,24 @@ Una voce per ogni modifica, la più recente in fondo. Formato: data, cosa, file,
 - Installato GitHub CLI 2.106.1 (`winget`), login con l'account `alelop5`.
 - Aperta la PR #7 `whitehat/mappa` → `main`: https://github.com/jimmyxan/CyberQuest/pull/7
 - **File:** `STORY_WHITEHAT.md`. Commit solo locale, non ancora caricato.
+
+## 2026-12-29 – Casa del giocatore: riconoscibile da fuori, arredata dentro
+- **Fuori:** insegna «HOME» con una casetta sopra la porta e cartello accanto (`sign_home`, tile 31,67, con la sua collisione). L'insegna sta nelle tile della facciata, come «PASSWORD».
+- **Dentro** (`house_wh_home`): angolo cottura, tavolo della colazione con tappeto, bacheca che si legge (`home_board`), poster, zaino, pallone. Letto, armadio, computer, uscita e punti di arrivo non sono cambiati. Arredi disegnati da noi a grana 3 px, da approvare (CLAUDE.md §7.3).
+- **Script:** `gen_story_interiors.py arreda` aggiunge i mobili alla stanza già fatta, perché su questo computer manca il pack `Modern tiles_Free/`; `hq_art.py insegna casa` scrive l'insegna.
+- **File:** `maps/whitehat.*`, `maps/house_wh_home.*`, `maps/tilesets/house_wh_home_props.tsx`, atlanti `whitehat_props`, `whitehat_compact`, `house_wh_home_props`, `tools/gen_story_interiors.py`, `tools/hq_art.py`, `game/src/data/maptext.en.js`, `api/_knowledge.mjs` (generato), `CREDITS.md`.
+- **Controlli:** `check_map.py` OK, `npm test` 385 su 385. Nel browser, a 1280 × 720 in italiano e 844 × 390 touch in inglese: lettura di bacheca e cartello, uscita e rientro.
+- **Pubblicazione:** branch `whitehat/interni`, pull request verso `main` su richiesta di Alessandro.
+
+## 2026-12-29 – «Casa tua» sulla mappa e sulla minimappa
+- **Cosa:** casetta arancione con il nome sulla porta di casa, nella mappa intera e nella minimappa, più la voce nella legenda (solo dove c'è la casa). Modifica al motore fatta con l'ok di Alessandro.
+- **File:** `game/src/ui/minimap.js`, `game/src/logic/minimap.js` (`doorMarker`), `game/tests/minimap.test.js`, `game/index.html`, `it.js`/`en.js` (`map.home`), `docs/chatbot_base.md`, `api/_knowledge.mjs` (generato), CLAUDE.md §6.7.
+
+## 2026-12-29 – Interno della Caserma dei Pompieri
+- **Cosa:** `house_wh_firestation`, visita facoltativa senza attività. Racconta la verifica in due passaggi: il camion parte solo con la chiave e il codice sul telefono. Disposta come si vede da fuori: ingresso in basso a sinistra, garage con camion e consolle a destra; poi spogliatoio, centralino, zona riposo; tre cartelli; Ivo (autista) e Nina (centralinista).
+- **Fuori:** porta sull'ingresso con le ante scorrevoli, spawn `from_house_wh_firestation`, collisione dello zoccolo del muro.
+- **Personaggi nuovi:** `npc_pompiere` e `npc_centralinista` (righe in `gen_characters.py`, divisa senza casco). Manca Modern Interiors free: i fogli sono ricavati da quelli di Joel e dell'analista, con la divisa del pack sopra. I 4 PNG sono in Git con `git add -f`, come i personaggi della PR #53; vanno messi anche nella cartella condivisa.
+- **File:** `tools/gen_house_wh_firestation.py`, `maps/house_wh_firestation.*`, il suo atlante e `.tsx` (nuovi); `maps/whitehat.*`, `tools/gen_characters.py`, `assets.config.js`, `maptext.en.js`, `CREDITS.md`.
+- **Controlli:** `check_map.py` OK, `npm test` 388 su 388. Browser, 1280 × 720 in italiano e 844 × 390 touch in inglese: ingresso, tre cartelli, due dialoghi, uscita. L'errore 404 in console è solo `favicon.ico`.
+- **Mappa e minimappa:** telefono viola con il nome «Doppia verifica (2FA)» sulla porta della caserma, voce «Sfida sul telefono» nella legenda, che ora va a capo se non ci sta; completata `wh_2fa`, bollino verde. Motore: `minimap.js`, `game.config.js` (`MINIMAP.phone`), `index.html`, `it.js`/`en.js`.
+- **Aperto:** arredi e personaggi da approvare (CLAUDE.md §7.3). Branch `whitehat/caserma`, che parte da `whitehat/interni` (PR #54).

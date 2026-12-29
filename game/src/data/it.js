@@ -234,6 +234,7 @@ export default {
   // Storia (scenes/story.js). «|» = battuta nuova; «>» = parla il giocatore; «*» = racconto
   'hint.varco': 'usa il Varco',
   'btn.varco': 'Varco',
+  'map.home': 'Casa tua',
   'varco.name': 'Varco',
   'varco.title': 'IL VARCO',
   'varco.now': 'Sei qui. In che anno vuoi andare?',

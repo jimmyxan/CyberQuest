@@ -1,8 +1,8 @@
 // Telefono simulato (CLAUDE.md §1): sale dal basso con T o con l'icona.
 // App: Ada (chat, ui/chat.js), Enciclopedia (capitoli per villaggio + Phishing), Mappa, Impostazioni.
 // Le notifiche aprono l'Enciclopedia sulla voce o sul capitolo a cui si riferiscono (openNotif).
-// Eccezione: quelle di un'attività con una domanda (PROMPTS, es. wh_2fa) aprono il telefono da sole sulla domanda:
-// finché non si risponde il telefono non si chiude; la risposta avvia il minigioco.
+// Eccezione: un'attività con una domanda (PROMPTS, es. wh_2fa) è una sorpresa (evento `surprise` di ui/quest.js): niente banner né
+// squillo, il telefono si apre da solo sulla domanda. Finché non si risponde non si chiude; la risposta avvia il minigioco.
 import { ctx } from '../context.js';
 import * as Ency from '../logic/encyclopedia.js';
 import * as Notif from '../logic/notifications.js';
@@ -14,10 +14,11 @@ import { tourStep } from '../scenes/tutorial.js';
 import { openMap } from './minimap.js';
 import { chatView } from './chat.js';
 import { $, el, fillTexts, pixelIcon } from './dom.js';
+import ICONS from '../data/icons.js';
 
 const stack = [];               // schermate aperte: [{ view, arg }]
 const BANNER_MS = 5000;         // un banner di notifica sparisce dopo questo tempo (tranne quelli con un'attività)
-const ASK_MS = 1200;            // attesa prima che il telefono si apra da solo su una domanda
+const ASK_MS = 1200;            // dopo una risposta sbagliata, attesa prima che la domanda torni
 let returnTo = null;            // elemento del minigioco a cui torna il focus chiudendo la chat
 let modal = false;              // sullo schermo c'è una domanda: il telefono non si chiude
 const t = (k, v) => ctx.t(k, v);
@@ -104,17 +105,11 @@ const VIEWS = {
       .flatMap(k => t(k).split('|')).map(row => row.split('=')).map(([k, what]) => el('div', {}, el('dt', {}, k), el('dd', {}, what))))],
 };
 
-// Icone pixel 9x9 ('#' = pixel acceso), coerenti con la grafica del gioco.
 const BELL = ['....#....', '...###...', '..#####..', '..#####..', '..#####..', '.#######.', '#########', '.........', '...###...'];
-const ICONS = {
-  ada: ['....#....', '....#....', '.#######.', '.#.....#.', '##.#.#.##', '##.....##', '.#.###.#.', '.#.....#.', '.#######.'],
-  ency: ['.###.###.', '#...#...#', '#.#.#.#.#', '#...#...#', '#.#.#.#.#', '#...#...#', '#.#.#.#.#', '#########', '....#....'],
-  map: ['..#####..', '.##...##.', '.#.....#.', '.##...##.', '..#####..', '...###...', '...###...', '....#....', '....#....'],
-  settings: ['....#....', '.#.###.#.', '..#####..', '.###.###.', '###...###', '.###.###.', '..#####..', '.#.###.#.', '....#....'],
-};
+const icon = id => pixelIcon(ICONS[id].rows, ICONS[id].colors);
 
 function appButton(id, unread, onclick = () => go(id)) {
-  return el('button', { class: 'app', 'data-app': id, onclick }, el('span', { class: 'tile' }, pixelIcon(ICONS[id]), badge(unread)), el('span', {}, t(`app.${id}`)));
+  return el('button', { class: 'app', 'data-app': id, onclick }, el('span', { class: 'tile' }, icon(id), badge(unread)), el('span', {}, t(`app.${id}`)));
 }
 
 function choice(labelKey, values, current, keyOf, onPick) {
@@ -151,14 +146,14 @@ async function answer(id, choice) {
   const n = ctx.save.notif[id];
   closePhone(true);
   const done = await startActivity(n.action, { answer: choice });
-  if (!done) askLater(id);
+  if (!done) setTimeout(ask, ASK_MS, id);
 }
 
 let toAsk = null;
-function askLater(id) { toAsk = id; setTimeout(tryAsk, ASK_MS); }
+function ask(id) { toAsk = id; tryAsk(); }
 // Apre la domanda appena il giocatore è libero (con il solo telefono aperto, la sostituisce alla schermata corrente).
 function tryAsk() {
-  if (!toAsk || tourStep() === 'ency' || [...ctx.overlays].some(o => o !== 'phone')) return;
+  if (!toAsk || [...ctx.overlays].some(o => o !== 'phone')) return;
   const id = toAsk;
   toAsk = null;
   if (asking(ctx.save.notif[id])) openPhone('message', id);
@@ -314,13 +309,14 @@ export function initPhone() {
   ctx.on('help', () => openPhone('ada'));
   root.querySelector('.ph-close').addEventListener('click', () => closePhone());
   root.querySelector('.ph-back').addEventListener('click', back);
+  $('phone-btn').querySelector('svg').replaceWith(icon('phone'));
   $('phone-btn').addEventListener('click', e => { e.currentTarget.blur(); togglePhone(); });
   setInterval(() => isOpen() && updateClock(), 30_000);
 
   ctx.on('notif', n => {
-    if (!(asking(n) && tourStep() === 'ency')) showBanner(n.id);     // nel tutorial la 2FA aspetta l'Enciclopedia
     haptic('notif');
-    if (asking(n)) askLater(n.id);
+    if (asking(n)) return;         // la apre `surprise`
+    showBanner(n.id);
     refreshBadge();
     const b = $('phone-btn');
     b.classList.remove('ring');
@@ -329,8 +325,8 @@ export function initPhone() {
     if (isOpen()) render();
   });
   ctx.on('lang', () => { fillTexts(); refreshBadge(); if (isOpen()) render(); });
-  // fine del tutorial: arriva la domanda rimasta in attesa
-  ctx.on('tour', () => { if (toAsk) { showBanner(toAsk); askLater(toAsk); } });
+  // evento a sorpresa: la domanda si apre subito, anche se era già arrivata prima di una ricarica
+  ctx.on('surprise', n => { ctx.notify(n); ask(Notif.notifId(n.key, n.ref)); });
   // attività completata: via il suo banner fisso
   ctx.on('activity', id => {
     for (const b of $('banners').children) if (ctx.save.notif[b.dataset.id]?.action === id) b.remove();
@@ -343,8 +339,5 @@ export function initPhone() {
   ctx.on('overlays', () => { $('banners').hidden = ctx.busy(); tryAsk(); });
   refreshBadge();
   // all'avvio tornano i banner fissi delle attività ancora da fare
-  for (const n of Notif.list(ctx.save).reverse()) if (pending(n)) showBanner(n.id);
-  // ...e una domanda rimasta senza risposta si ripropone
-  const q = Notif.list(ctx.save).find(asking);
-  if (q) askLater(q.id);
+  for (const n of Notif.list(ctx.save).reverse()) if (pending(n) && !asking(n)) showBanner(n.id);
 }
