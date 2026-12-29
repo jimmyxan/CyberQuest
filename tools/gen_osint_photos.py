@@ -19,12 +19,14 @@ CROPS = {
     'avatar_leo': ('post_old', (1120, 380, 1790, 1050)),
     'avatar_marti': ('post_selfie', (300, 380, 1010, 1090)),
     'post_jacket': ('post_jacket', (0, 540, 1512, 2052)),
+    'avatar_aunt': ('avatar_aunt', (54, 54, 1994, 1994)),        # via la cornice bianca
 }
 
 files = {p.stem: p for p in sorted(SRC.iterdir()) if p.suffix.lower() in ('.jpg', '.jpeg', '.png')}
 OUT.mkdir(parents=True, exist_ok=True)
 for name in sorted((files.keys() | CROPS.keys()) - SKIP):
     src, box = CROPS[name] if name in CROPS and (name not in files or CROPS[name][0] == name) else (name, None)
+    if src not in files: continue                            # originale non su questo computer: resta la foto già fatta
     im = ImageOps.exif_transpose(Image.open(files[src])).convert('RGB')
     if box:
         im = im.crop(box)

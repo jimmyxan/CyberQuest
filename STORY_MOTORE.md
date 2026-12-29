@@ -377,7 +377,6 @@ Stato del motore all'inizio del diario.
 
 **Da rifinire**
 - [ ] #TODO Prova su uno smartphone vero.
-- [ ] #TODO `rh_osint`: le foto che mancano (elenco in cima a `docs/prompt_immagini_osint.md`); poi `python3 tools/gen_osint_photos.py`.
 
 ## 2026-12-14 – Atlante di Malware Groove su GitHub (PR #10, da unire)
 - **Cosa:** caricato `assets/tilesets/malwaregroove_props.png`, mancante dopo la #5. Solo l'atlante: le modifiche locali alla mappa (strada a ovest, laghetto, `viewHeight`) restano non su GitHub.
@@ -511,3 +510,9 @@ Stato del motore all'inizio del diario.
 - **Cosa:** controllate tutte le schermate del motore e la prima schermata delle 19 attività. Corretti, su smartphone piccoli (667 × 375): lingua iniziale tagliata a destra, *Resto qui* tagliato nella finestra del Varco, istruzioni di `rh_incident`, `rh_packets` e `wh_2fa` che si aprivano già scorse; tasto di invio della chat portato a 44 px. Su schermi bassi (fino a 500 px) i pulsanti delle finestre di `rh_incident` e `rh_packets` restano sempre visibili in fondo.
 - **File:** `index.html`, `rh_incident` e `rh_packets` (`index.js`, `style.css`), `wh_2fa/index.js`.
 - **Controlli:** Playwright a 1920 × 1080, 1280 × 720, 1180 × 820, 844 × 390 e 667 × 375 (attività a 1280 × 720 e 667 × 375), italiano o inglese; `npm test` 385 su 385.
+
+## 2026-12-29 – `rh_osint`: nome doppio e foto facoltative
+- **Cosa:** all'accettazione dell'ospedale di Red Hat ora c'è il «Sergente Elvio» (era «Sergente Dario», come il ragazzo dell'indagine). Cambia solo `label`: il nome dell'oggetto, che è la chiave nei salvataggi, resta `Dario`. `gen_osint_photos.py` salta le foto di cui manca l'originale: si possono aggiungere foto nuove senza avere tutta `foto_OSINT/`.
+- **File:** `maps/house_rh_hospital.*`, `tools/gen_osint_photos.py`, `MANUALE.md` di `rh_osint`.
+- **Foto:** aggiunte le 16 facoltative, generate da Alessandro con Gemini: skateboard, sei seguiti di Giada, post della home, bar. I file ridotti sono in `assets/osint/`; in `assets.config.js` 18 chiavi, perché gatto e buongiorno valgono anche per le storie. Restano disegnati il 67, la corsa di Bea, il disco e due avatar, come previsto.
+- **Layout più compatto** (`style.css`): su PC finestra al massimo 1000 × 680 px e caratteri 15–18 px (erano 16–22); su smartphone caratteri 13 px (12 nella guida), senza la barra dell'ora; la guida di Price non copre più il telefono: gli sta accanto (2/5 della larghezza) e toccando il telefono si chiude; con video e pulsante *Rivedi* affiancati e le app su due colonne (prima «non ancora» copriva il nome). Il campo del nome nel rapporto non si taglia più. Pulsanti sempre di almeno 44 px. Provato nel browser a 1536 × 730 e 780 × 340, indagine completa; manca lo smartphone vero.
