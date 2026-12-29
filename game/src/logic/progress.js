@@ -24,11 +24,13 @@ export const required = village => Math.ceil(ACTIVITIES[village].length * (UNLOC
 // Attività avviata dall'oggetto `terminal` (SQL injection).
 export const TERMINAL_ACTIVITY = 'bh_sqli';
 
-// Notifiche che arrivano sul telefono al completamento di un'attività (key/ref/action: logic/notifications.js).
-// ponytail: la 2FA arriva dopo le password; da rivedere con la specifica di White Hat.
-export const NOTIFY_ON_COMPLETE = {
-  wh_password: [{ key: 'act', ref: 'wh_2fa', action: 'wh_2fa' }],
+// Eventi a sorpresa: attività che capitano sul telefono qualche secondo dopo la fine di una missione (PACE in game.config.js), da quando
+// `after` è completata. Non stanno sulla mappa e non sono mai l'obiettivo. notif = notifica che le avvia (logic/notifications.js).
+export const SURPRISES = {
+  wh_2fa: { after: 'wh_password', notif: { key: 'act', ref: 'wh_2fa', action: 'wh_2fa' } },
 };
+// L'evento che può capitare adesso, o undefined (playable: id -> boolean).
+export const dueSurprise = (save, playable) => Object.entries(SURPRISES).find(([id, s]) => save.act[s.after] && !save.act[id] && playable(id))?.[1];
 
 export const villageOf = id => VILLAGES.find(v => ACTIVITIES[v].includes(id)) ?? null;
 export const missing = (save, village) => (ACTIVITIES[village] ?? []).filter(id => !save.act[id]);

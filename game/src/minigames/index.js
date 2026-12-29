@@ -6,8 +6,7 @@
 // Il motore si occupa di salvataggio, voce dell'Enciclopedia, notifiche e ritorno alla mappa.
 import { ctx } from '../context.js';
 import { ASSETS } from '../config/assets.config.js';
-import { completeActivity as complete, NOTIFY_ON_COMPLETE, PHISHING_VILLAGES, phishingOf } from '../logic/progress.js';
-import { storyVillage, reportBack } from '../logic/story.js';
+import { completeActivity as complete, PHISHING_VILLAGES, phishingOf } from '../logic/progress.js';
 import { toast, objective } from '../ui/hud.js';
 import { alarmTimer } from '../ui/alarm.js';
 import { el } from '../ui/dom.js';
@@ -61,7 +60,7 @@ export const MINIGAMES = {
 };
 
 // Attività che cominciano con una domanda nel telefono del gioco (ui/phone.js): lang -> { app, title, body, yes, no, icon }.
-// La notifica che le avvia apre il telefono da sola, che non si chiude finché non si risponde;
+// Capitano a sorpresa (SURPRISES in logic/progress.js): il telefono si apre da solo e non si chiude finché non si risponde;
 // la risposta avvia il minigioco con extra = { answer: 'yes' | 'no' }.
 export const PROMPTS = {
   wh_2fa: wh2faPrompt,
@@ -114,8 +113,5 @@ export function completeActivity(id) {
   ctx.persist();                                          // RF-9.1
   ctx.emit('activity', id);
   if (r.ency) ctx.notify({ key: 'ency', ref: id });       // "Nuova voce nell'Enciclopedia"
-  for (const n of NOTIFY_ON_COMPLETE[id] ?? []) ctx.notify(n);
-  // sfide sufficienti: chi guida il villaggio richiama il giocatore (scenes/story.js)
-  if (r.unlocked && storyVillage(ctx.save) === r.unlocked && reportBack(ctx.save)) ctx.notify({ key: 'back', ref: r.unlocked });
   return r;
 }

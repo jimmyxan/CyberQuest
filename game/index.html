@@ -112,7 +112,7 @@
   #phone-btn { position: fixed; top: 12px; right: 12px; z-index: 15; width: 56px; height: 56px; border-radius: 2px;
                color: #8bf5a6; background: #2a2e34; border: 3px solid #07090b; display: grid; place-items: center;
                box-shadow: inset 3px 3px 0 #474d57, inset -3px -3px 0 #121418, 3px 3px 0 rgba(0,0,0,.45); }
-  #phone-btn svg { width: 30px; height: 30px; }
+  #phone-btn svg { width: 48px; height: 48px; }
   #phone-btn .badge { border-radius: 0; border: 2px solid #07090b; }
   #phone-btn .badge { position: absolute; top: -6px; right: -6px; }
   #phone-btn.ring { animation: ring .6s ease 1; }      /* un solo movimento, nessun lampeggio */
@@ -273,14 +273,11 @@
   #phone .app:hover, #phone .app:focus { background: none; }
   #phone .app:focus { outline: none; }
   #phone .app:focus .tile { outline: 3px solid var(--ph-accent); outline-offset: 3px; }
-  #phone .tile { position: relative; width: var(--tile); height: var(--tile); display: grid; place-items: center; color: #fff;
-         background: var(--app); border: 2px solid var(--ink); border-radius: 22%; box-shadow: inset 0 3px 0 rgba(255,255,255,.25), inset 0 -4px 0 rgba(0,0,0,.3); }
+  #phone .tile { position: relative; width: var(--tile); height: var(--tile); border-radius: 22%; }
   #phone .app:hover .tile { filter: brightness(1.15); }
   #phone .app:active .tile { transform: translateY(2px); }
-  #phone .tile svg { width: 56%; height: 56%; }
+  #phone .tile svg { display: block; width: 100%; height: 100%; border-radius: 22%; box-shadow: 0 0 0 2px var(--ink), 0 4px 0 2px var(--ink); }      /* 24 pixel: data/icons.js */
   #phone .tile .badge { position: absolute; top: -.5em; right: -.5em; }
-  #phone .app[data-app="ada"] { --app: #7c3aed; } #phone .app[data-app="ency"] { --app: #b45309; }
-  #phone .app[data-app="map"] { --app: #15803d; } #phone .app[data-app="settings"] { --app: #475569; }
   @media (max-height: 450px) { #phone .apps { gap: .4em; padding: .2em 0; } }      /* 4 app senza scorrere */
   #phone .badge { min-width: 1.6em; height: 1.6em; border-radius: 0; font-size: .75em; border: 2px solid var(--ink); }
   #phone .tag { font-size: .7em; border-radius: 0; background: var(--ph-accent); color: #062010; text-transform: uppercase; }
@@ -456,7 +453,7 @@
 <div id="objective" role="status" hidden><span class="oi" aria-hidden="true"></span><div><p class="ol" data-t="objective.label"></p><p class="ot"></p></div><button type="button" class="oskip" data-t="tour.skip"></button></div>
 
 <button id="phone-btn" type="button" data-t-aria="phone.open">
-  <svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h5v1H2zM1 1h1v7H1zM7 1h1v7H7zM2 8h5v1H2zM2 6h5v1H2zM4 7h1v1H4z"/></svg>
+  <svg aria-hidden="true"></svg>
   <span class="badge" hidden></span>
 </button>
 
@@ -504,7 +501,6 @@
     <span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 17.5L4.3 10.4a5.6 5.6 0 1 1 9.4 0z" fill="#facc15" stroke="#07090b" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.1 3.9h1.8v3.8H8.1zM8.1 8.7h1.8v1.8H8.1z" fill="#07090b"/></svg><span data-t="map.todo"></span></span>
     <span><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.6" fill="#15803d" stroke="#fff" stroke-width="1.2"/><path d="M5.4 9.2l2.6 2.8 4.8-5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="map.done"></span></span>
     <span><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#38bdf8" stroke="#07090b" stroke-width="1.5"/><path d="M9 5a4 4 0 1 1-4 4M9 7a2 2 0 1 0 2 2" fill="none" stroke="#07090b" stroke-width="1.6" stroke-linecap="round"/></svg><span data-t="varco.name"></span></span>
-    <span class="wm-phone"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 1h9v16h-9z" fill="#c4b5fd" stroke="#07090b" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.3 3.5h5.4V12H6.3zM8.2 13.5h1.6V15H8.2z" fill="#07090b"/></svg><span data-t="map.phoneKey"></span></span>
     <span class="wm-home"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5 17 9h-2.5v7h-11V9H1z" fill="#fdba74" stroke="#07090b" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 11h3v5h-3z" fill="#07090b"/></svg><span data-t="map.home"></span></span>
   </div>
 </section>

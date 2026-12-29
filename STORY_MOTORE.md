@@ -361,7 +361,7 @@ Stato del motore all'inizio del diario.
 
 ## Stato attuale
 
-- **Test:** `npm test` tutti superati (2026-12-28).
+- **Test:** `npm test` tutti superati (2026-12-29).
 - **`check_map.py`:** nessun errore.
 - **Minigiochi:** `rh_osint`, `rh_packets` e `rh_incident` collegati al gioco, con l'allarme di Red Hat; Red Hat richiede queste tre attività. `wh_password`, `wh_crypto`, `wh_protocols`, `wh_2fa` collegate al gioco (`wh_2fa` parte dalla domanda nel telefono). `bh_phishing`, `bh_mitm`, `bh_ssh`, `bh_dos`, `mg_trojan`, `mg_adware`, `mg_ransomware`, `mg_botnet`, `mg_worm` e `bh_sqli` collegate al gioco: ci sono tutte.
 - **Mai provato** su uno smartphone vero.
@@ -511,3 +511,12 @@ Stato del motore all'inizio del diario.
 - **Cosa:** controllate tutte le schermate del motore e la prima schermata delle 19 attività. Corretti, su smartphone piccoli (667 × 375): lingua iniziale tagliata a destra, *Resto qui* tagliato nella finestra del Varco, istruzioni di `rh_incident`, `rh_packets` e `wh_2fa` che si aprivano già scorse; tasto di invio della chat portato a 44 px. Su schermi bassi (fino a 500 px) i pulsanti delle finestre di `rh_incident` e `rh_packets` restano sempre visibili in fondo.
 - **File:** `index.html`, `rh_incident` e `rh_packets` (`index.js`, `style.css`), `wh_2fa/index.js`.
 - **Controlli:** Playwright a 1920 × 1080, 1280 × 720, 1180 × 820, 844 × 390 e 667 × 375 (attività a 1280 × 720 e 667 × 375), italiano o inglese; `npm test` 385 su 385.
+
+## 2026-12-29 – Pause fra le missioni, 2FA a sorpresa, icone del telefono, collisioni di casa e caserma
+- **Pause (chieste da valx):** finita una missione, l'obiettivo di quella dopo, la notifica di chi richiama il giocatore e l'arrivo di Mirtilla o Ghost aspettano 10–15 s di esplorazione libera (`PACE`). I passi della stessa missione restano uno dopo l'altro. Dopo `rh_packets` nessun obiettivo finché non parte l'allarme.
+- **2FA:** è un evento a sorpresa: capita 10–20 s dopo la fine di una missione, da quando `wh_password` è completata. Niente banner e niente squillo: il telefono si apre da solo sulla domanda. Non è mai l'obiettivo. Tolti dalla mappa e dalla legenda il telefono viola e «Doppia verifica (2FA)» sulla caserma (PR #55).
+- **Icone del telefono:** le quattro app e il pulsante in alto a destra ridisegnati a colori, 24 × 24 pixel (`src/data/icons.js`).
+- **Collisioni:** in `house_wh_home` e `house_wh_firestation` la parte alta dei mobili (`above`) copriva la testa di chi ci stava davanti, e sui divani e sulle scrivanie si camminava. Rifatti 17 mobili e oggetti con la regola nuova del CLAUDE.md §8.2 (`cut` in `Room.put`). Fuori, tolte le strisce di muro invisibile davanti alla casa e ai pilastri della caserma.
+- **File:** `src/logic/pace.js`, `src/data/icons.js`, `tests/pace.test.js` (nuovi); `quest.js`, `phone.js`, `minimap.js`, `alarm.js`, `dom.js`, `mirtilla.js`, `WorldScene.js`, `minigames/index.js`, `progress.js` (`SURPRISES` al posto di `NOTIFY_ON_COMPLETE`), `game.config.js`, `index.html`, testi; le tre mappe con i due atlanti e i generatori; CLAUDE.md §1, §6.7, §8.2; manuali e conoscenza di Ada.
+- **Controlli:** `npm test` 394 su 394, `check_map.py` senza errori. Playwright a 1280 × 720 in italiano: tempi dopo una sfida, dopo la quarta, dopo una ricarica, nel tutorial saltato e a Red Hat; 2FA con risposta sbagliata e giusta; Mirtilla; porte e collisioni. A 844 × 390 touch in inglese: telefono e domanda della 2FA.
+- **Aperto:** mai provato su uno smartphone vero. Gli altri interni non sono stati ricontrollati con la regola nuova. Nella cartella condivisa vanno aggiornati `house_wh_home_props.png` e `house_wh_firestation_props.png`.

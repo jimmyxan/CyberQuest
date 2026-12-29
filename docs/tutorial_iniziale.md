@@ -55,7 +55,7 @@ Il gioco non conosce il genere del giocatore: nei testi rivolti a lui niente agg
 
 - **Salta:** piccolo pulsante nel riquadro Obiettivo. Chiude il tutorial per sempre; il movimento touch resta sul joystick.
 - **Mirtilla:** il suo tempo non scorre fino alla fine del tutorial (passi 1–7) e durante il passo 8.
-- **2FA:** oggi parte da sola circa 1 s dopo `wh_password` e **si sovrapporrebbe al passo 8**. Va fatta aspettare finché la voce non è stata letta (o il tutorial saltato).
+- **2FA:** è un evento a sorpresa: capita 10–20 s di esplorazione libera dopo `wh_password`, e durante il tutorial il tempo non scorre.
 - **Il giocatore va altrove:** se cambia mappa il tutorial va in pausa e riprende tornando a White Hat. Il passo 8 vale per la prima attività completata, qualunque sia.
 - **Azioni in anticipo:** non contano: chi apre mappa o impostazioni prima del loro passo le riapre quando tocca a loro.
 - **Ricarica della pagina:** prima di completare un'attività si riparte dal passo 1; dopo, il tutorial non torna.
