@@ -49,9 +49,12 @@ export const MINIMAP = {
   bitmapTile: 16,       // px per tile dell'immagine ridotta della mappa
   maxZoom: TILE, meZoom: TILE / 2,   // mappa intera, px per tile: zoom massimo e zoom di "dove sono"
   zoomStep: 1.4, panSpeed: 700,      // passo dei pulsanti + e −; px/s con le frecce
-  phone: { map: 'house_wh_firestation', activity: 'wh_2fa' },   // sfida che arriva sul telefono: segnata sulla porta dell'edificio che la racconta
   sonar: { village: 'redhat', everyMs: 2500, travelMs: 1800 },   // onda radar della minimappa, solo estetica: ogni quanto parte, quanto dura
 };
+
+// Pause fra una missione e l'altra (CLAUDE.md §6.7, logic/pace.js, ui/quest.js), minimo e massimo in ms di esplorazione libera:
+// next = dalla fine di una missione all'obiettivo di quella dopo; surprise = dalla fine di una missione a un evento a sorpresa (la 2FA).
+export const PACE = { next: [10_000, 15_000], surprise: [10_000, 20_000] };
 
 // Allarme di Red Hat (CLAUDE.md §6.7): parte `delaySeconds` secondi dopo che le attività di `after` sono completate
 // (se c'è una finestra aperta, appena si chiude), con un countdown di `seconds` secondi che continua dentro `activity`;

@@ -17,7 +17,7 @@ import { toast, banner, hint, bubble, actions, moving, offline } from '../ui/hud
 import { mapReady, redrawTiles, drawMaps } from '../ui/minimap.js';
 import { openWardrobe } from '../ui/wardrobe.js';
 import { startAlarm, alarmOn } from '../ui/alarm.js';
-import { refreshQuest } from '../ui/quest.js';
+import { refreshQuest, questUpdate } from '../ui/quest.js';
 import { Mirtilla, tileOf, feet } from './mirtilla.js';
 import { NpcLife } from './npcs.js';
 import { Doors } from './doors.js';
@@ -287,6 +287,7 @@ export class WorldScene extends Phaser.Scene {
     this.life.update(dt);
     this.birds.update(dt);
     this.mirtilla.update(dt);
+    questUpdate(dt);
     tourUpdate(this);
     this.shiftView(dt);
     this.checkTransitions();

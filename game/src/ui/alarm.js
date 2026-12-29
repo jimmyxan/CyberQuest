@@ -14,6 +14,7 @@ let alarm = null, interval = 0, lastMin = null, pending = 0;
 // Timer da passare al minigioco, o undefined se l'allarme non suona (il minigioco usa allora il suo).
 export const alarmTimer = () => (alarm ? A.timer(alarm) : undefined);
 export const alarmOn = () => !!alarm;
+export const alarmPending = () => !!pending;      // sta per partire
 
 function tick() {
   const ms = A.left(alarm, Date.now()), over = ms <= 0, label = ctx.t(over ? 'alarm.over' : 'alarm.left');

@@ -40,15 +40,14 @@ Il timer del codice parte solo nella seconda spiegazione e si ferma cambiando sc
   - EN: With 2FA, a password is not enough to log in: you also need a second element, such as a confirmation on your phone, a code, an authenticator app or a physical key. So an attacker who steals your password stays out. Never share codes and never confirm logins you did not make.
 - **Dove metterla nella mappa:** nessun punto: parte da una notifica del telefono (`notif.act.wh_2fa`, già nel motore).
 - **Già integrata (2026-12-14, su richiesta della persona):** `minigames/index.js` registra `wh_2fa` e la sua domanda in `PROMPTS`; `ui/phone.js` mostra la domanda, apre il telefono da solo, lo tiene aperto finché non si risponde e la ripropone se l'attività non risulta completata (anche dopo una ricarica); stile `#phone .ask` in `index.html`; voce `ency.wh_2fa` in `it.js`/`en.js` presa dalla spec.
+- **Momento di avvio** (deciso da valx, 2026-12-29): evento a sorpresa. Capita 10–20 s (a caso) di esplorazione libera dopo la fine di una missione, da quando `wh_password` è completata; il conteggio si ferma con finestre aperte e nel tutorial, e ricomincia se finisce un'altra missione. Nessun banner e nessuno squillo: il telefono si apre da solo sulla domanda. Se si ricarica prima di rispondere, capita di nuovo. Motore: `SURPRISES` in `logic/progress.js`, `logic/pace.js`, `ui/quest.js`.
 - **Richieste al motore ancora aperte:**
-  - **Momento di avvio.** La spec vuole: dopo 20 s di esplorazione libera nel villaggio, con la sfida di phishing e almeno un'altra attività White Hat superate. Il conteggio si ferma con finestre, dialoghi o attività aperte. Una sola volta; se si ricarica prima di rispondere, riparte. Oggi il motore manda la notifica al completamento di `wh_password` (`src/logic/progress.js`, `NOTIFY_ON_COMPLETE`).
   - Suono all'arrivo della notifica.
 - **Crediti:** nessun materiale di terzi. Snapmatic e il suo logo sono inventati.
 
 ## 6. ⚠️ Attenzione
 | Gravità | Problema | Dove | Come riprodurlo | Idea per risolverlo |
 |---|---|---|---|---|
-| media | Il momento di avvio non segue la spec (vedi Richieste al motore). | motore | completare `wh_password` | timer di 20 s nel motore |
 | bassa | Nessun suono all'arrivo della notifica: la guida vieta asset esterni. | — | — | suono del motore |
 
 ## 7. Da completare
