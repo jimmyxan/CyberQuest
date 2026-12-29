@@ -142,3 +142,24 @@
   #mg-bh_phishing .cols { grid-template-columns: 280px 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { #mg-bh_phishing .rain::before { animation: none; } }
+
+/* smartphone in orizzontale: la barra è una colonna a destra (game/index.html), qui si recupera altezza */
+@media (max-height: 499px) and (orientation: landscape) {
+  #mg-bh_phishing .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #mg-bh_phishing .card { column-gap: 10px; }
+  #mg-bh_phishing .card .face { width: 48px; height: 48px; }
+  #mg-bh_phishing .card .cells { display: none; }
+  #mg-bh_phishing .idcard { gap: 6px; padding-bottom: 8px; }
+  #mg-bh_phishing .study .strip { display: none; }
+  #mg-bh_phishing .study .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 8px; }
+  #mg-bh_phishing .study .facts > div { grid-template-columns: 20px 1fr; gap: 0 8px; padding: 4px 8px; }
+  #mg-bh_phishing .study .icon { width: 20px; height: 20px; grid-row: auto; }
+  #mg-bh_phishing .study .facts dd { grid-column: 1 / 3; }
+  /* i pulsanti restano a portata di dito */
+  #mg-bh_phishing :is(.body, .win:not(.ask)) > .actions { position: sticky; bottom: 0; z-index: 1; }
+  #mg-bh_phishing .talk { gap: 6px; }
+  #mg-bh_phishing .line { padding: 2px 6px; }
+  #mg-bh_phishing .line p { padding: 6px 12px; }
+  /* la mail resta ferma e scorre da sola, accanto alle scelte */
+  #mg-bh_phishing .write { position: sticky; top: 0; max-height: calc(100dvh - 16px - var(--goal, 0px)); overflow-y: auto; touch-action: pan-y; }
+}

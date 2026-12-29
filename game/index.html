@@ -432,6 +432,29 @@
     body.playing #objective .ol { display: none; }
     body.playing #objective .ot { font-size: 16px; }
   }
+  /* minigiochi su smartphone in orizzontale: manca l'altezza e avanza la larghezza. La barra del minigioco (la riga che contiene .exit)
+     diventa una colonna a destra e la striscia dell'obiettivo dopo 5 s lascia il suo spazio al minigioco: resta in «Chiedi ad Ada».
+     bh_dos e bh_mitm hanno già una colonna loro. */
+  @media (max-height: 499px) and (orientation: landscape) {
+    body.playing { --goal: 30px; --rail: calc(104px + env(safe-area-inset-right)); animation: goal-away .1s 5s forwards !important; }
+    body.playing #objective { overflow: hidden; padding-block: 0; border: 0; }
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) { padding: env(safe-area-inset-top) var(--rail) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #05070d; }     /* con il filtro la colonna (fixed) si misurerebbe sulla finestra e non sullo schermo */
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) > .app { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) { position: fixed; inset: var(--goal) 0 0 auto; z-index: 30; width: var(--rail); height: auto;
+      display: flex; flex-flow: column; align-items: stretch; justify-content: flex-start; gap: 6px; margin: 0; padding: 4px calc(4px + env(safe-area-inset-right)) 4px 4px; border-width: 0 0 0 2px; }
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > :is(svg, h2, .name, .logo, .heading) { display: none; }
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) header:has(> * > .exit) { display: contents; }
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) header:has(> * > .exit) > :is(.logo, .heading) { display: none; }
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > button { flex: none; width: 100%; min-height: 48px; margin: 0; padding: 2px 4px; line-height: 1.15; white-space: normal; text-align: center; }
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > .phases { flex: none; grid-template-columns: 1fr 1fr; justify-content: stretch; }
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > .phases li { justify-content: center; padding: 4px 0; }
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > .phases li span { display: none; }
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > .exit { order: -2; }
+    body.playing > [id^="mg-"]:not(#mg-bh_dos, #mg-bh_mitm) :has(> .exit) > .ada-help { order: -1; }
+    body.playing > [id^="mg-"]:has(.scrim:not([hidden])) :has(> .exit) { pointer-events: none; opacity: .35; }     /* sotto una finestra non si preme */
+  }
+  @keyframes goal-away { to { --goal: 0px; } }
   @media (orientation: portrait) and (pointer: coarse) { #rotate { display: grid; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>

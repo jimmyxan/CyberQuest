@@ -382,3 +382,9 @@
 /* computer con poco spazio in altezza: gli annunci della pagina pirata perdono il disegno, così non si scorre */
 @media (min-width: 900px) and (max-height: 860px) { #mg-mg_trojan .pirate .ad .art { display: none; } }
 #mg-mg_trojan .page:focus { outline: none; }
+
+/* smartphone in orizzontale: la barra è una colonna a destra (game/index.html), qui si recupera altezza */
+@media (max-height: 499px) and (orientation: landscape) {
+  #mg-mg_trojan .body { padding-block: 6px; }
+  #mg-mg_trojan .intro { gap: 6px; }
+}

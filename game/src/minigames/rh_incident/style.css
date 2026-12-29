@@ -205,3 +205,16 @@
   #mg-rh_incident .guide, #mg-rh_incident .bar span { transition: none !important; }
   #mg-rh_incident .app.siren::after { animation: none; opacity: .8; }
 }
+
+/* smartphone in orizzontale: la barra è una colonna a destra (game/index.html), qui si recupera altezza */
+@media (max-height: 499px) and (orientation: landscape) {
+  #mg-rh_incident .con { grid-template: "tabs timer" auto "panel panel" minmax(0, 1fr) / minmax(0, 1fr) auto; }
+  #mg-rh_incident .tabs { padding: 2px 4px 0; }
+  #mg-rh_incident .tabs button { padding: 0 10px; }
+  #mg-rh_incident .tlabel { display: none; }
+  #mg-rh_incident .scrim > .card { width: min(700px, 98%); max-height: 98%; }
+  #mg-rh_incident ol.steps { display: none; }
+  #mg-rh_incident .scrim > .card { font-size: 17px; line-height: 1.4; }
+  #mg-rh_incident .scrim > .card :is(p, ol, ul) { margin-block: 6px; }
+  #mg-rh_incident .scrim > .card h2 { margin-bottom: 4px; }
+}

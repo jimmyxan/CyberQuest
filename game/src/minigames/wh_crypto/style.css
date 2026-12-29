@@ -168,3 +168,20 @@
   #mg-wh_crypto .duel { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
   #mg-wh_crypto .split .tbl { font-size: .9em; }
 }
+
+/* smartphone in orizzontale: la barra è una colonna a destra (game/index.html), qui si recupera altezza */
+@media (max-height: 499px) and (orientation: landscape) {
+  #mg-wh_crypto .page:has(> .steps + h3) { grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); align-items: center; }
+  #mg-wh_crypto .page:has(> .steps + h3) > * { grid-column: 1 / -1; }
+  #mg-wh_crypto .page > .steps:has(+ h3) { grid-area: 1 / 2; flex-wrap: nowrap; }
+  #mg-wh_crypto .page > .steps + h3 { grid-area: 1 / 1; line-height: 1.15; }
+  #mg-wh_crypto .steps li { min-width: 0; }
+  #mg-wh_crypto .steps button, #mg-wh_crypto .steps span { padding: 0 4px; line-height: 1.1; }
+  #mg-wh_crypto .body { padding-block: 6px; }
+  #mg-wh_crypto .nav { flex-wrap: nowrap; }
+  #mg-wh_crypto .nav button { padding: 0 10px; }
+  #mg-wh_crypto .page { gap: 6px; }
+  #mg-wh_crypto .card { padding: 6px 10px; gap: 6px; }
+  #mg-wh_crypto .page > .card:has(> label + input + .keypick) { grid-template-columns: minmax(0, 11em) minmax(0, 1fr); align-items: center; }
+  #mg-wh_crypto .page > .card:has(> .keypick) > :is(label, :last-child) { grid-column: 1 / -1; }
+}
