@@ -534,4 +534,16 @@ export default {
   'Il cancello? Una chiave sola, ce l’ha Trevor.': 'The bars? There is only one key, and Trevor has it.',
   'Ehi! Lo dico a Trevor!': 'Hey! I\'m telling Trevor!',
   'Chi ha una chiave sola la tiene d’occhio: vale anche per gli account da amministratore.': 'If you have only one key, you keep an eye on it: the same goes for administrator accounts.',
+
+  // Caserma dei Pompieri (house_wh_firestation)
+  'Caserma dei Pompieri': 'Fire Station',
+  'Consolle del camion. 1: gira la chiave. 2: scrivi il codice arrivato sul telefono. Con una cosa sola il motore non parte.': 'Fire engine console. 1: turn the key. 2: type the code sent to the phone. With only one of the two, the engine won’t start.',
+  'Armadietti della squadra. Ognuno usa solo il suo: così si sa sempre chi ha preso cosa.': 'The crew’s lockers. Everyone uses only their own: that way we always know who took what.',
+  'Mappa del villaggio. Le bandierine rosse sono le ultime uscite: due falsi allarmi e un gatto sull’albero.': 'Map of the village. The red flags are the latest call-outs: two false alarms and a cat up a tree.',
+  'Il camion lo guido io, ma da solo non lo accendo.': 'I drive the engine, but I can’t start it on my own.',
+  'La chiave ce l’ha Vittoria. E ogni volta sul suo telefono arriva un codice nuovo.': 'Vittoria has the key. And every time, a new code arrives on her phone.',
+  'Chi ruba la chiave resta qui a guardare il camion spento.': 'Whoever steals the key just stands here looking at an engine that won’t start.',
+  'Centralino dei pompieri, dimmi pure!': 'Fire station switchboard, go ahead!',
+  'Ieri uno al telefono mi ha chiesto il codice del camion. Diceva di essere un tecnico.': 'Yesterday someone on the phone asked me for the engine’s code. He said he was a technician.',
+  'Ho riattaccato: un codice non si dice a nessuno, nemmeno a chi sembra gentile.': 'I hung up: you never tell anyone a code, not even someone who sounds nice.',
 };

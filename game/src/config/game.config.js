@@ -49,6 +49,7 @@ export const MINIMAP = {
   bitmapTile: 16,       // px per tile dell'immagine ridotta della mappa
   maxZoom: TILE, meZoom: TILE / 2,   // mappa intera, px per tile: zoom massimo e zoom di "dove sono"
   zoomStep: 1.4, panSpeed: 700,      // passo dei pulsanti + e −; px/s con le frecce
+  phone: { map: 'house_wh_firestation', activity: 'wh_2fa' },   // sfida che arriva sul telefono: segnata sulla porta dell'edificio che la racconta
   sonar: { village: 'redhat', everyMs: 2500, travelMs: 1800 },   // onda radar della minimappa, solo estetica: ogni quanto parte, quanto dura
 };
 

@@ -15,7 +15,7 @@ import { input } from './input.js';
 import { $ } from './dom.js';
 
 const PX = MINIMAP.bitmapTile;
-const COLORS = { bg: '#0a130e', todo: '#facc15', done: '#15803d', varco: '#38bdf8', home: '#fdba74', ink: '#07090b', player: '#e11d74', label: 'rgba(7,9,11,.85)', sonar: '124,255,160' };
+const COLORS = { bg: '#0a130e', todo: '#facc15', done: '#15803d', varco: '#38bdf8', home: '#fdba74', phone: '#c4b5fd', ink: '#07090b', player: '#e11d74', label: 'rgba(7,9,11,.85)', sonar: '124,255,160' };
 const ANGLE = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 };
 
 let map = null;                 // mappa attiva: immagine ridotta, dimensioni in tile, segnaposto
@@ -72,6 +72,7 @@ export function mapReady(scene) {
     markers,
     varco: varcoMarker(scene.mapData, STORY.varco[scene.village]),
     home: doorMarker(scene.mapData, STORY.start.map),
+    phone: doorMarker(scene.mapData, MINIMAP.phone.map),
     // meta dell'allarme: il punto della sua attività o la porta dell'edificio che la contiene
     target: markers.find(m => m.id === ALARM.activity),
     data: scene.mapData, grid: null, inside: scene.mapName !== scene.village };
@@ -185,6 +186,23 @@ function drawHome(g, x, y, r) {
   g.restore();
 }
 
+// Sfida che arriva sul telefono (non si avvia qui): telefono viola con i puntini del codice; completata, il bollino verde.
+function drawPhone(g, x, y, r) {
+  if (ctx.save.act[MINIMAP.phone.activity]) return drawDone(g, x, y, r);
+  g.save();
+  g.translate(x, y);
+  g.lineJoin = 'round';
+  g.beginPath();
+  g.rect(-r * 0.7, -r * 1.15, r * 1.4, r * 2.3);
+  outline(g, COLORS.phone);
+  g.fillStyle = COLORS.ink;
+  g.fillRect(-r * 0.45, -r * 0.8, r * 0.9, r * 1.3);
+  g.fillRect(-r * 0.15, r * 0.7, r * 0.3, r * 0.25);
+  g.fillStyle = '#fff';
+  for (const i of [-1, 0, 1]) g.fillRect(r * (i * 0.27 - 0.09), -r * 0.24, r * 0.18, r * 0.18);
+  g.restore();
+}
+
 function drawLabel(g, x, y, text, color = '#fff') {
   g.font = 'bold 13px system-ui, sans-serif';
   g.textAlign = 'center';
@@ -285,6 +303,11 @@ function drawMinimap(player) {
     drawHome(g, x, y, r);
     drawLabel(g, x, y + r + 4, ctx.t('map.home'));
   }
+  if (map.phone) {
+    const x = w / 2 + (map.phone.x / TILE - v.cx) * v.z, y = h / 2 + (map.phone.y / TILE - v.cy) * v.z;
+    drawPhone(g, x, y, r);
+    drawLabel(g, x, y + r * 1.15 + 4, ctx.t('map.phone'));
+  }
   if (map.varco) drawVarco(g, w / 2 + (map.varco.x / TILE - v.cx) * v.z, h / 2 + (map.varco.y / TILE - v.cy) * v.z, r);
   // Segnaposto di (x, y) in px della mappa. Sul bordo solo ciò che resta da raggiungere, con la punta verso la direzione.
   const mark = (at, done, now) => {
@@ -310,6 +333,7 @@ function drawBig(player, dt) {
   drawMap(g, view, w, h);
   drawRoute(g, routeFor(player), player, (x, y) => at({ x: x * TILE, y: y * TILE }), Math.max(3, view.z * 0.4), view.z);
   if (map.home) { const [x, y] = at(map.home); drawHome(g, x, y, 11); drawLabel(g, x, y + 16, ctx.t('map.home')); }
+  if (map.phone) { const [x, y] = at(map.phone); drawPhone(g, x, y, 12); drawLabel(g, x, y + 18, ctx.t('map.phone')); }
   if (map.varco) { const [x, y] = at(map.varco); drawVarco(g, x, y, 12); drawLabel(g, x, y + 18, ctx.t('varco.name')); }
   for (const m of sorted()) ctx.save.act[m.id] ? drawDone(g, ...at(m), 13) : drawTodo(g, ...at(m), 12, { now: m.id === map.now });
   for (const m of sorted()) { const [x, y] = at(m), now = m.id === map.now; drawLabel(g, x, y + (ctx.save.act[m.id] ? 16 : 6), m.label, now ? COLORS.todo : '#fff'); }
@@ -337,6 +361,7 @@ export function openMap() {
   view = null;
   const root = $('worldmap');
   root.querySelector('.wm-home').hidden = !map.home;
+  root.querySelector('.wm-phone').hidden = !map.phone;
   root.querySelector('.wm-title').textContent = ctx.mt(map.title);
   root.hidden = false;
   ctx.open('map');

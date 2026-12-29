@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="120" height="100" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="287">
+<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="120" height="100" tilewidth="48" tileheight="48" infinite="0" nextlayerid="10" nextobjectid="291">
  <properties>
   <property name="title" value="White Hat"/>
   <property name="village" value="whitehat"/>
@@ -700,6 +700,7 @@
   <object id="276" x="1248" y="4272" width="321" height="48"/>
   <object id="284" x="5520" y="2208" width="24" height="192"/>
   <object id="285" x="1488" y="3216" width="48" height="48"/>
+  <object id="287" x="4080" y="4176" width="192" height="27"/>
  </objectgroup>
  <objectgroup id="7" name="spawn">
   <object id="164" name="default" type="player" x="2856" y="2712">
@@ -930,6 +931,12 @@
    </properties>
    <point/>
   </object>
+  <object id="288" name="from_house_wh_firestation" type="player" x="4176" y="4308">
+   <properties>
+    <property name="id" value="from_house_wh_firestation"/>
+   </properties>
+   <point/>
+  </object>
  </objectgroup>
  <objectgroup id="8" name="interactive">
   <object id="184" name="sign_wh_password" type="sign" x="840" y="1392">
@@ -1057,6 +1064,13 @@
     <property name="text" value="Casa tua: puoi tornarci quando vuoi. Nell’armadio trovi altri vestiti."/>
    </properties>
    <point/>
+  </object>
+  <object id="289" name="firestation_door" type="door" x="4116" y="4176" width="120" height="27">
+   <properties>
+    <property name="id" value="firestation_door"/>
+    <property name="targetMap" value="house_wh_firestation"/>
+    <property name="targetSpawn" value="default"/>
+   </properties>
   </object>
  </objectgroup>
  <objectgroup id="9" name="objects">
@@ -1801,6 +1815,12 @@
    <properties>
     <property name="door" value="home_door"/>
     <property name="slide" value="left"/>
+   </properties>
+  </object>
+  <object id="290" name="leaf" type="leaf" x="4116" y="4161" width="120" height="42">
+   <properties>
+    <property name="door" value="firestation_door"/>
+    <property name="slide" value="both"/>
    </properties>
   </object>
  </objectgroup>

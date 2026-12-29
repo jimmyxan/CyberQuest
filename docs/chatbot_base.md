@@ -20,5 +20,5 @@ CyberQuest è un gioco educativo sulla sicurezza informatica, visto dall'alto. C
 - «Il Varco è fermo»: bisogna prima parlare con chi guida il villaggio, oppure mancano delle sfide. Avvicinandosi al Varco compare cosa manca.
 - «Voglio tornare al villaggio di prima»: si può solo dopo la fine della storia, quando le sfide di Red Hat sono tutte completate.
 - «Mirtilla non arriva» o «Ghost non arriva»: arrivano all'aperto, senza finestre aperte, dopo 20–60 secondi, e non durante il tutorial o l'allarme.
-- «Non trovo la verifica in due passaggi»: non è sulla mappa, arriva come notifica sul telefono dopo la sfida sulle password.
+- «Non trovo la verifica in due passaggi»: arriva come notifica sul telefono dopo la sfida sulle password, non si avvia in un luogo. Il telefono viola sulla mappa, alla Caserma dei Pompieri, segna dove i pompieri spiegano come funziona.
 - «Dove salvo?»: il gioco salva da solo, in questo browser, a ogni sfida completata.

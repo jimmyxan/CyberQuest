@@ -272,3 +272,12 @@ Una voce per ogni modifica, la più recente in fondo. Formato: data, cosa, file,
 ## 2026-12-29 – «Casa tua» sulla mappa e sulla minimappa
 - **Cosa:** casetta arancione con il nome sulla porta di casa, nella mappa intera e nella minimappa, più la voce nella legenda (solo dove c'è la casa). Modifica al motore fatta con l'ok di Alessandro.
 - **File:** `game/src/ui/minimap.js`, `game/src/logic/minimap.js` (`doorMarker`), `game/tests/minimap.test.js`, `game/index.html`, `it.js`/`en.js` (`map.home`), `docs/chatbot_base.md`, `api/_knowledge.mjs` (generato), CLAUDE.md §6.7.
+
+## 2026-12-29 – Interno della Caserma dei Pompieri
+- **Cosa:** `house_wh_firestation`, visita facoltativa senza attività. Racconta la verifica in due passaggi: il camion parte solo con la chiave e il codice sul telefono. Disposta come si vede da fuori: ingresso in basso a sinistra, garage con camion e consolle a destra; poi spogliatoio, centralino, zona riposo; tre cartelli; Ivo (autista) e Nina (centralinista).
+- **Fuori:** porta sull'ingresso con le ante scorrevoli, spawn `from_house_wh_firestation`, collisione dello zoccolo del muro.
+- **Personaggi nuovi:** `npc_pompiere` e `npc_centralinista` (righe in `gen_characters.py`, divisa senza casco). Manca Modern Interiors free: i fogli sono ricavati da quelli di Joel e dell'analista, con la divisa del pack sopra. I 4 PNG sono in Git con `git add -f`, come i personaggi della PR #53; vanno messi anche nella cartella condivisa.
+- **File:** `tools/gen_house_wh_firestation.py`, `maps/house_wh_firestation.*`, il suo atlante e `.tsx` (nuovi); `maps/whitehat.*`, `tools/gen_characters.py`, `assets.config.js`, `maptext.en.js`, `CREDITS.md`.
+- **Controlli:** `check_map.py` OK, `npm test` 388 su 388. Browser, 1280 × 720 in italiano e 844 × 390 touch in inglese: ingresso, tre cartelli, due dialoghi, uscita. L'errore 404 in console è solo `favicon.ico`.
+- **Mappa e minimappa:** telefono viola con il nome «Doppia verifica (2FA)» sulla porta della caserma, voce «Sfida sul telefono» nella legenda, che ora va a capo se non ci sta; completata `wh_2fa`, bollino verde. Motore: `minimap.js`, `game.config.js` (`MINIMAP.phone`), `index.html`, `it.js`/`en.js`.
+- **Aperto:** arredi e personaggi da approvare (CLAUDE.md §7.3). Branch `whitehat/caserma`, che parte da `whitehat/interni` (PR #54).
