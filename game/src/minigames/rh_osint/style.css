@@ -9,7 +9,7 @@
   position: fixed; inset: 0; z-index: 45; outline: none; display: grid; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   background: rgba(3, 5, 10, .6); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); color: var(--text);
-  font: clamp(15px, min(.4vw + 10px, 1vh + 9px), 18px)/1.45 var(--font);
+  font: clamp(16px, min(1.35vw + 9px, 2.2vh + 4px), 22px)/1.45 var(--font);
 }
 #mg-rh_osint, #mg-rh_osint * { box-sizing: border-box; }
 #mg-rh_osint [hidden] { display: none !important; }
@@ -295,17 +295,14 @@
 #mg-rh_osint .chat form { flex-wrap: nowrap; }
 #mg-rh_osint .chat input { background: #0a111a; border-color: #3f5a78; }
 
-/* computer: riquadro centrato, al massimo 1000 × 680 px */
+/* computer: riquadro centrato, alto al massimo 820 px */
 @media (min-width: 900px) and (min-height: 500px) {
-  #mg-rh_osint .app { max-width: 1000px; max-height: 680px; }
-  #mg-rh_osint .desk { grid-template-columns: 400px minmax(0, 1fr); }
+  #mg-rh_osint .app { max-height: 820px; }
   #mg-rh_osint .ident > .pic { display: none; }      /* il fotogramma è già nella guida, accanto */
 }
 /* smartphone in orizzontale: il telefono occupa tutto; aperta, la guida gli sta accanto e lui si restringe */
 @media (max-width: 899px), (max-height: 499px) {
   #mg-rh_osint { padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
-  #mg-rh_osint { font-size: 13px; }
-  #mg-rh_osint small, #mg-rh_osint .muted, #mg-rh_osint .phone small, #mg-rh_osint .phone .meta, #mg-rh_osint .phone .date { font-size: 12px; }
   #mg-rh_osint .app { max-width: none; border-width: 0; border-radius: 0; padding: 3px; gap: 3px; box-shadow: none; }
   #mg-rh_osint .titlebar { padding: 0 2px 0 8px; }
   #mg-rh_osint .gmini, #mg-rh_osint .gclose { display: block; }
@@ -315,22 +312,25 @@
   #mg-rh_osint .head { min-height: 48px; padding: 2px; }
   #mg-rh_osint .guide { display: none; }
   #mg-rh_osint .guide.open { display: flex; }
-  #mg-rh_osint .desk:has(> .guide.open) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 3px; cursor: pointer; }
+  #mg-rh_osint .desk:has(> .guide.open) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px; cursor: pointer; }
   #mg-rh_osint .clues { margin-top: 0; }
-  #mg-rh_osint .guide { gap: 4px; padding: 3px 7px; font-size: 12px; line-height: 1.35; }
+  #mg-rh_osint .guide { gap: 4px; padding: 3px 7px; line-height: 1.3; }
   #mg-rh_osint .guide button { padding: 0 9px; }
   #mg-rh_osint .guide .who { gap: 6px; }
   #mg-rh_osint .guide .face { width: 30px; height: 30px; }
-  #mg-rh_osint .guide .steps { gap: 3px; }
-  #mg-rh_osint .guide .steps li { height: 18px; }
+  #mg-rh_osint .guide .steps, #mg-rh_osint .guide .who small { display: none; }      /* il passo è già scritto nel compito e sul pulsante Guida */
   #mg-rh_osint .guide .cluebox { grid-template-columns: 6.5em 1fr; gap: 8px; font-size: 1em; }
-  #mg-rh_osint .task { gap: .35em; padding: .5em .7em; }
+  #mg-rh_osint .task { gap: .3em; padding: .4em .6em; }
+  #mg-rh_osint .task:has(.no, .tip) > :is(.muted, h3) { display: none; }
+  #mg-rh_osint .task > button { position: sticky; bottom: 0; justify-self: stretch; }      /* sempre visibile, anche con una spiegazione lunga */
   #mg-rh_osint .card { align-content: start; gap: .4em; padding-top: 6px; padding-bottom: 0; }
   #mg-rh_osint .card > .end { position: sticky; bottom: 0; padding: 6px 0; background: var(--panel); }
   #mg-rh_osint .p0 .cols { grid-template-columns: 34vh 1fr; }
   #mg-rh_osint .p1 .cols { grid-template-columns: auto 1fr; }
   #mg-rh_osint .p1 .camera { grid-template-columns: auto auto; align-items: end; }
-  #mg-rh_osint .p1 .cambox { width: 68vh; }
+  #mg-rh_osint .p1 .cambox { width: 60vh; }
+  #mg-rh_osint .osd { white-space: nowrap; }
+  #mg-rh_osint .p1 .osd span:first-child { display: none; }
   /* Snapmatic: barra a sinistra, foto accanto al testo */
   #mg-rh_osint [data-skin="snap"] .screen { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); }
   #mg-rh_osint [data-skin="snap"] .head { grid-area: 1 / 2; min-height: 44px; padding: 0 4px; }
@@ -340,6 +340,7 @@
   #mg-rh_osint [data-skin="snap"] .v-story { grid-area: 1 / 1 / 3 / 3; }
   #mg-rh_osint [data-skin="snap"] .pc { display: grid; grid-template: auto 1fr / min(62vh, 44%) minmax(0, 1fr); }
   #mg-rh_osint [data-skin="snap"] .ph { grid-row: 1 / 3; }
+  #mg-rh_osint [data-skin="snap"] .pc > * { min-width: 0; }
   #mg-rh_osint [data-skin="snap"] .pc > .acc { grid-area: 1 / 2; }
   #mg-rh_osint [data-skin="snap"] .mark { width: calc(100% - min(62vh, 44%)); margin-left: auto; }
   #mg-rh_osint [data-skin="snap"] .svend .mark { width: 100%; }
@@ -355,16 +356,27 @@
   #mg-rh_osint [data-skin="snap"] .side { bottom: auto; top: 6px; grid-template-columns: 1fr 1fr; border-radius: 14px; }
   #mg-rh_osint .msg:has(.sites) { width: 100%; max-width: 100%; }
   #mg-rh_osint .sites { grid-template-columns: 1fr 1fr; }
-  #mg-rh_osint .apps { grid-template-columns: repeat(auto-fit, minmax(17.5em, 1fr)); }
+  #mg-rh_osint .apps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17em), 1fr)); }
   #mg-rh_osint .list { grid-template-columns: 1fr 1fr; }
-  #mg-rh_osint .ident { grid-template-columns: 2fr 3fr; align-items: start; }
+  #mg-rh_osint [data-skin="snap"] .accrow > .grey { display: none; }      /* spazio al nome intero; Segui resta nel profilo */
+  #mg-rh_osint [data-skin="snap"] .accrow { padding-right: 0; }
+  #mg-rh_osint [data-skin="snap"] .accrow .ava { width: 48px; height: 48px; }
+  #mg-rh_osint .ident { grid-template-columns: 1fr 3fr; align-items: start; }
   #mg-rh_osint .ident > .pic { aspect-ratio: 16 / 9; }
+  #mg-rh_osint .ident .stackd { grid-template-columns: 1fr 1fr; }
+  #mg-rh_osint .ident .stackd > :not(.pill) { grid-column: 1 / -1; }
+  #mg-rh_osint .ident .cta { position: sticky; bottom: -10px; }      /* -10px: il margine di .view */
   #mg-rh_osint [data-skin="snap"] .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   #mg-rh_osint [data-skin="snap"] .tall { grid-column: 5; }
   #mg-rh_osint .cambox { width: min(100%, 78vh); }
   #mg-rh_osint .v-video .camera { grid-template-columns: auto 1fr; justify-items: start; }
   #mg-rh_osint .v-video .cambox { width: 60vh; }
   #mg-rh_osint .chips { grid-template-columns: 1fr 1fr; }
+  /* guida aperta: il telefono è largo la metà, il contenuto va in una colonna */
+  #mg-rh_osint .desk:has(> .guide.open) :is(.ident, .stackd, .sites, .list) { grid-template-columns: minmax(0, 1fr); }
+  #mg-rh_osint .desk:has(> .guide.open) :is(.ident > .pic, .appbtn small) { display: none; }
+  #mg-rh_osint .desk:has(> .guide.open) [data-skin="snap"] .pc { display: block; }
+  #mg-rh_osint .desk:has(> .guide.open) [data-skin="snap"] .mark { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   #mg-rh_osint, #mg-rh_osint * { animation: none !important; transition: none !important; }

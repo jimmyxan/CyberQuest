@@ -1,8 +1,8 @@
 # Manuale: Indagine OSINT (`rh_osint`)
 
-- **Autore:** valx (con Claude Code)
+- **Autore:** valx (con Claude Code); foto facoltative e guida accanto al telefono di alelop5 (PR #58)
 - **Stato:** giocabile (prove della guida superate nel browser; manca lo smartphone vero)
-- **Aggiornato il:** 2026-12-26
+- **Aggiornato il:** 2026-12-29
 - **Specifica:** `docs/redhat_osint.md` (dal piano `docs/piano_rh_osint.md`)
 
 ## 1. In breve
@@ -105,6 +105,6 @@ Ogni errore ha una spiegazione e si riprova. *Suggerimento* dà 3 aiuti per comp
 | Nel gioco | ✅ | Claude (Playwright), 2026-12-26 | da PC con l'allarme acceso e in touch: avvio dalla postazione, chat con Ada, salvataggio, Enciclopedia; con foto di prova e file mancanti |
 | Nuovo Snapmatic | ✅ | Claude (Playwright), 2026-12-26 | home, storie, reel, ricerca, sorprese, ritorno al punto di prima; ripetute anche le prove 1, 2, 4, 5, 6, 7, 8 e 9 |
 | Foto e video veri | ✅ | Claude (Playwright), 2026-12-26 | nel gioco, da PC (italiano) e in touch (inglese), fino al salvataggio; con i file mancanti tornano i disegni |
-| Layout compatto e foto nuove | ✅ | Claude (Playwright), 2026-12-29 | nel gioco fino al salvataggio, a 1536 × 730 e 780 × 340; guida accanto al telefono |
+| Foto nuove e guida accanto al telefono | ✅ | Claude (Playwright), 2026-12-29 | indagine intera a 1280 × 720, 1536 × 730 e in touch a 810 × 330 e 667 × 331, italiano e inglese; testo mai sotto 14 px, pulsanti ≥ 44 px; con l'allarme: chat con Ada, uscita, riavvio |
 | Safari | non provato in automatico |  | prove fatte con Chromium |
 | Smartphone vero | non provato |  |  |
