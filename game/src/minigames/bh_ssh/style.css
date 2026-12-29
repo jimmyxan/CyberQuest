@@ -190,3 +190,9 @@
   #mg-bh_ssh .toast .tg { display: none; }
   #mg-bh_ssh.open .toast { display: none; }
 }
+
+/* smartphone in orizzontale: la barra è una colonna a destra (game/index.html), qui si recupera altezza */
+@media (max-height: 499px) and (orientation: landscape) {
+  #mg-bh_ssh .pill { height: auto; min-height: 44px; padding: 2px 4px; border-radius: 10px; font-size: 13px; line-height: 1.2; text-align: center; justify-content: center; }
+  #mg-bh_ssh .hint-btn { font-size: 13px; }
+}

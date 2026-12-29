@@ -528,3 +528,10 @@ Stato del motore all'inizio del diario.
 - **Causa corretta:** il `.gitignore` nascondeva personaggi, oggetti, foto e sfondi, quindi un asset nuovo poteva restare fuori senza avvisi. Ora Git li propone, e `npm test` fallisce se un asset usato non è in Git o se ce n'è uno di troppo.
 - **File:** `.gitignore`, `tools/gen_characters.py`, `tests/assets.test.js`, CLAUDE.md (§2.2, §3, §5, §6.1, §8.1, §9, §10, §11), README.md.
 - **Aperto:** togliere i 19 file mai usati; le licenze dei pack vanno verificate (CLAUDE.md §11).
+
+## 2026-12-29 – Minigiochi su smartphone: meno scorrimento
+- **Problema (valx, video dal telefono):** con le barre del browser restano circa 810 × 330 px e il contenuto dei minigiochi ne aveva circa 214 in altezza: una o due righe visibili in PacketScope.
+- **Soluzione:** in orizzontale, sotto i 500 px di altezza, la barra con *Esci* diventa una colonna a destra (`--rail`) e la striscia dell'obiettivo sparisce dopo 5 s (`goal-away`). È un blocco solo in `index.html`, valido per tutti i minigiochi; `bh_dos` e `bh_mitm` avevano già la colonna. Testo e pulsanti non sono stati rimpiccioliti per far stare le schermate.
+- **Ritocchi per gioco** (in fondo ai loro `style.css`): PacketScope con menu e schede su una riga e Info a capo, senza scorrimento orizzontale; schede e titolo affiancati in `wh_crypto` e `wh_protocols`; tre colonne in `bh_phishing`, `phishing` e nell'identikit; passi della guida nascosti in `rh_packets` e `rh_incident`.
+- **Controlli:** `npm test` 395 su 395; a 1280 × 720 la geometria della prima schermata di 16 minigiochi è identica con e senza il blocco nuovo; a 810 × 330 e 667 × 331 touch (Chromium), prime schermate e percorsi a caso.
+- **Aperto:** da provare su un iPhone vero. Scorrono ancora le liste, le mail e le schermate finali più lunghe.

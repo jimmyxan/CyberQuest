@@ -314,3 +314,12 @@
 @media (prefers-reduced-motion: reduce) {
   #mg-mg_adware *, #mg-mg_adware *::before, #mg-mg_adware *::after { transition: none !important; animation: none !important; }
 }
+
+/* smartphone in orizzontale: la barra è una colonna a destra (game/index.html), qui si recupera altezza */
+@media (max-height: 499px) and (orientation: landscape) {
+  #mg-mg_adware .body { padding-block: 6px; }
+  #mg-mg_adware .intro { gap: 6px; }
+  #mg-mg_adware .cards li { padding: 6px 8px; line-height: 1.35; grid-template-columns: auto 1fr; align-items: center; }
+  #mg-mg_adware .cards li > :last-child { grid-column: 1 / -1; }
+  #mg-mg_adware .cards svg { width: 32px; height: 32px; }
+}

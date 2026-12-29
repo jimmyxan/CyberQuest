@@ -252,3 +252,26 @@
 @media (prefers-reduced-motion: reduce) {
   #mg-rh_packets .guide { transition: none !important; }
 }
+
+/* smartphone in orizzontale: la barra è una colonna a destra (game/index.html), qui si recupera altezza */
+@media (max-height: 499px) and (orientation: landscape) {
+  #mg-rh_packets .ws { grid-template: "menu tabs" auto "fbar fbar" auto "panes panes" minmax(0, 1fr) "status status" auto / auto minmax(0, 1fr); border: 0; box-shadow: none; }
+  #mg-rh_packets .menubar > div > button { padding: 4px 10px; }
+  #mg-rh_packets .ptabs { padding: 2px 4px 0; background: var(--case-lo); border-bottom: 2px solid var(--ink); }
+  #mg-rh_packets .ptabs button { flex: 1; padding: 0 8px; }
+  #mg-rh_packets .fbar { padding: 2px 4px; }
+  #mg-rh_packets .status:not(:has(.err)) { display: none; }
+  /* Info su due righe: niente scorrimento in orizzontale */
+  #mg-rh_packets .pl table { min-width: 0; font-size: 15px; }
+  #mg-rh_packets .pl td:last-child { white-space: normal; line-height: 1.2; }
+  #mg-rh_packets .c-no { width: 40px; }
+  #mg-rh_packets .c-ip { width: 130px; }
+  #mg-rh_packets .c-p { width: 74px; }
+  #mg-rh_packets .pl :is(th, td):nth-child(6), #mg-rh_packets .c-len { width: 68px; }
+  #mg-rh_packets details.book td:first-child { width: 140px; }
+  #mg-rh_packets .scrim > .card { width: min(700px, 98%); max-height: 98%; }
+  #mg-rh_packets ol.steps { display: none; }
+  #mg-rh_packets .scrim > .card { font-size: 17px; line-height: 1.4; }
+  #mg-rh_packets .scrim > .card :is(p, ol, ul) { margin-block: 6px; }
+  #mg-rh_packets .scrim > .card h2 { margin-bottom: 4px; }
+}

@@ -8,7 +8,7 @@ export default {
       'Terracubo è il gioco del momento: un mondo intero da scavare e costruire, cubo dopo cubo. Costa 29,99 €.',
       '{nick}, qualcuno dice che in rete si trova gratis. Il computer di Ellie funziona ancora: prova a scaricarlo lì.'],
       mission: 'Obiettivo: scarica Terracubo senza pagarlo.',
-      help: 'In alto c\'è sempre scritto che cosa fare adesso. Se ti blocchi, premi 💡 Suggerimento.' },
+      help: 'Accanto a Esci c\'è sempre scritto che cosa fare adesso. Se ti blocchi, premi 💡 Suggerimento.' },
     goalLabel: 'Adesso',
     goal: {
       boot: 'Il computer si sta accendendo…',
@@ -100,7 +100,7 @@ export default {
       after: 'Dietro c\'è un processo in esecuzione. Trovalo e fermalo.', go: 'Apri Gestione attività' },
     task: {
       tab: 'Processi', name: 'Nome', cpu: 'CPU', gpu: 'GPU', up: 'Rete ↑', mem: 'Memoria', mb: '{n} MB', pct: '{n}%', mbit: '{n} Mbit/s',
-      count: 'Processi: {n}', total: 'CPU totale: {n}%', kill: 'Termina processo', wait: 'Prima scopri che cosa sta succedendo: segui l\'obiettivo in alto.',
+      count: 'Processi: {n}', total: 'CPU totale: {n}%', kill: 'Termina processo', wait: 'Prima scopri che cosa sta succedendo: segui l\'obiettivo scritto accanto a Esci.',
       pick: 'Scegli un processo per vedere i dettagli. Tocca un\'intestazione per ordinare la tabella.',
       desc: 'Descrizione', publisher: 'Editore', verified: '✓ {x}', unverified: '✗ Non verificato', path: 'Percorso',
       confirm: 'Terminare {x}?', confirmBody: 'Il programma si chiuderà subito e i dati non salvati andranno persi.', yes: 'Termina', no: 'Annulla',
@@ -151,7 +151,7 @@ export default {
       'Terracubo is the game everyone is playing: a whole world to dig and build, one cube at a time. It costs €29.99.',
       '{nick}, word is you can get it free online. Ellie\'s computer still works: try to download it there.'],
       mission: 'Goal: download Terracubo without paying for it.',
-      help: 'The top bar always tells you what to do next. If you get stuck, press 💡 Hint.' },
+      help: 'The text next to Exit always tells you what to do next. If you get stuck, press 💡 Hint.' },
     goalLabel: 'Now',
     goal: {
       boot: 'The computer is starting…',
@@ -243,7 +243,7 @@ export default {
       after: 'Behind it there is a running process. Find it and stop it.', go: 'Open Task Manager' },
     task: {
       tab: 'Processes', name: 'Name', cpu: 'CPU', gpu: 'GPU', up: 'Net ↑', mem: 'Memory', mb: '{n} MB', pct: '{n}%', mbit: '{n} Mbit/s',
-      count: 'Processes: {n}', total: 'Total CPU: {n}%', kill: 'End process', wait: 'First find out what is going on: follow the goal at the top.',
+      count: 'Processes: {n}', total: 'Total CPU: {n}%', kill: 'End process', wait: 'First find out what is going on: follow the goal written next to Exit.',
       pick: 'Choose a process to see its details. Tap a heading to sort the table.',
       desc: 'Description', publisher: 'Publisher', verified: '✓ {x}', unverified: '✗ Not verified', path: 'Path',
       confirm: 'End {x}?', confirmBody: 'The program will close immediately and unsaved data will be lost.', yes: 'End', no: 'Cancel',

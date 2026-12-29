@@ -36,6 +36,8 @@ export function banner(text) {
 // Tre livelli, vince il primo che c'è: activity = attività aperta (sopra la sua finestra), step = tutorial e Mirtilla,
 // next = prossima sfida (ui/quest.js).
 const DONE_MS = 4000;
+// smartphone: sparita la striscia dell'obiettivo (goal-away in index.html) il minigioco è più alto; chi si misura da solo ascolta resize
+addEventListener('animationend', e => { if (e.animationName === 'goal-away') dispatchEvent(new Event('resize')); });
 const goals = { activity: null, step: null, next: null }, goalTimers = {};
 export function objective(key, done = false, level = 'step') {
   clearTimeout(goalTimers[level]);

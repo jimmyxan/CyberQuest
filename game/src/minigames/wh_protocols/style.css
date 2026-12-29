@@ -146,3 +146,18 @@
 #mg-wh_protocols .opt { text-align: left; padding: 8px 14px; font-weight: 400; }
 #mg-wh_protocols .opt.right, #mg-wh_protocols .opt.right:disabled { opacity: 1; border-color: var(--green); color: var(--green); font-weight: 700; }
 @media (max-height: 450px) { #mg-wh_protocols .scene { aspect-ratio: auto; height: 64vh; min-height: 200px; } }
+
+/* smartphone in orizzontale: la barra è una colonna a destra (game/index.html), qui si recupera altezza */
+@media (max-height: 499px) and (orientation: landscape) {
+  #mg-wh_protocols .page:has(> .steps + h3) { grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); align-items: center; }
+  #mg-wh_protocols .page:has(> .steps + h3) > * { grid-column: 1 / -1; }
+  #mg-wh_protocols .page > .steps:has(+ h3) { grid-area: 1 / 2; flex-wrap: nowrap; }
+  #mg-wh_protocols .page > .steps + h3 { grid-area: 1 / 1; line-height: 1.15; }
+  #mg-wh_protocols .steps li { min-width: 0; }
+  #mg-wh_protocols .steps button, #mg-wh_protocols .steps span { padding: 0 4px; line-height: 1.1; }
+  #mg-wh_protocols .body { padding-block: 6px; }
+  #mg-wh_protocols .nav { flex-wrap: nowrap; }
+  #mg-wh_protocols .nav button { padding: 0 10px; }
+  #mg-wh_protocols .scene { height: calc(100dvh - 76px); }
+  #mg-wh_protocols .addr + .scene { height: calc(100dvh - 128px); min-height: 180px; }
+}

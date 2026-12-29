@@ -191,3 +191,13 @@
   #mg-phishing .reader > .status { position: sticky; bottom: 0; }                  /* visibile anche scorrendo */
   #mg-phishing .paper { padding: 8px 12px; }
 }
+
+/* smartphone in orizzontale: la barra è una colonna a destra (game/index.html), qui si recupera altezza */
+@media (max-height: 499px) and (orientation: landscape) {
+  #mg-phishing .intro { gap: 6px; padding: 6px 12px; }
+  #mg-phishing .how { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #mg-phishing .how li { padding: 6px 8px; line-height: 1.35; }
+  #mg-phishing .sample { min-height: 2.2em; }
+  #mg-phishing .list:not(:has(.item + .item)) { display: none; }
+  #mg-phishing .mail { min-height: 100%; }
+}
