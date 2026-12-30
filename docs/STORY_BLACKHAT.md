@@ -936,3 +936,12 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - Regole applicate: CLAUDE.md §6.4, §6.6, §6.7 (scheda della chat rigenerata con `tools/gen_chat_knowledge.mjs`), §6.8; `LEGGIMI_PRIMA_DI_CREARE_UN_MINIGIOCO.md`. `play()` e il contratto con il motore non sono toccati.
 - Controlli: `npm test` 390 superati. Con Chromium: partita completa in italiano e inglese da computer (1280 × 680 e 1280 × 720) e in touch (844 × 350, 844 × 390), solo tastiera, Esci, Esc, clic veloci, ripresa dalla difesa. Nessuna mappa toccata.
 - Da fare / aperto: prova su uno smartphone vero, nel gioco completo e con chi non conosce SQL. Pull request aperta il 2026-12-27 con la conferma di claudio, dopo aver unito `main` (`npm test` 377 superati).
+
+## 2026-12-30 – Schermo intero: la richiesta non copre più il campo del nickname su iPad
+- Branch: `claude/project-thread-gk5wwt`
+- Cosa: mentre si scrive in un campo di testo (nickname, chat con Ada, minigiochi con campi da scrivere) la schermata che chiede orizzontale e schermo intero (`#gate`) non compare. Torna, se serve, quando il campo perde il focus o si chiude la finestra che lo contiene. Confermato il nickname, il campo perde il focus e la tastiera scende.
+- Perché: segnalazione di claudio su iPad: dopo *Schermo intero*, toccando il campo del nickname la richiesta ricompariva sopra il campo e non si poteva scrivere. Causa: Safari su iPad non permette di scrivere nelle pagine a schermo intero (WebKit concede lo schermo intero senza tastiera fuori dal computer), quindi quando sale la tastiera esce dallo schermo intero e `screen.js` rimostrava subito `#gate`.
+- File: `game/src/ui/screen.js`, `game/src/ui/start.js`, `docs/STORY_BLACKHAT.md`.
+- Regole applicate: CLAUDE.md §6.7 (orizzontale e schermo intero). Tocca il motore (§2.1): da far vedere a chi ne è responsabile.
+- Controlli: `npm test` 398 superati. Con Chromium in modalità touch (1180 × 820): con la versione di `main` la richiesta ricompare appena si esce dallo schermo intero con il campo attivo; con la correzione resta nascosta finché si scrive, ricompare dopo la conferma del nickname e *Schermo intero* riporta a schermo intero. Nessuna mappa toccata.
+- Da fare / aperto: prova sull'iPad vero. Su iPad, dopo aver scritto (nickname, Ada, terminali), bisogna ritoccare *Schermo intero*: Safari non lo evita. Nessuna pull request senza conferma di claudio.

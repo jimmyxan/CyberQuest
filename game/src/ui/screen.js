@@ -14,6 +14,16 @@ const isApp = () => !!navigator.standalone || ['standalone', 'fullscreen'].some(
 const isFull = () => !!(document.fullscreenElement ?? document.webkitFullscreenElement) || isApp();
 let skipped = false;                       // «Continua così»: vale fino alla prossima apertura
 
+// Si sta scrivendo in un campo di testo (nickname, chat con Ada, minigiochi)? Su iPad Safari non lascia scrivere a schermo intero:
+// appena si tocca il campo e sale la tastiera esce dallo schermo intero. Mentre si scrive #gate non compare, altrimenti coprirebbe
+// il campo; torna quando il campo perde il focus o sparisce (si chiude la finestra che lo contiene).
+const TEXT_TYPES = /^(text|search|email|url|tel|password|number)$/;
+function typing() {
+  const e = document.activeElement;
+  if (!e?.getClientRects().length || e.readOnly || e.disabled) return false;
+  return e.isContentEditable || e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && TEXT_TYPES.test(e.type));
+}
+
 // Per le impostazioni del telefono: c'è un modo di andare a schermo intero, e non ci siamo già?
 export const canGoFull = () => (canFull || ios) && !isFull();
 export async function goFull() {
@@ -26,7 +36,7 @@ export async function goFull() {
 }
 
 function update() {
-  const gate = $('gate'), turn = portrait.matches, full = !skipped && canGoFull(), show = coarse.matches && (turn || full);
+  const gate = $('gate'), turn = portrait.matches, full = !skipped && canGoFull(), show = coarse.matches && (turn || full) && !typing();
   gate.dataset.need = turn && full ? 'both' : turn ? 'turn' : 'full';
   page.classList.toggle('notch-left', window.orientation === 90);            // da che parte sta la fotocamera (index.html, --safe-l e --safe-r)
   page.classList.toggle('notch-right', window.orientation === -90);
@@ -54,6 +64,10 @@ export function initScreen() {
   addEventListener('orientationchange', update);
   for (const m of [portrait, coarse]) m.addEventListener('change', update);
   for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, update);
+  let later = 0;                                                            // finito di scrivere: si aspetta che la tastiera scenda
+  document.addEventListener('focusin', () => clearTimeout(later));          // e che il focus non sia passato a un altro campo
+  document.addEventListener('focusout', () => { clearTimeout(later); later = setTimeout(update, 400); });
+  ctx.on('overlays', update);                                               // finestra chiusa con il focus ancora nel suo campo
   update();
 }
 
