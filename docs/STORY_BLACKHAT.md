@@ -944,4 +944,4 @@ Controllo iniziale: `python3 tools/check_map.py` → `redhat.tmj: OK` (controllo
 - File: `game/src/ui/screen.js`, `game/src/ui/start.js`, `docs/STORY_BLACKHAT.md`.
 - Regole applicate: CLAUDE.md §6.7 (orizzontale e schermo intero). Tocca il motore (§2.1): da far vedere a chi ne è responsabile.
 - Controlli: `npm test` 398 superati. Con Chromium in modalità touch (1180 × 820): con la versione di `main` la richiesta ricompare appena si esce dallo schermo intero con il campo attivo; con la correzione resta nascosta finché si scrive, ricompare dopo la conferma del nickname e *Schermo intero* riporta a schermo intero. Nessuna mappa toccata.
-- Da fare / aperto: prova sull'iPad vero. Su iPad, dopo aver scritto (nickname, Ada, terminali), bisogna ritoccare *Schermo intero*: Safari non lo evita. Nessuna pull request senza conferma di claudio.
+- Da fare / aperto: prova sull'iPad vero. Su iPad, dopo aver scritto (nickname, Ada, terminali), bisogna ritoccare *Schermo intero*: Safari non lo evita. Pull request #64 aperta da claudio il 2026-12-30.
