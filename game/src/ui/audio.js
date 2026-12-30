@@ -12,6 +12,9 @@ let village = null, alarm = false;
 let want = null, track = null, timer = 0;        // brano voluto adesso (null = silenzio), brano caricato in el
 const buffers = {};
 
+// Slider -> volume: al quadrato, così a metà corsa si sente circa la metà.
+const heard = (v = 1) => v * v;
+
 // ---------- effetti e voci ----------
 const canPlay = () => ac?.state === 'running' && ctx.save?.sound !== 0;
 
@@ -58,12 +61,12 @@ export function mumble({ g, id }) {
 // ---------- musica ----------
 // Nei minigiochi continua, un po' più bassa (AUDIO.inGame).
 const wanted = () => (!ac || !village || ctx.save?.music === 0 || document.hidden ? null : alarm ? 'alarm' : village);
-const level = () => AUDIO.music * (ctx.save?.music ?? 1) * (ctx.overlays.has('minigame') ? AUDIO.inGame : 1);
+const level = () => AUDIO.music * heard(ctx.save?.music) * (ctx.overlays.has('minigame') ? AUDIO.inGame : 1);
 const fade = v => music.gain.setTargetAtTime(v, ac.currentTime, AUDIO.fadeMs / 4000);
 
 function sync() {
   const next = wanted();
-  fx.gain.value = ctx.save?.sound ?? 1;
+  fx.gain.value = heard(ctx.save?.sound);
   if (next === want) { if (next && next === track && !el.paused) fade(level()); return; }
   want = next;
   clearTimeout(timer);

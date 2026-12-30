@@ -25,7 +25,7 @@ test('gli effetti hanno tutti lo stesso volume percepito e non distorcono', () =
 test('ogni suono chiesto dal gioco esiste', () => {
   const src = new URL('../src/', import.meta.url);
   for (const f of ['ui/phone.js', 'ui/varco.js', 'scenes/WorldScene.js']) {
-    const calls = [...readFileSync(new URL(f, src), 'utf8').matchAll(/(?<![.\w])play\(([^;]*)\);/g)].map(m => m[1]);
+    const calls = [...readFileSync(new URL(f, src), 'utf8').matchAll(/(?<![.\w])play\(([^;]*?)\)[;,]/g)].map(m => m[1]);
     assert.ok(calls.length, f);
     for (const c of calls) for (const [, name] of c.replace(/[!=]== '\w+'|n\.key/g, '').replace(/\w+: /g, '').matchAll(/'(\w+)'/g)) assert.ok(EFFECTS[name], `${f}: ${name}`);
   }
@@ -53,7 +53,7 @@ test('testo progressivo: arriva in fondo, veloce, con pause sulla punteggiatura;
 
 test('volumi nel salvataggio: valori sconosciuti tornano al massimo', () => {
   const at = x => migrate({ v: 1, lang: 'it', nick: 'abc', ...x });
-  assert.deepEqual([at({}).music, at({ music: 0 }).music, at({ sound: 0.25 }).sound, at({ music: true }).music, at({ sound: 7 }).sound], [1, 0, 0.25, 1, 1]);
+  assert.deepEqual([at({}).music, at({ music: 0 }).music, at({ sound: 0.35 }).sound, at({ music: true }).music, at({ sound: 7 }).sound], [1, 0, 0.35, 1, 1]);
 });
 
 test('una musica per villaggio più l\'allarme', () => {

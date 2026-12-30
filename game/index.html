@@ -305,6 +305,13 @@
   #phone .settings fieldset { border: 2px solid var(--scr-line); border-radius: 0; margin: .9em 0 0; }
   #phone .settings legend { color: var(--ph-accent); text-transform: uppercase; letter-spacing: .08em; font-size: .85em; }
   #phone .choices { display: flex; flex-wrap: wrap; gap: .5em; }
+  #phone .slider { display: flex; align-items: center; gap: .8em; }
+  #phone .slider output { min-width: 3.2em; text-align: right; }
+  #phone .slider input { flex: 1; min-width: 0; height: 44px; margin: 0; background: none; appearance: none; -webkit-appearance: none; cursor: pointer; }
+  #phone .slider input::-webkit-slider-runnable-track { height: 12px; border: 2px solid var(--scr-line); background: linear-gradient(90deg, var(--ph-accent) var(--v), transparent var(--v)); }
+  #phone .slider input::-moz-range-track { height: 8px; border: 2px solid var(--scr-line); background: linear-gradient(90deg, var(--ph-accent) var(--v), transparent var(--v)); }
+  #phone .slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 32px; margin-top: -12px; border: 2px solid #062010; border-radius: 0; background: var(--ph-accent); }
+  #phone .slider input::-moz-range-thumb { width: 16px; height: 28px; border: 2px solid #062010; border-radius: 0; background: var(--ph-accent); }
   /* domanda di un'attività (es. «Sei stato tu?» della 2FA): notifica dell'app con due risposte */
   #phone .ask { display: grid; gap: .6em; padding: .7em; border: 2px solid var(--ph-accent); background: #0f1c15;
                 box-shadow: 4px 4px 0 rgba(0,0,0,.45); animation: banner-in .25s steps(5); }

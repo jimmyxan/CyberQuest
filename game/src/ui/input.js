@@ -107,7 +107,8 @@ export function initInput() {
   addEventListener('contextmenu', () => held.clear(), true);       // il menu del tasto destro si prende i rilasci
   addEventListener('keydown', e => {
     if (e.metaKey || e.altKey) return;                             // scorciatoie del browser e del sistema
-    if (e.target.closest?.('input, textarea, select')) return;
+    // in uno slider solo ← e → sono suoi: gli altri tasti fanno quello che fanno sempre (su e giù cambiano riga, Esc chiude)
+    if (e.target.closest?.('input, textarea, select') && !(e.target.type === 'range' && !['ArrowLeft', 'ArrowRight'].includes(e.code))) return;
     if (KEYS.run.includes(e.code)) { held.add(e.code); return; }
     const a = actionOf(e.code);
     if (!a) return;

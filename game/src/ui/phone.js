@@ -7,7 +7,7 @@ import { ctx } from '../context.js';
 import * as Ency from '../logic/encyclopedia.js';
 import * as Notif from '../logic/notifications.js';
 import { villageOf } from '../logic/progress.js';
-import { LANGS, CONTROL_MODES, MINIMAP_SIZES, MOVE_MODES, HANDS, VOLUMES } from '../logic/save.js';
+import { LANGS, CONTROL_MODES, MINIMAP_SIZES, MOVE_MODES, HANDS } from '../logic/save.js';
 import { startActivity, isPlayable, isBroken, PROMPTS } from '../minigames/index.js';
 import { applyMode, haptic, input } from './input.js';
 import { tourStep } from '../scenes/tutorial.js';
@@ -99,12 +99,8 @@ const VIEWS = {
     choice('settings.minimap', MINIMAP_SIZES, ctx.save.minimap, m => `minimap.${m}`, m => {
       ctx.save.minimap = m; ctx.persist(); ctx.emit('minimap');
     }),
-    choice('settings.music', VOLUMES, ctx.save.music, v => `vol.${v * 100}`, v => {
-      ctx.save.music = v; ctx.persist(); ctx.emit('audio');
-    }),
-    choice('settings.sound', VOLUMES, ctx.save.sound, v => `vol.${v * 100}`, v => {
-      ctx.save.sound = v; ctx.persist(); ctx.emit('audio'); play('notif');
-    }),
+    slider('settings.music', 'music'),
+    slider('settings.sound', 'sound', () => play('notif')),
     canGoFull() && el('button', { class: 'row', onclick: () => { closePhone(); goFull(); } }, el('span', { class: 'grow' }, t('settings.full')), '⛶'),
     el('button', { class: 'row', onclick: () => go('commands') }, el('span', { class: 'grow' }, t('settings.commands')), '►'),
     el('button', { class: 'row', onclick: () => go('credits') }, el('span', { class: 'grow' }, t('settings.credits')), '►'))],
@@ -128,6 +124,16 @@ function appButton(id, unread, onclick = () => go(id)) {
 function choice(labelKey, values, current, keyOf, onPick) {
   return el('fieldset', {}, el('legend', {}, t(labelKey)), el('div', { class: 'choices' }, ...values.map(v =>
     el('button', { class: 'pill', 'aria-pressed': String(v === current), onclick: () => { onPick(v); render(); } }, t(keyOf(v))))));
+}
+
+// Volume da 0 a 100: si sente mentre si trascina, si salva quando si lascia.
+function slider(labelKey, field, onDone) {
+  const shown = el('output', {}, `${Math.round(ctx.save[field] * 100)}%`);
+  const bar = el('input', { type: 'range', min: 0, max: 100, step: 5, value: Math.round(ctx.save[field] * 100), 'aria-label': t(labelKey),
+    oninput: () => { ctx.save[field] = bar.value / 100; shown.textContent = `${bar.value}%`; bar.style.setProperty('--v', `${bar.value}%`); ctx.emit('audio'); },
+    onchange: () => { ctx.persist(); onDone?.(); } });
+  bar.style.setProperty('--v', `${bar.value}%`);
+  return el('fieldset', {}, el('legend', {}, t(labelKey)), el('div', { class: 'slider' }, bar, shown));
 }
 
 // Messaggio di Ada nel tutorial (touch): chiede come muoversi. Come le altre domande, il telefono non si chiude finché non si risponde.
@@ -248,7 +254,7 @@ export function closePhone(force = false) {
 
 // Navigazione con le frecce: il focus va al pulsante più vicino in quella direzione.
 export function phoneNav(dir, root = $('phone')) {
-  const items = [...root.querySelectorAll('button:not([hidden])')];
+  const items = [...root.querySelectorAll('button:not([hidden]), input[type="range"]')];
   const cur = document.activeElement;
   if (!items.includes(cur)) { root.id === 'phone' ? focusFirst() : items[0]?.focus(); return; }
   const c = cur.getBoundingClientRect(), cx = c.x + c.width / 2, cy = c.y + c.height / 2;
