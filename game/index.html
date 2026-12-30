@@ -70,7 +70,7 @@
   #countdown .tv { font: 700 24px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
   #countdown.over { background: #5b0f14; }
   #countdown.over .tv { color: #fde68a; }
-  #alarm-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #alarm-live, #dialog .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   body.alarm #banner { top: 72px; }
   body.alarm #banner:not(.show) { transform: translate(-50%, -300%); }
   body.alarm #toasts { top: 72px; }
@@ -201,6 +201,7 @@
   #dialog .body { flex: 1; }
   #dialog .name { margin: 0 0 6px; font-size: 20px; font-weight: 700; color: var(--accent); }
   #dialog .text { margin: 0; font-size: 22px; line-height: 1.45; white-space: pre-line; }
+  #dialog .rest { visibility: hidden; }
   #dialog .next { align-self: flex-end; min-width: 52px; min-height: 52px; padding: 0 16px; font-size: 20px; border-radius: 8px;
                   border: 1px solid var(--line); background: var(--panel-2); }
 
@@ -297,7 +298,7 @@
   .muted { color: var(--muted); font-size: 13px; }
   #phone .muted { color: var(--scr-muted); font-size: .8em; }
   #phone .empty { color: var(--scr-muted); text-align: center; margin-top: 2.5em; }
-  #phone .entry p { margin: 0; font-size: 1em; line-height: 1.6; }
+  #phone .entry p { margin: 0; font-size: 1em; line-height: 1.6; overflow-wrap: anywhere; }
   #phone .pill { min-height: max(44px, 2.6em); padding: 0 .9em; }
   #phone .pill[aria-pressed="true"] { background: var(--ph-accent); color: #062010; font-weight: 700; }
   #phone .pill[aria-pressed="true"]::before { content: "► "; }
@@ -542,7 +543,7 @@
 
 <section id="dialog" role="dialog" aria-live="polite" hidden>
   <canvas class="face" width="88" height="88" aria-hidden="true"></canvas>
-  <div class="body"><p class="name"></p><p class="text"></p><div class="choices"></div></div>
+  <div class="body"><p class="name"></p><p class="text" aria-hidden="true"><span></span><span class="rest"></span></p><p class="live"></p><div class="choices"></div></div>
   <button type="button" class="next" data-t-aria="dialog.next">▶</button>
 </section>
 

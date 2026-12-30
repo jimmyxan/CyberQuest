@@ -2,11 +2,12 @@
 // Parte ALARM.delaySeconds dopo il completamento delle attività di ALARM.after, o entrando nel villaggio se dovrebbe
 // già suonare; si spegne al completamento di ALARM.activity, che riceve lo stesso countdown (alarmTimer).
 import { ctx } from '../context.js';
-import { ALARM } from '../config/game.config.js';
+import { ALARM, STORY } from '../config/game.config.js';
 import * as A from '../logic/alarm.js';
 import { $ } from './dom.js';
 import { say } from './dialog.js';
 import { toast } from './hud.js';
+import { setAlarm } from './audio.js';
 
 const TICK_MS = 250, RETRY_MS = 1000;
 let alarm = null, interval = 0, lastMin = null, pending = 0;
@@ -37,11 +38,12 @@ export function startAlarm(force = false) {
   alarm = A.start(Date.now(), ALARM.seconds);
   document.body.classList.add('alarm');
   $('alarm').hidden = $('countdown').hidden = false;
+  setAlarm(true);
   tick();
   interval = setInterval(tick, TICK_MS);
   ctx.emit('alarm');                                      // l'obiettivo cambia (ui/quest.js)
   ctx.notify({ key: 'alarm', ref: ALARM.activity });
-  say({ name: ctx.t('alarm.who'), lines: ctx.t('alarm.lines').split('|') });
+  say({ name: ctx.t('alarm.who'), lines: ctx.t('alarm.lines').split('|'), voice: { g: 'm', id: STORY.host[ALARM.village] } });
 }
 
 // Ritardo dopo le attività di ALARM.after; se allo scadere c'è una finestra aperta, riprova appena si chiude.
@@ -61,6 +63,7 @@ function stopAlarm() {
   if (!alarm) return;
   clearInterval(interval);
   alarm = lastMin = null;
+  setAlarm(false);
   document.body.classList.remove('alarm');
   $('alarm').hidden = $('countdown').hidden = true;
   $('alarm-live').textContent = '';

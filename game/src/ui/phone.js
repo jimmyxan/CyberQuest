@@ -14,6 +14,7 @@ import { tourStep } from '../scenes/tutorial.js';
 import { openMap } from './minimap.js';
 import { canGoFull, goFull } from './screen.js';
 import { chatView } from './chat.js';
+import { play } from './audio.js';
 import { $, el, fillTexts, pixelIcon } from './dom.js';
 import ICONS from '../data/icons.js';
 
@@ -98,8 +99,18 @@ const VIEWS = {
     choice('settings.minimap', MINIMAP_SIZES, ctx.save.minimap, m => `minimap.${m}`, m => {
       ctx.save.minimap = m; ctx.persist(); ctx.emit('minimap');
     }),
+    choice('settings.music', [true, false], ctx.save.music, on => (on ? 'on' : 'off'), on => {
+      ctx.save.music = on; ctx.persist(); ctx.emit('audio');
+    }),
+    choice('settings.sound', [true, false], ctx.save.sound, on => (on ? 'on' : 'off'), on => {
+      ctx.save.sound = on; ctx.persist(); play('notif');
+    }),
     canGoFull() && el('button', { class: 'row', onclick: () => { closePhone(); goFull(); } }, el('span', { class: 'grow' }, t('settings.full')), '⛶'),
-    el('button', { class: 'row', onclick: () => go('commands') }, el('span', { class: 'grow' }, t('settings.commands')), '►'))],
+    el('button', { class: 'row', onclick: () => go('commands') }, el('span', { class: 'grow' }, t('settings.commands')), '►'),
+    el('button', { class: 'row', onclick: () => go('credits') }, el('span', { class: 'grow' }, t('settings.credits')), '►'))],
+
+  // La licenza delle musiche chiede di citare l'autore dentro il gioco: CREDITS.md non viene pubblicato.
+  credits: () => [t('settings.credits'), el('article', { class: 'entry' }, ...t('credits.music').split('|').map(p => el('p', {}, p)))],
 
   // Comandi della modalità in uso: una riga per comando, «tasto=azione» nei testi.
   commands: () => [t('settings.commands'), el('dl', { class: 'cmds' },
@@ -158,7 +169,9 @@ function tryAsk() {
   if (!toAsk || [...ctx.overlays].some(o => o !== 'phone')) return;
   const id = toAsk;
   toAsk = null;
-  if (asking(ctx.save.notif[id])) openPhone('message', id);
+  if (!asking(ctx.save.notif[id])) return;
+  play('alert');
+  openPhone('message', id);
 }
 
 function render() {
@@ -318,6 +331,7 @@ export function initPhone() {
   ctx.on('notif', n => {
     haptic('notif');
     if (asking(n)) return;         // la apre `surprise`
+    play({ ency: 'ency', tour: 'ring', alarm: 'alarm' }[n.key] ?? 'notif');
     showBanner(n.id);
     refreshBadge();
     const b = $('phone-btn');

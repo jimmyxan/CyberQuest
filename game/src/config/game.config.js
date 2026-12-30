@@ -86,6 +86,10 @@ export const TOUCH = { stickRadius: 56, deadZone: 10, tapRunTiles: 8, tapPick: T
   dot: { color: 0xffffff, edge: 0x07090b, size: 6, goal: 12 },
   haptic: { tap: 10, bump: 15, run: 10, hit: 30, notif: [20, 60, 20] } };
 
+// Audio (CLAUDE.md §6.7, ui/audio.js). music = volume della musica: i brani e gli effetti hanno già tutti lo stesso, qui si decide solo quanto
+// la musica sta sotto voci ed effetti. fadeMs = dissolvenza fra un brano e l'altro; retryMs = dopo quanto si riprova se un brano non si carica.
+export const AUDIO = { music: 0.4, fadeMs: 600, retryMs: 10_000 };
+
 // Tasti (KeyboardEvent.code), CLAUDE.md §6.7.
 export const KEYS = {
   up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'], left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'],
@@ -103,6 +107,7 @@ export function createGame(parent) {
     pixelArt: true, roundPixels: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { debug: false } },
+    audio: { noAudio: true },            // l'audio è in ui/audio.js
     input: { keyboard: false },          // la tastiera la legge ui/input.js, insieme al touch
   });
 }

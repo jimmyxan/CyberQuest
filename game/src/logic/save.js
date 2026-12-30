@@ -22,6 +22,8 @@ export function newSave({ lang, nick, skin }) {
     minimap: 'medium',         // minimappa: off (nascosta), small, medium, large
     move: 'stick',             // movimento touch: stick (joystick), tap (tocca e vai)
     hand: 'right',             // comandi touch: right (joystick a sinistra), left (mancini, scambiati)
+    music: true,               // musica
+    sound: true,               // effetti e voci degli NPC
     place: { map: '', spawn: '' },   // ultima mappa e punto di arrivo: da lì riprende la partita
     tour: false,               // tutorial iniziale finito o saltato
     story: STAGES[0],          // punto della storia: '<villaggio>:meet|tasks|go' o 'end' (logic/story.js)

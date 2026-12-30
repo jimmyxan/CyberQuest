@@ -14,7 +14,7 @@ CyberQuest è un gioco educativo sulla sicurezza informatica, visto dall'alto. C
 
 **Trovare le sfide.** Sulla mappa intera (tasto M, o un tocco sulla minimappa) il segnaposto giallo con il punto esclamativo è una sfida da fare, il bollino verde con la spunta una completata. Il cerchio azzurro con il vortice è il Varco. La casetta arancione è la casa di chi gioca, a sud-ovest della piazza di White Hat. Una sfida interrotta con Esci non è completata e riparte da capo. Una sfida completata si può rifare.
 
-**Telefono** (tasto T, o l'icona in alto a destra): Ada, Enciclopedia (una voce per ogni sfida completata), Mappa, Impostazioni (lingua, controlli, minimappa, elenco dei comandi).
+**Telefono** (tasto T, o l'icona in alto a destra): Ada, Enciclopedia (una voce per ogni sfida completata), Mappa, Impostazioni (lingua, controlli, minimappa, musica sì/no, effetti e voci sì/no, elenco dei comandi, crediti delle musiche).
 
 **Domande frequenti**
 - «Il Varco è fermo»: bisogna prima parlare con chi guida il villaggio, oppure mancano delle sfide. Avvicinandosi al Varco compare cosa manca.

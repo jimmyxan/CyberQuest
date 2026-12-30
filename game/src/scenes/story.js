@@ -35,8 +35,8 @@ async function play(key, host, choices) {
   const { scene, save } = ctx, lines = splitLines(ctx.t(key, { nick: save.nick }));
   let picked;
   for (const [i, l] of lines.entries()) {
-    const who = l[0] === '>' ? { name: save.nick, face: scene.face(save.skin) } : l[0] === '*' ? {}
-      : { name: hostName(scene.village), face: host && scene.face(host.s.charName) };
+    const who = l[0] === '>' ? { name: save.nick, face: scene.face(save.skin), voice: { g: 'n', id: save.nick } } : l[0] === '*' ? {}
+      : { name: hostName(scene.village), face: host && scene.face(host.s.charName), voice: { g: host?.p.gender ?? 'n', id: STORY.host[scene.village] } };
     picked = await say({ ...who, lines: [l.replace(/^[>*]\s*/, '')], choices: i === lines.length - 1 ? choices : undefined });
   }
   return picked;

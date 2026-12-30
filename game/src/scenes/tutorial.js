@@ -26,7 +26,7 @@ export const tourStep = () => (inVillage() && (step !== 'map' || ctx.scene.mapNa
 
 const key = s => `tour.${s}${BY_MODE.includes(s) ? `.${input.mode}` : ''}`;
 // Dopo il laboratorio parla l'assistente AI del telefono, che porta il nome della dottoressa Ada.
-const adaSays = k => say({ name: ctx.t('ada.name'), lines: splitLines(ctx.t(k, { nick: ctx.save.nick })) });
+const adaSays = k => say({ name: ctx.t('ada.name'), lines: splitLines(ctx.t(k, { nick: ctx.save.nick })), voice: { g: 'f', id: 'Ada' } });
 
 function show() {
   if (!tourStep()) { delete document.body.dataset.tour; return; }
