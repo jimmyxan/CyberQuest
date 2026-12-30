@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newSave } from '../src/logic/save.js';
-import { ACTIVITIES, VILLAGES, PHISHING_VILLAGES, phishingOf, missing, isEnough, required, completeActivity, villageOf } from '../src/logic/progress.js';
+import { ACTIVITIES, VILLAGES, PHISHING_VILLAGES, phishingOf, isGuestTime, missing, isEnough, required, completeActivity, villageOf } from '../src/logic/progress.js';
 import * as Ency from '../src/logic/encyclopedia.js';
 import * as Notif from '../src/logic/notifications.js';
 
@@ -19,6 +19,16 @@ test('sfida di phishing solo a White Hat e Red Hat, con la voce nel capitolo Phi
   for (const v of PHISHING_VILLAGES) {
     assert.equal(villageOf(phishingOf(v)), v);
     assert.equal(Ency.chapterOf(phishingOf(v)), 'phishing');
+  }
+});
+
+test('Mirtilla è la terza sfida di White Hat, Ghost la penultima di Red Hat', () => {
+  for (const [v, first] of [['whitehat', ['wh_password', 'wh_2fa']], ['redhat', ['rh_osint', 'rh_packets']]]) {
+    const s = fresh();
+    for (const id of first) { assert.ok(!isGuestTime(s, v)); completeActivity(s, id); }
+    assert.ok(isGuestTime(s, v));
+    completeActivity(s, phishingOf(v));
+    assert.ok(!isGuestTime(s, v));
   }
 });
 

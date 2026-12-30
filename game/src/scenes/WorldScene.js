@@ -375,8 +375,23 @@ export class WorldScene extends Phaser.Scene {
     if (!this.armed) return;
     const { targetMap, targetSpawn } = tr.p;
     if (this.time.now < tr.openAt) { this.armed = false; toast(ctx.t('door.wait')); return; }     // appena usciti dalla sua attività
+    if (tr.type === 'door' && this.stops(this.activitiesIn(tr))) { this.armed = false; return; }
     if (tr.type === 'door') this.enter(tr);
     else this.goTo(targetMap, targetSpawn);
+  }
+
+  // Sfide che non si possono cominciare adesso: prima viene quella di Mirtilla o Ghost, o l'allarme non è ancora suonato.
+  stops(ids) {
+    if (this.mirtilla.stops(ids)) return true;
+    if (!ids.some(tooEarly)) return false;
+    toast(ctx.t('activity.locked'));
+    return true;
+  }
+
+  // Attività dentro l'edificio di una porta.
+  activitiesIn(tr) {
+    const inside = this.cache.tilemap.get(this.keyOf(tr.p.targetMap))?.data;
+    return inside ? objectLayer(inside, 'interactive').filter(o => typeOf(o) === 'activity').map(o => prop(o, 'id')) : [];
   }
 
   // Entra in un edificio: le ante si aprono, il giocatore fa un passo dentro e svanisce nel buio.
@@ -418,6 +433,7 @@ export class WorldScene extends Phaser.Scene {
 
   // Attività dietro una porta (edifici senza interno): le ante si aprono, poi parte; alla fine si richiudono.
   async startAt(id) {
+    if (this.stops([id])) return;
     if (!this.doors.has(id) || !isPlayable(id)) return startActivity(id);
     this.attacking = true;                               // fermo finché la porta si apre
     this.stopWalk();

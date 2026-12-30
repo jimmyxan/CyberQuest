@@ -90,17 +90,20 @@ export async function startActivity(id, extra) {
   ctx.activity = id;
   ctx.open('minigame');
   objective(`goal.${id}`, false, 'activity');             // cosa fare, sopra la finestra per tutta l'attività
-  let done = false, failed = false;
+  let done = false, failed = null;
   const wait = new MutationObserver(() => { if (addHelp()) wait.disconnect(); });     // la finestra si riempie quando il suo CSS è pronto
   wait.observe(document.body, { childList: true, subtree: true });
   try { done = (await MINIGAMES[id](ctx, extra)) === true; }
-  catch (e) { failed = true; console.error(`minigioco ${id}:`, e); }
+  catch (e) { failed = e; console.error(`minigioco ${id}:`, e); }
   finally { wait.disconnect(); ctx.activity = null; ctx.close('minigame'); objective(done ? `goal.${id}` : null, done, 'activity'); }
   if (failed) {
     // Errore: l'attività resta non completata (nessun salvataggio parziale), il gioco riprende dalla mappa
     // e le notifiche che la avviano smettono di restare a schermo.
-    broken.add(id);
-    toast(ctx.t('activity.error'));
+    // Rete assente (lo stile non si è caricato, LEGGIMI §3): non è un difetto del minigioco, si può riprovare subito.
+    // Tranne con una domanda nel telefono: si riaprirebbe da sola a ogni tentativo.
+    const retry = failed.message === 'style.css non caricato' && !PROMPTS[id];
+    if (!retry) broken.add(id);
+    toast(ctx.t(retry ? 'offline.text' : 'activity.error'));
     ctx.emit('activityError', id);
     return false;
   }

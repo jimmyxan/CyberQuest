@@ -69,8 +69,8 @@ export const PACE = { next: [10_000, 15_000], surprise: [10_000, 20_000] };
 export const ALARM = { activity: 'rh_incident', village: 'redhat', after: ['rh_osint', 'rh_packets', 'ph_redhat'], seconds: 600,
   delaySeconds: 20, autoStart: true, route: { color: '#ff2bd6', offRoad: 5, turn: 4, curve: 3 } };   // curve: raggio delle curve disegnate, in tile
 
-// Mirtilla e la sfida di phishing del villaggio (CLAUDE.md §6.7, scenes/mirtilla.js). Arriva dopo `firstMs` (minimo e
-// massimo, a caso) di esplorazione libera in una mappa di villaggio: il tempo non scorre con finestre aperte o con l'allarme.
+// Mirtilla e la sfida di phishing del villaggio (CLAUDE.md §6.7, scenes/mirtilla.js). Dopo GUEST_AFTER sfide (logic/progress.js)
+// arriva entro `firstMs` (minimo e massimo, a caso) di esplorazione libera in una mappa di villaggio, o subito se si prova un'altra sfida: il tempo non scorre con finestre aperte o con l'allarme.
 // Se il giocatore cambia mappa prima di ascoltarla, torna dopo `againMs`. Velocità in tile/s: `far` quando è lontana.
 export const MIRTILLA = { firstMs: [20_000, 60_000], againMs: [3000, 6000], speed: 5, far: 8, farTiles: 8, lostTiles: 40, vanishMs: 900 };
 

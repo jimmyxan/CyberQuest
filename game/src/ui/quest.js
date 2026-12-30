@@ -1,10 +1,11 @@
 // Prossimo passo della storia o prossima sfida: l'obiettivo che resta a schermo quando non ce n'è uno più urgente (CLAUDE.md §6.7).
 import { ctx } from '../context.js';
-import { VILLAGES, SURPRISES, dueSurprise, missing, villageOf } from '../logic/progress.js';
+import { VILLAGES, SURPRISES, dueSurprise, missing, phishingOf, villageOf } from '../logic/progress.js';
 import { phase, reportBack, storyVillage } from '../logic/story.js';
 import { newPace, pause, tick } from '../logic/pace.js';
 import { isPlayable } from '../minigames/index.js';
 import { tourStep } from '../scenes/tutorial.js';
+import { guestDue } from '../scenes/mirtilla.js';
 import { storyGoal } from '../scenes/story.js';
 import { objective } from './hud.js';
 import { alarmOn, alarmPending, tooEarly } from './alarm.js';
@@ -14,8 +15,11 @@ const todo = id => !ctx.save.act[id] && isPlayable(id);
 // Dentro un edificio: la sfida che è lì, se è ancora da fare.
 const here = () => (ctx.scene && ctx.scene.mapName !== ctx.scene.village ? ctx.scene.points?.find(p => p.type === 'activity' && todo(p.id) && !tooEarly(p.id))?.id : undefined);
 
-// Sfida da fare adesso: con l'allarme di Red Hat quella che lo spegne; altrimenti quella dell'edificio in cui si è, poi quelle del villaggio, poi degli altri villaggi in ordine.
-export const nextUp = () => (alarmOn() && todo(ALARM.activity) ? ALARM.activity : null) ?? here() ?? [ctx.scene?.village, ...VILLAGES].filter(Boolean).flatMap(v => missing(ctx.save, v)).find(id => isPlayable(id) && !SURPRISES[id]);
+// Aspettando l'allarme non c'è niente da fare: null, non le sfide degli altri villaggi.
+const after = id => (id && tooEarly(id) ? null : id);
+// Sfida da fare adesso: con l'allarme di Red Hat quella che lo spegne; poi Mirtilla o Ghost, se è il loro momento; altrimenti quella dell'edificio in cui si è, poi quelle del villaggio, poi degli altri villaggi in ordine.
+export const nextUp = () => (alarmOn() && todo(ALARM.activity) ? ALARM.activity : null) ?? (guestDue(ctx.scene?.village) ? phishingOf(ctx.scene.village) : null) ?? here()
+  ?? after([ctx.scene?.village, ...VILLAGES].filter(Boolean).flatMap(v => missing(ctx.save, v)).find(id => isPlayable(id) && !SURPRISES[id]));
 
 // Fra una missione e l'altra si respira: finita una, l'obiettivo della prossima compare dopo una pausa (PACE).
 const pace = newPace();
