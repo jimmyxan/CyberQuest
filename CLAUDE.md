@@ -139,6 +139,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 ├── serve.py            server locale
 ├── .gitignore
 ├── .vercelignore
+├── vercel.json         su Vercel, la radice del sito e `/game` portano a `/game/`
 ├── .env.example        nomi delle variabili d'ambiente, senza valori
 ├── api/                funzione serverless del chatbot
 ├── assets/             asset usati dal gioco (§6.1)
@@ -214,6 +215,7 @@ To_Send/
 doc/
 maps/*_preview.png
 .playwright-mcp/
+.claude/
 *.bak
 CLAUDE.md
 CREDITS.md
