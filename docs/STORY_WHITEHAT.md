@@ -286,4 +286,5 @@ Una voce per ogni modifica, la più recente in fondo. Formato: data, cosa, file,
 - **Cosa:** ogni villaggio richiama un gioco famoso nei nomi; per White Hat è Pokémon. Otto NPC mostrano un nome nuovo: Aldo → Professor Oak, Sara → Misty, Tommaso → Ash, Luca → Brock, Marta → Erika, Irma → Agatha, Elena → Sabrina, Ivo (caserma) → Blaine. Bruno resta com'è. Solo i nomi: niente immagini o loghi.
 - **Come:** proprietà `label` (CLAUDE.md §8.3). Il nome dell'oggetto non cambia, quindi salvataggi, carattere degli NPC e codice restano uguali.
 - **File:** `maps/whitehat.*`, `maps/house_wh_firestation.*`.
-- **Branch:** `whitehat/nomi-npc`, solo locale.
+- **Controlli:** `check_map.py` 25 su 25, `npm test` 405 su 405. Nel browser: dialogo con tutti e otto.
+- **Branch:** `whitehat/nomi-npc`, pull request verso `main` su richiesta di Alessandro.
