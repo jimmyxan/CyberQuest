@@ -68,22 +68,27 @@ export function runStart({ corrupt = false, skipLang = false } = {}) {
 // Ritorna la funzione che ferma l'animazione.
 function drawBackground(canvas) {
   let anim = null, stopped = false;
+  // Titolo e pannello stanno entrando: finché non hanno finito si scarica soltanto, perché disegnare farebbe andare a scatti l'entrata.
+  const entered = Promise.allSettled($('start').getAnimations({ subtree: true }).map(a => a.finished));
   async function show(name) {
     const map = await (await fetch(mapPath(name))).json();
     if (LIGHT) compactTiles(map, name, COMPACT[name]);
-    const sets = await Promise.all(map.tilesets.map(ts => new Promise((ok, ko) => {
+    const sets = await Promise.all(map.tilesets.map(async ts => {
       const img = new Image();
-      img.onload = () => ok({ ...ts, img });
-      img.onerror = ko;
       img.src = ASSETS[TILED_TILESETS[ts.name]];
-    })));
+      await img.decode();
+      return { ...ts, img };
+    }));
     sets.sort((a, b) => b.firstgid - a.firstgid);   // il primo con firstgid <= gid è il suo
+    await entered;
+    if (stopped) return;
     // Si disegna fuori schermo e a pezzi: tutto insieme bloccherebbe la pagina mentre si scrive il nickname.
+    // willReadFrequently: senza, il browser rimanda il disegno e lo fa poi tutto in una volta.
     const px = TILE / SHRINK;
     const pic = document.createElement('canvas');
     pic.width = map.width * px;
     pic.height = map.height * px;
-    const g = pic.getContext('2d');
+    const g = pic.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingEnabled = false;
     let since = performance.now();
     for (const layer of map.layers) {

@@ -362,7 +362,7 @@
   .skin { display: grid; place-items: center; gap: 4px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); }
   .skin canvas { width: 72px; height: 72px; image-rendering: pixelated; }
   .skin[aria-pressed="true"] { border: 3px solid var(--accent); }
-  /* ---------- schermata iniziale: il villaggio White Hat che scorre dietro al titolo ---------- */
+  /* ---------- schermata iniziale: i villaggi che scorrono dietro al titolo ---------- */
   #start { position: fixed; inset: 0; z-index: 40; overflow: hidden; display: grid; place-items: center;
            padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);       /* il titolo non finisce sotto la fotocamera */
            background: radial-gradient(ellipse at 50% 30%, #16324a, #070b14 70%);       /* se la mappa non si carica */
@@ -379,7 +379,7 @@
   #start .st-title { margin: 0; text-align: center; font: 800 clamp(44px, min(10vw, 14vh), 112px)/1 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
            letter-spacing: .04em; color: #e8fbff;
            text-shadow: 4px 4px 0 #07090b, 0 0 18px rgba(125,211,252,.55), 0 0 42px rgba(139,245,166,.25);
-           animation: st-drop .7s steps(7) both; }
+           animation: st-drop .6s cubic-bezier(.2,.8,.2,1) both; }
   #start .st-title::first-letter { color: var(--accent); }
   #start .st-tagline { margin: 6px 0 0; text-align: center; font: 600 clamp(15px, 2.4vh, 20px)/1.3 ui-monospace, Menlo, Consolas, monospace;
            color: #8bf5a6; letter-spacing: .12em; text-transform: uppercase; text-shadow: 2px 2px 0 #07090b; animation: st-fade .6s .5s both; }
