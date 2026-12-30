@@ -15,7 +15,7 @@ let alarm = null, interval = 0, lastMin = null, pending = 0;
 export const alarmTimer = () => (alarm ? A.timer(alarm) : undefined);
 export const alarmOn = () => !!alarm;
 export const alarmPending = () => !!pending;      // sta per partire
-// La sfida dell'allarme prima che suoni: non si avvia e non si segna sulla mappa. Completata, si può rigiocare.
+// La sfida dell'allarme prima che suoni: non si avvia, non si segna sulla mappa e il suo edificio è chiuso. Completata, si può rigiocare.
 export const tooEarly = id => id === ALARM.activity && !alarm && !ctx.save.act[id];
 
 function tick() {

@@ -5,10 +5,10 @@ Specifica delle due sfide di phishing, una a White Hat e una a Red Hat, **obblig
 **Obiettivo didattico:** riconoscere un messaggio ingannevole spiegando perché lo è, e non gridare al phishing quando è legittimo.
 
 ## Come parte
-1. Il giocatore esplora White Hat o Red Hat e non è impegnato in nessuna attività. Dopo 20–60 s Mirtilla (a Red Hat il Capitano Ghost, con lo stesso comportamento) entra da fuori schermo e lo raggiunge. In alto compare l'obiettivo *Mirtilla ti sta cercando: aspettala*.
+1. Il giocatore ha completato altre 2 sfide del villaggio (a White Hat questa è la terza, a Red Hat la penultima: dopo l'OSINT e i pacchetti, prima dell'allarme). Dopo 20–60 s di esplorazione Mirtilla (a Red Hat il Capitano Ghost, con lo stesso comportamento) entra da fuori schermo e lo raggiunge. In alto compare l'obiettivo *Mirtilla ti sta cercando: aspettala*. Se prova a entrare nell'edificio di un'altra sfida da fare non entra, compare *Aspetta! C'è qualcuno che sta arrivando da te* e Mirtilla arriva subito.
 2. Quando è accanto: *Ascolta cosa Mirtilla ha da dirti*. Il giocatore le parla con il tasto azione.
 3. Dopo il dialogo: *Aiuta Mirtilla a controllare la sua posta*, e si apre la sua posta.
-4. Sfida superata: *Obiettivo completato*, Mirtilla ringrazia e svanisce: in quel villaggio non torna più. Se il giocatore esce prima, lei aspetta lì: *Torna da Mirtilla e controlla la sua posta*.
+4. Sfida superata: *Obiettivo completato*, Mirtilla ringrazia e svanisce: in quel villaggio non torna più. A Red Hat l'allarme parte almeno 20 s dopo. Se il giocatore esce prima, lei aspetta lì: *Torna da Mirtilla e controlla la sua posta*.
 
 ## La sfida
 Un programma di posta con 1 messaggio a White Hat e 2 a Red Hat, da giudicare in qualsiasi ordine. Il giocatore:

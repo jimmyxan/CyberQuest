@@ -10,7 +10,7 @@ CyberQuest è un gioco educativo sulla sicurezza informatica, visto dall'alto. C
 
 **Personaggi**
 - Ada: la dottoressa che dirige il laboratorio. L'assistente AI del telefono porta il suo nome: risponde dall'app Ada e dal pulsante "Chiedi ad Ada" dentro le sfide. Tu sei l'assistente AI.
-- Mirtilla (White Hat) e il capitano Ghost (Red Hat): hanno email sospette e chiedono una mano. Raggiungono loro chi gioca, all'aperto, dopo un po' di esplorazione. Mirtilla ha una sola email da giudicare, Ghost due. Dopo la sfida ringraziano e se ne vanno.
+- Mirtilla (White Hat) e il capitano Ghost (Red Hat): hanno email sospette e chiedono una mano. Raggiungono loro chi gioca, all'aperto, dopo le prime due sfide del villaggio. Finché non si fa la loro sfida, le altre del villaggio non cominciano. Mirtilla ha una sola email da giudicare, Ghost due. Dopo la sfida ringraziano e se ne vanno.
 
 **Trovare le sfide.** Sulla mappa intera (tasto M, o un tocco sulla minimappa) il segnaposto giallo con il punto esclamativo è una sfida da fare, il bollino verde con la spunta una completata. Il cerchio azzurro con il vortice è il Varco. La casetta arancione è la casa di chi gioca, a sud-ovest della piazza di White Hat. Una sfida interrotta con Esci non è completata e riparte da capo. Una sfida completata si può rifare.
 
@@ -19,7 +19,7 @@ CyberQuest è un gioco educativo sulla sicurezza informatica, visto dall'alto. C
 **Domande frequenti**
 - «Il Varco è fermo»: bisogna prima parlare con chi guida il villaggio, oppure mancano delle sfide. Avvicinandosi al Varco compare cosa manca.
 - «Voglio tornare al villaggio di prima»: si può solo dopo la fine della storia, quando le sfide di Red Hat sono tutte completate.
-- «Mirtilla non arriva» o «Ghost non arriva»: arrivano all'aperto, senza finestre aperte, dopo 20–60 secondi, e non durante il tutorial o l'allarme.
-- «Quando suona l'allarme di Red Hat?»: è l'ultima missione. Suona 20 secondi dopo aver completato indagine OSINT, analisi dei pacchetti e sfida di Ghost; prima, al deposito server non c'è niente da avviare.
+- «Mirtilla non arriva» o «Ghost non arriva»: arrivano dopo aver completato due sfide del villaggio, all'aperto, senza finestre aperte, entro un minuto (o subito, se si prova a entrare in un'altra sfida), e non durante il tutorial o l'allarme.
+- «Quando suona l'allarme di Red Hat?»: è l'ultima missione. Suona 20 secondi dopo aver completato indagine OSINT, analisi dei pacchetti e sfida di Ghost; prima, il deposito server è chiuso.
 - «Non trovo la verifica in due passaggi»: è una sorpresa: qualche secondo dopo la sfida sulle password, mentre esplori, il telefono si apre da solo. Non si avvia in un luogo; alla Caserma dei Pompieri si può vedere come funziona.
 - «Dove salvo?»: il gioco salva da solo, in questo browser, a ogni sfida completata.

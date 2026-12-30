@@ -576,3 +576,11 @@ Stato del motore all'inizio del diario.
 - **Cosa:** l'allarme suona solo dopo OSINT, pacchetti e sfida di Ghost, non più subito dopo i pacchetti. Ghost arriva come Mirtilla (20–60 s di esplorazione libera), quindi sempre prima dell'allarme.
 - **Prima dell'allarme** la risposta all'incidente non si avvia e non ha segnaposto: prima si poteva fare andando al deposito server.
 - **File:** `ALARM.after` in `game.config.js`, `ACTIVITIES.redhat` in `logic/progress.js`, `tooEarly` in `ui/alarm.js` (usata da `quest.js`, `minimap.js`, `pins.js`, `WorldScene.js`); test in `alarm.test.js`.
+
+## 2026-12-30 – Mirtilla e Ghost dopo due sfide, attività riprovabili dopo una caduta di rete (deciso da valx)
+- **Mirtilla e Ghost** arrivano dopo 2 sfide del villaggio (`GUEST_AFTER`), non più dopo la sola esplorazione. Da lì la loro sfida viene prima: davanti alle altre porte compare *Aspetta! C'è qualcuno che sta arrivando da te* e arrivano subito, anche durante la pausa fra le missioni. Restano lo sblocco con tutte le sfide, le pause e la 2FA a sorpresa.
+- **Deposito server chiuso** finché non suona l'allarme, con un avviso.
+- **Rete assente:** un minigioco che non riusciva a caricare il suo stile restava bloccato fino al ricaricamento della pagina, anche a rete tornata. Ora l'avviso dice di controllare la connessione e si può riprovare subito, tranne `wh_2fa` (il telefono si riaprirebbe da solo). Trovato dalla segnalazione di un compagno su `rh_osint`: errore riprodotto solo togliendo la rete.
+- **File:** `progress.js`, `mirtilla.js`, `WorldScene.js`, `quest.js`, `alarm.js`, `minigames/index.js`, `game.config.js`, `it.js`, `en.js`, `progress.test.js`, `api/_knowledge.mjs`, CLAUDE.md §6.7 e §6.9, `docs/phishing_mirtilla.md`, `docs/chatbot_base.md`.
+- **Controlli:** `npm test` e `check_map.py` superati. Playwright a 1280 × 720, con le sfide completate da sostitute: Red Hat in italiano fino all'allarme, anche senza rete; White Hat in inglese con la 2FA e poi Mirtilla; Mirtilla che arriva da sola dopo 47 s.
+- **Aperto:** in touch provata solo la versione prima dell'unione con `main`.

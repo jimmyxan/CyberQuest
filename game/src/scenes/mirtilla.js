@@ -1,12 +1,13 @@
 // Mirtilla (White Hat) e Capitano Ghost (Red Hat) con la loro sfida di phishing: CLAUDE.md §6.7, docs/phishing_mirtilla.md. Chi è lo dice PHISHING_NPC.
-// Arriva correndo da fuori schermo dopo un po' di esplorazione libera, segue il giocatore finché non le parla e gli apre
+// Fatte GUEST_AFTER sfide del villaggio, le altre aspettano la sua: arriva correndo da fuori schermo dopo un po' di esplorazione
+// libera, o subito se il giocatore prova un'altra sfida, segue il giocatore finché non le parla e gli apre
 // la sua posta. Chi esce dalla sfida la ritrova dove l'ha lasciata; superata la sfida ringrazia e scompare.
 // Nessun campo nel salvataggio, oltre all'attività completata: dopo una ricarica arriva di nuovo.
 import { ctx } from '../context.js';
 import { TILE, PHISHING_NPC } from '../config/assets.config.js';
 import { MIRTILLA, PACE, REACH, charDepth } from '../config/game.config.js';
 import { splitLines } from '../logic/i18n.js';
-import { phishingOf } from '../logic/progress.js';
+import { isGuestTime, phishingOf } from '../logic/progress.js';
 import { isBriefed } from '../logic/story.js';
 import { routeGrid, findRoute } from '../logic/route.js';
 import { approachTile, delay } from '../logic/mirtilla.js';
@@ -14,12 +15,16 @@ import { startActivity, isPlayable } from '../minigames/index.js';
 import { alarmOn } from '../ui/alarm.js';
 import { say } from '../ui/dialog.js';
 import { tourStep } from './tutorial.js';
-import { objective } from '../ui/hud.js';
+import { objective, toast } from '../ui/hud.js';
 import { resting } from '../ui/quest.js';
 
 const wait = {};                 // villaggio -> ms di esplorazione libera prima che arrivi, conservati tra una mappa e l'altra
 let hurry = false;
 export const hurryMirtilla = () => { hurry = true; };
+
+// È il momento della sua sfida: finché non è fatta, nel villaggio non se ne cominciano altre.
+export const guestDue = village => isPlayable(phishingOf(village)) && !ctx.save.act[phishingOf(village)] && !alarmOn() && !tourStep()
+  && isBriefed(ctx.save, village) && (hurry || isGuestTime(ctx.save, village));
 
 export const tileOf = s => ({ x: Math.floor(s.x / TILE), y: Math.floor((s.y - 1) / TILE) });
 export const feet = t => ({ x: (t.x + 0.5) * TILE, y: (t.y + 0.85) * TILE });
@@ -60,8 +65,16 @@ export class Mirtilla {
     if (alarmOn()) return this.leave();                        // l'allarme ha la precedenza: torna dopo
     if (ctx.busy()) { if (s) this.stand(); return; }
     if (this.state === 'coming') return this.follow(dt);
-    if (resting()) { wait[this.village] = Math.max(wait[this.village], PACE.next[0]); return; }      // appena finita una missione: più tardi
-    if (this.state === 'away' && !tourStep() && isBriefed(ctx.save, this.village) && isPlayable(this.id) && (wait[this.village] -= dt) <= 0) this.arrive();
+    if (resting() && wait[this.village] > 0) { wait[this.village] = Math.max(wait[this.village], PACE.next[0]); return; }      // appena finita una missione: più tardi, se non l'ha chiamata stops()
+    if (this.state === 'away' && guestDue(this.village) && (wait[this.village] -= dt) <= 0) this.arrive();
+  }
+
+  // Il giocatore prova a cominciare una di queste sfide: se è il momento della sua la ferma, e arriva subito.
+  stops(ids) {
+    if (!guestDue(this.village) || !ids.some(id => !ctx.save.act[id])) return false;
+    wait[this.village] = 0;
+    toast(ctx.t(this.state === 'waiting' ? this.goalKey('back') : this.near ? this.goalKey('listen') : this.outdoor ? 'guest.coming' : 'guest.outside'));
+    return true;
   }
 
   entry() {

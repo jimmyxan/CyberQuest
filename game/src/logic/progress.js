@@ -6,6 +6,8 @@ export const VILLAGES = ['whitehat', 'blackhat', 'malwaregroove', 'redhat'];
 // Sfida di phishing di Mirtilla: una a White Hat e una a Red Hat, obbligatoria. Non sta sulla mappa: la porta lei (scenes/mirtilla.js).
 export const PHISHING_VILLAGES = ['whitehat', 'redhat'];
 export const phishingOf = village => `ph_${village}`;
+// Arriva dopo questo numero di altre sfide del villaggio: è la terza a White Hat e la penultima a Red Hat, prima dell'allarme.
+export const GUEST_AFTER = 2;
 
 // Attività obbligatorie per villaggio.
 // Il podio di Malware Groove non è un'attività.
@@ -36,6 +38,7 @@ export const villageOf = id => VILLAGES.find(v => ACTIVITIES[v].includes(id)) ??
 export const missing = (save, village) => (ACTIVITIES[village] ?? []).filter(id => !save.act[id]);
 
 export const doneCount = (save, village) => ACTIVITIES[village].length - missing(save, village).length;
+export const isGuestTime = (save, village) => !save.act[phishingOf(village)] && doneCount(save, village) >= GUEST_AFTER;
 export const isEnough = (save, village) => doneCount(save, village) >= required(village);
 
 // Segna un'attività come completata e sblocca la sua voce dell'Enciclopedia.
