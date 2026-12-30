@@ -48,6 +48,7 @@ export function runStart({ corrupt = false, skipLang = false } = {}) {
       e.preventDefault();
       const nick = $('nick').value.trim();
       if (!isValidNick(nick)) { err.hidden = false; $('nick').setAttribute('aria-invalid', 'true'); return; }
+      $('nick').blur();                                // via la tastiera; su iPad torna la richiesta di schermo intero (screen.js)
       const end = () => { root.hidden = true; stopMap(); resolve({ lang: ctx.lang, nick }); };
       if (reduced()) return end();
       root.classList.add('out');                       // dissolvenza verso il gioco
