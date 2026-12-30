@@ -12,6 +12,7 @@ import { initPhone, togglePhone, closePhone, phoneNav, openNewestBanner } from '
 import { initWardrobe, closeWardrobe } from './ui/wardrobe.js';
 import { initMap, toggleMap, closeMap } from './ui/minimap.js';
 import { cancelVarco } from './ui/varco.js';
+import { initAudio } from './ui/audio.js';
 import { runStart } from './ui/start.js';
 import { MINIGAMES } from './minigames/index.js';
 import { initScreen } from './ui/screen.js';
@@ -31,6 +32,7 @@ if (qLang) ctx.lang = qLang;
 fillTexts();
 initInput();
 initScreen();
+initAudio();
 applyMode('auto');
 
 let { save, corrupt } = load(localStorage);

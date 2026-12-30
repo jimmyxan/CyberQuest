@@ -14,6 +14,7 @@ import { findRoute } from '../logic/route.js';
 import { viewSize } from '../logic/touch.js';
 import { input, haptic } from '../ui/input.js';
 import { say } from '../ui/dialog.js';
+import { play, setVillage } from '../ui/audio.js';
 import { toast, banner, hint, bubble, actions, moving, offline } from '../ui/hud.js';
 import { mapReady, redrawTiles, drawMaps } from '../ui/minimap.js';
 import { openWardrobe } from '../ui/wardrobe.js';
@@ -113,6 +114,7 @@ export class WorldScene extends Phaser.Scene {
     openDoors(data);
     this.mapData = data;
     this.village = prop(data, 'village');
+    setVillage(this.village);
     if (this.village === ALARM.village) startAlarm();   // dopo una ricarica l'allarme riparte entrando nel villaggio
     this.leaving = false;
     this.attacking = false;
@@ -612,7 +614,7 @@ export class WorldScene extends Phaser.Scene {
       // `tasks`: battute mentre si fanno le sfide del villaggio; `done`: quando bastano
       const busy = n.p.tasks && storyVillage(ctx.save) === this.village && phase(ctx.save) === 'tasks';
       const lines = npcLines(busy ? { ...n.p, lines: n.p.tasks } : n.p, { hit: n.hit, villageDone: isEnough(ctx.save, this.village) }).map(l => ctx.mt(l));
-      await say({ name: n.name, lines, face: this.face(n.s.charName) });
+      await say({ name: n.name, lines, face: this.face(n.s.charName), voice: { g: n.p.gender, id: n.key } });
     }
     n.talking = false;
   }
@@ -655,8 +657,9 @@ export class WorldScene extends Phaser.Scene {
 
   hitNpc(n) {
     const r = hit(n);
-    if (r === 'immune') { toast(ctx.t('hit.story', { name: n.name })); return; }
+    if (r === 'immune') { play('block'); toast(ctx.t('hit.story', { name: n.name })); return; }
     haptic('hit');
+    play(r === 'defeated' ? 'down' : 'hit');
     n.hit = true;
     n.s.setTint(0xff8080);
     this.time.delayedCall(200, () => n.s.clearTint());
@@ -674,6 +677,7 @@ export class WorldScene extends Phaser.Scene {
   hitBreakable(b) {
     const r = hit(b);
     haptic('hit');
+    play(r !== 'defeated' ? 'plant' : b.p.th === 1 ? 'bush' : 'fell');
     this.cameras.main.shake(80, 0.002);
     if (r !== 'defeated') return shakePlant(this, b);
     b.broken = true;

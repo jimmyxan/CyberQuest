@@ -2,6 +2,7 @@
 // La trama e i viaggi stanno in scenes/story.js; qui c'è solo ciò che si vede.
 import { ctx } from '../context.js';
 import { $, el } from './dom.js';
+import { play } from './audio.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let answer = null;               // chiude la finestra con un pulsante aperta adesso
@@ -49,7 +50,8 @@ export const cancelVarco = () => answer?.(null);
 // «3… 2… 1…». La finestra resta aperta e scura: la chiude chi l'ha chiamata, con hideVarco.
 export async function countdown({ year, error, countMs, tripMs }) {
   if (error) { paint('trip', { title: ctx.t('varco.set', { year }), year: error, text: ctx.t('varco.error', { year: error }) }); await sleep(countMs * 3); }
-  for (const n of ['3', '2', '1']) { paint('trip', { title: ctx.t('varco.set', { year: error ?? year }), year: n }); await sleep(countMs); }
+  for (const n of ['3', '2', '1']) { paint('trip', { title: ctx.t('varco.set', { year: error ?? year }), year: n }); play('count'); await sleep(countMs); }
   paint('trip', { year: String(error ?? year) });
+  play('trip');
   await sleep(tripMs);
 }

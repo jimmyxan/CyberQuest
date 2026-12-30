@@ -14,6 +14,7 @@ import { tourStep } from '../scenes/tutorial.js';
 import { openMap } from './minimap.js';
 import { canGoFull, goFull } from './screen.js';
 import { chatView } from './chat.js';
+import { play } from './audio.js';
 import { $, el, fillTexts, pixelIcon } from './dom.js';
 import ICONS from '../data/icons.js';
 
@@ -98,8 +99,14 @@ const VIEWS = {
     choice('settings.minimap', MINIMAP_SIZES, ctx.save.minimap, m => `minimap.${m}`, m => {
       ctx.save.minimap = m; ctx.persist(); ctx.emit('minimap');
     }),
+    slider('settings.music', 'music'),
+    slider('settings.sound', 'sound', () => play('notif')),
     canGoFull() && el('button', { class: 'row', onclick: () => { closePhone(); goFull(); } }, el('span', { class: 'grow' }, t('settings.full')), '⛶'),
-    el('button', { class: 'row', onclick: () => go('commands') }, el('span', { class: 'grow' }, t('settings.commands')), '►'))],
+    el('button', { class: 'row', onclick: () => go('commands') }, el('span', { class: 'grow' }, t('settings.commands')), '►'),
+    el('button', { class: 'row', onclick: () => go('credits') }, el('span', { class: 'grow' }, t('settings.credits')), '►'))],
+
+  // La licenza delle musiche (CC BY) chiede di citare l'autore dentro il gioco: CREDITS.md non viene pubblicato.
+  credits: () => [t('settings.credits'), el('article', { class: 'entry' }, ...t('credits.audio').split('|').map(p => el('p', {}, p)))],
 
   // Comandi della modalità in uso: una riga per comando, «tasto=azione» nei testi.
   commands: () => [t('settings.commands'), el('dl', { class: 'cmds' },
@@ -117,6 +124,16 @@ function appButton(id, unread, onclick = () => go(id)) {
 function choice(labelKey, values, current, keyOf, onPick) {
   return el('fieldset', {}, el('legend', {}, t(labelKey)), el('div', { class: 'choices' }, ...values.map(v =>
     el('button', { class: 'pill', 'aria-pressed': String(v === current), onclick: () => { onPick(v); render(); } }, t(keyOf(v))))));
+}
+
+// Volume da 0 a 100: si sente mentre si trascina, si salva quando si lascia.
+function slider(labelKey, field, onDone) {
+  const shown = el('output', {}, `${Math.round(ctx.save[field] * 100)}%`);
+  const bar = el('input', { type: 'range', min: 0, max: 100, step: 5, value: Math.round(ctx.save[field] * 100), 'aria-label': t(labelKey),
+    oninput: () => { ctx.save[field] = bar.value / 100; shown.textContent = `${bar.value}%`; bar.style.setProperty('--v', `${bar.value}%`); ctx.emit('audio'); },
+    onchange: () => { ctx.persist(); onDone?.(); } });
+  bar.style.setProperty('--v', `${bar.value}%`);
+  return el('fieldset', {}, el('legend', {}, t(labelKey)), el('div', { class: 'slider' }, bar, shown));
 }
 
 // Messaggio di Ada nel tutorial (touch): chiede come muoversi. Come le altre domande, il telefono non si chiude finché non si risponde.
@@ -158,7 +175,9 @@ function tryAsk() {
   if (!toAsk || [...ctx.overlays].some(o => o !== 'phone')) return;
   const id = toAsk;
   toAsk = null;
-  if (asking(ctx.save.notif[id])) openPhone('message', id);
+  if (!asking(ctx.save.notif[id])) return;
+  play('alert');
+  openPhone('message', id);
 }
 
 function render() {
@@ -235,7 +254,7 @@ export function closePhone(force = false) {
 
 // Navigazione con le frecce: il focus va al pulsante più vicino in quella direzione.
 export function phoneNav(dir, root = $('phone')) {
-  const items = [...root.querySelectorAll('button:not([hidden])')];
+  const items = [...root.querySelectorAll('button:not([hidden]), input[type="range"]')];
   const cur = document.activeElement;
   if (!items.includes(cur)) { root.id === 'phone' ? focusFirst() : items[0]?.focus(); return; }
   const c = cur.getBoundingClientRect(), cx = c.x + c.width / 2, cy = c.y + c.height / 2;
@@ -318,6 +337,7 @@ export function initPhone() {
   ctx.on('notif', n => {
     haptic('notif');
     if (asking(n)) return;         // la apre `surprise`
+    play({ ency: 'ency', tour: 'ring', alarm: 'alarm' }[n.key] ?? 'notif');
     showBanner(n.id);
     refreshBadge();
     const b = $('phone-btn');
