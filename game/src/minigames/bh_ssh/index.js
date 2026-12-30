@@ -110,6 +110,7 @@ const PICTURES = [
 function start({ root, t, done, nick, finish, signal }) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) root.classList.add('reduced');
+  const mouse = matchMedia('(hover: hover)').matches;   // con il tocco il focus sul campo aprirebbe la tastiera sopra il gioco
   // Ignora i clic che arrivano subito dopo un cambio di schermata (doppio clic, Invio tenuto premuto).
   let shownAt = 0;
   const button = (text, fn, attrs = {}) =>
@@ -216,13 +217,20 @@ function start({ root, t, done, nick, finish, signal }) {
     show(el('div', { class: 'game' }, mbar, monitor, panel, toast));
     for (const line of t.intro) print(line, 'info');
     refresh();
-    input.focus();
+    focusInput();
 
     function isNarrow() { return getComputedStyle(mbar).display !== 'none'; }
     function togglePanel(open = !root.classList.contains('open')) {
       root.classList.toggle('open', open);
       missionBtn.setAttribute('aria-expanded', String(open));
-      if (!open) input.focus();
+      if (!open) focusInput();
+    }
+    // Con il mouse si scrive subito dopo un clic. Con il tocco il campo prende il focus (e apre la tastiera)
+    // solo se lo si tocca: se si sta già scrivendo resta lì, altrimenti il focus va alla finestra, non al motore.
+    function focusInput() {
+      if (mouse) input.focus();
+      else if (document.activeElement !== input && !root.contains(document.activeElement)) root.focus();
+      if (document.activeElement === input) input.setSelectionRange(input.value.length, input.value.length);
     }
 
     function print(text, tone = 'out') {
@@ -270,7 +278,7 @@ function start({ root, t, done, nick, finish, signal }) {
         el('code', {}, h.form),
         el('p', {}, t.hintExplain[h.step]),
         ...(h.full
-          ? [el('p', {}, t.hintFullLabel, ' ', el('code', {}, h.full)), button(t.hintUse, () => { input.value = h.full; togglePanel(false); input.focus(); })]
+          ? [el('p', {}, t.hintFullLabel, ' ', el('code', {}, h.full)), button(t.hintUse, () => { input.value = h.full; togglePanel(false); focusInput(); })]
           : h.canFull
             ? [button(t.hintFull, () => { requestHint(g); refresh(); })]
             : [el('p', { class: 'muted' }, t.hintLocked)]));
@@ -279,7 +287,7 @@ function start({ root, t, done, nick, finish, signal }) {
     function chip(c) {
       if (busy) return;
       input.value = c;
-      if (c.endsWith(' ')) { input.focus(); input.setSelectionRange(c.length, c.length); }
+      if (c.endsWith(' ')) focusInput();
       else submit();
     }
     // Aggiunge un pezzo scoperto alla riga, con uno spazio se serve.
@@ -287,8 +295,7 @@ function start({ root, t, done, nick, finish, signal }) {
       if (busy) return;
       const v = input.value;
       input.value = isPasswordPrompt(g) ? text : v && !/[\s@/]$/.test(v) ? `${v} ${text}` : v + text;
-      input.focus();
-      input.setSelectionRange(input.value.length, input.value.length);
+      focusInput();
     }
 
     function celebrate(stepDone) {
@@ -318,7 +325,7 @@ function start({ root, t, done, nick, finish, signal }) {
         refresh(advanced ? before : -1);
         if (advanced || out.win) celebrate(advanced ? before : STEPS.length - 1);
         if (out.win) won();
-        else input.focus();
+        else focusInput();
       };
       if (!out.animate || reduced) { for (const [s, tone] of lines) print(s, tone); after(); return; }
       // hydra: le righe arrivano una alla volta, come un attacco vero.
