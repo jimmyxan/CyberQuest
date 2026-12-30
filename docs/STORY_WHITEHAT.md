@@ -281,3 +281,10 @@ Una voce per ogni modifica, la più recente in fondo. Formato: data, cosa, file,
 - **Controlli:** `check_map.py` OK, `npm test` 388 su 388. Browser, 1280 × 720 in italiano e 844 × 390 touch in inglese: ingresso, tre cartelli, due dialoghi, uscita. L'errore 404 in console è solo `favicon.ico`.
 - **Mappa e minimappa:** telefono viola con il nome «Doppia verifica (2FA)» sulla porta della caserma, voce «Sfida sul telefono» nella legenda, che ora va a capo se non ci sta; completata `wh_2fa`, bollino verde. Motore: `minimap.js`, `game.config.js` (`MINIMAP.phone`), `index.html`, `it.js`/`en.js`.
 - **Aperto:** arredi e personaggi da approvare (CLAUDE.md §7.3). Branch `whitehat/caserma`, che parte da `whitehat/interni` (PR #54).
+
+## 2026-12-30 – Nomi di White Hat ispirati a Pokémon
+- **Cosa:** ogni villaggio richiama un gioco famoso nei nomi; per White Hat è Pokémon. Otto NPC mostrano un nome nuovo: Aldo → Professor Oak, Sara → Misty, Tommaso → Ash, Luca → Brock, Marta → Erika, Irma → Agatha, Elena → Sabrina, Ivo (caserma) → Blaine. Bruno resta com'è. Solo i nomi: niente immagini o loghi.
+- **Come:** proprietà `label` (CLAUDE.md §8.3). Il nome dell'oggetto non cambia, quindi salvataggi, carattere degli NPC e codice restano uguali.
+- **File:** `maps/whitehat.*`, `maps/house_wh_firestation.*`.
+- **Controlli:** `check_map.py` 25 su 25, `npm test` 405 su 405. Nel browser: dialogo con tutti e otto.
+- **Branch:** `whitehat/nomi-npc`, pull request verso `main` su richiesta di Alessandro.

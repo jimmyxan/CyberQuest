@@ -2413,6 +2413,11 @@
      "point": true,
      "properties": [
       {
+       "name": "label",
+       "type": "string",
+       "value": "Blaine"
+      },
+      {
        "name": "sprite",
        "type": "string",
        "value": "npc_pompiere"
