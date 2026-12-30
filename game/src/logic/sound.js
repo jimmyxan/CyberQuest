@@ -1,5 +1,5 @@
-// Suoni del gioco calcolati campione per campione, senza file: effetti e farfuglio degli NPC (CLAUDE.md §6.7). Niente Web Audio qui: ui/audio.js li suona.
-// Ogni suono esce da level() con lo stesso volume percepito, quindi un effetto nuovo non può essere più forte o più debole degli altri.
+// Effetti del gioco calcolati campione per campione, senza file, e ritmo del testo che compare parlando (CLAUDE.md §6.7). Niente Web Audio
+// qui: lo usa ui/audio.js. Ogni effetto esce da level() con lo stesso volume percepito, quindi un effetto nuovo non può essere più forte o più debole degli altri.
 export const RATE = 22050;
 export const LOUD = 0.1;                 // volume percepito di ogni suono (loudness), 1 = massimo
 const PEAK = 0.9;
@@ -59,59 +59,29 @@ function level(x) {
 }
 
 // ---------- farfuglio ----------
-// Una sillaba = una vocale cantata dalla «gola» (dente di sega) e colorata dalle risonanze della bocca (formanti, Hz).
-// f donna, m uomo, n il giocatore, di cui non si sa: altezza della voce e formanti diverse.
-const VOICES = { m: { hz: 112, mouth: 1 }, n: { hz: 160, mouth: 1.09 }, f: { hz: 218, mouth: 1.18 } };
-const FORMANTS = { a: [750, 1200, 2500], e: [480, 1850, 2550], i: [310, 2200, 2950], o: [480, 880, 2500], u: [330, 760, 2400] };
-export const VOWELS = Object.keys(FORMANTS);
-const SYLLABLE = .115;                    // s
+// Due letture vere rimescolate (tools/gen_voices.py): f donna, m uomo; n è il giocatore, di cui non si sa: la voce f più bassa.
+// hz = altezza media della registrazione; rate = velocità a cui si suona.
+export const VOICES = { f: { file: 'f', hz: 190, rate: 1 }, m: { file: 'm', hz: 97, rate: 1 }, n: { file: 'f', hz: 190, rate: .85 } };
 
-export function syllable(vowel, voice) {
-  const { hz, mouth } = VOICES[voice], n = Math.floor(SYLLABLE * RATE), out = new Float32Array(n), rnd = noise();
-  const throat = new Float32Array(n);
-  let phase = 0;
-  for (let i = 0; i < n; i++) {
-    phase += hz * (1.04 - .1 * i / n) / RATE;
-    throat[i] = 1 - 2 * (phase % 1) + rnd() * .08;
-  }
-  for (const [j, f] of FORMANTS[vowel].entries()) {
-    const r = Math.exp(-Math.PI * (70 + 40 * j) / RATE), a = 2 * r * Math.cos(2 * Math.PI * f * mouth / RATE);
-    for (let i = 0, y1 = 0, y2 = 0; i < n; i++) {
-      const y = throat[i] * (1 - r) + a * y1 - r * r * y2;
-      y2 = y1; y1 = y;
-      out[i] += y * [1, .7, .3][j];
-    }
-  }
-  let low = 0;                            // bocca che si apre: comincia ovattata, come una «m» o una «b»
-  return level(out.map((v, i) => {
-    const u = i / n;
-    low += (1 - Math.exp(-2 * Math.PI * (500 + 3500 * Math.min(1, u * 4)) / RATE)) * (v - low);
-    return low * Math.min(1, u * 8) * Math.min(1, (1 - u) * 3);
-  }));
-}
-
-// Ognuno ha la sua voce: velocità di riproduzione, sempre la stessa per lo stesso nome. Resta lontana da quella dell'altro genere.
-export function pitchOf(name = '') {
+// Ognuno ha la sua voce, un po' più alta o più bassa: sempre la stessa per lo stesso nome.
+export function rateOf(voice, name = '') {
   let h = 7;
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 1009;
-  return .9 + .2 * h / 1008;
+  return VOICES[voice].rate * (.93 + .16 * h / 1008);
 }
-export const voiceHz = (voice, name) => VOICES[voice].hz * pitchOf(name);
 
 // ---------- testo che compare parlando ----------
-// Una battuta lettera per lettera: [{ t: ms dall'inizio, n: caratteri visibili, v: vocale da farfugliare o undefined }]. La punteggiatura fa una pausa.
-const CHAR_MS = 20, SYLLABLE_MS = 95, COMMA_MS = 90, STOP_MS = 200;
+// Una battuta lettera per lettera: [{ t: ms dall'inizio, n: caratteri visibili, talk: la voce si sente }]. La punteggiatura fa una pausa; alla
+// fine di una frase tace anche la voce.
+const CHAR_MS = 20, COMMA_MS = 90, STOP_MS = 220;
+const STOP = /[.!?…]/;
 export function speech(text) {
   const out = [], chars = [...text];
-  let t = 0, n = 0, last = -Infinity;
+  let t = 0, n = 0;
   for (const [i, c] of chars.entries()) {
     n += c.length;
-    const base = c.normalize('NFD')[0].toLowerCase();
-    const v = VOWELS.includes(base) && t - last >= SYLLABLE_MS ? base : undefined;
-    if (v) last = t;
-    out.push({ t, n, v });
-    const stop = /[.!?…]/;
-    t += CHAR_MS + (stop.test(c) ? (stop.test(chars[i + 1] ?? '') ? 0 : STOP_MS) : /[,;:]/.test(c) ? COMMA_MS : 0);      // «...» è una pausa sola
+    out.push({ t, n, talk: !STOP.test(c) });
+    t += CHAR_MS + (STOP.test(c) ? (STOP.test(chars[i + 1] ?? '') ? 0 : STOP_MS) : /[,;:]/.test(c) ? COMMA_MS : 0);      // «...» è una pausa sola
   }
   return out;
 }

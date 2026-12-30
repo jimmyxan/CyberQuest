@@ -1,49 +1,70 @@
 // Audio del gioco (CLAUDE.md §6.7): la musica del villaggio (o dell'allarme), gli effetti e il farfuglio degli NPC (logic/sound.js).
 // I browser lo permettono solo dopo un clic, un tocco o un tasto: fino ad allora, e se qualcosa non va, il gioco resta muto senza errori.
-// Volumi: i file della musica sono già tutti uguali (tools/gen_music.py) e gli effetti pure; quanto sta sotto la musica lo dice AUDIO.
+// Volumi: i file della musica sono già tutti uguali (tools/gen_music.py), effetti e voci pure; quanto sta sotto la musica lo dice AUDIO, e il
+// giocatore regola musica ed effetti dal telefono (`music` e `sound` nel salvataggio, da 0 a 1).
 import { ctx } from '../context.js';
 import { ASSETS } from '../config/assets.config.js';
 import { AUDIO } from '../config/game.config.js';
-import { RATE, effect, syllable, pitchOf } from '../logic/sound.js';
+import { RATE, VOICES, effect, rateOf } from '../logic/sound.js';
 
-let ac = null, music = null, el = null;          // contesto, volume della musica, il suo <audio>
+let ac = null, music = null, fx = null, el = null;      // contesto, volume della musica e degli effetti, <audio> della musica
 let village = null, alarm = false;
 let want = null, track = null, timer = 0;        // brano voluto adesso (null = silenzio), brano caricato in el
 const buffers = {};
 
 // ---------- effetti e voci ----------
-function sound(key, make, rate = 1) {
-  if (ac?.state !== 'running' || ctx.save?.sound === false) return;
-  if (!buffers[key]) {
-    const x = make();
-    (buffers[key] = ac.createBuffer(1, x.length, RATE)).getChannelData(0).set(x);
-  }
-  const s = ac.createBufferSource();
-  s.buffer = buffers[key];
-  s.playbackRate.value = rate;
-  s.connect(ac.destination);
-  s.start();
-  return s;
-}
+const canPlay = () => ac?.state === 'running' && ctx.save?.sound !== 0;
 
 // name: una chiave di EFFECTS (logic/sound.js).
-export const play = name => { sound(name, () => effect(name)); };
+export function play(name) {
+  if (!canPlay()) return;
+  if (!buffers[name]) {
+    const x = effect(name);
+    (buffers[name] = ac.createBuffer(1, x.length, RATE)).getChannelData(0).set(x);
+  }
+  const s = ac.createBufferSource();
+  s.buffer = buffers[name];
+  s.connect(fx);
+  s.start();
+}
 
-// Una sillaba di farfuglio. voice: { g: 'f' | 'm' | 'n', id: nome }. L'intonazione cambia un po' a ogni sillaba. Ritorna la funzione che la ferma.
-export function mumble(vowel, { g, id }) {
-  const s = sound(`${g}_${vowel}`, () => syllable(vowel, g), pitchOf(id) * (.95 + Math.random() * .1));
-  return () => s?.stop();
+// Farfuglio: SLOTS frasi da SLOT secondi, una dopo l'altra, in un file per voce (tools/gen_voices.py). Si comincia da una a caso.
+// voice: { g: 'f' | 'm' | 'n', id: nome }. Ritorna la funzione che la ferma: stop() subito, stop(true) lasciando finire almeno una sillaba.
+const SLOT = 3, SLOTS = 10, MIN_S = .3;
+async function loadVoice(file) {
+  try {
+    const data = await (await fetch(ASSETS[`voice_${file}`])).arrayBuffer();
+    buffers[`voice_${file}`] = await new Promise((ok, ko) => ac.decodeAudioData(data, ok, ko));      // con le funzioni: i Safari vecchi non danno una Promise
+  } catch (e) { console.warn('voce non disponibile:', e?.message); }
+}
+
+export function mumble({ g, id }) {
+  const buffer = buffers[`voice_${VOICES[g].file}`];
+  if (!buffer || !canPlay()) return () => {};
+  const s = ac.createBufferSource(), gain = ac.createGain(), t0 = ac.currentTime;
+  s.buffer = buffer;
+  s.loop = true;
+  s.playbackRate.value = rateOf(g, id);
+  s.connect(gain).connect(fx);
+  s.start(t0, Math.floor(Math.random() * SLOTS) * SLOT);
+  return soft => {
+    const end = soft ? Math.max(ac.currentTime, t0 + MIN_S) : ac.currentTime, len = soft ? .09 : .02;
+    gain.gain.setValueAtTime(1, end);
+    gain.gain.linearRampToValueAtTime(0, end + len);
+    s.stop(end + len);
+  };
 }
 
 // ---------- musica ----------
-// Nei minigiochi tace, tranne quella dell'allarme, che accompagna il countdown.
-const wanted = () => (!ac || !village || ctx.save?.music === false || document.hidden ? null
-  : alarm ? 'alarm' : ctx.overlays.has('minigame') ? null : village);
+// Nei minigiochi continua, un po' più bassa (AUDIO.inGame).
+const wanted = () => (!ac || !village || ctx.save?.music === 0 || document.hidden ? null : alarm ? 'alarm' : village);
+const level = () => AUDIO.music * (ctx.save?.music ?? 1) * (ctx.overlays.has('minigame') ? AUDIO.inGame : 1);
 const fade = v => music.gain.setTargetAtTime(v, ac.currentTime, AUDIO.fadeMs / 4000);
 
 function sync() {
   const next = wanted();
-  if (next === want) return;
+  fx.gain.value = ctx.save?.sound ?? 1;
+  if (next === want) { if (next && next === track && !el.paused) fade(level()); return; }
   want = next;
   clearTimeout(timer);
   if (!el.paused) fade(0);
@@ -67,7 +88,7 @@ async function start() {
       track = name;
     }
     await el.play();
-    if (want === name) fade(AUDIO.music);
+    if (want === name) fade(level());
   } catch (e) {
     if (want !== name) return;
     console.warn('musica non disponibile, riprovo:', e.message);
@@ -85,6 +106,9 @@ function unlock() {
     ac = new AC();
     music = ac.createGain();
     music.gain.value = 0;
+    fx = ac.createGain();
+    fx.connect(ac.destination);
+    for (const v of new Set(Object.values(VOICES).map(x => x.file))) loadVoice(v);
     el = new Audio();
     el.loop = true;
     ac.createMediaElementSource(el).connect(music).connect(ac.destination);     // così il volume si regola anche su iPhone

@@ -9,6 +9,7 @@ export const LANGS = ['it', 'en'];
 export const CONTROL_MODES = ['auto', 'touch', 'keyboard'];
 export const MINIMAP_SIZES = ['off', 'small', 'medium', 'large'];
 export const MOVE_MODES = ['stick', 'tap'];
+export const VOLUMES = [0, 0.25, 0.5, 0.75, 1];
 export const HANDS = ['right', 'left'];
 export const NICK_RE = /^[A-Za-z0-9_]{3,16}$/;
 
@@ -22,8 +23,8 @@ export function newSave({ lang, nick, skin }) {
     minimap: 'medium',         // minimappa: off (nascosta), small, medium, large
     move: 'stick',             // movimento touch: stick (joystick), tap (tocca e vai)
     hand: 'right',             // comandi touch: right (joystick a sinistra), left (mancini, scambiati)
-    music: true,               // musica
-    sound: true,               // effetti e voci degli NPC
+    music: 1,                  // volume della musica, uno di VOLUMES (0 = spenta)
+    sound: 1,                  // volume di effetti e voci degli NPC
     place: { map: '', spawn: '' },   // ultima mappa e punto di arrivo: da lì riprende la partita
     tour: false,               // tutorial iniziale finito o saltato
     story: STAGES[0],          // punto della storia: '<villaggio>:meet|tasks|go' o 'end' (logic/story.js)
@@ -57,6 +58,7 @@ export function migrate(raw) {
   if (!MINIMAP_SIZES.includes(s.minimap)) s.minimap = base.minimap;
   if (!MOVE_MODES.includes(s.move)) s.move = base.move;
   if (!HANDS.includes(s.hand)) s.hand = base.hand;
+  for (const k of ['music', 'sound']) if (!VOLUMES.includes(s[k])) s[k] = base[k];
   return s;
 }
 

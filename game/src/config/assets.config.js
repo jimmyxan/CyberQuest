@@ -104,6 +104,9 @@ export const ASSETS = {
   music_malwaregroove: '../assets/audio/malwaregroove.mp3',
   music_redhat: '../assets/audio/redhat.mp3',
   music_alarm: '../assets/audio/alarm.mp3',
+  // farfuglio degli NPC, voci vere rimescolate (tools/gen_voices.py)
+  voice_f: '../assets/audio/voice_f.mp3',
+  voice_m: '../assets/audio/voice_m.mp3',
   wallpaper_adware: '../assets/wallpapers/bliss.jpg',     // sfondo del desktop in mg_adware e mg_ransomware
 };
 

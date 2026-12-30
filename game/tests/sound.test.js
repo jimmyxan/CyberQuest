@@ -2,18 +2,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { EFFECTS, LOUD, VOWELS, effect, loudness, pitchOf, speech, syllable, voiceHz } from '../src/logic/sound.js';
+import { EFFECTS, LOUD, VOICES, effect, loudness, rateOf, speech } from '../src/logic/sound.js';
 import { ASSETS, MAPS, PHISHING_NPC, mapPath } from '../src/config/assets.config.js';
 import { STORY } from '../src/config/game.config.js';
 import { VILLAGES } from '../src/logic/progress.js';
+import { migrate } from '../src/logic/save.js';
 import { canHit, hit } from '../src/logic/combat.js';
 import { objectLayer, props, typeOf } from '../src/logic/tiled.js';
 
 const db = x => 20 * Math.log10(x);
 
-test('effetti e sillabe hanno tutti lo stesso volume percepito e non distorcono', () => {
-  const all = [...Object.keys(EFFECTS).map(n => [n, effect(n)]), ...['m', 'f', 'n'].flatMap(g => VOWELS.map(v => [`${g} ${v}`, syllable(v, g)]))];
-  for (const [name, x] of all) {
+test('gli effetti hanno tutti lo stesso volume percepito e non distorcono', () => {
+  for (const name of Object.keys(EFFECTS)) {
+    const x = effect(name);
     assert.ok(Math.abs(db(loudness(x)) - db(LOUD)) < 1, `${name}: ${db(loudness(x)).toFixed(1)} dB`);
     const peak = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
     assert.ok(peak < 0.9, `${name}: picco ${peak}`);
@@ -32,22 +33,27 @@ test('ogni suono chiesto dal gioco esiste', () => {
 
 test('voci: donne e uomini sempre distinti, ognuno con la sua', () => {
   const names = ['Ada', 'Trevor', 'Joel Miller', 'Capitano Price', 'Mirtilla', 'Capitano Ghost', 'Lucia', 'Sara', 'coda_club_1', ''];
-  const hz = g => names.map(n => voiceHz(g, n));
+  const hz = g => names.map(n => VOICES[g].hz * rateOf(g, n));
   assert.ok(Math.max(...hz('m')) * 1.4 < Math.min(...hz('f')));
-  assert.equal(pitchOf('Ada'), pitchOf('Ada'));
-  assert.ok(new Set(names.map(pitchOf)).size >= 8);
+  assert.equal(rateOf('f', 'Ada'), rateOf('f', 'Ada'));
+  assert.ok(new Set(names.map(n => rateOf('m', n))).size >= 8);
+  for (const { file } of Object.values(VOICES)) assert.ok(ASSETS[`voice_${file}`]);
 });
 
-test('testo progressivo: arriva in fondo, veloce, con pause sulla punteggiatura e farfuglio solo sulle vocali', () => {
+test('testo progressivo: arriva in fondo, veloce, con pause sulla punteggiatura; a fine frase la voce tace', () => {
   const s = speech('Perché, tu chi sei... Ciao 🎈!');
   assert.equal(s.at(-1).n, 'Perché, tu chi sei... Ciao 🎈!'.length);
   assert.ok(s.every((x, i) => !i || (x.t > s[i - 1].t && x.n > s[i - 1].n)));
   const gap = i => s[i + 1].t - s[i].t;
   assert.ok(gap(6) > gap(0) && gap(20) > gap(6) && gap(19) === gap(0));
-  assert.deepEqual([s[1].v, s[0].v], ['e', undefined]);
-  assert.ok(s.filter(x => x.v).length >= 4);
+  assert.deepEqual([0, 6, 18, 20, 21, 28].map(i => s[i].talk), [true, true, false, false, true, false]);
   assert.ok(speech('a'.repeat(200)).at(-1).t < 5000);
   assert.deepEqual(speech(''), []);
+});
+
+test('volumi nel salvataggio: valori sconosciuti tornano al massimo', () => {
+  const at = x => migrate({ v: 1, lang: 'it', nick: 'abc', ...x });
+  assert.deepEqual([at({}).music, at({ music: 0 }).music, at({ sound: 0.25 }).sound, at({ music: true }).music, at({ sound: 7 }).sound], [1, 0, 0.25, 1, 1]);
 });
 
 test('una musica per villaggio più l\'allarme', () => {

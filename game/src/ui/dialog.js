@@ -8,7 +8,7 @@ import { speech } from '../logic/sound.js';
 
 let lines = [], index = 0, done = null, choices = null, voice = null;
 let typing = 0;                  // requestAnimationFrame della battuta che si sta scrivendo, 0 = battuta intera
-let hush = () => {};             // ferma la sillaba in corso
+let hush = () => {};             // ferma la voce
 
 // Disegna il volto di un personaggio: img = immagine del foglio, cfg = CHARACTERS[nome][scala], frame = colonna nella prima riga (stillFrame).
 export function drawFace(canvas, img, cfg, frame) {
@@ -31,30 +31,37 @@ function show() {
   $('dialog').querySelector('.next').hidden = false;
   if (!voice) return finish();
   const steps = speech(lines[index]), t0 = performance.now();
-  let i = 0;
+  let i = 0, talking = false;
   reveal(0);
   const tick = now => {
     const from = i;
-    let vowel;
-    while (i < steps.length && steps[i].t <= now - t0) vowel = steps[i++].v ?? vowel;
-    if (i > from) reveal(steps[i - 1].n);
-    if (i === steps.length) return finish(false);
-    if (vowel) hush = mumble(vowel, voice);
+    while (i < steps.length && steps[i].t <= now - t0) i++;
+    if (i > from) {
+      const { n, talk } = steps[i - 1];
+      reveal(n);
+      if (talk !== talking) {
+        talking = talk;
+        if (talk) hush = mumble(voice);
+        else hush(true);
+      }
+    }
+    if (i === steps.length) return finish(true);
     typing = requestAnimationFrame(tick);
   };
   typing = requestAnimationFrame(tick);
 }
 
-function stopTyping(cut = true) {
+// soft: la battuta è finita da sola, la voce si spegne piano; altrimenti tace subito.
+function stopTyping(soft) {
   cancelAnimationFrame(typing);
   typing = 0;
-  if (cut) hush();
+  hush(soft);
   hush = () => {};
 }
 
 // Battuta intera, con le risposte se è l'ultima.
-function finish(cut) {
-  stopTyping(cut);
+function finish(soft) {
+  stopTyping(soft);
   reveal(lines[index].length);
   const root = $('dialog'), ask = choices && index === lines.length - 1;
   root.querySelector('.next').hidden = !!ask;

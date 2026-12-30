@@ -7,7 +7,7 @@ import { ctx } from '../context.js';
 import * as Ency from '../logic/encyclopedia.js';
 import * as Notif from '../logic/notifications.js';
 import { villageOf } from '../logic/progress.js';
-import { LANGS, CONTROL_MODES, MINIMAP_SIZES, MOVE_MODES, HANDS } from '../logic/save.js';
+import { LANGS, CONTROL_MODES, MINIMAP_SIZES, MOVE_MODES, HANDS, VOLUMES } from '../logic/save.js';
 import { startActivity, isPlayable, isBroken, PROMPTS } from '../minigames/index.js';
 import { applyMode, haptic, input } from './input.js';
 import { tourStep } from '../scenes/tutorial.js';
@@ -99,18 +99,18 @@ const VIEWS = {
     choice('settings.minimap', MINIMAP_SIZES, ctx.save.minimap, m => `minimap.${m}`, m => {
       ctx.save.minimap = m; ctx.persist(); ctx.emit('minimap');
     }),
-    choice('settings.music', [true, false], ctx.save.music, on => (on ? 'on' : 'off'), on => {
-      ctx.save.music = on; ctx.persist(); ctx.emit('audio');
+    choice('settings.music', VOLUMES, ctx.save.music, v => `vol.${v * 100}`, v => {
+      ctx.save.music = v; ctx.persist(); ctx.emit('audio');
     }),
-    choice('settings.sound', [true, false], ctx.save.sound, on => (on ? 'on' : 'off'), on => {
-      ctx.save.sound = on; ctx.persist(); play('notif');
+    choice('settings.sound', VOLUMES, ctx.save.sound, v => `vol.${v * 100}`, v => {
+      ctx.save.sound = v; ctx.persist(); ctx.emit('audio'); play('notif');
     }),
     canGoFull() && el('button', { class: 'row', onclick: () => { closePhone(); goFull(); } }, el('span', { class: 'grow' }, t('settings.full')), '⛶'),
     el('button', { class: 'row', onclick: () => go('commands') }, el('span', { class: 'grow' }, t('settings.commands')), '►'),
     el('button', { class: 'row', onclick: () => go('credits') }, el('span', { class: 'grow' }, t('settings.credits')), '►'))],
 
-  // La licenza delle musiche chiede di citare l'autore dentro il gioco: CREDITS.md non viene pubblicato.
-  credits: () => [t('settings.credits'), el('article', { class: 'entry' }, ...t('credits.music').split('|').map(p => el('p', {}, p)))],
+  // La licenza delle musiche (CC BY) chiede di citare l'autore dentro il gioco: CREDITS.md non viene pubblicato.
+  credits: () => [t('settings.credits'), el('article', { class: 'entry' }, ...t('credits.audio').split('|').map(p => el('p', {}, p)))],
 
   // Comandi della modalità in uso: una riga per comando, «tasto=azione» nei testi.
   commands: () => [t('settings.commands'), el('dl', { class: 'cmds' },
