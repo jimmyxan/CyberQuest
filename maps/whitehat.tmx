@@ -574,8 +574,8 @@
   <object id="41" x="4272" y="1104" width="144" height="96"/>
   <object id="42" x="4446" y="1152" width="258" height="48"/>
   <object id="43" x="5280" y="1152" width="258" height="48"/>
-  <object id="293" name="crypto_scala_sx" x="4704" y="1152" width="48" height="140"/>
-  <object id="294" name="crypto_scala_dx" x="5220" y="1152" width="60" height="140"/>
+  <object id="293" name="crypto_scala_fronte" x="4762" y="1250" width="456" height="42"/>
+  <object id="294" name="crypto_scala_bordo" x="4712" y="1276" width="556" height="16"/>
   <object id="44" x="1392" y="1200" width="240" height="96"/>
   <object id="45" x="3360" y="1200" width="96" height="48"/>
   <object id="46" x="3840" y="1200" width="48" height="48"/>

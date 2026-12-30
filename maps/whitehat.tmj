@@ -60639,25 +60639,25 @@
     },
     {
      "id": 293,
-     "name": "crypto_scala_sx",
+     "name": "crypto_scala_fronte",
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 48,
-     "height": 140,
-     "x": 4704,
-     "y": 1152
+     "width": 456,
+     "height": 42,
+     "x": 4762,
+     "y": 1250
     },
     {
      "id": 294,
-     "name": "crypto_scala_dx",
+     "name": "crypto_scala_bordo",
      "type": "",
      "rotation": 0,
      "visible": true,
-     "width": 60,
-     "height": 140,
-     "x": 5220,
-     "y": 1152
+     "width": 556,
+     "height": 16,
+     "x": 4712,
+     "y": 1276
     },
     {
      "id": 44,
