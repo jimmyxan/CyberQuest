@@ -1,8 +1,8 @@
-// Suoni e farfuglio (logic/sound.js), musiche, NPC che non si possono colpire.
+// Suoni, voce di chi parla (logic/sound.js), musiche, NPC che non si possono colpire.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { EFFECTS, LOUD, VOICES, effect, loudness, rateOf, speech } from '../src/logic/sound.js';
+import { EFFECTS, LOUD, effect, loudness, pitchOf, speech } from '../src/logic/sound.js';
 import { ASSETS, MAPS, PHISHING_NPC, mapPath } from '../src/config/assets.config.js';
 import { STORY } from '../src/config/game.config.js';
 import { VILLAGES } from '../src/logic/progress.js';
@@ -33,20 +33,19 @@ test('ogni suono chiesto dal gioco esiste', () => {
 
 test('voci: donne e uomini sempre distinti, ognuno con la sua', () => {
   const names = ['Ada', 'Trevor', 'Joel Miller', 'Capitano Price', 'Mirtilla', 'Capitano Ghost', 'Lucia', 'Sara', 'coda_club_1', ''];
-  const hz = g => names.map(n => VOICES[g].hz * rateOf(g, n));
+  const hz = g => names.map(n => pitchOf(g, n));
   assert.ok(Math.max(...hz('m')) * 1.4 < Math.min(...hz('f')));
-  assert.equal(rateOf('f', 'Ada'), rateOf('f', 'Ada'));
-  assert.ok(new Set(names.map(n => rateOf('m', n))).size >= 8);
-  for (const { file } of Object.values(VOICES)) assert.ok(ASSETS[`voice_${file}`]);
+  assert.equal(pitchOf('f', 'Ada'), pitchOf('f', 'Ada'));
+  assert.ok(new Set(names.map(n => pitchOf('m', n))).size >= 8);
 });
 
-test('testo progressivo: arriva in fondo, veloce, con pause sulla punteggiatura; a fine frase la voce tace', () => {
+test('testo progressivo: arriva in fondo, veloce, con pause sulla punteggiatura, una notina ogni 4 lettere', () => {
   const s = speech('Perché, tu chi sei... Ciao 🎈!');
   assert.equal(s.at(-1).n, 'Perché, tu chi sei... Ciao 🎈!'.length);
   assert.ok(s.every((x, i) => !i || (x.t > s[i - 1].t && x.n > s[i - 1].n)));
   const gap = i => s[i + 1].t - s[i].t;
   assert.ok(gap(6) > gap(0) && gap(20) > gap(6) && gap(19) === gap(0));
-  assert.deepEqual([0, 6, 18, 20, 21, 28].map(i => s[i].talk), [true, true, false, false, true, false]);
+  assert.deepEqual(s.flatMap((x, i) => (x.bip ? [i] : [])), [0, 4, 8, 12, 16, 22]);
   assert.ok(speech('a'.repeat(200)).at(-1).t < 5000);
   assert.deepEqual(speech(''), []);
 });

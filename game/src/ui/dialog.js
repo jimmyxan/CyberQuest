@@ -1,14 +1,13 @@
 // Finestra di dialogo: nome, volto e battute una alla volta; con `choices`, pulsanti di risposta sull'ultima.
-// Con `voice` chi parla scrive in tempo reale, farfugliando (logic/sound.js): il primo Spazio, Invio, E, clic o tocco mostra subito tutta la
+// Con `voice` chi parla scrive in tempo reale, una notina ogni poche lettere (logic/sound.js): il primo Spazio, Invio, E, clic o tocco mostra subito tutta la
 // battuta, il secondo passa alla prossima. Cartelli e racconto, senza `voice`, compaiono interi.
 import { ctx } from '../context.js';
 import { $, el } from './dom.js';
-import { mumble } from './audio.js';
+import { bip } from './audio.js';
 import { speech } from '../logic/sound.js';
 
 let lines = [], index = 0, done = null, choices = null, voice = null;
 let typing = 0;                  // requestAnimationFrame della battuta che si sta scrivendo, 0 = battuta intera
-let hush = () => {};             // ferma la voce
 
 // Disegna il volto di un personaggio: img = immagine del foglio, cfg = CHARACTERS[nome][scala], frame = colonna nella prima riga (stillFrame).
 export function drawFace(canvas, img, cfg, frame) {
@@ -31,37 +30,29 @@ function show() {
   $('dialog').querySelector('.next').hidden = false;
   if (!voice) return finish();
   const steps = speech(lines[index]), t0 = performance.now();
-  let i = 0, talking = false;
+  let i = 0;
   reveal(0);
   const tick = now => {
     const from = i;
     while (i < steps.length && steps[i].t <= now - t0) i++;
     if (i > from) {
-      const { n, talk } = steps[i - 1];
-      reveal(n);
-      if (talk !== talking) {
-        talking = talk;
-        if (talk) hush = mumble(voice);
-        else hush(true);
-      }
+      reveal(steps[i - 1].n);
+      if (steps.slice(from, i).some(s => s.bip)) bip(voice);
     }
-    if (i === steps.length) return finish(true);
+    if (i === steps.length) return finish();
     typing = requestAnimationFrame(tick);
   };
   typing = requestAnimationFrame(tick);
 }
 
-// soft: la battuta è finita da sola, la voce si spegne piano; altrimenti tace subito.
-function stopTyping(soft) {
+function stopTyping() {
   cancelAnimationFrame(typing);
   typing = 0;
-  hush(soft);
-  hush = () => {};
 }
 
 // Battuta intera, con le risposte se è l'ultima.
-function finish(soft) {
-  stopTyping(soft);
+function finish() {
+  stopTyping();
   reveal(lines[index].length);
   const root = $('dialog'), ask = choices && index === lines.length - 1;
   root.querySelector('.next').hidden = !!ask;

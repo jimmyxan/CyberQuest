@@ -103,7 +103,7 @@ export default {
   'settings.music': 'Volume della musica',
   'settings.sound': 'Volume di effetti e voci',
   'settings.credits': 'Crediti dell\'audio',
-  'credits.audio': 'Musiche di Kevin MacLeod (incompetech.com), con licenza Creative Commons Attribuzione 4.0: creativecommons.org/licenses/by/4.0|White Hat: «Bit Quest»|Black Hat: «Ethernight Club»|Malware Groove: «Confused State»|Red Hat: «Deadly Roulette»|Allarme: «Darkling»|I brani sono stati adattati: tagliati i silenzi e uniformato il volume.|Voci degli NPC: ricavate da letture di LibriVox (librivox.org), di pubblico dominio, di Rossella Sindona e Renzo Clerico.',
+  'credits.audio': 'Musiche di Kevin MacLeod (incompetech.com), con licenza Creative Commons Attribuzione 4.0: creativecommons.org/licenses/by/4.0|White Hat: «Bit Quest»|Black Hat: «Ethernight Club»|Malware Groove: «Confused State»|Red Hat: «Deadly Roulette»|Allarme: «Darkling»|I brani sono stati adattati: tagliati i silenzi e uniformato il volume.',
   'settings.minimap': 'Minimappa',
   'minimap.off': 'Nascosta',
   'minimap.small': 'Piccola',

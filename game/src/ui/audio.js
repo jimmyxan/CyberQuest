@@ -1,11 +1,11 @@
-// Audio del gioco (CLAUDE.md §6.7): la musica del villaggio (o dell'allarme), gli effetti e il farfuglio degli NPC (logic/sound.js).
+// Audio del gioco (CLAUDE.md §6.7): la musica del villaggio (o dell'allarme), gli effetti e le notine di chi parla (logic/sound.js).
 // I browser lo permettono solo dopo un clic, un tocco o un tasto: fino ad allora, e se qualcosa non va, il gioco resta muto senza errori.
-// Volumi: i file della musica sono già tutti uguali (tools/gen_music.py), effetti e voci pure; quanto sta sotto la musica lo dice AUDIO, e il
+// Volumi: i file della musica sono già tutti uguali (tools/gen_music.py), effetti pure; quanto sta sotto la musica lo dice AUDIO, e il
 // giocatore regola musica ed effetti dal telefono (`music` e `sound` nel salvataggio, da 0 a 1).
 import { ctx } from '../context.js';
 import { ASSETS } from '../config/assets.config.js';
 import { AUDIO } from '../config/game.config.js';
-import { RATE, VOICES, effect, rateOf } from '../logic/sound.js';
+import { RATE, effect, pitchOf } from '../logic/sound.js';
 
 let ac = null, music = null, fx = null, el = null;      // contesto, volume della musica e degli effetti, <audio> della musica
 let village = null, alarm = false;
@@ -31,31 +31,18 @@ export function play(name) {
   s.start();
 }
 
-// Farfuglio: SLOTS frasi da SLOT secondi, una dopo l'altra, in un file per voce (tools/gen_voices.py). Si comincia da una a caso.
-// voice: { g: 'f' | 'm' | 'n', id: nome }. Ritorna la funzione che la ferma: stop() subito, stop(true) lasciando finire almeno una sillaba.
-const SLOT = 3, SLOTS = 10, MIN_S = .3;
-async function loadVoice(file) {
-  try {
-    const data = await (await fetch(ASSETS[`voice_${file}`])).arrayBuffer();
-    buffers[`voice_${file}`] = await new Promise((ok, ko) => ac.decodeAudioData(data, ok, ko));      // con le funzioni: i Safari vecchi non danno una Promise
-  } catch (e) { console.warn('voce non disponibile:', e?.message); }
-}
-
-export function mumble({ g, id }) {
-  const buffer = buffers[`voice_${VOICES[g].file}`];
-  if (!buffer || !canPlay()) return () => {};
-  const s = ac.createBufferSource(), gain = ac.createGain(), t0 = ac.currentTime;
-  s.buffer = buffer;
-  s.loop = true;
-  s.playbackRate.value = rateOf(g, id);
-  s.connect(gain).connect(fx);
-  s.start(t0, Math.floor(Math.random() * SLOTS) * SLOT);
-  return soft => {
-    const end = soft ? Math.max(ac.currentTime, t0 + MIN_S) : ac.currentTime, len = soft ? .09 : .02;
-    gain.gain.setValueAtTime(1, end);
-    gain.gain.linearRampToValueAtTime(0, end + len);
-    s.stop(end + len);
-  };
+// Una notina morbida di chi parla: { g: 'f' | 'm' | 'n', id: nome }. Ogni volta un po' diversa, così non è un suono solo ripetuto.
+export function bip({ g, id }) {
+  if (!canPlay()) return;
+  const o = ac.createOscillator(), gain = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle';
+  o.frequency.value = pitchOf(g, id) * (.94 + .12 * Math.random());
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(AUDIO.bip, t + .006);
+  gain.gain.exponentialRampToValueAtTime(.001, t + .07);
+  o.connect(gain).connect(fx);
+  o.start();
+  o.stop(t + .08);
 }
 
 // ---------- musica ----------
@@ -111,7 +98,6 @@ function unlock() {
     music.gain.value = 0;
     fx = ac.createGain();
     fx.connect(ac.destination);
-    for (const v of new Set(Object.values(VOICES).map(x => x.file))) loadVoice(v);
     el = new Audio();
     el.loop = true;
     ac.createMediaElementSource(el).connect(music).connect(ac.destination);     // così il volume si regola anche su iPhone

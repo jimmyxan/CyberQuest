@@ -87,8 +87,8 @@ export const TOUCH = { stickRadius: 56, deadZone: 10, tapRunTiles: 8, tapPick: T
   haptic: { tap: 10, bump: 15, run: 10, hit: 30, notif: [20, 60, 20] } };
 
 // Audio (CLAUDE.md §6.7, ui/audio.js). music = volume della musica: i brani e gli effetti hanno già tutti lo stesso, qui si decide solo quanto
-// la musica sta sotto voci ed effetti; inGame = quanto ne resta durante un minigioco. fadeMs = dissolvenza fra un brano e l'altro; retryMs = dopo quanto si riprova se un brano non si carica.
-export const AUDIO = { music: 0.4, inGame: 0.8, fadeMs: 600, retryMs: 10_000 };
+// la musica sta sotto voci ed effetti; inGame = quanto ne resta durante un minigioco; bip = le notine di chi parla. fadeMs = dissolvenza fra un brano e l'altro; retryMs = dopo quanto si riprova se un brano non si carica.
+export const AUDIO = { music: 0.4, bip: 0.2, inGame: 0.8, fadeMs: 600, retryMs: 10_000 };
 
 // Tasti (KeyboardEvent.code), CLAUDE.md §6.7.
 export const KEYS = {

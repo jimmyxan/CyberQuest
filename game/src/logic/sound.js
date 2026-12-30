@@ -58,29 +58,29 @@ function level(x) {
   return x.map(v => Math.max(-PEAK, Math.min(PEAK, v * k)));
 }
 
-// ---------- farfuglio ----------
-// Due letture vere rimescolate (tools/gen_voices.py): f donna, m uomo; n è il giocatore, di cui non si sa: la voce f più bassa.
-// hz = altezza media della registrazione; rate = velocità a cui si suona.
-export const VOICES = { f: { file: 'f', hz: 190, rate: 1 }, m: { file: 'm', hz: 97, rate: 1 }, n: { file: 'f', hz: 190, rate: .85 } };
+// ---------- voce degli NPC: una notina ogni poche lettere ----------
+// Altezza di chi parla: f donna, m uomo, n il giocatore, di cui non si sa.
+const VOICES = { f: 520, m: 260, n: 370 };
 
-// Ognuno ha la sua voce, un po' più alta o più bassa: sempre la stessa per lo stesso nome.
-export function rateOf(voice, name = '') {
+// Hz della notina. Ognuno ha la sua voce, un po' più alta o più bassa: sempre la stessa per lo stesso nome.
+export function pitchOf(g, name = '') {
   let h = 7;
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 1009;
-  return VOICES[voice].rate * (.93 + .16 * h / 1008);
+  return VOICES[g] * (.93 + .16 * h / 1008);
 }
 
 // ---------- testo che compare parlando ----------
-// Una battuta lettera per lettera: [{ t: ms dall'inizio, n: caratteri visibili, talk: la voce si sente }]. La punteggiatura fa una pausa; alla
-// fine di una frase tace anche la voce.
-const CHAR_MS = 20, COMMA_MS = 90, STOP_MS = 220;
+// Una battuta lettera per lettera: [{ t: ms dall'inizio, n: caratteri visibili, bip: qui suona una notina }]. La punteggiatura fa una pausa.
+const CHAR_MS = 20, BIP_EVERY = 4, COMMA_MS = 90, STOP_MS = 220;
 const STOP = /[.!?…]/;
 export function speech(text) {
   const out = [], chars = [...text];
-  let t = 0, n = 0;
+  let t = 0, n = 0, last = -BIP_EVERY;
   for (const [i, c] of chars.entries()) {
     n += c.length;
-    out.push({ t, n, talk: !STOP.test(c) });
+    const bip = i - last >= BIP_EVERY && /[\p{L}\d]/u.test(c);
+    if (bip) last = i;
+    out.push({ t, n, bip });
     t += CHAR_MS + (STOP.test(c) ? (STOP.test(chars[i + 1] ?? '') ? 0 : STOP_MS) : /[,;:]/.test(c) ? COMMA_MS : 0);      // «...» è una pausa sola
   }
   return out;
