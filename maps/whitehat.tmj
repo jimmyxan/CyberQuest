@@ -11,7 +11,7 @@
  "tilewidth": 48,
  "tileheight": 48,
  "nextlayerid": 10,
- "nextobjectid": 293,
+ "nextobjectid": 295,
  "properties": [
   {
    "name": "title",
@@ -60636,6 +60636,28 @@
      "height": 48,
      "x": 5280,
      "y": 1152
+    },
+    {
+     "id": 293,
+     "name": "crypto_scala_fronte",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 456,
+     "height": 42,
+     "x": 4762,
+     "y": 1250
+    },
+    {
+     "id": 294,
+     "name": "crypto_scala_bordo",
+     "type": "",
+     "rotation": 0,
+     "visible": true,
+     "width": 556,
+     "height": 16,
+     "x": 4712,
+     "y": 1276
     },
     {
      "id": 44,
