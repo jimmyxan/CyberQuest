@@ -2,7 +2,7 @@
 
 - **Autore:** modugnoclaudio (scritto con Claude Code)
 - **Stato:** giocabile (bozza da rifinire con il gruppo; le 9 prove sono passate in Chromium, manca la prova su uno smartphone vero)
-- **Aggiornato il:** 2026-12-16
+- **Aggiornato il:** 2026-12-30
 - **Specifica:** `docs/blackhat_ssh.md`
 
 ## 1. In breve
@@ -94,6 +94,7 @@ Il giocatore usa un terminale simulato per entrare nel server del magazzino di u
 - **Suggerimento di livello 2:** si sblocca dopo 2 comandi sbagliati sullo stesso obiettivo (la specifica dice 2–3) e c'è il pulsante *Scrivilo nel terminale*. Viene contato una volta per obiettivo.
 - **Punteggio (spec §9, "da rifinire"):** 100, −10 per suggerimento completo, −2 per comando sbagliato, minimo 40.
 - **Touch:** comandi e scoperte sotto il terminale (CLAUDE.md §6.7).
+- **Tastiera a schermo (2026-12-30, claudio):** con il tocco (`hover: none`, come `bh_sqli`) i pulsanti dei comandi e delle scoperte riempiono il campo ma non gli danno il focus, così la tastiera si apre solo toccando il campo; il focus va alla finestra. Se il campo è già attivo resta attivo. Con il mouse il campo riprende il focus dopo ogni clic, come prima (`focusInput` in `index.js`).
 - **Interfaccia (2026-12-16):** rifatta su richiesta di claudio dopo le immagini di prova approvate: postazione con monitor e rack, pannello Missione con taccuino e suggerimento, tendina su smartphone, tutorial con disegni e istruttrice, esito come rapporto. Il terminale e la logica dei comandi non sono cambiati.
 - **Nomi (2026-12-16, claudio):** la server farm si chiama Port22; l'istruttrice del tutorial è Sally, l'NPC che avvia l'attività (prima si chiamava Byte).
 
