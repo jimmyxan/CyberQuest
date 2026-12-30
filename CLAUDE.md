@@ -54,6 +54,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 - **Mirtilla e Capitano Ghost, gli NPC del phishing:** Mirtilla a White Hat, Ghost a Red Hat, con una sfida di phishing ciascuno (RF-7): `ph_whitehat` e `ph_redhat`. A White Hat c'è una sola email, di phishing; a Red Hat due, una del nemico (phishing) e una degli alleati. Non stanno in un punto della mappa: raggiungono loro il giocatore (§6.7). Nel codice sono `PHISHING_NPC`; specifica in `docs/phishing_mirtilla.md`.
 - **Ada, l'assistente AI:** chat che dà suggerimenti (RF-8), nel telefono, dentro i minigiochi (*Chiedi ad Ada*) (§6.7). Porta il nome della dottoressa Ada, la persona che dirige il laboratorio. Specifica in `docs/chatbot_ada.md`.
 - **Telefono simulato:** sale dal basso (tasto T o icona touch). Contiene l'**Enciclopedia**, con una voce per ogni attività completata, divisa in capitoli per villaggio più il capitolo Phishing, e riceve le **notifiche** degli eventi di gioco, che aprono la voce o il capitolo a cui si riferiscono. App: Ada, Enciclopedia, Mappa, Impostazioni.
+- **Audio:** una musica per villaggio, una più tesa per l'allarme, effetti e notine degli NPC quando parlano (§6.7).
 - **Combattimento semplice:** il giocatore può colpire alcuni NPC e la vegetazione. Gli NPC importanti per la storia non si possono colpire. Un albero colpito trema e alla fine cade, un cespuglio va in foglie, un NPC sconfitto cade a terra e svanisce (`src/scenes/effects.js`, misure in `BREAK` di `game.config.js`). Per ora non ci sono mostri.
 - **Armadio:** permette di cambiare l'aspetto del personaggio.
 
@@ -138,16 +139,18 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 ├── serve.py            server locale
 ├── .gitignore
 ├── .vercelignore
+├── vercel.json         su Vercel, la radice del sito e `/game` portano a `/game/`
 ├── .env.example        nomi delle variabili d'ambiente, senza valori
 ├── api/                funzione serverless del chatbot
 ├── assets/             asset usati dal gioco (§6.1)
 │   ├── tilesets/       immagini dei tileset, con il nome del tileset di Tiled
 │   ├── characters/     personaggi, in versione 48 e 32 (§7.2)
 │   ├── objects/        oggetti animati delle mappe (§8.3, `anim`)
-│   └── osint/          foto e video di `rh_osint`, ridotti da `foto_OSINT/`
+│   ├── osint/          foto e video di `rh_osint`, ridotti da `foto_OSINT/`
+│   └── audio/          musiche dei villaggi e dell'allarme, tutte allo stesso volume (§6.7)
 ├── maps/               mappe: <nome>.tmj (letto dal gioco), <nome>.tmx (da aprire in Tiled)
 │   └── tilesets/       tileset esterni .tsx usati dai .tmx
-├── tools/              script Python: check_map.py (controllo delle mappe), gen_<villaggio>_map.py e gen_<villaggio>_interiors.py (generatori), gen_characters.py (NPC), gen_objects.py (oggetti animati e uccelli), own_art.py, cyberlab_art.py, hq_art.py, temple_art.py, ruins_art.py e varco_art.py (oggetti disegnati da noi), gen_story_interiors.py (casa, laboratorio e base di Trevor), compact_tilesets.py (fogli compatti, §7.4), gen_osint_photos.py (foto e video di `rh_osint`)
+├── tools/              script Python: check_map.py (controllo delle mappe), gen_<villaggio>_map.py e gen_<villaggio>_interiors.py (generatori), gen_characters.py (NPC), gen_objects.py (oggetti animati e uccelli), own_art.py, cyberlab_art.py, hq_art.py, temple_art.py, ruins_art.py e varco_art.py (oggetti disegnati da noi), gen_story_interiors.py (casa, laboratorio e base di Trevor), compact_tilesets.py (fogli compatti, §7.4), gen_osint_photos.py (foto e video di `rh_osint`), gen_music.py (musiche, con `ffmpeg`)
 ├── <pack originali>/   come scaricati (fuori da Git e da Vercel): li usano solo gli script
 ├── docs/               requisiti, specifiche dei minigiochi
 └── game/
@@ -212,6 +215,7 @@ To_Send/
 doc/
 maps/*_preview.png
 .playwright-mcp/
+.claude/
 *.bak
 CLAUDE.md
 CREDITS.md
@@ -259,7 +263,7 @@ Posizioni di NPC, effetti, punti speciali e aree vanno nelle mappe, come oggetti
 - **Non rinominare né togliere campi** senza una migrazione: aumenta `SAVE_VERSION` in `src/logic/save.js`, aggiungi il passaggio in `migrate()` e un test.
 - Un salvataggio corrotto o non riconosciuto non blocca il gioco: si propone una nuova partita (RNF-5.4).
 - Si salva al completamento di ogni attività (RF-9.1).
-- Campi principali: `v`, `lang`, `nick`, `skin`, `ctrl` (modalità dei controlli: `auto`, `touch`, `keyboard`), `minimap` (minimappa: `off`, `small`, `medium`, `large`), `move` (movimento touch: `stick` joystick, `tap` tocca e vai), `hand` (comandi touch: `right`, `left` per i mancini), stato di ogni attività (`act`, per id, §1), ultima parte raggiunta nella SQL injection (`sqli`: `{ part }`, 1 = difesa), ultima mappa e punto di arrivo, da cui riprende la partita (`place`), tutorial iniziale finito o saltato (`tour`), punto della storia (`story`: `<villaggio>:meet`, `:tasks`, `:go` oppure `end`, vedi `src/logic/story.js`), avviso etico del Black Hat già visto (`bhEthics`), NPC con cui si è già parlato (`talked`, chiave `<mappa>:<nome NPC>`), voci dell'Enciclopedia sbloccate e lette (`ency`), notifiche ricevute e lette (`notif`, chiave `<key>:<ref>`, vedi `src/logic/notifications.js`). Prima di aggiungere un campo, controlla che non esista già.
+- Campi principali: `v`, `lang`, `nick`, `skin`, `ctrl` (modalità dei controlli: `auto`, `touch`, `keyboard`), `minimap` (minimappa: `off`, `small`, `medium`, `large`), `move` (movimento touch: `stick` joystick, `tap` tocca e vai), `hand` (comandi touch: `right`, `left` per i mancini), `music` e `sound` (volume della musica; di effetti e voci: da 0 a 1), stato di ogni attività (`act`, per id, §1), ultima parte raggiunta nella SQL injection (`sqli`: `{ part }`, 1 = difesa), ultima mappa e punto di arrivo, da cui riprende la partita (`place`), tutorial iniziale finito o saltato (`tour`), punto della storia (`story`: `<villaggio>:meet`, `:tasks`, `:go` oppure `end`, vedi `src/logic/story.js`), avviso etico del Black Hat già visto (`bhEthics`), NPC con cui si è già parlato (`talked`, chiave `<mappa>:<nome NPC>`), voci dell'Enciclopedia sbloccate e lette (`ency`), notifiche ricevute e lette (`notif`, chiave `<key>:<ref>`, vedi `src/logic/notifications.js`). Prima di aggiungere un campo, controlla che non esista già.
 
 ### 6.6 Minigiochi
 Ogni minigioco segue la sua specifica in `docs/` e queste regole comuni:
@@ -281,6 +285,13 @@ Ogni minigioco segue la sua specifica in `docs/` e queste regole comuni:
 - **Tutorial iniziale** (`TOUR` in `src/config/game.config.js`, `src/scenes/tutorial.js`; specifica in `docs/tutorial_iniziale.md`): a casa il telefono squilla ed è Ada, che aspetta al laboratorio. Nove passi nel riquadro Obiettivo, ognuno completato facendo la cosa: rispondere (in touch si sceglie qui tra joystick e tocca e vai), raggiungere Ada, parlarle, mappa intera con zoom, impostazioni, fare una domanda ad Ada nella chat, avviare `wh_password`, leggere la voce nell'Enciclopedia. L'elemento da usare pulsa in giallo e il percorso compare in giallo sulla minimappa. Si vede una volta sola per salvataggio: chi lo finisce, lo salta (*Salta*) o ha già completato un'attività non lo rivede; chi ricarica a metà ricomincia dall'inizio, o dal passo della mappa se ha già parlato con Ada. Fuori da White Hat è in pausa; negli edifici di White Hat valgono tutti i passi tranne la mappa. Finché dura, Mirtilla e gli eventi a sorpresa non arrivano. I comandi della modalità in uso si rileggono in *Impostazioni → Comandi* del telefono (`cmd.*` nei testi: se cambi un tasto, aggiornali).
 - **Chat con Ada** (`src/ui/chat.js`, `api/chat.mjs`; specifica in `docs/chatbot_ada.md`): app *Ada* del telefono, pulsante *Chiedi ad Ada* che il motore mette accanto a *Esci* (`.exit`) in ogni minigioco. Sopra un minigioco si apre solo la chat; il minigioco (e il countdown di `rh_incident`) continua. I pulsanti danno aiuti già scritti (`src/data/hints.js`): cosa fare, due indizi e, solo dopo un indizio, la soluzione. Le domande scritte vanno all'AI; senza risposta Ada lo dice e i pulsanti restano. È sempre indicato che Ada è un'AI. La conversazione sta solo in memoria. **Se aggiungi o cambi un minigioco** (`MANUALE.md`, `hints.js`), il testo di un cartello o un comando: `node tools/gen_chat_knowledge.mjs`, altrimenti `npm test` fallisce.
 - **Allarme di Red Hat** (`ALARM` in `src/config/game.config.js`, `src/ui/alarm.js`): è l'ultima missione del villaggio. 20 s dopo aver completato tutte le altre (`ALARM.after`: `rh_osint`, `rh_packets` e la sfida di Ghost; se c'è una finestra aperta, appena si chiude) il bordo dello schermo pulsa in rosso come una sirena (ogni 1,2 s; fermo con *riduci movimento*), in alto al centro parte un countdown di 10 minuti, arriva una notifica e il capitano Price dice di correre al deposito server. Durante l'allarme minimappa e mappa intera mostrano in fucsia il percorso fino alla porta del deposito server, dove sta l'oggetto `activity` di `rh_incident` (`house_rh_serverdepot`), ricalcolato mentre il giocatore si muove (`src/logic/route.js`): segue le tile del livello `path` ed evita le collisioni. `rh_incident` parte da sola quando il giocatore arriva sul suo punto; se la si chiude senza completarla, riparte solo dopo essersi allontanati (o con il tasto azione). Il countdown continua dentro `rh_incident` (parametro `timer` di `play`): ogni errore toglie 15 s, a zero si passa al tempo supplementare (countdown negativo). Completata `rh_incident`, l'allarme si spegne. Lo stato è solo in memoria: dopo una ricarica l'allarme riparte da 10:00 entrando in una mappa di Red Hat, se le altre sfide sono fatte e `rh_incident` no. Prima dell'allarme `rh_incident` non si avvia, non ha segnaposto e il deposito server è chiuso, con un avviso (`tooEarly` in `src/ui/alarm.js`).
+- **Dialoghi** (`src/ui/dialog.js`): chi parla scrive in tempo reale, con una notina ogni poche lettere. Spazio, Invio, E, un clic o un tocco mostrano subito tutta la battuta e fermano le notine; la volta dopo si passa alla prossima. Le risposte compaiono a battuta finita. Vale per chi chiama `say()` con `voice: { g, id }`: `g` è il genere dell'NPC (`f`, `m`; `n` per il giocatore), `id` il nome, da cui viene la sua voce. Cartelli, racconto e avvisi, senza `voice`, compaiono interi e muti.
+- **Audio** (`src/ui/audio.js`, `src/logic/sound.js`, `AUDIO` in `src/config/game.config.js`):
+  - **Musica:** un brano per villaggio, scelto dalla proprietà `village` della mappa: negli interni continua, cambia con il Varco. Con l'allarme di Red Hat suona `music_alarm`, anche dentro `rh_incident`. Nei minigiochi la musica si abbassa del 20% (`AUDIO.inGame`). Si ferma con la scheda nascosta.
+  - **Effetti:** `play('<nome>')`, con i nomi di `EFFECTS`: notifica, voce dell'Enciclopedia, domanda della 2FA, squillo del tutorial, allarme, colpi, piante, NPC sconfitto o che non si può colpire, Varco. Sono calcolati dal codice, senza file.
+  - **Voce di chi parla:** una notina morbida (`bip`) ogni 4 lettere, calcolata dal codice: più acuta per le donne, più grave per gli uomini, e ogni NPC ha la sua altezza (`pitchOf`). Quanto è forte lo dice `AUDIO.bip`.
+  - **Volume uguale per tutto:** le musiche escono da `tools/gen_music.py` a −18 LUFS, con le parti piano avvicinate a quelle forti; gli effetti li pareggia `level()` in `sound.js`. Quanto la musica sta sotto le voci si decide solo con `AUDIO.music`. **Mai aggiungere un MP3 senza passare dallo script**, né un volume diverso per un solo suono.
+  - *Volume della musica* e *Volume di effetti e voci* si scelgono separatamente con due slider nelle impostazioni del telefono, dove ci sono anche i crediti dell'audio: la licenza CC BY li vuole nel gioco (`credits.audio` nei testi). Il browser permette l'audio solo dopo il primo clic, tocco o tasto.
 - **Obiettivo** (`objective(chiave, fatto, livello)` in `src/ui/hud.js`): riquadro in alto al centro, presente finché resta qualcosa da fare, tranne nelle pause fra le missioni; raggiunto, mostra la spunta per 4 s. Tre livelli, vince il primo che c'è: `activity` = attività aperta (testo `goal.<id>`), `step` = tutorial e Mirtilla, `next` = prossimo passo della storia (`quest.story.<villaggio>.<fase>`) o prossima sfida (`src/ui/quest.js`, testo `quest.<id>`: dove andare; dentro un edificio `goal.<id>` della sua sfida). Durante un'attività è una striscia in cima (`body.playing`, alta `--goal`) e la finestra `#mg-<id>` comincia sotto: se un minigioco usa `vh` per riempire lo schermo, deve togliere `var(--goal, 0px)`. **Su smartphone in orizzontale** (schermo più basso di 500 px) la striscia sparisce dopo 5 s (`--goal` va a 0) e la barra del minigioco, cioè la riga che contiene `.exit`, diventa una colonna a destra larga `--rail`: lo fa `game/index.html` per tutti (tranne `bh_dos` e `bh_mitm`, che ne hanno una loro), così il contenuto usa tutta l'altezza. **Un'attività nuova ha bisogno di `quest.<id>` e `goal.<id>`** in `it.js` ed `en.js`, al massimo 64 caratteri. Titolo della mappa e avvisi si spostano più in basso.
 - **Mirtilla e Ghost** (chi compare dove: `PHISHING_NPC` in `assets.config.js`; testi `mirtilla.*` e `ghost.*`; quello che segue vale per tutti e due; `MIRTILLA` in `src/config/game.config.js`, `src/scenes/mirtilla.js`): a White Hat e a Red Hat (`PHISHING_VILLAGES` in `src/logic/progress.js`), finché la sua sfida non è completata, quando il giocatore ha fatto altre 2 sfide del villaggio (`GUEST_AFTER` in `src/logic/progress.js`: è la terza a White Hat e la penultima a Red Hat, prima dell'allarme) compare da fuori schermo dopo 20–60 s di esplorazione libera all'aperto e raggiunge il giocatore. Da quel momento la sua sfida viene prima: le altre ancora da fare non cominciano e non si entra nei loro edifici (gli eventi a sorpresa invece capitano). Chi ci prova legge *Aspetta! C'è qualcuno che sta arrivando da te*, e Mirtilla o Ghost arriva subito, anche durante la pausa fra le missioni. Il tempo non scorre con finestre aperte, negli interni o con l'allarme di Red Hat; se l'allarme parte mentre c'è, va via e torna dopo. Gli obiettivi sono: aspettala, ascoltala (tasto azione), aiutala con la posta. Chi esce dalla sfida la ritrova dove l'ha lasciata, segnata nella minimappa e nella mappa; chi cambia mappa la rivede arrivare dopo pochi secondi. Superata la sfida ringrazia, svanisce e in quel villaggio non torna più. Nessun campo nel salvataggio oltre a `act`.
 - Touch (`TOUCH` in `src/config/game.config.js`, `src/ui/input.js`): icona del telefono in alto a destra; in basso a destra i **tasti azione**, che compaiono solo quando l'azione è possibile, con icona e nome: *Parla*, *Avvia*, *Usa*, *Armadio*, *Leggi* (la cosa più vicina con cui si interagisce) e *Colpisci* (NPC che si possono colpire o vegetazione entro `HIT_REACH`, in qualunque direzione: il personaggio si gira verso il bersaglio). Lontano da tutto non c'è nessun tasto. Il telefono si apre con l'icona o da solo dove lo prevedono le attività: nessun gesto. Movimento a scelta nelle impostazioni del telefono:
@@ -552,22 +563,20 @@ Chi disegna una mappa prima che il motore sia pronto può farsi un'anteprima nav
 
 ## 9. Pubblicazione su Vercel
 
-La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` aggiornato. Claude Code non pubblica mai, a meno che non glielo chieda lui.
-
-**Quando:** almeno una volta alla settimana e prima di ogni incontro con la docente. Alcuni problemi si vedono solo online: maiuscole e minuscole nei nomi dei file, la prova sul vero smartphone, il chatbot.
-
-**Una volta sola:**
-1. Installa lo strumento di Vercel (versione 54.17.2 o successiva, necessaria per `--dry`) e accedi: `npm install -g vercel`, poi `vercel login`.
-2. Dalla radice collega la cartella al progetto: `vercel link`.
-3. Attiva la chat con Ada: i passaggi sono in `docs/chatbot_ada.md`, §9.
-4. **Non collegare il progetto Vercel alla repository GitHub:** Vercel pubblicherebbe da solo a ogni push, anche versioni non provate.
+Il progetto Vercel `cyberquest` è collegato alla repository GitHub: **ogni unione a `main` pubblica da sola il gioco** su https://cyberquest-ten-mu.vercel.app. Vercel non esegue i test: i controlli del §10 si fanno **prima** di unire. Claude Code non unisce a `main` e non pubblica mai, a meno che non glielo si chieda.
 
 **Ogni pubblicazione:**
-1. `git checkout main` e `git pull` (arrivano anche gli asset).
-2. `python3 tools/check_map.py`, poi `cd game && npm test`, poi torna alla radice.
-3. Controlla cosa verrebbe caricato, senza caricare nulla: `vercel deploy --dry`. Devono esserci `game/`, `api/`, `assets/` e `maps/` (solo i `.tmj`); non devono esserci `docs/`, `tools/`, i test, i `.tmx`, i `.tsx`, `maps/varianti/`, i pack originali e i file `.env`.
-4. Pubblica: `vercel deploy --prod`.
-5. Apri il link, prova il gioco da computer e da smartphone, e avvisa il gruppo.
+1. Nella pull request passano i controlli del §10. Vercel ci mette un link di anteprima, che apre solo chi ha accesso al progetto Vercel: usalo per ciò che si vede solo online (maiuscole e minuscole nei nomi dei file, chatbot).
+2. Se la pull request cambia `.vercelignore` o aggiunge cartelle, controlla cosa verrebbe caricato, senza caricare nulla: `vercel deploy --dry`. Devono esserci `game/`, `api/`, `assets/` e `maps/` (solo i `.tmj`); non devono esserci `docs/`, `tools/`, i test, i `.tmx`, i `.tsx`, `maps/varianti/`, i pack originali e i file `.env`.
+3. Unisci a `main`: dopo circa un minuto la versione nuova è online.
+4. Apri il link e prova il gioco da computer e da smartphone, almeno una volta alla settimana e prima di ogni incontro con la docente.
+
+**Se online c'è un problema:** il responsabile della pubblicazione rimette la versione precedente da Vercel (*Deployments → Instant Rollback*) e avvisa il gruppo. Dopo un ripristino le unioni a `main` non vanno più online da sole: corretto il problema, va promossa a mano la versione nuova (*Promote to Production*).
+
+**Una volta sola** (responsabile della pubblicazione):
+1. Installa lo strumento di Vercel (versione 54.17.2 o successiva, necessaria per `--dry`) e accedi: `npm install -g vercel`, poi `vercel login`.
+2. Dalla radice collega la cartella al progetto: `vercel link`. Se aggiunge una riga a `.gitignore`, toglila: `.vercel/` c'è già.
+3. Attiva la chat con Ada: i passaggi sono in `docs/chatbot_ada.md`, §9.
 
 ---
 

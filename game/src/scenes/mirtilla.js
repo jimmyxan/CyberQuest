@@ -152,7 +152,7 @@ export class Mirtilla {
   // Dialogo, sfida, ringraziamenti. 'quest' tiene occupato il gioco anche tra una finestra e l'altra.
   async talk() {
     const { scene, npc } = this, k = this.who.key;
-    const speak = (key, vars) => say({ name: npc.name, lines: splitLines(ctx.t(key, vars)), face: scene.face(npc.s.charName) });
+    const speak = (key, vars) => say({ name: npc.name, lines: splitLines(ctx.t(key, vars)), face: scene.face(npc.s.charName), voice: { g: npc.p.gender, id: npc.name } });
     const nick = ctx.save.nick;
     ctx.open('quest');
     try {

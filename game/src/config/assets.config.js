@@ -98,6 +98,12 @@ export const ASSETS = {
   osint_post_sunset: OS + 'post_tramonto.jpg',
   osint_post_s_crowd: OS + 'storia_tavolini.jpg',
   osint_post_s_sign: OS + 'storia_insegna.jpg',
+  // musiche: una per villaggio e quella dell'allarme di Red Hat (tools/gen_music.py, ui/audio.js)
+  music_whitehat: '../assets/audio/whitehat.mp3',
+  music_blackhat: '../assets/audio/blackhat.mp3',
+  music_malwaregroove: '../assets/audio/malwaregroove.mp3',
+  music_redhat: '../assets/audio/redhat.mp3',
+  music_alarm: '../assets/audio/alarm.mp3',
   wallpaper_adware: '../assets/wallpapers/bliss.jpg',     // sfondo del desktop in mg_adware e mg_ransomware
 };
 

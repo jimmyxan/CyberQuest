@@ -1,5 +1,5 @@
 // Primo avvio: scelta della lingua, poi del nickname (CLAUDE.md §1).
-// Dietro al titolo scorre piano un villaggio scelto a caso, disegnato dalla sua mappa con le stesse tile del gioco.
+// Dietro al titolo scorrono piano i villaggi, uno dopo l'altro, disegnati dalle loro mappe con le stesse tile del gioco.
 import { ctx } from '../context.js';
 import { isValidNick } from '../logic/save.js';
 import COMPACT from '../data/compact.js';
@@ -7,10 +7,14 @@ import { compactTiles } from '../logic/tiled.js';
 import { LIGHT, ASSETS, TILED_TILESETS, TILE, mapPath } from '../config/assets.config.js';
 import { $, fillTexts } from './dom.js';
 
-const BG_MAPS = ['whitehat', 'blackhat', 'redhat'];   // uno a caso a ogni avvio
+const BG_MAPS = ['whitehat', 'blackhat', 'redhat'];   // si parte da uno a caso, poi in quest'ordine
 const SHRINK = 3;                       // la mappa si disegna a 1/3 (grana 1 px) e si ingrandisce ×ZOOM con pixel nitidi
 const PAN_MS = 90_000;                  // una traversata della carrellata
+const SHOW_MS = 12_000;                 // quanto resta ogni villaggio
+const FADE_MS = 1200;                   // dissolvenza: la stessa di .st-map in index.html
+const SLICE_MS = 8;                     // disegno: quanto si lavora prima di ridare il controllo alla pagina
 const LAYERS = ['ground', 'path', 'water', 'decor', 'above'];
+const wait = ms => new Promise(ok => setTimeout(ok, ms));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Ritorna una Promise con { lang, nick }. skipLang: lingua già data da ?lang=.
@@ -59,38 +63,52 @@ export function runStart({ corrupt = false, skipLang = false } = {}) {
   });
 }
 
-// Disegna la mappa sul canvas e la fa scorrere. Se mappa o immagini non si caricano resta lo sfondo del CSS.
+// Disegna le mappe sul canvas, una alla volta, e le fa scorrere. Se una non si carica resta quella di prima, o lo sfondo del CSS.
+// Con «riduci movimento» ne mostra una sola, ferma.
 // Ritorna la funzione che ferma l'animazione.
 function drawBackground(canvas) {
   let anim = null, stopped = false;
-  (async () => {
-    const name = BG_MAPS[Math.floor(Math.random() * BG_MAPS.length)];
+  // Titolo e pannello stanno entrando: finché non hanno finito si scarica soltanto, perché disegnare farebbe andare a scatti l'entrata.
+  const entered = Promise.allSettled($('start').getAnimations({ subtree: true }).map(a => a.finished));
+  async function show(name) {
     const map = await (await fetch(mapPath(name))).json();
     if (LIGHT) compactTiles(map, name, COMPACT[name]);
-    const sets = await Promise.all(map.tilesets.map(ts => new Promise((ok, ko) => {
+    const sets = await Promise.all(map.tilesets.map(async ts => {
       const img = new Image();
-      img.onload = () => ok({ ...ts, img });
-      img.onerror = ko;
       img.src = ASSETS[TILED_TILESETS[ts.name]];
-    })));
+      await img.decode();
+      return { ...ts, img };
+    }));
     sets.sort((a, b) => b.firstgid - a.firstgid);   // il primo con firstgid <= gid è il suo
+    await entered;
+    if (stopped) return;
+    // Si disegna fuori schermo e a pezzi: tutto insieme bloccherebbe la pagina mentre si scrive il nickname.
+    // willReadFrequently: senza, il browser rimanda il disegno e lo fa poi tutto in una volta.
     const px = TILE / SHRINK;
-    canvas.width = map.width * px;
-    canvas.height = map.height * px;
-    const g = canvas.getContext('2d');
+    const pic = document.createElement('canvas');
+    pic.width = map.width * px;
+    pic.height = map.height * px;
+    const g = pic.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingEnabled = false;
+    let since = performance.now();
     for (const layer of map.layers) {
       if (layer.type !== 'tilelayer' || !LAYERS.includes(layer.name)) continue;
-      layer.data.forEach((raw, i) => {
+      for (const [i, raw] of layer.data.entries()) {
+        if (i % map.width === 0 && performance.now() - since > SLICE_MS) { await wait(0); since = performance.now(); if (stopped) return; }
         const gid = raw & 0x1fffffff;                  // senza i bit di ribaltamento (li usa solo il prato di Red Hat: non si nota)
         const ts = gid && sets.find(s => s.firstgid <= gid);
-        if (!ts) return;
+        if (!ts) continue;
         const id = gid - ts.firstgid, sp = ts.spacing ?? 0, mg = ts.margin ?? 0;
         g.drawImage(ts.img, mg + (id % ts.columns) * (ts.tilewidth + sp), mg + Math.floor(id / ts.columns) * (ts.tileheight + sp),
           ts.tilewidth, ts.tileheight, (i % map.width) * px, Math.floor(i / map.width) * px, px, px);
-      });
+      }
     }
-    if (stopped) return;
+    if (canvas.classList.contains('on')) { canvas.classList.remove('on'); await wait(FADE_MS); }
+    if (stopped) return;                              // da qui in poi niente attese: chi ferma lo sfondo svuota il canvas
+    anim?.cancel();
+    canvas.width = pic.width;
+    canvas.height = pic.height;
+    canvas.getContext('2d').drawImage(pic, 0, 0);
     // ingrandimento intero (pixel nitidi): le tile appaiono grandi come nel gioco, o un po' meno sugli schermi bassi
     // (di più se lo schermo è più grande della mappa, così la copre sempre)
     const zoom = Math.max(innerHeight >= 600 ? SHRINK : 2, Math.ceil(innerWidth / canvas.width), Math.ceil(innerHeight / canvas.height));
@@ -100,6 +118,13 @@ function drawBackground(canvas) {
     canvas.classList.add('on');
     if (!reduced()) anim = canvas.animate([{ transform: at(.3, .35) }, { transform: at(.55, .5) }, { transform: at(.4, .62) }],
       { duration: PAN_MS, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
-  })().catch(e => console.warn('schermata iniziale: sfondo non disponibile', e));
+  }
+  (async () => {
+    for (let i = Math.floor(Math.random() * BG_MAPS.length); !stopped; i++) {
+      await show(BG_MAPS[i % BG_MAPS.length]).catch(e => console.warn('schermata iniziale: sfondo non disponibile', e));
+      if (reduced()) return;
+      await wait(SHOW_MS);
+    }
+  })();
   return () => { stopped = true; anim?.cancel(); canvas.width = canvas.height = 0; };   // libera la memoria
 }
