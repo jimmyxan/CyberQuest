@@ -732,6 +732,7 @@
   </object>
   <object id="171" name="Sara" type="npc" x="2640" y="1032">
    <properties>
+    <property name="label" value="Misty"/>
     <property name="sprite" value="npc_cittadina"/>
     <property name="gender" value="f"/>
     <property name="lines" value="Che pace qui al laghetto.|Hai già cambiato le password deboli?"/>
@@ -756,6 +757,7 @@
   </object>
   <object id="173" name="Luca" type="npc" x="2640" y="4392">
    <properties>
+    <property name="label" value="Brock"/>
     <property name="sprite" value="npc_cittadino"/>
     <property name="gender" value="m"/>
     <property name="lines" value="Una partita a basket?|Il lucchetto nel browser non basta: guarda anche l'indirizzo."/>
@@ -792,6 +794,7 @@
   </object>
   <object id="176" name="Elena" type="npc" x="4296" y="1272">
    <properties>
+    <property name="label" value="Sabrina"/>
     <property name="sprite" value="npc_studente"/>
     <property name="gender" value="f"/>
     <property name="lines" value="All'Accademia studiamo i messaggi cifrati.|Senza la chiave giusta un messaggio cifrato è illeggibile."/>
@@ -804,6 +807,7 @@
   </object>
   <object id="177" name="Tommaso" type="npc" x="552" y="2352">
    <properties>
+    <property name="label" value="Ash"/>
     <property name="sprite" value="npc_bambino"/>
     <property name="gender" value="m"/>
     <property name="lines" value="Ho costruito una casa sull'albero!|La parola d'ordine per entrare la so solo io."/>
@@ -816,6 +820,7 @@
   </object>
   <object id="178" name="Marta" type="npc" x="4344" y="2640">
    <properties>
+    <property name="label" value="Erika"/>
     <property name="sprite" value="npc_venditrice"/>
     <property name="gender" value="f"/>
     <property name="lines" value="Frutta fresca e affari onesti!|Diffida delle offerte che sembrano troppo belle."/>
@@ -852,6 +857,7 @@
   </object>
   <object id="240" name="Irma" type="npc" x="2616" y="326">
    <properties>
+    <property name="label" value="Agatha"/>
     <property name="sprite" value="npc_nonna"/>
     <property name="gender" value="f"/>
     <property name="lines" value="Mio nipote mi ha insegnato a usare il telefono.|Se mi chiama la banca, riattacco e richiamo io il numero vero."/>
@@ -900,6 +906,7 @@
   </object>
   <object id="244" name="Aldo" type="npc" x="4728" y="1526">
    <properties>
+    <property name="label" value="Professor Oak"/>
     <property name="sprite" value="npc_professore"/>
     <property name="gender" value="m"/>
     <property name="lines" value="Insegno storia della crittografia.|Giulio Cesare spostava le lettere di tre posti. Oggi non basterebbe più."/>

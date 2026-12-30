@@ -132,6 +132,7 @@
   </object>
   <object id="6" name="Ivo" type="npc" x="797" y="595">
    <properties>
+    <property name="label" value="Blaine"/>
     <property name="sprite" value="npc_pompiere"/>
     <property name="gender" value="m"/>
     <property name="dir" value="right"/>

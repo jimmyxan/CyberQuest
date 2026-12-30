@@ -62168,6 +62168,11 @@
      "point": true,
      "properties": [
       {
+       "name": "label",
+       "type": "string",
+       "value": "Misty"
+      },
+      {
        "name": "sprite",
        "type": "string",
        "value": "npc_cittadina"
@@ -62265,6 +62270,11 @@
      "y": 4392,
      "point": true,
      "properties": [
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Brock"
+      },
       {
        "name": "sprite",
        "type": "string",
@@ -62413,6 +62423,11 @@
      "point": true,
      "properties": [
       {
+       "name": "label",
+       "type": "string",
+       "value": "Sabrina"
+      },
+      {
        "name": "sprite",
        "type": "string",
        "value": "npc_studente"
@@ -62462,6 +62477,11 @@
      "point": true,
      "properties": [
       {
+       "name": "label",
+       "type": "string",
+       "value": "Ash"
+      },
+      {
        "name": "sprite",
        "type": "string",
        "value": "npc_bambino"
@@ -62510,6 +62530,11 @@
      "y": 2640,
      "point": true,
      "properties": [
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Erika"
+      },
       {
        "name": "sprite",
        "type": "string",
@@ -62657,6 +62682,11 @@
      "visible": true,
      "point": true,
      "properties": [
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Agatha"
+      },
       {
        "name": "sprite",
        "type": "string",
@@ -62853,6 +62883,11 @@
      "visible": true,
      "point": true,
      "properties": [
+      {
+       "name": "label",
+       "type": "string",
+       "value": "Professor Oak"
+      },
       {
        "name": "sprite",
        "type": "string",
