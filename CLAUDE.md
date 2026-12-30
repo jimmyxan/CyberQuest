@@ -139,6 +139,7 @@ Questo file vale per tutto il gruppo e per Claude Code: chi scrive codice, diseg
 ├── serve.py            server locale
 ├── .gitignore
 ├── .vercelignore
+├── vercel.json         su Vercel, la radice del sito e `/game` portano a `/game/`
 ├── .env.example        nomi delle variabili d'ambiente, senza valori
 ├── api/                funzione serverless del chatbot
 ├── assets/             asset usati dal gioco (§6.1)
@@ -214,6 +215,7 @@ To_Send/
 doc/
 maps/*_preview.png
 .playwright-mcp/
+.claude/
 *.bak
 CLAUDE.md
 CREDITS.md
@@ -561,22 +563,20 @@ Chi disegna una mappa prima che il motore sia pronto può farsi un'anteprima nav
 
 ## 9. Pubblicazione su Vercel
 
-La fa **solo il responsabile della pubblicazione**, sempre dal branch `main` aggiornato. Claude Code non pubblica mai, a meno che non glielo chieda lui.
-
-**Quando:** almeno una volta alla settimana e prima di ogni incontro con la docente. Alcuni problemi si vedono solo online: maiuscole e minuscole nei nomi dei file, la prova sul vero smartphone, il chatbot.
-
-**Una volta sola:**
-1. Installa lo strumento di Vercel (versione 54.17.2 o successiva, necessaria per `--dry`) e accedi: `npm install -g vercel`, poi `vercel login`.
-2. Dalla radice collega la cartella al progetto: `vercel link`.
-3. Attiva la chat con Ada: i passaggi sono in `docs/chatbot_ada.md`, §9.
-4. **Non collegare il progetto Vercel alla repository GitHub:** Vercel pubblicherebbe da solo a ogni push, anche versioni non provate.
+Il progetto Vercel `cyberquest` è collegato alla repository GitHub: **ogni unione a `main` pubblica da sola il gioco** su https://cyberquest-ten-mu.vercel.app. Vercel non esegue i test: i controlli del §10 si fanno **prima** di unire. Claude Code non unisce a `main` e non pubblica mai, a meno che non glielo si chieda.
 
 **Ogni pubblicazione:**
-1. `git checkout main` e `git pull` (arrivano anche gli asset).
-2. `python3 tools/check_map.py`, poi `cd game && npm test`, poi torna alla radice.
-3. Controlla cosa verrebbe caricato, senza caricare nulla: `vercel deploy --dry`. Devono esserci `game/`, `api/`, `assets/` e `maps/` (solo i `.tmj`); non devono esserci `docs/`, `tools/`, i test, i `.tmx`, i `.tsx`, `maps/varianti/`, i pack originali e i file `.env`.
-4. Pubblica: `vercel deploy --prod`.
-5. Apri il link, prova il gioco da computer e da smartphone, e avvisa il gruppo.
+1. Nella pull request passano i controlli del §10. Vercel ci mette un link di anteprima, che apre solo chi ha accesso al progetto Vercel: usalo per ciò che si vede solo online (maiuscole e minuscole nei nomi dei file, chatbot).
+2. Se la pull request cambia `.vercelignore` o aggiunge cartelle, controlla cosa verrebbe caricato, senza caricare nulla: `vercel deploy --dry`. Devono esserci `game/`, `api/`, `assets/` e `maps/` (solo i `.tmj`); non devono esserci `docs/`, `tools/`, i test, i `.tmx`, i `.tsx`, `maps/varianti/`, i pack originali e i file `.env`.
+3. Unisci a `main`: dopo circa un minuto la versione nuova è online.
+4. Apri il link e prova il gioco da computer e da smartphone, almeno una volta alla settimana e prima di ogni incontro con la docente.
+
+**Se online c'è un problema:** il responsabile della pubblicazione rimette la versione precedente da Vercel (*Deployments → Instant Rollback*) e avvisa il gruppo. Dopo un ripristino le unioni a `main` non vanno più online da sole: corretto il problema, va promossa a mano la versione nuova (*Promote to Production*).
+
+**Una volta sola** (responsabile della pubblicazione):
+1. Installa lo strumento di Vercel (versione 54.17.2 o successiva, necessaria per `--dry`) e accedi: `npm install -g vercel`, poi `vercel login`.
+2. Dalla radice collega la cartella al progetto: `vercel link`. Se aggiunge una riga a `.gitignore`, toglila: `.vercel/` c'è già.
+3. Attiva la chat con Ada: i passaggi sono in `docs/chatbot_ada.md`, §9.
 
 ---
 
